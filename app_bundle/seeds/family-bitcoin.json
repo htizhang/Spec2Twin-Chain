@@ -1,0 +1,44 @@
+{
+  "name": "family-bitcoin",
+  "kind": "family",
+  "description": "Reference seed for a Bitcoin-style UTXO twin with mining and fee pressure.",
+  "match": {
+    "chain_profiles": [
+      "bitcoin"
+    ],
+    "tokens": [
+      "bitcoin",
+      "utxo",
+      "pow",
+      "mining"
+    ]
+  },
+  "recommended_skill_names": [
+    "reference-family-bitcoin"
+  ],
+  "catalog_refs": [
+    "profile:bitcoin",
+    "component:mempool",
+    "component:mining",
+    "component:fee_market"
+  ],
+  "draft_seed": {
+    "chain_profile": "bitcoin",
+    "enabled_modules": [
+      "network",
+      "mempool",
+      "consensus",
+      "execution",
+      "state",
+      "mining",
+      "fee_market",
+      "telemetry"
+    ],
+    "primary_progress_metric": "blocksim_fit_error"
+  },
+  "prompt_notes": [
+    "Keep fee pressure and mining behavior explicit.",
+    "Prefer UTXO execution semantics and bounded mempool behavior."
+  ],
+  "priority": 10
+}

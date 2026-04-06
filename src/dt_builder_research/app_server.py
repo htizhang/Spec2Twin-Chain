@@ -1,0 +1,573 @@
+"""Minimal JSON-RPC client for `codex app-server`."""
+
+from __future__ import annotations
+
+from collections import OrderedDict
+from dataclasses import dataclass, field
+import json
+import os
+from pathlib import Path
+import queue
+import shutil
+import subprocess
+import threading
+from typing import Any, Literal, Mapping, Sequence
+
+from jsonschema import Draft202012Validator
+
+from .contracts import PromptPack, StructuredTurnResult
+from .skills import SkillDefinition, SkillRegistry
+
+_BASE_ENV_ALLOWLIST = (
+    "PATH",
+    "PATHEXT",
+    "SYSTEMROOT",
+    "COMSPEC",
+    "TEMP",
+    "TMP",
+    "USERPROFILE",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "ProgramFiles",
+    "ProgramFiles(x86)",
+    "ProgramW6432",
+)
+_AUTH_ENV_ALLOWLIST = (
+    "CODEX_API_KEY",
+    "DT_ENGINE_CODEX_API_KEY",
+)
+_WORKER_CONFIG_ENV_ALLOWLIST = (
+    "OPENAI_BASE_URL",
+    "OPENAI_ORG_ID",
+    "OPENAI_ORGANIZATION",
+)
+
+
+@dataclass(frozen=True)
+class AppServerConfig:
+    executable: str = "codex"
+    model: str = "gpt-5.4"
+    reasoning_effort: str = "xhigh"
+    approval_policy: str = "never"
+    sandbox_mode: str = "workspace-write"
+    personality: str = "pragmatic"
+    runtime_root: str | None = None
+    extra_env: Mapping[str, str] = field(default_factory=dict)
+    cwd: str | None = None
+    auth_mode: Literal["chatgpt", "api_key", "auto"] = "chatgpt"
+
+
+class AppServerError(RuntimeError):
+    pass
+
+
+class CodexAppServerClient:
+    def __init__(self, config: AppServerConfig | None = None) -> None:
+        self.config = config or AppServerConfig()
+        self._request_lock = threading.Lock()
+        self._reset_session_state()
+
+    def _reset_session_state(self) -> None:
+        self._request_counter = 0
+        self._pending: dict[int, queue.Queue[dict[str, Any]]] = {}
+        self._notifications: "queue.Queue[dict[str, Any]]" = queue.Queue()
+        self._stderr_lines: list[str] = []
+        self._process: subprocess.Popen[str] | None = None
+        self._stdout_thread: threading.Thread | None = None
+        self._stderr_thread: threading.Thread | None = None
+        self._initialized = False
+
+    def __enter__(self) -> "CodexAppServerClient":
+        self.start()
+        return self
+
+    def __exit__(self, *_: Any) -> None:
+        self.close()
+
+    def _env(self) -> dict[str, str]:
+        env: dict[str, str] = {}
+        allowed_keys = list(_BASE_ENV_ALLOWLIST)
+        if self.config.auth_mode in {"api_key", "auto"}:
+            allowed_keys.extend(_AUTH_ENV_ALLOWLIST)
+        allowed_keys.extend(_WORKER_CONFIG_ENV_ALLOWLIST)
+        for key in allowed_keys:
+            value = os.getenv(key)
+            if value:
+                env[key] = value
+        env.update(
+            {str(key): str(value) for key, value in dict(self.config.extra_env).items()}
+        )
+        env["PYTHONIOENCODING"] = "utf-8"
+        return env
+
+    def _resolved_executable(self) -> str:
+        raw = str(self.config.executable).strip()
+        if not raw:
+            raise AppServerError("codex_executable_missing")
+        if Path(raw).is_file():
+            return str(Path(raw).resolve())
+        if os.name == "nt":
+            for candidate in ("codex.cmd", "codex.exe", "codex"):
+                resolved = shutil.which(candidate)
+                if resolved:
+                    return str(Path(resolved).resolve())
+        resolved = shutil.which(raw)
+        if resolved:
+            return str(Path(resolved).resolve())
+        raise AppServerError("codex_executable_not_found")
+
+    def _runtime_dir(self) -> Path:
+        root = Path(
+            self.config.runtime_root
+            or (Path.cwd() / "projects" / "dt_builder_research" / ".runtime")
+        ).resolve()
+        root.mkdir(parents=True, exist_ok=True)
+        return root
+
+    def start(self) -> None:
+        if self._process is not None:
+            return
+        self._reset_session_state()
+        self._runtime_dir().mkdir(parents=True, exist_ok=True)
+        self._process = subprocess.Popen(
+            [self._resolved_executable(), "app-server"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            cwd=str(Path(self.config.cwd or Path.cwd()).resolve()),
+            env=self._env(),
+            bufsize=1,
+        )
+        if (
+            self._process.stdin is None
+            or self._process.stdout is None
+            or self._process.stderr is None
+        ):
+            raise AppServerError("codex_app_server_stdio_unavailable")
+        self._stdout_thread = threading.Thread(target=self._stdout_loop, daemon=True)
+        self._stderr_thread = threading.Thread(target=self._stderr_loop, daemon=True)
+        self._stdout_thread.start()
+        self._stderr_thread.start()
+        self._initialize()
+
+    def close(self) -> None:
+        process = self._process
+        if process is not None and process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+        self._reset_session_state()
+
+    def _stdout_loop(self) -> None:
+        assert self._process is not None and self._process.stdout is not None
+        for raw_line in self._process.stdout:
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                message = json.loads(line)
+            except json.JSONDecodeError:
+                self._notifications.put(
+                    {"method": "invalid/json", "params": {"line": line}}
+                )
+                continue
+            if "id" in message:
+                queue_for_id = self._pending.get(int(message["id"]))
+                if queue_for_id is not None:
+                    queue_for_id.put(message)
+            else:
+                self._notifications.put(message)
+
+    def _stderr_loop(self) -> None:
+        assert self._process is not None and self._process.stderr is not None
+        for raw_line in self._process.stderr:
+            line = raw_line.rstrip()
+            if line:
+                self._stderr_lines.append(line)
+
+    def _next_id(self) -> int:
+        with self._request_lock:
+            self._request_counter += 1
+            return self._request_counter
+
+    def _send(self, message: Mapping[str, Any]) -> None:
+        if self._process is None or self._process.stdin is None:
+            raise AppServerError("codex_app_server_not_started")
+        self._process.stdin.write(
+            json.dumps(dict(message), separators=(",", ":")) + "\n"
+        )
+        self._process.stdin.flush()
+
+    def _request(
+        self,
+        method: str,
+        params: Mapping[str, Any] | None = None,
+        *,
+        timeout_seconds: int = 60,
+    ) -> dict[str, Any]:
+        request_id = self._next_id()
+        response_queue: "queue.Queue[dict[str, Any]]" = queue.Queue()
+        self._pending[request_id] = response_queue
+        self._send(
+            {"method": str(method), "id": request_id, "params": dict(params or {})}
+        )
+        try:
+            message = response_queue.get(timeout=timeout_seconds)
+        except queue.Empty as exc:
+            raise AppServerError(f"codex_app_server_timeout:{method}") from exc
+        finally:
+            self._pending.pop(request_id, None)
+        if "error" in message:
+            error = dict(message.get("error", {}) or {})
+            raise AppServerError(f"{method}: {error.get('message', 'unknown_error')}")
+        return dict(message.get("result", {}) or {})
+
+    def _initialize(self) -> None:
+        if self._initialized:
+            return
+        self._request(
+            "initialize",
+            {
+                "clientInfo": {
+                    "name": "dt_builder_research",
+                    "title": "DT Builder Research",
+                    "version": "0.2.0",
+                }
+            },
+        )
+        self._send({"method": "initialized", "params": {}})
+        self._initialized = True
+
+    def list_skills(
+        self,
+        *,
+        cwd: str,
+        extra_user_roots: Sequence[str] = (),
+        force_reload: bool = True,
+    ) -> list[dict[str, Any]]:
+        self.start()
+        params: dict[str, Any] = {
+            "cwds": [str(Path(cwd).resolve())],
+            "forceReload": bool(force_reload),
+        }
+        if extra_user_roots:
+            params["perCwdExtraUserRoots"] = [
+                {
+                    "cwd": str(Path(cwd).resolve()),
+                    "extraUserRoots": [
+                        str(Path(path).resolve()) for path in extra_user_roots
+                    ],
+                }
+            ]
+        result = self._request("skills/list", params)
+        return list(result.get("data", []) or [])
+
+    def read_account(self, *, refresh_token: bool = False) -> dict[str, Any]:
+        self.start()
+        return self._request(
+            "account/read",
+            {"refreshToken": bool(refresh_token)},
+        )
+
+    def read_rate_limits(self) -> dict[str, Any]:
+        self.start()
+        return self._request("account/rateLimits/read")
+
+    def start_thread(
+        self,
+        *,
+        cwd: str,
+        developer_instructions: str,
+    ) -> str:
+        self.start()
+        result = self._request(
+            "thread/start",
+            {
+                "approvalPolicy": self.config.approval_policy,
+                "cwd": str(Path(cwd).resolve()),
+                "developerInstructions": str(developer_instructions),
+                "ephemeral": False,
+                "model": self.config.model,
+                "personality": self.config.personality,
+                "sandbox": self.config.sandbox_mode,
+            },
+        )
+        thread = dict(result.get("thread", {}) or {})
+        thread_id = str(thread.get("id", "")).strip()
+        if not thread_id:
+            raise AppServerError("thread/start_missing_thread_id")
+        return thread_id
+
+    def read_thread(self, *, thread_id: str) -> dict[str, Any]:
+        result = self._request(
+            "thread/read",
+            {"threadId": str(thread_id), "includeTurns": True},
+        )
+        return dict(result.get("thread", {}) or {})
+
+    def _run_structured_turn(
+        self,
+        *,
+        thread_id: str,
+        stage: str,
+        input_items: Sequence[Mapping[str, Any]],
+        output_schema: Mapping[str, Any],
+        cwd: str,
+        timeout_seconds: int = 900,
+    ) -> StructuredTurnResult:
+        self.start()
+        turn_response = self._request(
+            "turn/start",
+            {
+                "threadId": str(thread_id),
+                "input": [dict(item) for item in input_items],
+                "cwd": str(Path(cwd).resolve()),
+                "effort": self.config.reasoning_effort,
+                "model": self.config.model,
+                "outputSchema": dict(output_schema),
+                "personality": self.config.personality,
+                "sandboxPolicy": {
+                    "type": "workspaceWrite",
+                    "writableRoots": [str(Path(cwd).resolve())],
+                    "networkAccess": False,
+                },
+                "summary": "concise",
+            },
+            timeout_seconds=60,
+        )
+        turn = dict(turn_response.get("turn", {}) or {})
+        turn_id = str(turn.get("id", "")).strip()
+        if not turn_id:
+            raise AppServerError("turn/start_missing_turn_id")
+
+        notifications: list[dict[str, Any]] = []
+        agent_deltas: "OrderedDict[str, str]" = OrderedDict()
+        completed_turn: dict[str, Any] | None = None
+        try:
+            while completed_turn is None:
+                message = self._notifications.get(timeout=timeout_seconds)
+                notifications.append(message)
+                method = str(message.get("method", ""))
+                params = dict(message.get("params", {}) or {})
+                if method == "item/agentMessage/delta":
+                    if str(params.get("threadId", "")) == str(thread_id) and str(
+                        params.get("turnId", "")
+                    ) == str(turn_id):
+                        item_id = str(params.get("itemId", "agent_message"))
+                        agent_deltas[item_id] = agent_deltas.get(item_id, "") + str(
+                            params.get("delta", "")
+                        )
+                elif method == "turn/completed":
+                    candidate_turn = dict(params.get("turn", {}) or {})
+                    if str(params.get("threadId", "")) == str(thread_id) and str(
+                        candidate_turn.get("id", "")
+                    ) == str(turn_id):
+                        completed_turn = candidate_turn
+        except queue.Empty as exc:
+            raise AppServerError(f"turn/completed_timeout:{stage}") from exc
+
+        status = str((completed_turn or {}).get("status", "failed") or "failed")
+        if status != "completed":
+            error = dict((completed_turn or {}).get("error", {}) or {})
+            raise AppServerError(f"turn_failed:{stage}:{error.get('message', status)}")
+
+        thread_snapshot = self.read_thread(thread_id=thread_id)
+        final_text = self._extract_final_text(
+            thread_snapshot=thread_snapshot,
+            turn_id=turn_id,
+            deltas=agent_deltas,
+        )
+        payload = self._extract_json(final_text)
+        errors = sorted(
+            Draft202012Validator(dict(output_schema)).iter_errors(payload),
+            key=lambda item: list(item.path),
+        )
+        if errors:
+            joined = " | ".join(
+                f"{'.'.join(str(part) for part in error.absolute_path) or '$'}:{error.message}"
+                for error in errors
+            )
+            raise AppServerError(f"structured_output_schema_validation_failed:{joined}")
+        return StructuredTurnResult(
+            thread_id=str(thread_id),
+            turn_id=turn_id,
+            stage=stage,
+            status=status,
+            final_text=final_text,
+            payload=payload,
+            notification_methods=tuple(
+                str(item.get("method", "")) for item in notifications
+            ),
+            raw_notifications=tuple(dict(item) for item in notifications),
+            thread_snapshot=dict(thread_snapshot),
+            stderr_lines=tuple(self._stderr_lines),
+        )
+
+    @staticmethod
+    def _extract_json(text: str) -> dict[str, Any]:
+        raw = str(text).strip()
+        if not raw:
+            raise AppServerError("empty_final_text")
+        candidates = [raw]
+        if raw.startswith("```"):
+            stripped = raw.strip("`")
+            if "\n" in stripped:
+                candidates.append(stripped.split("\n", 1)[1])
+        left = raw.find("{")
+        right = raw.rfind("}")
+        if left != -1 and right != -1 and right > left:
+            candidates.append(raw[left : right + 1])
+        errors: list[str] = []
+        for candidate in candidates:
+            candidate = candidate.strip()
+            if not candidate:
+                continue
+            try:
+                payload = json.loads(candidate)
+            except json.JSONDecodeError as exc:
+                errors.append(exc.msg)
+                continue
+            if isinstance(payload, Mapping):
+                return dict(payload)
+        raise AppServerError("structured_output_not_valid_json:" + " | ".join(errors))
+
+    @staticmethod
+    def _extract_final_text(
+        *,
+        thread_snapshot: Mapping[str, Any],
+        turn_id: str,
+        deltas: Mapping[str, str],
+    ) -> str:
+        for turn in thread_snapshot.get("turns", []) or []:
+            if str(dict(turn).get("id", "")) != str(turn_id):
+                continue
+            items = list(dict(turn).get("items", []) or [])
+            final_messages = [
+                dict(item)
+                for item in items
+                if dict(item).get("type") == "agentMessage"
+                and dict(item).get("phase") == "final_answer"
+            ]
+            if final_messages:
+                return str(final_messages[-1].get("text", "")).strip()
+            agent_messages = [
+                dict(item) for item in items if dict(item).get("type") == "agentMessage"
+            ]
+            if agent_messages:
+                return str(agent_messages[-1].get("text", "")).strip()
+        if deltas:
+            return "".join(deltas.values()).strip()
+        return ""
+
+    def run_structured_turn(
+        self,
+        *,
+        thread_id: str,
+        prompt_pack: PromptPack,
+        skills: Sequence[SkillDefinition],
+        cwd: str,
+        timeout_seconds: int = 900,
+    ) -> StructuredTurnResult:
+        input_items: list[dict[str, Any]] = [
+            {"type": "text", "text": prompt_pack.prompt_text},
+            *SkillRegistry.as_input_items(skills),
+        ]
+        return self._run_structured_turn(
+            thread_id=thread_id,
+            stage=prompt_pack.stage,
+            input_items=input_items,
+            output_schema=prompt_pack.schema,
+            cwd=cwd,
+            timeout_seconds=timeout_seconds,
+        )
+
+    def run_raw_structured_turn(
+        self,
+        *,
+        thread_id: str,
+        prompt_text: str,
+        output_schema: Mapping[str, Any],
+        cwd: str,
+        timeout_seconds: int = 900,
+        stage: str = "worker_request",
+    ) -> StructuredTurnResult:
+        return self._run_structured_turn(
+            thread_id=thread_id,
+            stage=stage,
+            input_items=[{"type": "text", "text": str(prompt_text)}],
+            output_schema=output_schema,
+            cwd=cwd,
+            timeout_seconds=timeout_seconds,
+        )
+
+
+class CodexAppServerAgent:
+    def __init__(self, config: AppServerConfig | None = None) -> None:
+        self.client = CodexAppServerClient(config)
+
+    def __enter__(self) -> "CodexAppServerAgent":
+        self.client.start()
+        return self
+
+    def __exit__(self, *_: Any) -> None:
+        self.client.close()
+
+    def close(self) -> None:
+        self.client.close()
+
+    def start_thread(self, *, cwd: str, developer_instructions: str) -> str:
+        return self.client.start_thread(
+            cwd=cwd, developer_instructions=developer_instructions
+        )
+
+    def list_available_skills(
+        self,
+        *,
+        cwd: str,
+        extra_skill_root: str | None = None,
+    ) -> list[dict[str, Any]]:
+        extra_roots = [extra_skill_root] if extra_skill_root else []
+        return self.client.list_skills(cwd=cwd, extra_user_roots=extra_roots)
+
+    def run_structured_turn(
+        self,
+        *,
+        thread_id: str,
+        prompt_pack: PromptPack,
+        skills: Sequence[SkillDefinition],
+        cwd: str,
+        timeout_seconds: int = 900,
+    ) -> StructuredTurnResult:
+        return self.client.run_structured_turn(
+            thread_id=thread_id,
+            prompt_pack=prompt_pack,
+            skills=skills,
+            cwd=cwd,
+            timeout_seconds=timeout_seconds,
+        )
+
+    def run_raw_structured_turn(
+        self,
+        *,
+        thread_id: str,
+        prompt_text: str,
+        output_schema: Mapping[str, Any],
+        cwd: str,
+        timeout_seconds: int = 900,
+        stage: str = "worker_request",
+    ) -> StructuredTurnResult:
+        return self.client.run_raw_structured_turn(
+            thread_id=thread_id,
+            prompt_text=prompt_text,
+            output_schema=output_schema,
+            cwd=cwd,
+            timeout_seconds=timeout_seconds,
+            stage=stage,
+        )

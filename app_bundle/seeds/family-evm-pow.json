@@ -1,0 +1,42 @@
+{
+  "name": "family-evm-pow",
+  "kind": "family",
+  "description": "Reference seed for an EVM proof-of-work twin.",
+  "match": {
+    "chain_profiles": [
+      "evm_pow"
+    ],
+    "tokens": [
+      "ethereum",
+      "evm",
+      "pow",
+      "proof",
+      "work"
+    ]
+  },
+  "recommended_skill_names": [
+    "reference-family-evm-pow"
+  ],
+  "catalog_refs": [
+    "profile:evm_pow",
+    "component:mining",
+    "component:execution"
+  ],
+  "draft_seed": {
+    "chain_profile": "evm_pow",
+    "enabled_modules": [
+      "network",
+      "mempool",
+      "consensus",
+      "execution",
+      "state",
+      "mining",
+      "telemetry"
+    ],
+    "primary_progress_metric": "blocksim_fit_error"
+  },
+  "prompt_notes": [
+    "Prefer mining and base-fee tuning over staking-specific behavior."
+  ],
+  "priority": 8
+}

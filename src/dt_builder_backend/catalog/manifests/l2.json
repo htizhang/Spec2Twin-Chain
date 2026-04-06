@@ -1,0 +1,34 @@
+{
+  "conflicts": [],
+  "id": "l2",
+  "invariant_refs": [
+    "posting_within_limits"
+  ],
+  "kpi_refs": [
+    "l2.*"
+  ],
+  "maturity": "experimental",
+  "category": "scaling",
+  "description": "Layer-2 batch submission and settlement integration.",
+  "dependencies": [
+    "da",
+    "bridges"
+  ],
+  "runtime_binding": {
+    "node": "l2",
+    "timeline_anchor": "l2",
+    "executable": true
+  },
+  "config_schema_refs": [
+    "l2",
+    "l2_rollups"
+  ],
+  "version": "1.0.0",
+  "metadata": {
+    "manifest_version": "1.0.0",
+    "compatibility_window": {
+      "min_spec_version": "1.0.0",
+      "max_spec_version": "1.999.999"
+    }
+  }
+}

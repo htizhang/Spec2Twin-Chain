@@ -1,0 +1,33 @@
+{
+  "conflicts": [],
+  "id": "protocols",
+  "invariant_refs": [
+    "protocol_solvency"
+  ],
+  "kpi_refs": [
+    "protocols.*"
+  ],
+  "maturity": "experimental",
+  "category": "application",
+  "description": "Higher-level protocol modules (for example DeFi) on top of execution.",
+  "dependencies": [
+    "execution",
+    "oracles"
+  ],
+  "runtime_binding": {
+    "node": "protocols",
+    "timeline_anchor": "protocols",
+    "executable": true
+  },
+  "config_schema_refs": [
+    "protocols"
+  ],
+  "version": "1.0.0",
+  "metadata": {
+    "manifest_version": "1.0.0",
+    "compatibility_window": {
+      "min_spec_version": "1.0.0",
+      "max_spec_version": "1.999.999"
+    }
+  }
+}

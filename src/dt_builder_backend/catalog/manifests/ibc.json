@@ -1,0 +1,32 @@
+{
+  "conflicts": [],
+  "id": "ibc",
+  "invariant_refs": [
+    "packet_ordering_preservation"
+  ],
+  "kpi_refs": [
+    "ibc.*"
+  ],
+  "maturity": "experimental",
+  "category": "protocol",
+  "description": "Inter-chain communication channels and packet validity.",
+  "dependencies": [
+    "bridges"
+  ],
+  "runtime_binding": {
+    "node": "ibc",
+    "timeline_anchor": "ibc",
+    "executable": true
+  },
+  "config_schema_refs": [
+    "ibc"
+  ],
+  "version": "1.0.0",
+  "metadata": {
+    "manifest_version": "1.0.0",
+    "compatibility_window": {
+      "min_spec_version": "1.0.0",
+      "max_spec_version": "1.999.999"
+    }
+  }
+}

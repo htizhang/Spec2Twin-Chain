@@ -1,0 +1,33 @@
+{
+  "conflicts": [],
+  "id": "mempool",
+  "invariant_refs": [
+    "pool_size_bounds",
+    "replacement_rule_compliance"
+  ],
+  "kpi_refs": [
+    "mempool.*"
+  ],
+  "maturity": "stable",
+  "category": "core",
+  "description": "Transaction pool admission, eviction, and ordering policies.",
+  "dependencies": [
+    "network"
+  ],
+  "runtime_binding": {
+    "node": "mempool",
+    "timeline_anchor": "mempool",
+    "executable": true
+  },
+  "config_schema_refs": [
+    "mempool"
+  ],
+  "version": "1.0.0",
+  "metadata": {
+    "manifest_version": "1.0.0",
+    "compatibility_window": {
+      "min_spec_version": "1.0.0",
+      "max_spec_version": "1.999.999"
+    }
+  }
+}

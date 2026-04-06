@@ -1,0 +1,4 @@
+"""Catalog interaction templates."""
+
+DEFAULT_INTERACTION_TEMPLATE = "default_timeline"
+KNOWN_INTERACTION_TEMPLATES = (DEFAULT_INTERACTION_TEMPLATE,)

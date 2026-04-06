@@ -1,0 +1,28 @@
+{
+  "conflicts": [],
+  "id": "network",
+  "invariant_refs": [],
+  "kpi_refs": [
+    "network.*"
+  ],
+  "maturity": "stable",
+  "category": "core",
+  "description": "P2P connectivity and propagation dynamics.",
+  "dependencies": [],
+  "runtime_binding": {
+    "node": "network",
+    "timeline_anchor": "network",
+    "executable": true
+  },
+  "config_schema_refs": [
+    "network"
+  ],
+  "version": "1.0.0",
+  "metadata": {
+    "manifest_version": "1.0.0",
+    "compatibility_window": {
+      "min_spec_version": "1.0.0",
+      "max_spec_version": "1.999.999"
+    }
+  }
+}

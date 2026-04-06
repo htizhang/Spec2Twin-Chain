@@ -1,0 +1,34 @@
+{
+  "conflicts": [],
+  "id": "execution",
+  "invariant_refs": [
+    "execution_determinism"
+  ],
+  "kpi_refs": [
+    "evm.*"
+  ],
+  "maturity": "stable",
+  "category": "core",
+  "description": "State transition execution engine and transaction application.",
+  "dependencies": [
+    "mempool",
+    "consensus"
+  ],
+  "runtime_binding": {
+    "node": "execution",
+    "timeline_anchor": "execution",
+    "executable": true
+  },
+  "config_schema_refs": [
+    "execution",
+    "evm"
+  ],
+  "version": "1.0.0",
+  "metadata": {
+    "manifest_version": "1.0.0",
+    "compatibility_window": {
+      "min_spec_version": "1.0.0",
+      "max_spec_version": "1.999.999"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "approval_mode": "never",
+  "sandbox_mode": "read-only",
+  "project_doc_max_bytes": 0,
+  "model_reasoning_effort": "xhigh"
+}

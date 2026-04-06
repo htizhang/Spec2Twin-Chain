@@ -1,0 +1,175 @@
+{
+  "profile_name": "bitcoin-reference",
+  "description": "Bitcoin reference model profile with configurable arrival and mining distributions",
+  "compatibility_version": "1.0.0",
+  "enabled_modules": [
+    "network",
+    "mempool",
+    "consensus_pow",
+    "execution_utxo",
+    "state_storage",
+    "fee_market",
+    "mining",
+    "agents",
+    "telemetry"
+  ],
+  "disabled_modules": [
+    "consensus_pos",
+    "consensus_tendermint",
+    "execution_evm",
+    "execution_sealevel",
+    "staking",
+    "mev_pbs",
+    "l2_rollups",
+    "oracles",
+    "bridges",
+    "governance",
+    "programs"
+  ],
+  "parameter_overrides": {
+    "reference_bitcoin": {
+      "enabled": true
+    },
+    "consensus": {
+      "type": "proof_of_work",
+      "algorithm": "sha256d",
+      "target_block_time": 600,
+      "difficulty_adjustment_period": 2016,
+      "max_target": "0x1d00ffff",
+      "retarget_timespan": 1209600,
+      "min_timespan": 302400,
+      "max_timespan": 4838400,
+      "subsidy_halving_interval": 210000,
+      "initial_subsidy": 5000000000
+    },
+    "network": {
+      "protocol_version": 70016,
+      "target_peers": 8,
+      "max_peers": 125,
+      "discovery_protocol": "addr",
+      "sync_protocol": "headers_first",
+      "chain_id": 0,
+      "network_magic": "0xf9beb4d9",
+      "default_port": 8333
+    },
+    "mempool": {
+      "max_pool_size": 300,
+      "max_tx_size": 100000,
+      "max_orphan_tx": 100,
+      "max_standard_tx_weight": 400000,
+      "min_relay_tx_fee": 1000,
+      "dust_threshold": 546,
+      "permit_bare_multisig": true,
+      "data_carrier": true,
+      "data_carrier_size": 80
+    },
+    "execution": {
+      "engine": "utxo",
+      "max_block_size": 1000000,
+      "max_block_weight": 4000000,
+      "max_tx_size": 100000,
+      "max_standard_tx_weight": 400000,
+      "max_op_return_size": 80,
+      "max_script_size": 10000,
+      "max_script_element_size": 520,
+      "max_script_number_size": 4,
+      "max_public_keys_per_multisig": 20,
+      "coinbase_maturity": 100
+    },
+    "fee_market": {
+      "type": "fee_rate",
+      "min_relay_fee_rate": 1,
+      "incremental_relay_fee": 1000,
+      "dust_relay_fee": 3000,
+      "replacement_fee_rate": 1,
+      "block_priority_percentage": 5
+    },
+    "mining": {
+      "enabled": true,
+      "block_version": 536870912,
+      "coinbase_flags": "/dt_blockchain/",
+      "witness_commitment": true,
+      "segwit_enabled": true,
+      "csv_enabled": true,
+      "cltv_enabled": true
+    },
+    "scripts": {
+      "enable_op_checklocktimeverify": true,
+      "enable_op_checksequenceverify": true,
+      "enable_segwit": true,
+      "enable_nulldummy": true,
+      "enable_strict_der": true,
+      "enable_low_s": true,
+      "max_stack_size": 1000,
+      "max_script_ops": 201
+    },
+    "validation": {
+      "max_block_size": 1000000,
+      "max_money": 2100000000000000,
+      "coinbase_maturity": 100,
+      "bip16_switchtime": 1333238400,
+      "bip34_height": 227931,
+      "bip65_height": 388381,
+      "bip66_height": 363725
+    }
+  },
+  "invariants": {
+    "consensus": [
+      "difficulty_adjustment_correctness",
+      "block_weight_limits",
+      "subsidy_halving_schedule",
+      "total_supply_bounded"
+    ],
+    "execution": [
+      "utxo_set_consistency",
+      "transaction_input_validity",
+      "script_execution_determinism",
+      "coinbase_restrictions"
+    ],
+    "fee_market": [
+      "fee_rate_ordering",
+      "dust_prevention",
+      "replacement_policy_compliance"
+    ],
+    "mining": [
+      "proof_of_work_validity",
+      "merkle_root_correctness",
+      "timestamp_progression",
+      "version_signaling"
+    ]
+  },
+  "kpi_targets": {
+    "block_time": {
+      "target": 600,
+      "tolerance": 120,
+      "units": "seconds"
+    },
+    "hash_rate_stability": {
+      "min": 0.7,
+      "units": "coefficient_variation"
+    },
+    "mempool_size": {
+      "max": 200,
+      "units": "MB"
+    },
+    "confirmation_time": {
+      "target": 3600,
+      "units": "seconds"
+    },
+    "mining_decentralization": {
+      "min": 0.6,
+      "units": "nakamoto_coefficient"
+    },
+    "network_security": {
+      "min": 100,
+      "units": "exahash_per_second"
+    }
+  },
+  "metadata": {
+    "profile_version": "1.0.0",
+    "compatibility_window": {
+      "min_spec_version": "1.0.0",
+      "max_spec_version": "1.999.999"
+    }
+  }
+}

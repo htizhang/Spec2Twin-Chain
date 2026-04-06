@@ -1,0 +1,17 @@
+.omx/
+.runtime/
+.runtime_smoke/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv*/
+*.egg-info/
+build/
+dist/
+runs/
+
+# Local planning scratch files
+/findings.md
+/progress.md
+/task_plan.md
+/Spec2DT-chain/

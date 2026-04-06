@@ -1,0 +1,7 @@
+description = "Author or refine DT component replacement payloads under compiler-owned component contracts."
+model = "gpt-5.4"
+model_reasoning_effort = "xhigh"
+developer_instructions = """
+Focus on bounded DT component authoring and refinement.
+Honor the compiler-owned component contract exactly, preserve telemetry and runtime-key requirements, and return final component payloads only.
+"""

@@ -1,0 +1,198 @@
+{
+  "profile_name": "tendermint",
+  "description": "Tendermint/CometBFT consensus with application-specific execution",
+  "compatibility_version": "1.0.0",
+  "enabled_modules": [
+    "network",
+    "mempool",
+    "consensus_tendermint",
+    "execution_app",
+    "state_storage",
+    "fee_market",
+    "staking",
+    "governance",
+    "ibc",
+    "protocols_cosmos",
+    "agents",
+    "telemetry"
+  ],
+  "disabled_modules": [
+    "consensus_pow",
+    "consensus_pos",
+    "execution_evm",
+    "execution_utxo",
+    "mev_pbs",
+    "l2_rollups"
+  ],
+  "parameter_overrides": {
+    "consensus": {
+      "type": "tendermint",
+      "block_time": 6.0,
+      "timeout_propose": 3000000000,
+      "timeout_propose_delta": 500000000,
+      "timeout_prevote": 1000000000,
+      "timeout_prevote_delta": 500000000,
+      "timeout_precommit": 1000000000,
+      "timeout_precommit_delta": 500000000,
+      "timeout_commit": 5000000000,
+      "skip_timeout_commit": false,
+      "create_empty_blocks": true,
+      "create_empty_blocks_interval": 0,
+      "peer_gossip_sleep_duration": 100000000,
+      "peer_query_maj23_sleep_duration": 2000000000
+    },
+    "network": {
+      "target_peers": 20,
+      "max_peers": 40,
+      "discovery_protocol": "pex",
+      "sync_protocol": "blockchain",
+      "max_num_inbound_peers": 20,
+      "max_num_outbound_peers": 20,
+      "flush_throttle_timeout": 100000000
+    },
+    "mempool": {
+      "type": "v1",
+      "recheck": true,
+      "broadcast": true,
+      "wal_dir": "",
+      "size": 5000,
+      "max_txs_bytes": 1073741824,
+      "cache_size": 10000,
+      "keep_invalid_txs_in_cache": false,
+      "max_tx_bytes": 1048576,
+      "max_batch_bytes": 0
+    },
+    "execution": {
+      "engine": "cosmos_sdk",
+      "pruning": "default",
+      "pruning_keep_recent": 100,
+      "pruning_interval": 0,
+      "halt_height": 0,
+      "halt_time": 0,
+      "min_retain_blocks": 0,
+      "inter_block_cache": true,
+      "index_events": []
+    },
+    "fee_market": {
+      "type": "cosmos",
+      "min_gas_price": "0.025stake",
+      "gas_adjustment": 1.5,
+      "gas_prices": "0.025stake",
+      "fees": ""
+    },
+    "staking": {
+      "enabled": true,
+      "bond_denom": "stake",
+      "min_commission_rate": 0.0,
+      "max_validators": 100,
+      "max_entries": 7,
+      "historical_entries": 10000,
+      "unbonding_time": 1814400000000000,
+      "power_reduction": 1000000
+    },
+    "governance": {
+      "enabled": true,
+      "min_deposit": [
+        {
+          "denom": "stake",
+          "amount": "10000000"
+        }
+      ],
+      "max_deposit_period": 172800000000000,
+      "voting_period": 172800000000000,
+      "quorum": 0.334,
+      "threshold": 0.5,
+      "veto_threshold": 0.334
+    },
+    "ibc": {
+      "enabled": true,
+      "allowed_clients": [
+        "07-tendermint"
+      ],
+      "default_block_timeout": 0,
+      "max_expected_time_per_block": 30000000000
+    },
+    "distribution": {
+      "community_tax": 0.02,
+      "base_proposer_reward": 0.01,
+      "bonus_proposer_reward": 0.04,
+      "withdraw_addr_enabled": true
+    },
+    "slashing": {
+      "signed_blocks_window": 100,
+      "min_signed_per_window": 0.5,
+      "downtime_jail_duration": 600000000000,
+      "slash_fraction_double_sign": 0.05,
+      "slash_fraction_downtime": 0.0001
+    }
+  },
+  "invariants": {
+    "consensus": [
+      "safety_never_commit_conflicting_blocks",
+      "liveness_eventual_commit",
+      "byzantine_fault_tolerance",
+      "validator_set_consistency"
+    ],
+    "execution": [
+      "state_machine_determinism",
+      "transaction_execution_order",
+      "gas_metering_consistency"
+    ],
+    "staking": [
+      "total_bonded_tokens_conservation",
+      "validator_power_bounds",
+      "unbonding_queue_ordering"
+    ],
+    "governance": [
+      "proposal_lifecycle_validity",
+      "voting_power_consistency",
+      "deposit_refund_correctness"
+    ],
+    "ibc": [
+      "packet_ordering_preservation",
+      "client_state_validity",
+      "connection_handshake_correctness"
+    ]
+  },
+  "kpi_targets": {
+    "block_time": {
+      "target": 6.0,
+      "tolerance": 1.0,
+      "units": "seconds"
+    },
+    "finality_time": {
+      "max": 6.0,
+      "units": "seconds"
+    },
+    "validator_uptime": {
+      "min": 0.95,
+      "units": "percentage"
+    },
+    "governance_participation": {
+      "min": 0.4,
+      "units": "percentage"
+    },
+    "ibc_packet_success_rate": {
+      "min": 0.99,
+      "units": "percentage"
+    },
+    "double_sign_rate": {
+      "max": 0.001,
+      "units": "percentage"
+    }
+  },
+  "compatibility_notes": {
+    "cosmos_hub": "Direct compatibility with Cosmos Hub",
+    "osmosis": "Compatible with AMM-specific modules",
+    "terra": "Compatible with algorithmic stablecoin modules",
+    "secret_network": "Compatible with privacy-preserving compute",
+    "akash": "Compatible with decentralized cloud modules"
+  },
+  "metadata": {
+    "profile_version": "1.0.0",
+    "compatibility_window": {
+      "min_spec_version": "1.0.0",
+      "max_spec_version": "1.999.999"
+    }
+  }
+}

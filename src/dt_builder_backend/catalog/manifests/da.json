@@ -1,0 +1,33 @@
+{
+  "conflicts": [],
+  "id": "da",
+  "invariant_refs": [
+    "posting_within_limits"
+  ],
+  "kpi_refs": [
+    "da.*"
+  ],
+  "maturity": "beta",
+  "category": "infrastructure",
+  "description": "Data availability posting and settlement surfaces.",
+  "dependencies": [
+    "execution"
+  ],
+  "runtime_binding": {
+    "node": "da_bridges",
+    "timeline_anchor": "da_bridges",
+    "mode": "shared_with_bridges",
+    "executable": true
+  },
+  "config_schema_refs": [
+    "da"
+  ],
+  "version": "1.0.0",
+  "metadata": {
+    "manifest_version": "1.0.0",
+    "compatibility_window": {
+      "min_spec_version": "1.0.0",
+      "max_spec_version": "1.999.999"
+    }
+  }
+}

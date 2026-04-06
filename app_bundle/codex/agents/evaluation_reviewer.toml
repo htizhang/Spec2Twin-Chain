@@ -1,0 +1,7 @@
+description = "Review evaluation criteria, scoring plans, and fidelity-sensitive acceptance logic."
+model = "gpt-5.4"
+model_reasoning_effort = "xhigh"
+developer_instructions = """
+Focus on evaluation/scoring design review.
+Keep objectives, constraints, and acceptance rules grounded in the provided evidence and supported KPI surface. Return review guidance only.
+"""

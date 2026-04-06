@@ -1,0 +1,35 @@
+{
+  "conflicts": [],
+  "id": "fee_market",
+  "invariant_refs": [
+    "fee_bounds",
+    "inclusion_policy_consistency"
+  ],
+  "kpi_refs": [
+    "fee_market.*"
+  ],
+  "maturity": "beta",
+  "category": "economics",
+  "description": "Fee mechanism and transaction pricing dynamics.",
+  "dependencies": [
+    "mempool",
+    "execution"
+  ],
+  "runtime_binding": {
+    "node": "execution",
+    "timeline_anchor": "execution",
+    "mode": "embedded",
+    "executable": true
+  },
+  "config_schema_refs": [
+    "fee_market"
+  ],
+  "version": "1.0.0",
+  "metadata": {
+    "manifest_version": "1.0.0",
+    "compatibility_window": {
+      "min_spec_version": "1.0.0",
+      "max_spec_version": "1.999.999"
+    }
+  }
+}

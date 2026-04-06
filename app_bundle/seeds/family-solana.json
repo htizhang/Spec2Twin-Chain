@@ -1,0 +1,40 @@
+{
+  "name": "family-solana",
+  "kind": "family",
+  "description": "Reference seed for a Solana-style twin with programs and high-throughput execution.",
+  "match": {
+    "chain_profiles": [
+      "solana"
+    ],
+    "tokens": [
+      "solana",
+      "program",
+      "parallel"
+    ]
+  },
+  "recommended_skill_names": [
+    "reference-family-solana",
+    "capability-program-runtime"
+  ],
+  "catalog_refs": [
+    "profile:solana",
+    "component:programs",
+    "component:execution"
+  ],
+  "draft_seed": {
+    "chain_profile": "solana",
+    "enabled_modules": [
+      "network",
+      "consensus",
+      "execution",
+      "programs",
+      "state",
+      "telemetry"
+    ],
+    "primary_progress_metric": "blocksim_fit_error"
+  },
+  "prompt_notes": [
+    "Prefer program-runtime semantics and high-throughput scheduling."
+  ],
+  "priority": 8
+}

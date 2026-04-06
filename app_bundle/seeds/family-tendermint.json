@@ -1,0 +1,43 @@
+{
+  "name": "family-tendermint",
+  "kind": "family",
+  "description": "Reference seed for a Tendermint/Cosmos-style twin with governance and IBC options.",
+  "match": {
+    "chain_profiles": [
+      "tendermint"
+    ],
+    "tokens": [
+      "tendermint",
+      "cosmos",
+      "ibc",
+      "governance"
+    ]
+  },
+  "recommended_skill_names": [
+    "reference-family-tendermint",
+    "capability-ibc-messaging",
+    "capability-governance"
+  ],
+  "catalog_refs": [
+    "profile:tendermint",
+    "component:governance",
+    "component:ibc"
+  ],
+  "draft_seed": {
+    "chain_profile": "tendermint",
+    "enabled_modules": [
+      "network",
+      "consensus",
+      "execution",
+      "state",
+      "governance",
+      "ibc",
+      "telemetry"
+    ],
+    "primary_progress_metric": "blocksim_fit_error"
+  },
+  "prompt_notes": [
+    "Prefer governance and IBC references when the request mentions interchain behavior."
+  ],
+  "priority": 8
+}
