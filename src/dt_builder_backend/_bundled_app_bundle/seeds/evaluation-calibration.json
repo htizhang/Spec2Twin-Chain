@@ -1,0 +1,30 @@
+{
+  "name": "evaluation-calibration",
+  "kind": "evaluation",
+  "description": "Biases the draft toward calibration-error-oriented objectives and explicit fit metrics.",
+  "match": {
+    "tokens": [
+      "calibration",
+      "fit",
+      "error",
+      "trace",
+      "kpi"
+    ]
+  },
+  "recommended_skill_names": [
+    "evaluation-normalization"
+  ],
+  "catalog_refs": [
+    "metric:blocksim_fit_error"
+  ],
+  "draft_seed": {
+    "primary_progress_metric": "blocksim_fit_error",
+    "acceptance_rules": {
+      "all_of": []
+    }
+  },
+  "prompt_notes": [
+    "Prefer explicit calibration metrics and acceptance thresholds tied to observed evidence."
+  ],
+  "priority": 9
+}

@@ -21,6 +21,7 @@ from .loader import ChainProfile, ProfileLoader, get_profile_loader
 from .registry import (
     get_catalog_snapshot,
     load_component_manifests,
+    validate_catalog_consistency,
     validate_manifest_coverage,
 )
 from .templates import DEFAULT_INTERACTION_TEMPLATE
@@ -46,5 +47,6 @@ __all__ = [
     "module_to_component",
     "normalize_enabled_modules",
     "resolve_profile_path",
+    "validate_catalog_consistency",
     "validate_manifest_coverage",
 ]

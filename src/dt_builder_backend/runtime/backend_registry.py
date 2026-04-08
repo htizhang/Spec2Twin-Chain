@@ -50,6 +50,11 @@ def _mapping_requested_backend(payload: Mapping[str, Any] | None) -> str:
     return ""
 
 
+def requested_backend_from_payload(payload: Mapping[str, Any] | None) -> str:
+    """Public helper exposing canonical requested-backend extraction logic."""
+    return _mapping_requested_backend(payload)
+
+
 def resolve_backend_request(
     *,
     explicit_requirements: Mapping[str, Any] | None = None,
@@ -102,5 +107,6 @@ __all__ = [
     "REGISTERED_BACKENDS",
     "registered_backends",
     "resolve_backend_request",
+    "requested_backend_from_payload",
     "unsupported_backend_failure",
 ]

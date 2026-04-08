@@ -18,6 +18,7 @@ from dt_builder_backend.runtime.configuration import canonicalize_contract_confi
 from dt_builder_backend.runtime.metrics.block_metrics import compute_dt_kpis
 from dt_builder_backend.runtime.handlers import get_node_handlers
 from dt_builder_backend.runtime.custom_components import load_compiled_component_specs
+from dt_builder_backend.runtime.custom_components.registry import build_runtime_overlay
 from dt_builder_backend.runtime.engine.state import OrchestratorState
 from dt_builder_backend.runtime.timeline import build_timeline
 
@@ -113,6 +114,32 @@ def _replacement_specs(
         if mode == "replace" and replaces:
             replacements[replaces] = spec
     return replacements
+
+
+def _resolve_runtime_execution(
+    *,
+    profile: Any,
+    contract_config: Mapping[str, Any],
+    package_component_specs: Sequence[Any] | None,
+) -> tuple[list[str], dict[str, Any]]:
+    if package_component_specs is not None:
+        default_timeline = build_timeline(
+            profile,
+            config=contract_config,
+            include_custom=False,
+        )
+        overlay = build_runtime_overlay(
+            base_handlers=get_node_handlers(include_custom=False),
+            default_timeline=default_timeline,
+            specs=package_component_specs,
+        )
+        return list(overlay["timeline"]), dict(overlay["handlers"])
+    timeline = build_timeline(
+        profile,
+        config=contract_config,
+        include_custom=True,
+    )
+    return timeline, get_node_handlers(include_custom=True)
 
 
 def _initial_runtime_state(
@@ -211,11 +238,10 @@ class EngineOrchestrator:
             else None
         )
         contract_config = _merged_contract_config(request)
-        timeline = build_timeline(
-            profile,
-            config=contract_config,
-            include_custom=not request.package_scoped_runtime,
-            custom_component_specs=package_component_specs,
+        timeline, handlers = _resolve_runtime_execution(
+            profile=profile,
+            contract_config=contract_config,
+            package_component_specs=package_component_specs,
         )
         replacement_specs = _replacement_specs(package_component_specs)
         replacement_nodes = sorted(replacement_specs.keys())
@@ -240,10 +266,6 @@ class EngineOrchestrator:
             metadata=dict(request.metadata or {}),
             runtime=runtime_seed,
             backend_name="core",
-        )
-        handlers = get_node_handlers(
-            include_custom=not request.package_scoped_runtime,
-            custom_component_specs=package_component_specs,
         )
         error: Optional[str] = None
         try:

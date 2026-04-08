@@ -43,6 +43,14 @@ from dt_builder_backend.catalog.parameter_registry import (
     parameter_registry_prompt_fragment,
 )
 
+from dt_builder_backend.packages._component_session import (
+    _orchestration_metadata,
+    _orchestration_rules,
+    _orchestration_session_id,
+    _orchestration_task_kind,
+    _should_reuse_component_session_for_verifier,
+)
+
 _ALLOWED_STATE_FIELDS = frozenset(
     {"runtime", "config", "block_history", "tick", "max_ticks"}
 )
@@ -77,70 +85,6 @@ _COMPONENT_VERDICT_OUTPUT_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
-
-def _orchestration_metadata(
-    benchmark_metadata: Mapping[str, Any] | None,
-) -> dict[str, Any]:
-    return _shared_orchestration_metadata(benchmark_metadata)
-
-
-def _orchestration_rules(benchmark_metadata: Mapping[str, Any] | None) -> list[str]:
-    return _shared_orchestration_rules(
-        benchmark_metadata,
-        task_label="component-authoring task",
-        final_artifact="JSON object",
-    )
-
-
-def _orchestration_task_kind(benchmark_metadata: Mapping[str, Any] | None) -> str:
-    orchestration = _orchestration_metadata(benchmark_metadata)
-    return (
-        str(
-            orchestration.get(
-                "orchestration_session_label", "request_build_orchestration"
-            )
-        ).strip()
-        or "request_build_orchestration"
-    )
-
-
-def _orchestration_session_id(benchmark_metadata: Mapping[str, Any] | None) -> str:
-    orchestration = _orchestration_metadata(benchmark_metadata)
-    redesign_session_id = str(orchestration.get("redesign_session_id", "")).strip()
-    if redesign_session_id:
-        return redesign_session_id
-    return str(orchestration.get("build_session_id", "")).strip()
-
-
-def _should_reuse_component_session_for_verifier(
-    *,
-    worker_client: WorkerClient,
-    worker_name: str,
-    bundle_paths: Sequence[str],
-    bundle_manifest_path: str | None,
-    resolved_worker_cwd: str,
-    verifier_client: WorkerClient,
-    verifier_name: str,
-    verifier_bundle_paths: Sequence[str],
-    verifier_bundle_manifest_path: str | None,
-    resolved_verifier_cwd: str,
-) -> bool:
-    if verifier_client is not worker_client:
-        return False
-    if str(verifier_name or "").strip() != str(worker_name or "").strip():
-        return False
-    if resolved_worker_cwd != resolved_verifier_cwd:
-        return False
-    if tuple(str(item) for item in bundle_paths) != tuple(
-        str(item) for item in verifier_bundle_paths
-    ):
-        return False
-    return (
-        str(bundle_manifest_path or "").strip()
-        == str(verifier_bundle_manifest_path or "").strip()
-    )
-
-
 def _normalize_component_name(name: str) -> str:
     lowered = str(name or "").strip().lower().replace("-", "_")
     normalized = re.sub(r"[^a-z0-9_]+", "_", lowered)
@@ -151,18 +95,15 @@ def _normalize_component_name(name: str) -> str:
         normalized = f"c_{normalized}"
     return normalized
 
-
 def _normalize_component_mode(value: Any) -> str:
     normalized = str(value or _OVERLAY_MODE).strip().lower()
     return _REPLACE_MODE if normalized == _REPLACE_MODE else _OVERLAY_MODE
-
 
 def _normalize_optional_component_name(value: Any) -> str | None:
     text = str(value or "").strip()
     if not text:
         return None
     return _normalize_component_name(text)
-
 
 def _normalize_runtime_contract_key(value: Any) -> str:
     text = str(value or "").strip()
@@ -172,12 +113,10 @@ def _normalize_runtime_contract_key(value: Any) -> str:
         return text.split(".", 1)[1]
     return text
 
-
 def _normalize_runtime_key_sequence(value: Any) -> tuple[str, ...]:
     return tuple(
         _normalize_runtime_contract_key(item) for item in _coerce_string_sequence(value)
     )
-
 
 def _runtime_key_literals(source_code: str) -> list[str]:
     import ast
@@ -215,14 +154,12 @@ def _runtime_key_literals(source_code: str) -> list[str]:
             keys.append(literal)
     return keys
 
-
 def _string_literal(node: ast.AST) -> str | None:
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return str(node.value)
     if isinstance(node, ast.Index):  # pragma: no cover - py<3.9 compatibility
         return _string_literal(node.value)
     return None
-
 
 class _OrchestratorStateSyntaxNormalizer(ast.NodeTransformer):
     def _state_field(self, node: ast.AST) -> str | None:
@@ -303,7 +240,6 @@ class _OrchestratorStateSyntaxNormalizer(ast.NodeTransformer):
                 return ast.copy_location(self._state_attr(field, ctx=node.ctx), node)
         return node
 
-
 def _normalize_orchestrator_state_source(source_code: str) -> str:
     if not any(
         token in source_code
@@ -324,7 +260,6 @@ def _normalize_orchestrator_state_source(source_code: str) -> str:
         return ast.unparse(normalized).strip() or source_code
     except Exception:
         return source_code
-
 
 def _coerce_string_sequence(
     value: Any,
@@ -354,10 +289,8 @@ def _coerce_string_sequence(
         return tuple(values)
     return tuple()
 
-
 def _coerce_mapping(value: Any) -> dict[str, Any]:
     return dict(value) if isinstance(value, Mapping) else {}
-
 
 def _filter_parameters_for_surface(
     parameters: Mapping[str, Any] | None,
@@ -373,7 +306,6 @@ def _filter_parameters_for_surface(
     return {
         str(key): value for key, value in payload.items() if str(key).strip() in allowed
     }
-
 
 def _component_contract_payload(
     authoring_contract: ComponentAuthoringContract,
@@ -394,7 +326,6 @@ def _component_contract_payload(
         "produced_block_schema": component_spec.produced_block_schema,
         "effective_parameter_keys": list(authoring_contract.effective_parameter_keys),
     }
-
 
 def _authoritative_component_contract(intent: Mapping[str, Any]) -> dict[str, Any]:
     raw_name = (
@@ -430,7 +361,6 @@ def _authoritative_component_contract(intent: Mapping[str, Any]) -> dict[str, An
         "replaces": replaces,
         "produced_block_schema": produced_block_schema,
     }
-
 
 def _default_component_spec(
     *,
@@ -534,7 +464,6 @@ def _default_component_spec(
         mode=mode,
         replaces=replaces,
     )
-
 
 def _coerce_component_spec(
     *,
@@ -699,7 +628,6 @@ def _coerce_component_spec(
         metadata=metadata,
     )
 
-
 def compile_component_spec_from_source(
     *,
     intent: Mapping[str, Any],
@@ -719,7 +647,6 @@ def compile_component_spec_from_source(
         generation_payload=dict(generation_payload or {}),
         source_code=source_code,
     )
-
 
 def _generation_prompt(
     *,
@@ -979,7 +906,6 @@ def _generation_prompt(
         ]
     )
 
-
 def _verifier_prompt(
     *,
     intent: Mapping[str, Any],
@@ -1194,7 +1120,6 @@ def _verifier_prompt(
         ]
     )
 
-
 def _refinement_prompt(
     *,
     design_brief: DesignBrief,
@@ -1267,13 +1192,11 @@ def _refinement_prompt(
         ]
     )
 
-
 def _coerce_generation_payload(response_text: str) -> Dict[str, Any]:
     payload = extract_json(response_text)
     if not isinstance(payload, dict):
         raise RuntimeError("custom_component_generation_invalid_json")
     return dict(payload)
-
 
 def _worker_failure_detail(response: Any) -> str:
     metadata = dict(getattr(response, "metadata", {}) or {})
@@ -1284,13 +1207,11 @@ def _worker_failure_detail(response: Any) -> str:
     )
     return f"{transport_status}:{error_text}" if error_text else transport_status
 
-
 def _coerce_source_code(payload: Mapping[str, Any]) -> str:
     source_code = str(payload.get("source_code", "")).strip()
     if not source_code:
         raise RuntimeError("custom_component_generation_missing_source_code")
     return _normalize_orchestrator_state_source(source_code)
-
 
 def _report_to_dict(report: Any) -> Dict[str, Any]:
     return {
@@ -1302,7 +1223,6 @@ def _report_to_dict(report: Any) -> Dict[str, Any]:
         "static_checks": dict(report.static_checks),
         "dynamic_checks": dict(report.dynamic_checks),
     }
-
 
 def synthesize_custom_components(
     *,
@@ -1668,6 +1588,5 @@ def synthesize_custom_components(
         if writer_session_id:
             shared_writer_session_id = writer_session_id
     return tuple(artifacts)
-
 
 __all__ = ["compile_component_spec_from_source", "synthesize_custom_components"]

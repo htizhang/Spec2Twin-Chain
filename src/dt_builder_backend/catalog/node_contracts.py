@@ -344,6 +344,15 @@ def is_replaceable(node_name: str) -> bool:
     return contract is not None and contract.replaceable
 
 
+def validate_replaceable_node_names(node_names: list[str] | tuple[str, ...]) -> tuple[str, ...]:
+    """Return node names that are not currently declared replaceable."""
+    return tuple(
+        node_name
+        for node_name in (str(item).strip().lower() for item in node_names)
+        if node_name and not is_replaceable(node_name)
+    )
+
+
 def all_node_names() -> frozenset[str]:
     """Return all registered node names."""
     return frozenset(_NODE_CONTRACTS.keys())
@@ -356,4 +365,5 @@ __all__ = [
     "is_replaceable",
     "kernel_owned_node_names",
     "replaceable_node_names",
+    "validate_replaceable_node_names",
 ]

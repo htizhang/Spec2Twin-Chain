@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import io
+from pathlib import Path
+
 from dt_builder_research.app_server import AppServerConfig, CodexAppServerClient
 
 
@@ -50,6 +53,67 @@ def test_api_key_auth_mode_forwards_api_key_env(monkeypatch) -> None:
     client = CodexAppServerClient(AppServerConfig(auth_mode="api_key"))
     env = client._env()
     assert env["CODEX_API_KEY"] == "secret"
+
+
+def test_env_uses_isolated_codex_home_and_seeds_auth(tmp_path, monkeypatch) -> None:
+    source_home = tmp_path / "source_codex_home"
+    source_home.mkdir(parents=True, exist_ok=True)
+    (source_home / "auth.json").write_text('{"auth":"ok"}', encoding="utf-8")
+
+    client = CodexAppServerClient(
+        AppServerConfig(auth_mode="chatgpt", runtime_root=str(tmp_path / "runtime"))
+    )
+    monkeypatch.setattr(client, "_source_codex_home", lambda: source_home)
+
+    env = client._env()
+    codex_home = Path(env["CODEX_HOME"])
+
+    assert codex_home.is_dir()
+    assert (codex_home / "auth.json").read_text(encoding="utf-8") == '{"auth":"ok"}'
+    config_text = (codex_home / "config.toml").read_text(encoding="utf-8")
+    assert 'project_doc_max_bytes = 0' in config_text
+    assert 'web_search = "disabled"' in config_text
+    assert 'model_instructions_file = "' in config_text
+    assert 'apps = false' in config_text
+    assert (codex_home / "builder_instructions.md").is_file()
+
+
+def test_stdout_loop_routes_server_requests_to_notifications() -> None:
+    client = CodexAppServerClient()
+
+    class _Process:
+        stdout = io.StringIO(
+            '{"id":0,"method":"mcpServer/elicitation/request","params":{"serverName":"omx_state","threadId":"thr_1","requestedSchema":{"type":"object","properties":{}},"mode":"form","message":"Allow?"}}\n'
+        )
+
+    client._process = _Process()  # type: ignore[assignment]
+    client._stdout_loop()
+
+    message = client._notifications.get_nowait()
+    assert message["method"] == "mcpServer/elicitation/request"
+    assert message["id"] == 0
+
+
+def test_handle_server_request_declines_mcp_elicitation() -> None:
+    client = CodexAppServerClient()
+    sent: list[dict[str, object]] = []
+    client._send = lambda message: sent.append(dict(message))  # type: ignore[method-assign]
+
+    client._handle_server_request(
+        {
+            "id": 0,
+            "method": "mcpServer/elicitation/request",
+            "params": {
+                "serverName": "omx_state",
+                "threadId": "thr_1",
+                "mode": "form",
+                "message": "Allow?",
+                "requestedSchema": {"type": "object", "properties": {}},
+            },
+        }
+    )
+
+    assert sent == [{"id": 0, "result": {"action": "decline"}}]
 
 
 def test_close_resets_state_and_allows_reinitialize() -> None:

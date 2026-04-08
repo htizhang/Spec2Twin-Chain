@@ -20,6 +20,12 @@ from .contracts import (
 )
 from .normalization_assets import normalization_asset_hit, resolve_normalization_asset
 
+from dt_builder_backend.packages._evaluation_helpers import (
+    _normalize_direction,
+    _slug,
+    _weight_from_value,
+)
+
 _ACTION_PREFIXES = (
     "maximize",
     "maximise",
@@ -94,25 +100,6 @@ _POLICY_ONLY_METRIC_TOKENS = (
     "required_prefixed_telemetry",
 )
 
-
-def _slug(text: Any) -> str:
-    raw = str(text or "").strip().lower()
-    raw = re.sub(r"[^a-z0-9_.\s-]+", "_", raw)
-    raw = raw.replace(".", "_").replace("-", "_")
-    raw = re.sub(r"\s+", "_", raw)
-    raw = re.sub(r"_+", "_", raw).strip("_")
-    while True:
-        removed = False
-        for prefix in _ACTION_PREFIXES:
-            token = f"{prefix}_"
-            if raw.startswith(token):
-                raw = raw[len(token) :].strip("_")
-                removed = True
-        if not removed:
-            break
-    return raw
-
-
 def _record_asset_hit(
     asset_hits: list[dict[str, Any]] | None,
     *,
@@ -141,7 +128,6 @@ def _record_asset_hit(
     if signature not in existing:
         asset_hits.append(hit)
     return str(hit.get("canonical_value", "")).strip() or None
-
 
 def canonical_metric_name(
     name: Any,
@@ -172,7 +158,6 @@ def canonical_metric_name(
         return normalized
     return normalized
 
-
 def _safe_identifier(
     name: Any, *, asset_hits: list[dict[str, Any]] | None = None
 ) -> str:
@@ -180,7 +165,6 @@ def _safe_identifier(
     if not text.replace("_", "").isalnum():
         raise ValueError(f"invalid_evaluation_name:{name}")
     return text
-
 
 def _policy_metric_reason(*values: Any) -> str:
     for raw in values:
@@ -192,31 +176,6 @@ def _policy_metric_reason(*values: Any) -> str:
                 return token
     return ""
 
-
-def _normalize_direction(value: Any, *, objective_name: str) -> str:
-    text = str(value or "").strip().lower()
-    if text in {"min", "minimize", "minimise", "minimization"}:
-        return "min"
-    if text in {"max", "maximize", "maximise", "maximization"}:
-        return "max"
-    return (
-        "min"
-        if objective_name == "blocksim_fit_error" or objective_name.endswith("_error")
-        else "max"
-    )
-
-
-def _weight_from_value(value: Any) -> float:
-    if isinstance(value, Mapping):
-        raw_weight = value.get("weight", 1.0)
-    else:
-        raw_weight = value
-    try:
-        return float(raw_weight)
-    except (TypeError, ValueError):
-        return 1.0
-
-
 def _default_expression(metric_name: str, *, target_name: str | None = None) -> str:
     canonical_metric = canonical_metric_name(metric_name)
     canonical_target = (
@@ -227,7 +186,6 @@ def _default_expression(metric_name: str, *, target_name: str | None = None) -> 
     if canonical_metric.endswith("_error"):
         return f"abs(dt_kpis.{canonical_metric[:-6]} - targets.{canonical_target[:-6]})"
     return f"dt_kpis.{canonical_metric}"
-
 
 def _expression_is_scoring_dsl_safe(expression: str) -> bool:
     try:
@@ -282,7 +240,6 @@ def _expression_is_scoring_dsl_safe(expression: str) -> bool:
         return False
 
     return _validate(tree)
-
 
 def _normalize_expression(
     expression: Any,
@@ -366,7 +323,6 @@ def _normalize_expression(
         warnings.append(f"objective_expression_normalized:{text}:{fallback_metric}")
         return _default_expression(fallback_metric)
     return text
-
 
 def _normalize_objective_record(
     raw_name: Any,
@@ -479,7 +435,6 @@ def _normalize_objective_record(
         "target": target_name,
     }
 
-
 def _coerce_objective_records(
     raw_objectives: Any,
     *,
@@ -529,7 +484,6 @@ def _coerce_objective_records(
             normalized[name] = record
     return normalized
 
-
 def _normalize_condition(
     raw: Mapping[str, Any],
     *,
@@ -559,7 +513,6 @@ def _normalize_condition(
         "severity": str(raw.get("severity", "hard")).strip().lower() or "hard",
     }
 
-
 def _parse_acceptance_text(
     text: str,
     *,
@@ -587,7 +540,6 @@ def _parse_acceptance_text(
         "severity": "hard",
     }
 
-
 def _is_symbolic_threshold_rule(text: str) -> bool:
     candidate = str(text or "").strip()
     if _SYMBOLIC_THRESHOLD_PATTERN.search(candidate) is None:
@@ -608,7 +560,6 @@ def _is_symbolic_threshold_rule(text: str) -> bool:
             "greater than",
         )
     )
-
 
 def _is_narrative_acceptance_rule(text: str) -> bool:
     candidate = str(text or "").strip()
@@ -648,7 +599,6 @@ def _is_narrative_acceptance_rule(text: str) -> bool:
             "acceptance",
         )
     )
-
 
 def _normalize_acceptance_rules(
     raw_rules: Any,
@@ -772,7 +722,6 @@ def _normalize_acceptance_rules(
         return {}
     return {}
 
-
 def _normalize_redesign_policy(
     raw_policy: Any,
     *,
@@ -794,7 +743,6 @@ def _normalize_redesign_policy(
         return {"steps": steps} if steps else {}
     return {}
 
-
 def _normalize_targets(
     raw_targets: Any,
     *,
@@ -811,10 +759,8 @@ def _normalize_targets(
         normalized[name] = raw_value
     return normalized
 
-
 def _normalize_parameter_priors(raw_priors: Any) -> dict[str, Any]:
     return dict(raw_priors) if isinstance(raw_priors, Mapping) else {}
-
 
 def _kpi_references(
     *,
@@ -854,7 +800,6 @@ def _kpi_references(
                 if name not in references:
                     references.append(name)
     return tuple(references)
-
 
 def compile_evaluation_contract(
     *,
@@ -1100,7 +1045,6 @@ def compile_evaluation_contract(
         },
     )
 
-
 def evaluation_contract_to_scoring_intent(
     evaluation_contract: EvaluationContract,
 ) -> dict[str, Any]:
@@ -1125,7 +1069,6 @@ def evaluation_contract_to_scoring_intent(
     if narrative_constraints:
         scoring_intent["narrative_constraints"] = narrative_constraints
     return scoring_intent
-
 
 def evaluation_contract_to_scoring_spec(
     evaluation_contract: EvaluationContract,
@@ -1163,7 +1106,6 @@ def evaluation_contract_to_scoring_spec(
             **dict(metadata or {}),
         },
     )
-
 
 def build_evaluation_gate_report(
     evaluation_contract: EvaluationContract,
@@ -1211,7 +1153,6 @@ def build_evaluation_gate_report(
     }
     report["content_hash"] = stable_content_hash(report)
     return report
-
 
 def problem_formulation_to_design_brief(
     problem_formulation: ProblemFormulation,
@@ -1265,7 +1206,6 @@ def problem_formulation_to_design_brief(
         },
     )
 
-
 def problem_formulation_from_design_brief(
     design_brief: DesignBrief,
     *,
@@ -1291,7 +1231,6 @@ def problem_formulation_from_design_brief(
         metadata={**dict(design_brief.metadata), **dict(metadata or {})},
     )
 
-
 def evaluation_contract_from_design_brief(
     design_brief: DesignBrief,
     *,
@@ -1310,7 +1249,6 @@ def evaluation_contract_from_design_brief(
         compatibility_lane=compatibility_lane,
         metadata=metadata,
     )
-
 
 __all__ = [
     "ARTIFACT_SCHEMA_V1",

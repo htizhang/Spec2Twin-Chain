@@ -33,6 +33,12 @@ from dt_builder_backend.runtime.backend_registry import (
 from dt_builder_backend.runtime.component_bindings import get_component_bindings
 from dt_builder_backend.runtime.handlers import BASE_NODE_HANDLERS
 
+from dt_builder_backend.packages._runtime_capability_helpers import (
+    _effective_enabled_modules,
+    _effective_reference_family,
+    _requested_kpi_sets,
+)
+
 _FIDELITY_NOTES = (
     "Built-in runtime handlers are deterministic aggregate approximations, not full protocol simulators.",
     "Backend selection is gated through the runtime registry; Tier 11 registers only the core backend.",
@@ -85,7 +91,6 @@ _KNOWN_RUNTIME_KPIS = frozenset(
     }
 )
 
-
 def _component_binding_rows(
     enabled_modules: Sequence[str] | None = None,
 ) -> list[dict[str, Any]]:
@@ -121,7 +126,6 @@ def _component_binding_rows(
             }
         )
     return rows
-
 
 def _package_component_rows(
     custom_components: Sequence[Any],
@@ -179,39 +183,6 @@ def _package_component_rows(
         )
     return rows
 
-
-def _effective_enabled_modules(package: SkeletonPackage) -> tuple[str, ...]:
-    if (
-        package.problem_formulation is not None
-        and package.problem_formulation.enabled_modules
-    ):
-        return tuple(str(item) for item in package.problem_formulation.enabled_modules)
-    if package.design_brief is not None and package.design_brief.enabled_modules:
-        return tuple(str(item) for item in package.design_brief.enabled_modules)
-    return tuple(
-        str(item)
-        for item in dict(package.skeleton_contract).get("enabled_modules", []) or []
-    )
-
-
-def _effective_reference_family(package: SkeletonPackage) -> str:
-    raw = (
-        str(package.metadata.get("reference_family", "")).strip()
-        or str(package.metadata.get("anchor_family", "")).strip()
-        or (
-            str(package.design_brief.chain_profile).strip()
-            if package.design_brief is not None
-            else ""
-        )
-        or (
-            str(package.problem_formulation.chain_profile).strip()
-            if package.problem_formulation is not None
-            else ""
-        )
-    )
-    return canonical_reference_family(raw) if raw else ""
-
-
 def _effective_enabled_modules_for_compiled(
     compiled_package: CompiledPackage,
 ) -> tuple[str, ...]:
@@ -222,7 +193,6 @@ def _effective_enabled_modules_for_compiled(
         if str(item).strip()
     )
 
-
 def _effective_reference_family_for_compiled(compiled_package: CompiledPackage) -> str:
     raw = (
         str(compiled_package.metadata.get("reference_family", "")).strip()
@@ -232,7 +202,6 @@ def _effective_reference_family_for_compiled(compiled_package: CompiledPackage) 
         ).strip()
     )
     return canonical_reference_family(raw) if raw else ""
-
 
 def _effective_block_schema_for_authored(
     package: SkeletonPackage,
@@ -260,7 +229,6 @@ def _effective_block_schema_for_authored(
             if produced_schema:
                 return produced_schema
     return schema_id
-
 
 def _evaluation_contract_kpi_dependencies(
     evaluation_contract: Any | None,
@@ -313,7 +281,6 @@ def _evaluation_contract_kpi_dependencies(
 
     return tuple(sorted(references))
 
-
 def _compiled_scoring_plan_kpi_dependencies(
     scoring_plan: Mapping[str, Any] | None,
 ) -> tuple[str, ...]:
@@ -353,33 +320,6 @@ def _compiled_scoring_plan_kpi_dependencies(
 
     return tuple(sorted(references))
 
-
-def _requested_kpi_sets(
-    schema_id: str,
-    kpi_references: Sequence[str],
-) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
-    supported: list[str] = []
-    partial: list[str] = []
-    unsupported: list[str] = []
-    for name in sorted(
-        {str(item).strip() for item in kpi_references if str(item).strip()}
-    ):
-        if (
-            name.startswith("blocksim_")
-            or name.endswith("_fit_error")
-            or name == "fit_error"
-        ):
-            continue
-        level = kpi_support_level(schema_id, name)
-        if level == "exact":
-            supported.append(name)
-        elif level == "adapted":
-            partial.append(name)
-        else:
-            unsupported.append(name)
-    return tuple(supported), tuple(partial), tuple(unsupported)
-
-
 def _metric_requires_runtime_support(name: Any) -> bool:
     metric = str(name or "").strip()
     if not metric:
@@ -402,7 +342,6 @@ def _metric_requires_runtime_support(name: Any) -> bool:
         return base_metric in _KNOWN_RUNTIME_KPIS
     return False
 
-
 def _text_corpus(package: SkeletonPackage) -> str:
     parts: list[str] = []
     if package.request_envelope is not None:
@@ -417,11 +356,9 @@ def _text_corpus(package: SkeletonPackage) -> str:
         parts.extend(str(item) for item in package.design_brief.unresolved_gaps)
     return "\n".join(parts)
 
-
 def _phrase_is_negated(corpus: str, index: int) -> bool:
     prefix_window = corpus[max(0, index - 96) : index].lower()
     return any(token in prefix_window for token in _NEGATED_FIDELITY_PREFIXES)
-
 
 def _fidelity_claim_blockers(package: SkeletonPackage) -> list[str]:
     corpus = _text_corpus(package).lower()
@@ -441,7 +378,6 @@ def _fidelity_claim_blockers(package: SkeletonPackage) -> list[str]:
             blockers.append("unsupported_fidelity_claim:exact")
             break
     return blockers
-
 
 def _replacement_gate_findings(
     *,
@@ -490,7 +426,6 @@ def _replacement_gate_findings(
         elif target not in replaceable:
             blockers.append(f"replacement_not_supported:{target}")
     return blockers, warnings
-
 
 def build_runtime_capability_contract(
     *,
@@ -612,7 +547,6 @@ def build_runtime_capability_contract(
         },
     )
 
-
 def build_runtime_capability_prompt_context(
     *,
     authored_package: SkeletonPackage | None = None,
@@ -668,7 +602,6 @@ def build_runtime_capability_prompt_context(
             }
         )
     return context
-
 
 def build_runtime_capability_report(
     *,
@@ -832,7 +765,6 @@ def build_runtime_capability_report(
     report["content_hash"] = stable_content_hash(report)
     return report
 
-
 def build_runtime_capability_summary(
     *,
     explicit_requirements: Mapping[str, Any] | None = None,
@@ -857,7 +789,6 @@ def build_runtime_capability_summary(
         "handler_nodes": sorted(BASE_NODE_HANDLERS.keys()),
         "component_runtime_coverage": _component_binding_rows(),
     }
-
 
 def validate_runtime_capability_coherence(
     *,
@@ -1011,7 +942,6 @@ def validate_runtime_capability_coherence(
         mismatches.append("runtime_capability_contract_hash")
     return mismatches
 
-
 def write_runtime_capability_report(
     *,
     compiled_package: CompiledPackage,
@@ -1029,7 +959,6 @@ def write_runtime_capability_report(
     )
     return path
 
-
 def write_runtime_capability_contract(
     *,
     contract: RuntimeCapabilityContract,
@@ -1045,7 +974,6 @@ def write_runtime_capability_contract(
         encoding="utf-8",
     )
     return path
-
 
 __all__ = [
     "build_runtime_capability_contract",

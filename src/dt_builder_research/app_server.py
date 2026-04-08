@@ -43,13 +43,21 @@ _WORKER_CONFIG_ENV_ALLOWLIST = (
     "OPENAI_ORG_ID",
     "OPENAI_ORGANIZATION",
 )
+_CODEX_AUTH_ARTIFACTS = (
+    "auth.json",
+    "cap_sid",
+)
+_ISOLATED_MODEL_INSTRUCTIONS = """Use the provided developer instructions and the current user prompt as the primary guidance.
+Do not inspect repository files, project memory, MCP tools, or apps unless explicitly required by the prompt.
+Keep responses concise and schema-faithful.
+"""
 
 
 @dataclass(frozen=True)
 class AppServerConfig:
     executable: str = "codex"
     model: str = "gpt-5.4"
-    reasoning_effort: str = "xhigh"
+    reasoning_effort: str = "medium"
     approval_policy: str = "never"
     sandbox_mode: str = "workspace-write"
     personality: str = "pragmatic"
@@ -86,6 +94,44 @@ class CodexAppServerClient:
     def __exit__(self, *_: Any) -> None:
         self.close()
 
+    def _source_codex_home(self) -> Path:
+        return Path.home() / ".codex"
+
+    def _isolated_codex_home(self) -> Path:
+        target = self._runtime_dir() / "codex-home"
+        target.mkdir(parents=True, exist_ok=True)
+        if self.config.auth_mode in {"chatgpt", "auto"}:
+            source_home = self._source_codex_home()
+            for artifact_name in _CODEX_AUTH_ARTIFACTS:
+                source = source_home / artifact_name
+                if source.is_file():
+                    shutil.copy2(source, target / artifact_name)
+        instructions_path = target / "builder_instructions.md"
+        instructions_path.write_text(
+            _ISOLATED_MODEL_INSTRUCTIONS,
+            encoding="utf-8",
+        )
+        config_path = target / "config.toml"
+        config_path.write_text(
+            "\n".join(
+                (
+                    f'model = "{self.config.model}"',
+                    f'model_reasoning_effort = "{self.config.reasoning_effort}"',
+                    "project_doc_max_bytes = 0",
+                    'web_search = "disabled"',
+                    f'model_instructions_file = "{instructions_path}"',
+                    "",
+                    "[features]",
+                    "apps = false",
+                    "multi_agent = false",
+                    "codex_hooks = false",
+                )
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        return target
+
     def _env(self) -> dict[str, str]:
         env: dict[str, str] = {}
         allowed_keys = list(_BASE_ENV_ALLOWLIST)
@@ -99,6 +145,8 @@ class CodexAppServerClient:
         env.update(
             {str(key): str(value) for key, value in dict(self.config.extra_env).items()}
         )
+        if "CODEX_HOME" not in env:
+            env["CODEX_HOME"] = str(self._isolated_codex_home())
         env["PYTHONIOENCODING"] = "utf-8"
         return env
 
@@ -178,12 +226,14 @@ class CodexAppServerClient:
                     {"method": "invalid/json", "params": {"line": line}}
                 )
                 continue
-            if "id" in message:
+            if "id" in message and ("result" in message or "error" in message):
                 queue_for_id = self._pending.get(int(message["id"]))
                 if queue_for_id is not None:
                     queue_for_id.put(message)
-            else:
-                self._notifications.put(message)
+                else:
+                    self._notifications.put(message)
+                continue
+            self._notifications.put(message)
 
     def _stderr_loop(self) -> None:
         assert self._process is not None and self._process.stderr is not None
@@ -239,11 +289,22 @@ class CodexAppServerClient:
                     "name": "dt_builder_research",
                     "title": "DT Builder Research",
                     "version": "0.2.0",
-                }
+                },
+                "capabilities": {
+                    "experimentalApi": True,
+                },
             },
         )
         self._send({"method": "initialized", "params": {}})
         self._initialized = True
+
+    def _handle_server_request(self, message: Mapping[str, Any]) -> None:
+        method = str(message.get("method", "") or "")
+        request_id = message.get("id")
+        if request_id is None:
+            return
+        if method == "mcpServer/elicitation/request":
+            self._send({"id": request_id, "result": {"action": "decline"}})
 
     def list_skills(
         self,
@@ -354,6 +415,9 @@ class CodexAppServerClient:
             while completed_turn is None:
                 message = self._notifications.get(timeout=timeout_seconds)
                 notifications.append(message)
+                if "id" in message and "method" in message:
+                    self._handle_server_request(message)
+                    continue
                 method = str(message.get("method", ""))
                 params = dict(message.get("params", {}) or {})
                 if method == "item/agentMessage/delta":

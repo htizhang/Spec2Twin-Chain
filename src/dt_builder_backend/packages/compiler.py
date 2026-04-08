@@ -44,10 +44,16 @@ from .scoring import compile_scoring_spec, scoring_plan_requests_fit_metric
 
 from dt_builder_backend.catalog.node_contracts import is_replaceable
 
+from dt_builder_backend.packages._compiler_helpers import (
+    _artifact_with_metadata,
+    _coerce_policy_mapping,
+    _coerce_rule_mapping,
+    file_sha256,
+)
+
 PACKAGE_NAMESPACE = uuid.UUID("8c24ab20-7582-4e0e-b47e-ecae4e6bb7be")
 _OVERLAY_MODE = "overlay"
 _REPLACE_MODE = "replace"
-
 
 @dataclass(frozen=True)
 class CompileArtifacts:
@@ -55,18 +61,6 @@ class CompileArtifacts:
     compile_report: Dict[str, Any]
     scoring_plan: Dict[str, Any]
     component_manifests: list[Dict[str, Any]]
-
-
-def _artifact_with_metadata(artifact: Any, metadata_updates: Mapping[str, Any]) -> Any:
-    if artifact is None:
-        return None
-    payload = artifact.to_dict()
-    payload["metadata"] = {
-        **dict(payload.get("metadata", {}) or {}),
-        **dict(metadata_updates or {}),
-    }
-    return type(artifact).from_dict(payload)
-
 
 def _capability_gate_metadata(
     contract: RuntimeCapabilityContract,
@@ -79,7 +73,6 @@ def _capability_gate_metadata(
         "runtime_capability_contract_hash": contract_hash,
         "runtime_capability_contract": contract.to_dict(),
     }
-
 
 def _apply_runtime_capability_contract(
     package: SkeletonPackage,
@@ -137,45 +130,17 @@ def _apply_runtime_capability_contract(
         )
     return updated_package
 
-
-def _coerce_rule_mapping(value: Any) -> dict[str, Any]:
-    if isinstance(value, Mapping):
-        return dict(value)
-    if isinstance(value, str):
-        candidate = value.strip()
-        return {"rules": [candidate]} if candidate else {}
-    if isinstance(value, list):
-        rules = [str(item).strip() for item in value if str(item).strip()]
-        return {"rules": rules} if rules else {}
-    return {}
-
-
-def _coerce_policy_mapping(value: Any) -> dict[str, Any]:
-    if isinstance(value, Mapping):
-        return dict(value)
-    if isinstance(value, str):
-        candidate = value.strip()
-        return {"summary": candidate} if candidate else {}
-    if isinstance(value, list):
-        steps = [str(item).strip() for item in value if str(item).strip()]
-        return {"steps": steps} if steps else {}
-    return {}
-
-
 def deterministic_lineage_id(*parts: Any) -> str:
     text = json.dumps(parts, sort_keys=True, ensure_ascii=True, default=str)
     return str(uuid.uuid5(PACKAGE_NAMESPACE, text))
-
 
 def _normalize_component_mode(value: Any) -> str:
     normalized = str(value or _OVERLAY_MODE).strip().lower()
     return _REPLACE_MODE if normalized == _REPLACE_MODE else _OVERLAY_MODE
 
-
 def _normalize_optional_component_name(value: Any) -> str | None:
     text = str(value or "").strip()
     return text.lower().replace("-", "_") if text else None
-
 
 def _validate_compiled_component_contract(component: CustomComponentArtifact) -> None:
     component_spec = dict(component.component_spec)
@@ -193,18 +158,6 @@ def _validate_compiled_component_contract(component: CustomComponentArtifact) ->
         raise ValueError(f"replacement_mode_not_supported_for_node:{name}")
     if replaces != name:
         raise ValueError(f"replacement_mode_requires_replaces_self:{name}")
-
-
-def file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        while True:
-            chunk = handle.read(1024 * 64)
-            if not chunk:
-                break
-            digest.update(chunk)
-    return digest.hexdigest()
-
 
 def build_attachment_record(path: str | Path, *, parser: str) -> AttachmentRecord:
     target = Path(path).resolve()
@@ -225,7 +178,6 @@ def build_attachment_record(path: str | Path, *, parser: str) -> AttachmentRecor
         parser=parser,
         sha256=file_sha256(target),
     )
-
 
 def authored_package_from_stage1(
     *,
@@ -405,7 +357,6 @@ def authored_package_from_stage1(
     )
     return _apply_runtime_capability_contract(package)
 
-
 def authored_package_from_skeleton_payload(
     *,
     skeleton_payload: Mapping[str, Any],
@@ -570,7 +521,6 @@ def authored_package_from_skeleton_payload(
     )
     return _apply_runtime_capability_contract(package)
 
-
 def skeleton_contract_from_design_brief(
     design_brief: DesignBrief,
     *,
@@ -692,7 +642,6 @@ def skeleton_contract_from_design_brief(
     ).normalize()
     skeleton.validate()
     return skeleton
-
 
 def authored_package_from_request_intake(
     *,
@@ -840,7 +789,6 @@ def authored_package_from_request_intake(
     )
     return _apply_runtime_capability_contract(package)
 
-
 def _compiled_component_manifests(
     components: tuple[CustomComponentArtifact, ...],
 ) -> list[Dict[str, Any]]:
@@ -875,7 +823,6 @@ def _compiled_component_manifests(
             }
         )
     return manifests
-
 
 def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
     capability_contract = (
@@ -1187,7 +1134,6 @@ def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
         component_manifests=component_manifests,
     )
 
-
 def build_score_report(
     *,
     compiled_package: CompiledPackage,
@@ -1256,7 +1202,6 @@ def build_score_report(
     }
     report["content_hash"] = stable_content_hash(report)
     return report
-
 
 def revise_skeleton_package(
     package: SkeletonPackage,
@@ -1477,7 +1422,6 @@ def revise_skeleton_package(
         metadata=metadata,
     )
     return _apply_runtime_capability_contract(package)
-
 
 __all__ = [
     "CompileArtifacts",

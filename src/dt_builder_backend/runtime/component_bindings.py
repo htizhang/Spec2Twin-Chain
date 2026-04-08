@@ -207,6 +207,11 @@ def build_default_runtime_timeline() -> List[str]:
     return list(DEFAULT_RUNTIME_NODE_ORDER)
 
 
+def handler_node_names() -> Tuple[str, ...]:
+    """Return canonical handler node names in timeline order."""
+    return DEFAULT_RUNTIME_NODE_ORDER
+
+
 def handler_nodes_for_component(component: str) -> Tuple[str, ...]:
     """Return runtime node names bound to one component."""
     binding = RUNTIME_COMPONENT_BINDINGS.get(str(component).strip().lower())
@@ -222,6 +227,7 @@ __all__ = [
     "build_default_runtime_timeline",
     "executable_components",
     "get_component_bindings",
+    "handler_node_names",
     "handler_nodes_for_component",
     "non_executable_components",
 ]

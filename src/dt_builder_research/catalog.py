@@ -181,6 +181,43 @@ class ReferenceCatalog:
                 )
         return "\n".join(parts).strip()
 
+    def render_parameter_surface(
+        self, family_candidates: Sequence[str] = ()
+    ) -> str:
+        candidates = [str(item).strip() for item in family_candidates if str(item).strip()]
+        if not candidates:
+            return ""
+        try:
+            from dt_builder_backend.catalog.reference_skills import (
+                canonical_reference_family,
+                get_reference_skill,
+            )
+        except Exception:
+            return ""
+        family = canonical_reference_family(candidates[0])
+        skill = get_reference_skill(family)
+        bounds_lines = [
+            f"- {key}: [{float(bounds[0])}, {float(bounds[1])}]"
+            for key, bounds in skill.default_parameter_bounds.items()
+        ]
+        return "\n".join(
+            (
+                "Canonical parameter surface:",
+                "- Prefer these exact tunable parameter keys: "
+                + ", ".join(skill.default_parameter_keys),
+                "Canonical parameter bounds:",
+                *bounds_lines,
+                "Canonical discrete choices:",
+                "- Supported discrete choice keys: consensus_technique",
+                "- If a discrete choice is not necessary, leave it empty rather than inventing profile or policy selector keys.",
+                "- Default objective ids: "
+                + ", ".join(str(key) for key in skill.default_objectives.keys()),
+                "- Allowed replacement seams: "
+                + ", ".join(skill.allowed_replacement_seams),
+                "- Do not invent additional parameter keys unless the backend catalog explicitly supports them.",
+            )
+        ).strip()
+
     def select_seed_bundles(
         self, request_pack: RequestPack
     ) -> tuple[tuple[SeedTemplate, ...], ...]:
