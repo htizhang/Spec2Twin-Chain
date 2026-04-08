@@ -54,10 +54,26 @@ BASE_NODE_HANDLERS = {
 # Backward-compatible alias for existing imports/tests.
 NODE_HANDLERS = BASE_NODE_HANDLERS
 
+
+def handler_node_names() -> tuple[str, ...]:
+    """Return the canonical set of registered handler node names."""
+    return tuple(BASE_NODE_HANDLERS.keys())
+
+
+def validate_handler_coverage(
+    timeline: Sequence[str] | None = None,
+) -> tuple[str, ...]:
+    """Return any timeline nodes that are missing handlers."""
+    active_timeline = tuple(timeline or build_default_runtime_timeline())
+    return tuple(node for node in active_timeline if node not in BASE_NODE_HANDLERS)
+
+
 # Fail fast if timeline declarations and handlers drift.
-for _node in build_default_runtime_timeline():
-    if _node not in BASE_NODE_HANDLERS:
-        raise ValueError(f"missing_runtime_handler_for_node:{_node}")
+_MISSING_HANDLER_NODES = validate_handler_coverage()
+if _MISSING_HANDLER_NODES:
+    raise ValueError(
+        "missing_runtime_handler_for_node:" + ",".join(_MISSING_HANDLER_NODES)
+    )
 
 
 def get_node_handlers(
@@ -89,6 +105,7 @@ __all__ = [
     "BASE_NODE_HANDLERS",
     "NODE_HANDLERS",
     "get_node_handlers",
+    "handler_node_names",
     "run_network",
     "run_oracles",
     "run_market_participants",
@@ -108,4 +125,5 @@ __all__ = [
     "run_telemetry",
     "run_invariants",
     "run_decide",
+    "validate_handler_coverage",
 ]

@@ -17,6 +17,7 @@ from dt_builder_backend.catalog.governance.versioning import (
 )
 
 from .aliases import CHAIN_PROFILE_ALIASES
+from .capability_skills import capability_skill_manifest
 from .chain_profiles import available_chain_profiles
 from .components import known_components, module_to_component
 from .models import (
@@ -24,6 +25,9 @@ from .models import (
     ComponentManifest,
     RuntimeBindingDescriptor,
 )
+from .node_contracts import replaceable_node_names
+from .parameter_registry import all_config_keys
+from .reference_skills import reference_skill_manifest, shipped_reference_families
 from .templates import KNOWN_INTERACTION_TEMPLATES
 
 _SPEC_VERSION = load_spec_version(Path(__file__).resolve().parents[1] / "spec")
@@ -178,3 +182,42 @@ def get_catalog_snapshot() -> CatalogSnapshot:
         templates=list(KNOWN_INTERACTION_TEMPLATES),
         manifests=load_component_manifests(),
     )
+
+
+def validate_catalog_consistency() -> Tuple[bool, List[str]]:
+    """Validate cross-file catalog consistency across manifests and skill registries."""
+    ok, issues = validate_manifest_coverage()
+    known = {_canonical_component_token(name) for name in known_components()}
+    profiles = set(available_chain_profiles())
+    replaceable = set(replaceable_node_names())
+    parameter_keys = set(all_config_keys())
+
+    for family in shipped_reference_families():
+        if family not in profiles and family.replace("_", "-") not in profiles:
+            issues.append(f"missing_reference_profile:{family}")
+
+    for skill in reference_skill_manifest():
+        for component in skill.get("canonical_components", []):
+            if _canonical_component_token(str(component)) not in known:
+                issues.append(f"unknown_reference_component:{component}")
+        for seam in skill.get("allowed_replacement_seams", []):
+            if str(seam) not in replaceable:
+                issues.append(f"unknown_reference_replacement_seam:{seam}")
+        for key in skill.get("default_parameter_keys", []):
+            if str(key) not in parameter_keys:
+                issues.append(f"unknown_reference_parameter_key:{key}")
+
+    for skill in capability_skill_manifest():
+        for component_group in ("added_components", "required_components", "optional_components"):
+            for component in skill.get(component_group, []):
+                if _canonical_component_token(str(component)) not in known:
+                    issues.append(f"unknown_capability_component:{component_group}:{component}")
+        for seam in skill.get("replacement_seam_hints", []):
+            if str(seam) not in replaceable:
+                issues.append(f"unknown_capability_replacement_seam:{seam}")
+        for key in dict(skill.get("parameter_bounds", {}) or {}).keys():
+            if str(key) not in parameter_keys:
+                issues.append(f"unknown_capability_parameter_key:{key}")
+
+    deduped = sorted(dict.fromkeys(issues))
+    return ok and not deduped, deduped

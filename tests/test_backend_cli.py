@@ -1,0 +1,97 @@
+from __future__ import annotations
+
+import ast
+from pathlib import Path
+
+from dt_builder_backend.app.cli import create_parser
+from dt_builder_backend.app.commands import build as build_command
+from dt_builder_backend.app.commands import optimize as optimize_command
+from dt_builder_backend.app.commands import skeleton as skeleton_command
+from dt_builder_backend.app.commands._command_common import (
+    build_output_dir,
+    fit_report_for_package,
+    resolved_verifier_worker_name,
+)
+
+
+def test_backend_cli_parser_exposes_expected_commands() -> None:
+    parser = create_parser()
+    subcommands = {
+        dest
+        for action in parser._actions
+        if getattr(action, "choices", None)
+        for dest in action.choices.keys()
+    }
+
+    assert {"build", "skeleton", "optimize", "preflight", "validate"} <= subcommands
+
+
+def test_resolved_verifier_worker_name_prefers_explicit_value() -> None:
+    assert resolved_verifier_worker_name("codex", "claude") == "claude"
+    assert resolved_verifier_worker_name("codex", None) == "codex"
+
+
+def test_build_output_dir_uses_prefix_when_not_provided() -> None:
+    path = build_output_dir(None, prefix="stage2_optimize")
+    assert "stage2_optimize_" in str(path)
+
+
+def test_fit_report_for_package_preserves_build_command_schema() -> None:
+    compiled_package = type(
+        "CompiledPackage",
+        (),
+        {"scoring_plan": {"objective_specs": [{"metric": "blocksim_fit_error"}]}},
+    )()
+
+    report = fit_report_for_package(
+        compiled_package=compiled_package,
+        baseline_kpis={"latency": 100.0},
+        dt_kpis={"latency": 125.0},
+    )
+
+    assert report["artifact_kind"] == "fit_report"
+    assert report["schema_version"] == "1.0"
+    assert report["status"] == "ok"
+    assert report["metrics"][0]["metric"] == "latency"
+
+
+def test_command_modules_use_shared_helper_sources() -> None:
+    assert build_command._fit_report_for_package.__module__ == (
+        "dt_builder_backend.app.commands._command_common"
+    )
+    assert optimize_command._fit_report_for_package.__module__ == (
+        "dt_builder_backend.app.commands._command_common"
+    )
+    assert skeleton_command._runtime_summary.__module__ == (
+        "dt_builder_backend.app.commands._command_common"
+    )
+
+
+def test_command_modules_no_longer_define_removed_duplicate_helpers() -> None:
+    files_and_forbidden = {
+        Path(build_command.__file__): {
+            "_records_payload",
+            "_to_float",
+            "_fit_report",
+            "_fit_report_for_package",
+            "_runtime_summary",
+        },
+        Path(optimize_command.__file__): {
+            "_records_payload",
+            "_to_float",
+            "_fit_report",
+            "_fit_report_for_package",
+            "_runtime_summary",
+        },
+        Path(skeleton_command.__file__): {
+            "_runtime_summary",
+        },
+    }
+    for path, forbidden in files_and_forbidden.items():
+        module = ast.parse(path.read_text(encoding="utf-8"))
+        defined = {
+            node.name
+            for node in module.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+        }
+        assert forbidden.isdisjoint(defined)

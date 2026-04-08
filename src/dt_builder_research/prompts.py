@@ -29,6 +29,9 @@ Rules:
 - Keep the outputs compile-oriented, explicit, and bounded for downstream optimization.
 - Prefer canonical chain profiles and canonical component/module names.
 - Make evaluation criteria explicit and stage-2-ready.
+- Use the provided request, attachments, reference summary, and skill cards as the primary sources for RequestPack and SkeletonDraft authoring.
+- Do not inspect repository source files, project memory, or MCP tools unless attachment inspection is strictly necessary.
+- If no attachments are supplied, do not use tools.
 - Output must satisfy the provided JSON schema exactly.
 """
 
@@ -50,6 +53,39 @@ Rules:
 - Enforce narrow, compiler-friendly custom component behavior and the provided output schema.
 - Output must satisfy the provided JSON schema exactly.
 """
+
+
+def _compact_json(value: object) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"))
+
+
+def _truncate_text(text: str, *, max_chars: int = 140) -> str:
+    value = " ".join(str(text).split())
+    if len(value) <= max_chars:
+        return value
+    return value[: max_chars - 3].rstrip() + "..."
+
+
+def _request_pack_prompt_context(request_pack: RequestPack) -> str:
+    payload = {
+        "normalized_problem": _truncate_text(request_pack.normalized_problem, max_chars=220),
+        "chain_family_candidates": list(request_pack.chain_family_candidates[:3]),
+        "requested_outcomes": [
+            _truncate_text(item) for item in request_pack.requested_outcomes[:3]
+        ],
+        "unresolved_gaps": [
+            _truncate_text(item) for item in request_pack.unresolved_gaps[:2]
+        ],
+        "attachment_inventory": [
+            {
+                "path": item.path,
+                "kind": item.kind,
+                "exists": item.exists,
+            }
+            for item in request_pack.attachment_inventory[:4]
+        ],
+    }
+    return _compact_json(payload)
 
 
 class PromptManager:
@@ -82,6 +118,12 @@ class PromptManager:
         return f"Use these skills as references when useful: {names}."
 
     @staticmethod
+    def _skill_summary(skills: Sequence[SkillDefinition]) -> str:
+        if not skills:
+            return "(no additional skills selected)"
+        return ", ".join(skill.name for skill in skills)
+
+    @staticmethod
     def _seed_section(seed_templates: Sequence[SeedTemplate]) -> str:
         if not seed_templates:
             return ""
@@ -92,11 +134,6 @@ class PromptManager:
                 parts.append("  Catalog refs: " + ", ".join(seed.catalog_refs))
             if seed.prompt_notes:
                 parts.append("  Notes: " + " | ".join(seed.prompt_notes))
-            if seed.draft_seed:
-                parts.append(
-                    "  Draft seed JSON:\n"
-                    + json.dumps(dict(seed.draft_seed), indent=2, sort_keys=True)
-                )
         return "\n".join(parts).strip()
 
     @staticmethod
@@ -141,7 +178,6 @@ class PromptManager:
         skills: Sequence[SkillDefinition],
         reference_summary: str,
     ) -> PromptPack:
-        skill_cards = self.skill_registry.render_cards(skills)
         prompt_text = "\n\n".join(
             part
             for part in (
@@ -156,11 +192,12 @@ class PromptManager:
                 "- keep the output bounded and compiler-friendly",
                 "",
                 "The agent may inspect attachment paths in the workspace when needed.",
+                "Do not inspect repository files or project memory unless an attachment must be read.",
                 f"User request:\n{request_text.strip()}",
                 f"Attachment paths:\n{self._attachment_lines(attachments)}",
                 reference_summary,
-                "Selected skill cards:",
-                skill_cards or "(no additional skill cards selected)",
+                "Selected skills:",
+                self._skill_summary(skills),
             )
             if part
         )
@@ -187,7 +224,6 @@ class PromptManager:
         compile_error: str | None = None,
         prior_draft: dict | None = None,
     ) -> PromptPack:
-        skill_cards = self.skill_registry.render_cards(skills)
         repair_section = ""
         if compile_error:
             repair_section = (
@@ -200,7 +236,7 @@ class PromptManager:
         if prior_draft:
             prior_section = (
                 "Previous SkeletonDraft JSON:\n"
-                f"{json.dumps(dict(prior_draft), indent=2, sort_keys=True)}"
+                f"{_compact_json(dict(prior_draft))}"
             )
         prompt_text = "\n\n".join(
             part
@@ -230,11 +266,11 @@ class PromptManager:
                 self._seed_section(seed_templates),
                 self._feedback_section(feedback_history),
                 "RequestPack JSON:",
-                json.dumps(request_pack.to_dict(), indent=2, sort_keys=True),
+                _request_pack_prompt_context(request_pack),
                 f"Attachment paths:\n{self._attachment_lines(attachments)}",
                 reference_summary,
-                "Selected skill cards:",
-                skill_cards or "(no additional skill cards selected)",
+                "Selected skills:",
+                self._skill_summary(skills),
             )
             if part
         )

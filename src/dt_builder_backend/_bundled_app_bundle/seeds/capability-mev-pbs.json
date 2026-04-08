@@ -1,0 +1,32 @@
+{
+  "name": "capability-mev-pbs",
+  "kind": "capability",
+  "description": "Adds MEV/PBS references for proposer-builder separation and auction effects.",
+  "match": {
+    "tokens": [
+      "mev",
+      "pbs",
+      "builder",
+      "proposer"
+    ]
+  },
+  "recommended_skill_names": [
+    "capability-mev-pbs",
+    "blockchain-mev-pbs"
+  ],
+  "catalog_refs": [
+    "component:mev_pbs"
+  ],
+  "draft_seed": {
+    "requested_capabilities": [
+      "mev_pbs"
+    ],
+    "enabled_modules": [
+      "mev_pbs"
+    ]
+  },
+  "prompt_notes": [
+    "Add MEV/PBS only when the request needs auction or builder-relay dynamics."
+  ],
+  "priority": 7
+}

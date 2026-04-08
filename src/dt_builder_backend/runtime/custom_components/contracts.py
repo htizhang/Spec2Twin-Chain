@@ -56,3 +56,18 @@ class CustomComponentSpec:
     verifier_verdict: Optional[VerifierVerdict] = None
     validation_report: Optional[ComponentValidationReport] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
+
+    def to_registry_row(self) -> Dict[str, Any]:
+        """Return a serializable registry row for runtime inspection/reporting."""
+        return {
+            "name": self.name,
+            "runtime_prefix": self.runtime_prefix,
+            "insert_after": self.insert_after,
+            "mode": self.mode,
+            "replaces": self.replaces,
+            "allowed_state_reads": list(self.allowed_state_reads),
+            "allowed_state_writes": list(self.allowed_state_writes),
+            "required_runtime_keys": list(self.required_runtime_keys),
+            "provided_runtime_keys": list(self.provided_runtime_keys),
+            "metadata": dict(self.metadata),
+        }

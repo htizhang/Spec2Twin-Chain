@@ -47,3 +47,21 @@ def test_reference_catalog_keeps_family_seeds_inside_explicit_request_family() -
     bundles = catalog.select_seed_bundles(request_pack)
     assert bundles
     assert all(bundle[0].name == "family-solana" for bundle in bundles)
+
+
+def test_reference_catalog_prefers_calibration_seed_for_plain_bitcoin_request() -> None:
+    catalog = _catalog()
+    request_pack = RequestPack(
+        normalized_problem="Design a bounded Bitcoin-family blockchain digital twin with canonical runtime surfaces.",
+        chain_family_candidates=("bitcoin", "bitcoin-reference"),
+        requested_outcomes=("Produce a compiler-friendly RequestPack for a Bitcoin digital twin.",),
+        evaluation_signals=(
+            "Execution-fidelity signal: state transition logic matches Bitcoin-like UTXO behavior via btc_block_v1.",
+            "Observability-readiness signal: telemetry can emit Bitcoin-relevant metrics.",
+        ),
+    )
+
+    bundle = catalog.bundle_for_candidate(request_pack, candidate_index=1)
+
+    assert bundle[0].name == "family-bitcoin"
+    assert any(seed.name == "evaluation-calibration" for seed in bundle)

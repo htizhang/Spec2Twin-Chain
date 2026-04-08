@@ -44,6 +44,38 @@ def test_pipeline_has_single_active_run_build_definition() -> None:
     assert len(run_build_defs) == 1
 
 
+def test_pipeline_exposes_extracted_helper_implementations() -> None:
+    assert _normalize_request_pack.__module__ == "dt_builder_research.pipeline_request"
+    assert _normalize_skeleton_draft.__module__ == "dt_builder_research.pipeline_skeleton"
+    assert (
+        _compile_package_from_skeleton_draft.__module__
+        == "dt_builder_research.pipeline_compile"
+    )
+    assert (
+        _design_brief_from_skeleton_draft.__module__
+        == "dt_builder_research.pipeline_compile"
+    )
+
+
+def test_pipeline_source_no_longer_defines_extracted_helper_bodies() -> None:
+    source = Path(pipeline_module.__file__).read_text(encoding="utf-8")
+    module = ast.parse(source)
+    helper_names = {
+        "_normalize_request_pack",
+        "_normalize_skeleton_draft",
+        "_compile_package_from_skeleton_draft",
+        "_design_brief_from_skeleton_draft",
+        "_candidate_skills_v2",
+        "_select_best_candidate",
+    }
+    defined = {
+        node.name
+        for node in module.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+    }
+    assert helper_names.isdisjoint(defined)
+
+
 def test_design_brief_from_skeleton_draft_preserves_dynamic_scoring_surface() -> None:
     request_pack = RequestPack(
         normalized_problem="Design an EVM PoS twin",
@@ -594,13 +626,13 @@ def test_compile_package_from_skeleton_draft_skips_custom_synthesis_when_disable
         )
 
     monkeypatch.setattr(
-        "dt_builder_research.pipeline.authored_package_from_request_intake", fake_author
+        "dt_builder_research.pipeline_compile.authored_package_from_request_intake", fake_author
     )
     monkeypatch.setattr(
-        "dt_builder_research.pipeline.compile_skeleton_package", fake_compile
+        "dt_builder_research.pipeline_compile.compile_skeleton_package", fake_compile
     )
     monkeypatch.setattr(
-        "dt_builder_research.pipeline.synthesize_custom_components",
+        "dt_builder_research.pipeline_compile.synthesize_custom_components",
         lambda **kwargs: (_ for _ in ()).throw(AssertionError("should not synthesize")),
     )
 
@@ -685,13 +717,13 @@ def test_compile_package_from_skeleton_draft_synthesizes_custom_components_when_
         )
 
     monkeypatch.setattr(
-        "dt_builder_research.pipeline.authored_package_from_request_intake", fake_author
+        "dt_builder_research.pipeline_compile.authored_package_from_request_intake", fake_author
     )
     monkeypatch.setattr(
-        "dt_builder_research.pipeline.synthesize_custom_components", fake_synthesize
+        "dt_builder_research.pipeline_compile.synthesize_custom_components", fake_synthesize
     )
     monkeypatch.setattr(
-        "dt_builder_research.pipeline.compile_skeleton_package", fake_compile
+        "dt_builder_research.pipeline_compile.compile_skeleton_package", fake_compile
     )
 
     request_pack = RequestPack(normalized_problem="Design a Bitcoin twin")
@@ -745,14 +777,14 @@ def test_compile_package_from_skeleton_draft_bubbles_custom_component_validation
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "dt_builder_research.pipeline.authored_package_from_request_intake",
+        "dt_builder_research.pipeline_compile.authored_package_from_request_intake",
         lambda **kwargs: _FakePackage(
             custom_components=tuple(kwargs["custom_components"]),
             runtime_capability_contract={"fidelity_gate_status": "warning"},
         ),
     )
     monkeypatch.setattr(
-        "dt_builder_research.pipeline.synthesize_custom_components",
+        "dt_builder_research.pipeline_compile.synthesize_custom_components",
         lambda **kwargs: (_ for _ in ()).throw(
             RuntimeError("custom_component_validation_failed:mempool_overlay")
         ),
@@ -884,7 +916,7 @@ def test_run_build_persists_seed_metadata(
         "dt_builder_research.pipeline.run_stage2_package_pipeline", fake_stage2
     )
     monkeypatch.setattr(
-        "dt_builder_research.pipeline.build_score_report", fake_score_report
+        "dt_builder_research.pipeline_ranking.build_score_report", fake_score_report
     )
 
     result = run_build(
@@ -1027,7 +1059,7 @@ def test_run_build_persists_custom_runtime_flag_and_propagates_compiled_componen
         "dt_builder_research.pipeline.run_stage2_package_pipeline", fake_stage2
     )
     monkeypatch.setattr(
-        "dt_builder_research.pipeline.build_score_report",
+        "dt_builder_research.pipeline_ranking.build_score_report",
         lambda **kwargs: {
             "primary_progress_metric": "blocksim_fit_error",
             "primary_progress_value": 0.1,
@@ -1182,7 +1214,7 @@ def test_run_build_uses_outer_loop_after_candidate_compile_failure(
         "dt_builder_research.pipeline.run_stage2_package_pipeline", fake_stage2
     )
     monkeypatch.setattr(
-        "dt_builder_research.pipeline.build_score_report", fake_score_report
+        "dt_builder_research.pipeline_ranking.build_score_report", fake_score_report
     )
 
     result = run_build(
@@ -1337,7 +1369,7 @@ def test_run_build_ranks_candidates_from_score_report(
         "dt_builder_research.pipeline.run_stage2_package_pipeline", fake_stage2
     )
     monkeypatch.setattr(
-        "dt_builder_research.pipeline.build_score_report", fake_score_report
+        "dt_builder_research.pipeline_ranking.build_score_report", fake_score_report
     )
 
     result = run_build(
@@ -1484,7 +1516,7 @@ def test_run_build_continues_after_stage2_failure(
         "dt_builder_research.pipeline.run_stage2_package_pipeline", fake_stage2
     )
     monkeypatch.setattr(
-        "dt_builder_research.pipeline.build_score_report", fake_score_report
+        "dt_builder_research.pipeline_ranking.build_score_report", fake_score_report
     )
 
     result = run_build(

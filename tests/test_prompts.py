@@ -49,7 +49,7 @@ def test_prompt_manager_repair_prompt_embeds_prior_draft_and_error() -> None:
         prior_draft={"chain_profile": "bitcoin", "enabled_modules": ["network"]},
     )
     assert "unsupported_parameter_key" in prompt.prompt_text
-    assert '"chain_profile": "bitcoin"' in prompt.prompt_text
+    assert '"chain_profile":"bitcoin"' in prompt.prompt_text
     assert prompt.schema_name == "SkeletonDraft"
 
 
@@ -98,6 +98,7 @@ def test_prompt_manager_allows_bounded_custom_runtime_authoring() -> None:
         "bounded `component_intents` suitable for validated package-scoped custom components"
         in prompt_manager.developer_instructions
     )
+    assert "do not inspect repository source files" in prompt_manager.developer_instructions.lower()
     request_pack = RequestPack(normalized_problem="Design a Bitcoin twin")
     prompt = prompt_manager.build_skeleton_draft_prompt(
         request_pack=request_pack,
@@ -114,3 +115,15 @@ def test_prompt_manager_allows_bounded_custom_runtime_authoring() -> None:
         "when relevant, specify component intent fields such as mode"
         in prompt.prompt_text
     )
+
+
+def test_request_prompt_discourages_unnecessary_repo_inspection() -> None:
+    registry = _registry()
+    prompt_manager = PromptManager(registry)
+    prompt = prompt_manager.build_request_pack_prompt(
+        request_text="Design a Bitcoin digital twin",
+        attachments=(),
+        skills=(),
+        reference_summary="reference summary",
+    )
+    assert "do not inspect repository files or project memory" in prompt.prompt_text.lower()

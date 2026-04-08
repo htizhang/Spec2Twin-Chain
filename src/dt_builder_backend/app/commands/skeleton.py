@@ -26,6 +26,19 @@ from dt_builder_backend.packages.pipeline import (
     run_request_native_stage1_pipeline,
 )
 
+from dt_builder_backend.app.commands import _command_common
+from dt_builder_backend.app.commands._command_common import (
+    runtime_summary as _runtime_summary,
+)
+
+def _resolved_verifier_worker_name(args: argparse.Namespace) -> str:
+    return _command_common.resolved_verifier_worker_name(
+        str(getattr(args, "worker", "codex")),
+        getattr(args, "verifier_worker", None),
+    )
+
+def _output_dir(raw: str | None) -> Path:
+    return _command_common.build_output_dir(raw, prefix="stage1_skeleton")
 
 def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
     parser = subparsers.add_parser(
@@ -50,24 +63,6 @@ def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentPar
     )
     parser.set_defaults(command_fn=run)
     return parser
-
-
-def _resolved_verifier_worker_name(args: argparse.Namespace) -> str:
-    verifier_value = str(getattr(args, "verifier_worker", "") or "").strip().lower()
-    if verifier_value:
-        return verifier_value
-    return str(getattr(args, "worker", "codex") or "codex").strip().lower() or "codex"
-
-
-def _output_dir(raw: str | None) -> Path:
-    if raw:
-        return Path(raw)
-    return (
-        Path("experiments")
-        / "reports"
-        / f"stage1_skeleton_{time.strftime('%Y%m%d_%H%M%S')}"
-    )
-
 
 def _custom_component_summary(
     custom_components: tuple[Any, ...] | list[Any],
@@ -94,27 +89,6 @@ def _custom_component_summary(
         "replacement_component_count": len(replacement_nodes),
     }
 
-
-def _runtime_summary(
-    *,
-    compiled_package: Any,
-    runtime_status: str,
-    verification_outcome: str,
-) -> dict[str, Any]:
-    report = build_runtime_capability_report(compiled_package=compiled_package)
-    return {
-        "requested_backend": str(report.get("requested_backend", "")),
-        "effective_backend": str(report.get("effective_backend", "core")),
-        "backend_resolution": str(report.get("backend_resolution", "default_core")),
-        "runtime_fidelity": str(report.get("runtime_fidelity", "coarse_heuristic")),
-        "component_runtime_coverage": list(
-            report.get("component_runtime_coverage", [])
-        ),
-        "runtime_status": str(runtime_status),
-        "verification_outcome": str(verification_outcome),
-    }
-
-
 def _request_native_failure(command: str, exc: Exception) -> RuntimeError:
     detail = str(exc)
     lowered = detail.lower()
@@ -133,7 +107,6 @@ def _request_native_failure(command: str, exc: Exception) -> RuntimeError:
     return RuntimeError(
         f"{command}_request_native_failed:verification_outcome={verification_outcome};detail={detail}"
     )
-
 
 def _request_native_setup_payload(
     *,
@@ -234,7 +207,6 @@ def _request_native_setup_payload(
         "skeleton_contract": skeleton_contract.to_dict(),
         "skeleton_contract_path": "skeleton_contract.json",
     }
-
 
 def _run_request_native(args: argparse.Namespace) -> int:
     request_inputs = resolve_request_mode_inputs(args)
@@ -357,7 +329,6 @@ def _run_request_native(args: argparse.Namespace) -> int:
     print(f"skeleton written to {out_dir / 'skeleton_contract.json'}")
     print(f"setup artifacts written to {out_dir / 'stage1_setup_artifacts.json'}")
     return 0
-
 
 def run(args: argparse.Namespace) -> int:
     request_inputs = resolve_request_mode_inputs(args)

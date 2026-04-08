@@ -34,6 +34,17 @@ from dt_builder_backend.packages import (
     write_runtime_capability_report,
 )
 
+from dt_builder_backend.app.commands import _command_common
+from dt_builder_backend.app.commands._command_common import (
+    fit_report as _fit_report,
+    fit_report_for_package as _fit_report_for_package,
+    records_payload as _records_payload,
+    runtime_summary as _runtime_summary,
+    to_float as _to_float,
+)
+
+def _output_dir(raw: str | None) -> Path:
+    return _command_common.build_output_dir(raw, prefix="stage2_optimize")
 
 def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
     parser = subparsers.add_parser(
@@ -59,126 +70,10 @@ def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentPar
     parser.set_defaults(command_fn=run)
     return parser
 
-
-def _output_dir(raw: str | None) -> Path:
-    if raw:
-        return Path(raw)
-    return (
-        Path("experiments")
-        / "reports"
-        / f"stage2_optimize_{time.strftime('%Y%m%d_%H%M%S')}"
-    )
-
-
 def _load_json(path: str | None) -> Dict[str, Any]:
     if not path:
         return {}
     return read_json(path)
-
-
-def _runtime_summary(
-    *,
-    compiled_package: Any,
-    runtime_status: str,
-    verification_outcome: str,
-) -> dict[str, Any]:
-    report = build_runtime_capability_report(compiled_package=compiled_package)
-    return {
-        "requested_backend": str(report.get("requested_backend", "")),
-        "effective_backend": str(report.get("effective_backend", "core")),
-        "backend_resolution": str(report.get("backend_resolution", "default_core")),
-        "runtime_fidelity": str(report.get("runtime_fidelity", "coarse_heuristic")),
-        "component_runtime_coverage": list(
-            report.get("component_runtime_coverage", [])
-        ),
-        "runtime_status": str(runtime_status),
-        "verification_outcome": str(verification_outcome),
-    }
-
-
-def _records_payload(records: list[Any]) -> list[Dict[str, Any]]:
-    payload = []
-    for record in records:
-        payload.append(
-            {
-                "index": int(record.index),
-                "best_objectives": dict(record.best_objectives),
-                "best_configuration": dict(record.best_configuration),
-                "constraints_satisfied": bool(record.constraints_satisfied),
-                "artifacts": dict(record.artifacts),
-            }
-        )
-    return payload
-
-
-def _to_float(value: Any) -> float | None:
-    if isinstance(value, bool):
-        return 1.0 if value else 0.0
-    if isinstance(value, (int, float)):
-        return float(value)
-    return None
-
-
-def _fit_report(
-    baseline_kpis: Dict[str, Any], dt_kpis: Dict[str, Any]
-) -> Dict[str, Any]:
-    metrics = []
-    for key in sorted(set(baseline_kpis.keys()) | set(dt_kpis.keys())):
-        target = _to_float(baseline_kpis.get(key))
-        value = _to_float(dt_kpis.get(key))
-        if target is None and value is None:
-            continue
-        abs_error = None
-        rel_error = None
-        if target is not None and value is not None:
-            abs_error = abs(value - target)
-            denom = abs(target) if abs(target) > 1e-9 else 1.0
-            rel_error = abs_error / denom
-        metrics.append(
-            {
-                "metric": key,
-                "target": target,
-                "value": value,
-                "abs_error": abs_error,
-                "rel_error": rel_error,
-            }
-        )
-    compared = [row for row in metrics if row["rel_error"] is not None]
-    mean_rel_error = (
-        sum(float(row["rel_error"]) for row in compared) / float(len(compared))
-        if compared
-        else None
-    )
-    return {
-        "metrics": metrics,
-        "metrics_compared": len(compared),
-        "mean_relative_error": mean_rel_error,
-    }
-
-
-def _fit_report_for_package(
-    *,
-    compiled_package: Any,
-    baseline_kpis: Dict[str, Any],
-    dt_kpis: Dict[str, Any],
-) -> Dict[str, Any]:
-    if not scoring_plan_requests_fit_metric(
-        dict(getattr(compiled_package, "scoring_plan", {}) or {})
-    ):
-        return {
-            "artifact_kind": "fit_report",
-            "schema_version": "1.0",
-            "status": "not_applicable",
-            "reason": "compiled_scoring_plan_does_not_use_blocksim_fit_error",
-            "content_hash": "not_applicable",
-        }
-    return {
-        "artifact_kind": "fit_report",
-        "schema_version": "1.0",
-        "status": "ok",
-        **_fit_report(baseline_kpis, dt_kpis),
-    }
-
 
 def _custom_component_summary(
     custom_components: tuple[Any, ...] | list[Any],
@@ -205,7 +100,6 @@ def _custom_component_summary(
         "replacement_component_count": len(replacement_nodes),
     }
 
-
 def _collect_package_revisions(
     *,
     initial_package: SkeletonPackage | None,
@@ -225,7 +119,6 @@ def _collect_package_revisions(
     final_revision = max(revisions.keys())
     return revisions[final_revision], revisions
 
-
 def _write_package_revisions(
     *,
     revisions: dict[int, SkeletonPackage],
@@ -237,7 +130,6 @@ def _write_package_revisions(
         compiled = compile_skeleton_package(package)
         write_authored_package(package, revision_dir)
         write_compiled_package(compiled, revision_dir)
-
 
 def run(args: argparse.Namespace) -> int:
     if not getattr(args, "skeleton", None) and not getattr(args, "package", None):

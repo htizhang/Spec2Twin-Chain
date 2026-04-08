@@ -18,6 +18,12 @@ _LOCK = RLock()
 _CACHE: Dict[str, CustomComponentSpec] = {}
 
 
+def clear_compiled_component_spec_cache() -> None:
+    """Clear the compiled component-spec cache used by the package loader."""
+    with _LOCK:
+        _CACHE.clear()
+
+
 def _cache_key(payload: Mapping[str, Any]) -> str:
     return json.dumps(dict(payload), sort_keys=True, ensure_ascii=True, default=str)
 
@@ -117,4 +123,4 @@ def load_compiled_component_specs(
     return specs
 
 
-__all__ = ["load_compiled_component_specs"]
+__all__ = ["clear_compiled_component_spec_cache", "load_compiled_component_specs"]

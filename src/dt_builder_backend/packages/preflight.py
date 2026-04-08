@@ -9,7 +9,11 @@ from pathlib import Path
 import shutil
 from typing import Any, Iterable, Mapping
 
-from dt_builder_backend._paths import app_bundle_layout
+from dt_builder_backend._paths import (
+    app_bundle_layout,
+    app_bundle_roots,
+    compare_bundle_roots,
+)
 from dt_builder_backend.interfaces import resolve_worker_settings_report
 from dt_builder_backend.packages.runtime_capabilities import (
     build_runtime_capability_summary,
@@ -52,6 +56,11 @@ _CODEX_COMPAT_ENV_NAMES = {
     "DT_ENGINE_OPENAI_API_KEY",
     "DT_OPENAI_API_KEY",
 }
+
+
+def _append_unique(items: list[str], value: str) -> None:
+    if value not in items:
+        items.append(value)
 
 
 def _usable_auth_artifact(path: Path) -> bool:
@@ -144,6 +153,7 @@ def run_preflight(
     warnings: list[str] = []
     worker_name = _worker_executable(worker)
     bundle_layout = app_bundle_layout()
+    bundle_roots = app_bundle_roots()
     bundle_paths = tuple(
         str(path) for _, path in sorted(bundle_layout.items()) if path.exists()
     )
@@ -208,10 +218,30 @@ def run_preflight(
     ]
     bundle_status = {
         "root": str(bundle_layout["root"]),
+        "canonical_root": (
+            str(bundle_roots["canonical"]) if bundle_roots["canonical"] else None
+        ),
+        "repo_root": str(bundle_roots["repo"]) if bundle_roots["repo"] else None,
+        "bundled_root": (
+            str(bundle_roots["bundled"]) if bundle_roots["bundled"] else None
+        ),
         "missing_entries": missing_bundle_entries,
+        "comparison_performed": False,
+        "in_sync": None,
+        "missing_in_bundled": [],
+        "extra_in_bundled": [],
+        "different_files": [],
     }
     if missing_bundle_entries:
-        failures.append("bundle_integrity_failed")
+        _append_unique(failures, "bundle_integrity_failed")
+    repo_bundle_root = bundle_roots["repo"]
+    bundled_bundle_root = bundle_roots["bundled"]
+    if repo_bundle_root is not None and bundled_bundle_root is not None:
+        drift_report = compare_bundle_roots(repo_bundle_root, bundled_bundle_root)
+        bundle_status.update(drift_report)
+        bundle_status["comparison_performed"] = True
+        if not bool(drift_report.get("in_sync", False)):
+            _append_unique(failures, "bundle_integrity_failed")
 
     input_checks = []
     for raw_path in _collect_paths((*attachments, *input_paths)):

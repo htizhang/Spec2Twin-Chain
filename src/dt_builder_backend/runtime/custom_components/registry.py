@@ -43,6 +43,19 @@ def extend_timeline_with_component_specs(
     return timeline
 
 
+def build_runtime_overlay(
+    *,
+    base_handlers: Mapping[str, NodeHandler],
+    default_timeline: Sequence[str],
+    specs: Sequence[CustomComponentSpec],
+) -> Dict[str, Any]:
+    """Resolve handlers and timeline together for one explicit spec set."""
+    return {
+        "handlers": resolve_node_handlers_from_specs(base_handlers, specs),
+        "timeline": extend_timeline_with_component_specs(default_timeline, specs),
+    }
+
+
 def register_custom_component(
     spec: CustomComponentSpec, *, overwrite: bool = False
 ) -> CustomComponentSpec:
@@ -90,21 +103,7 @@ def list_custom_component_specs() -> list[CustomComponentSpec]:
 def list_custom_components() -> list[Dict[str, Any]]:
     """Return serializable metadata for registered components."""
     with _LOCK:
-        return [
-            {
-                "name": spec.name,
-                "runtime_prefix": spec.runtime_prefix,
-                "insert_after": spec.insert_after,
-                "mode": spec.mode,
-                "replaces": spec.replaces,
-                "allowed_state_reads": list(spec.allowed_state_reads),
-                "allowed_state_writes": list(spec.allowed_state_writes),
-                "required_runtime_keys": list(spec.required_runtime_keys),
-                "provided_runtime_keys": list(spec.provided_runtime_keys),
-                "metadata": dict(spec.metadata),
-            }
-            for spec in _CUSTOM_COMPONENTS.values()
-        ]
+        return [spec.to_registry_row() for spec in _CUSTOM_COMPONENTS.values()]
 
 
 def resolve_node_handlers(
