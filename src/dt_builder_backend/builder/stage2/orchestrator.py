@@ -1,4 +1,9 @@
-﻿"""Design-optimization pipeline engine (Stage 2)."""
+﻿"""Design-optimization pipeline engine (Stage 2).
+
+Iteration artifacts are namespaced so pre-redesign optimization outputs are
+kept separate from redesign/package-revision outputs. Summary counters treat
+redesign attempts and effective redesign events separately.
+"""
 
 from __future__ import annotations
 
@@ -301,8 +306,10 @@ def run_design_loop(
                 strict_llm=strict_llm_redesign,
                 require_real_llm=require_real_llm,
             )
-            redesign_count += 1
-            if active_authored_package is not None:
+            effective_change = bool(redesign_artifact.get("effective_change", True))
+            if effective_change:
+                redesign_count += 1
+            if active_authored_package is not None and effective_change:
                 redesign_intent = compile_redesign_intent(
                     active_authored_package,
                     skeleton_contract=next_skeleton,
@@ -472,47 +479,54 @@ def run_design_loop(
                 best_candidate.get("constraints_satisfied", True)
             ),
             artifacts={
-                "optimization_result": optimization,
+                "optimization_input": {
+                    "input_skeleton_id": active_skeleton.skeleton_id,
+                    "input_package_revision": (
+                        int(active_authored_package.revision) - 1
+                        if bool(
+                            redesign_artifact.get("package_revision_triggered", False)
+                        )
+                        and active_authored_package is not None
+                        else (
+                            int(active_authored_package.revision)
+                            if active_authored_package is not None
+                            else None
+                        )
+                    ),
+                },
+                "optimization_output": {
+                    "optimization_result": optimization,
+                    "best_simulation_results": dict(
+                        best_candidate.get("simulation_results") or {}
+                    ),
+                    "score_evaluation": score_evaluation,
+                    "primary_progress_metric": primary_metric,
+                    "primary_progress_direction": primary_direction,
+                },
                 "feedback": feedback,
-                "best_simulation_results": dict(
-                    best_candidate.get("simulation_results") or {}
-                ),
-                "score_evaluation": score_evaluation,
-                "primary_progress_metric": primary_metric,
-                "primary_progress_direction": primary_direction,
-                "input_skeleton_id": active_skeleton.skeleton_id,
-                "output_skeleton_id": next_skeleton.skeleton_id,
-                "input_package_revision": (
-                    int(active_authored_package.revision) - 1
-                    if bool(redesign_artifact.get("package_revision_triggered", False))
-                    and active_authored_package is not None
-                    else (
+                "redesign_output": redesign_artifact,
+                "package_revision_output": {
+                    "output_package_revision": (
                         int(active_authored_package.revision)
                         if active_authored_package is not None
                         else None
-                    )
-                ),
-                "output_package_revision": (
-                    int(active_authored_package.revision)
-                    if active_authored_package is not None
-                    else None
-                ),
-                "output_package": (
-                    active_authored_package.to_dict()
-                    if active_authored_package is not None
-                    else {}
-                ),
-                "output_compiled_package": (
-                    active_compiled_package.to_dict()
-                    if active_compiled_package is not None
-                    else {}
-                ),
-                "active_compiled_package_hash": (
-                    active_compiled_package.to_dict().get("content_hash", "")
-                    if active_compiled_package is not None
-                    else ""
-                ),
-                "structural_redesign": redesign_artifact,
+                    ),
+                    "output_package": (
+                        active_authored_package.to_dict()
+                        if active_authored_package is not None
+                        else {}
+                    ),
+                    "output_compiled_package": (
+                        active_compiled_package.to_dict()
+                        if active_compiled_package is not None
+                        else {}
+                    ),
+                    "output_compiled_package_hash": (
+                        active_compiled_package.to_dict().get("content_hash", "")
+                        if active_compiled_package is not None
+                        else ""
+                    ),
+                },
             },
         )
         records.append(record)
@@ -554,7 +568,7 @@ def summarize_design_loop(records: List[LoopIterationRecord]) -> Dict[str, Any]:
             "best_configuration": {},
         }
 
-    final_artifacts = dict(records[-1].artifacts)
+    final_artifacts = records[-1].optimization_output
     primary_metric = str(
         final_artifacts.get("primary_progress_metric", "blocksim_fit_error")
     )
@@ -570,20 +584,23 @@ def summarize_design_loop(records: List[LoopIterationRecord]) -> Dict[str, Any]:
     comparable_records = [
         item
         for item in records
-        if str(item.artifacts.get("primary_progress_metric", "")) == primary_metric
+        if str(item.optimization_output.get("primary_progress_metric", "")) == primary_metric
     ] or records
     best = min(comparable_records, key=_sort_key)
     redesign_events = 0
+    redesign_attempts = 0
     final_skeleton_id = None
     final_package_revision = None
     for record in records:
-        artifact = record.artifacts.get("structural_redesign", {})
+        artifact = record.redesign_output
         if isinstance(artifact, dict) and bool(artifact.get("triggered", False)):
-            redesign_events += 1
-        output_id = record.artifacts.get("output_skeleton_id")
+            redesign_attempts += 1
+            if bool(artifact.get("effective_change", True)):
+                redesign_events += 1
+        output_id = artifact.get("output_skeleton_id")
         if isinstance(output_id, str) and output_id:
             final_skeleton_id = output_id
-        package_revision = record.artifacts.get("output_package_revision")
+        package_revision = record.package_revision_output.get("output_package_revision")
         if isinstance(package_revision, int):
             final_package_revision = package_revision
     return {
@@ -594,10 +611,11 @@ def summarize_design_loop(records: List[LoopIterationRecord]) -> Dict[str, Any]:
         "primary_progress_metric": primary_metric,
         "primary_progress_direction": primary_direction,
         "accepted": bool(
-            dict(best.artifacts.get("score_evaluation", {}) or {}).get(
+            dict(best.optimization_output.get("score_evaluation", {}) or {}).get(
                 "acceptance_passed", False
             )
         ),
+        "redesign_attempts": redesign_attempts,
         "redesign_events": redesign_events,
         "final_skeleton_id": final_skeleton_id,
         "final_package_revision": final_package_revision,

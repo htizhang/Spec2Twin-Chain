@@ -1,0 +1,12 @@
+{
+  "request_text": "Design an Ethereum proof-of-work twin with a bounded execution replacement component.",
+  "component_intents": [
+    {
+      "name": "execution_replacement",
+      "description": "Replace the default execution node with a bounded execution surrogate.",
+      "mode": "replace",
+      "replaces": "execution",
+      "insert_after": "mempool"
+    }
+  ]
+}

@@ -68,6 +68,8 @@ def _merged_redesign_context(
         "problem_formulation": stage1.intake.problem_formulation.to_dict(),
         "evaluation_contract": stage1.intake.evaluation_contract.to_dict(),
         "compiled_package_hash": stage1.compiled_artifacts.compiled_package.content_hash,
+        "stage2_redesign_worker": stage1.orchestrator_worker,
+        "stage2_redesign_safety_worker": stage1.verifier_worker,
         "benchmark_metadata": build_orchestration_metadata(
             stage="request_redesign",
             worker=stage1.orchestrator_worker,
@@ -130,7 +132,10 @@ def run_build_pipeline(
         max_iterations=max(1, int(max_iterations)),
         seed=int(seed),
         redesign_worker=active_worker_runtime.client,
-        redesign_context=_merged_redesign_context(stage1_pipeline, redesign_context),
+        redesign_context={
+            **_merged_redesign_context(stage1_pipeline, redesign_context),
+            "stage2_redesign_safety_worker_client": active_verifier_runtime.client,
+        },
     )
     return BuildPipelineResult(
         stage1=stage1_pipeline,

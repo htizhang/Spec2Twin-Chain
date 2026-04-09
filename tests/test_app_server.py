@@ -3,6 +3,8 @@ from __future__ import annotations
 import io
 from pathlib import Path
 
+import pytest
+
 from dt_builder_research.app_server import AppServerConfig, CodexAppServerClient
 
 
@@ -74,6 +76,7 @@ def test_env_uses_isolated_codex_home_and_seeds_auth(tmp_path, monkeypatch) -> N
     assert 'project_doc_max_bytes = 0' in config_text
     assert 'web_search = "disabled"' in config_text
     assert 'model_instructions_file = "' in config_text
+    assert "\\tmp\\" not in config_text
     assert 'apps = false' in config_text
     assert (codex_home / "builder_instructions.md").is_file()
 
@@ -114,6 +117,53 @@ def test_handle_server_request_declines_mcp_elicitation() -> None:
     )
 
     assert sent == [{"id": 0, "result": {"action": "decline"}}]
+
+
+@pytest.mark.parametrize(
+    ("method", "expected"),
+    (
+        ("item/commandExecution/requestApproval", {"decision": "decline"}),
+        ("item/fileChange/requestApproval", {"decision": "decline"}),
+        ("item/permissions/requestApproval", {"permissions": {}, "scope": "turn"}),
+        ("execCommandApproval", {"decision": "denied"}),
+        ("applyPatchApproval", {"decision": "denied"}),
+    ),
+)
+def test_server_request_response_declines_known_approval_requests(
+    method: str, expected: dict[str, object]
+) -> None:
+    assert CodexAppServerClient._server_request_response(
+        {"method": method, "params": {}}
+    ) == expected
+
+
+def test_server_request_response_handles_request_user_input() -> None:
+    response = CodexAppServerClient._server_request_response(
+        {
+            "method": "item/tool/requestUserInput",
+            "params": {
+                "questions": [
+                    {"id": "q1", "question": "Pick one"},
+                    {"id": "q2", "question": "Pick another"},
+                ]
+            },
+        }
+    )
+    assert response == {
+        "answers": {
+            "q1": {"answers": []},
+            "q2": {"answers": []},
+        }
+    }
+
+
+def test_handle_server_request_raises_for_unknown_request() -> None:
+    client = CodexAppServerClient()
+
+    with pytest.raises(Exception, match="unsupported_server_request:item/tool/call"):
+        client._handle_server_request(
+            {"id": 7, "method": "item/tool/call", "params": {"tool": "dynamic"}}
+        )
 
 
 def test_close_resets_state_and_allows_reinitialize() -> None:

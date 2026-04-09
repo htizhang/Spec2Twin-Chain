@@ -1,4 +1,9 @@
-"""Worker-driven structural redesign workflow for Stage-2."""
+"""Worker-driven structural redesign workflow for Stage-2.
+
+The redesign graph supports separate worker identities for redesign generation
+and safety review. When the same worker is used for both roles, the caller is
+responsible for making that fallback explicit in warnings/metadata.
+"""
 
 from __future__ import annotations
 
@@ -32,6 +37,16 @@ def _append_journal(state: Dict[str, Any], entry: Dict[str, Any]) -> None:
     journal.append({"ts": time.time(), **entry})
 
 
+def _json_safe(value: Any) -> Any:
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, Mapping):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [_json_safe(item) for item in value]
+    return str(value)
+
+
 def _safety_requirements_subset(requirements: Mapping[str, Any]) -> Dict[str, Any]:
     subset: Dict[str, Any] = {}
     for key in ("chain_profile", "enabled_modules"):
@@ -42,6 +57,30 @@ def _safety_requirements_subset(requirements: Mapping[str, Any]) -> Dict[str, An
             subset[key] = value
     subset["safety_scope"] = "structural_only"
     return subset
+
+
+def _projected_safety_skeleton(
+    current_skeleton: Mapping[str, Any], candidate_design: Mapping[str, Any]
+) -> Dict[str, Any]:
+    projected: Dict[str, Any] = {}
+    for key in (
+        "chain_profile",
+        "enabled_modules",
+        "component_overrides",
+        "constraints",
+        "discrete_choices",
+        "parameter_bounds",
+        "interaction_template",
+        "objectives",
+    ):
+        candidate_value = candidate_design.get(key)
+        if candidate_value not in (None, "", [], {}):
+            projected[key] = _json_safe(candidate_value)
+            continue
+        current_value = current_skeleton.get(key)
+        if current_value not in (None, "", [], {}):
+            projected[key] = _json_safe(current_value)
+    return projected
 
 
 def _validate_design_payload(
@@ -92,8 +131,10 @@ def _derive_failure_reason(state: Mapping[str, Any]) -> str:
 
 def run_structural_redesign_graph(
     *,
-    worker_client: WorkerClient,
-    worker_name: str,
+    design_worker_client: WorkerClient,
+    design_worker_name: str,
+    safety_worker_client: WorkerClient | None = None,
+    safety_worker_name: str | None = None,
     design_context: Mapping[str, Any],
     strict_llm: bool,
     max_design_attempts: int = 2,
@@ -122,13 +163,13 @@ def run_structural_redesign_graph(
         attempt = _coerce_int(state["design_attempts"], 1)
         design_request = {
             "role": "experiment_designer",
-            "context": dict(state["context"]),
+            "context": _json_safe(dict(state["context"])),
             "strict_json": True,
         }
         try:
-            response = worker_client.invoke(
+            response = design_worker_client.invoke(
                 WorkerRequest(
-                    worker=worker_name,
+                    worker=design_worker_name,
                     prompt=json.dumps(design_request, indent=2, sort_keys=True),
                     task_id=f"{thread_id}-design-{attempt}",
                     task_kind="redesign_generation",
@@ -145,7 +186,7 @@ def run_structural_redesign_graph(
                     "status": "ok",
                     "attempt": attempt,
                     "trace": {
-                        "worker": worker_name,
+                        "worker": design_worker_name,
                         "response_metadata": dict(response.metadata),
                     },
                 },
@@ -195,22 +236,30 @@ def run_structural_redesign_graph(
         perception_context = context.get("perception_context")
         if not isinstance(perception_context, dict):
             perception_context = {}
+        current_skeleton = dict(perception_context.get("current_skeleton") or {})
+        candidate_design = dict(state.get("candidate_payload") or {})
         safety_context = {
-            "candidate_design": dict(state.get("candidate_payload") or {}),
-            "current_skeleton": dict(perception_context.get("current_skeleton") or {}),
+            "candidate_design": candidate_design,
+            "current_skeleton": _projected_safety_skeleton(
+                current_skeleton, candidate_design
+            ),
             "requirements": _safety_requirements_subset(
                 dict(context.get("requirements") or {})
             ),
             "safety_feedback": dict(perception_context.get("safety_feedback") or {}),
         }
         try:
-            response = worker_client.invoke(
+            active_safety_worker = safety_worker_client or design_worker_client
+            active_safety_worker_name = (
+                str(safety_worker_name or "").strip() or design_worker_name
+            )
+            response = active_safety_worker.invoke(
                 WorkerRequest(
-                    worker=worker_name,
+                    worker=active_safety_worker_name,
                     prompt=json.dumps(
                         {
                             "role": "safety_critic",
-                            "context": safety_context,
+                            "context": _json_safe(safety_context),
                             "strict_json": True,
                         },
                         indent=2,
@@ -237,7 +286,7 @@ def run_structural_redesign_graph(
                     "status": "ok",
                     "attempt": safety_attempt,
                     "trace": {
-                        "worker": worker_name,
+                        "worker": active_safety_worker_name,
                         "response_metadata": dict(response.metadata),
                     },
                 },

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Iterable, Mapping, Sequence
 
+from dt_builder_backend.builder.stage0.intake import _sanitize_fidelity_limitation_text
 from dt_builder_backend.builder.shared import extract_json
 from dt_builder_backend.catalog.templates import DEFAULT_INTERACTION_TEMPLATE
 from dt_builder_backend.contracts.skeleton_contract import SkeletonContract
@@ -663,7 +664,9 @@ def _revised_design_brief(
     assumptions = response_payload.get("assumptions")
     if isinstance(assumptions, list):
         normalized_assumptions = tuple(
-            str(item) for item in assumptions if str(item).strip()
+            _sanitize_fidelity_limitation_text(str(item))
+            for item in assumptions
+            if str(item).strip()
         )
     else:
         normalized_assumptions = tuple(current_brief.assumptions)
@@ -671,7 +674,9 @@ def _revised_design_brief(
     unresolved_gaps = response_payload.get("unresolved_gaps")
     if isinstance(unresolved_gaps, list):
         normalized_gaps = tuple(
-            str(item) for item in unresolved_gaps if str(item).strip()
+            _sanitize_fidelity_limitation_text(str(item))
+            for item in unresolved_gaps
+            if str(item).strip()
         )
     else:
         normalized_gaps = tuple(current_brief.unresolved_gaps)
@@ -710,8 +715,10 @@ def _revised_design_brief(
         artifact_kind="design_brief",
         lineage_id=current_brief.lineage_id,
         revision=int(revision),
-        summary=str(response_payload.get("summary", current_brief.summary)).strip()
-        or current_brief.summary,
+        summary=_sanitize_fidelity_limitation_text(
+            str(response_payload.get("summary", current_brief.summary)).strip()
+            or current_brief.summary
+        ),
         chain_profile=str(
             current_brief.chain_profile or skeleton_contract.chain_profile
         ),

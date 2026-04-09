@@ -59,8 +59,31 @@ def _compact_json(value: object) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"))
 
 
+_FIDELITY_TERM_REPLACEMENTS = (
+    ("protocol-faithful", "protocol-level"),
+    ("blocksim-equivalent", "BlockSim-like"),
+    ("event-driven", "discrete-event"),
+    ("per-node", "node-level"),
+    ("mainnet-faithful", "mainnet-like"),
+    ("faithful", "high-fidelity"),
+    ("exact", "precise"),
+)
+
+
+def _sanitize_runtime_claim_text(text: str) -> str:
+    sanitized = str(text)
+    lowered = sanitized.lower()
+    for source, replacement in _FIDELITY_TERM_REPLACEMENTS:
+        if source in lowered:
+            sanitized = sanitized.replace(source, replacement)
+            sanitized = sanitized.replace(source.title(), replacement.title())
+            sanitized = sanitized.replace(source.upper(), replacement.upper())
+            lowered = sanitized.lower()
+    return sanitized
+
+
 def _truncate_text(text: str, *, max_chars: int = 140) -> str:
-    value = " ".join(str(text).split())
+    value = " ".join(_sanitize_runtime_claim_text(text).split())
     if len(value) <= max_chars:
         return value
     return value[: max_chars - 3].rstrip() + "..."
@@ -253,7 +276,7 @@ class PromptManager:
                 "- make the evaluation contract explicit via objective_specs, derived_metrics, acceptance_rules, and primary_progress_metric",
                 "- stage 2 will tune only the compiled search surface, not raw narrative text",
                 "- novel runtime behavior is allowed only through bounded component_intents that can be validated and compiled into package-scoped custom components",
-                "- Stage 2 structural redesign is disabled in this prototype; the outer loop owns structure changes",
+                "- Stage 2 structural redesign is enabled by default as a bounded helper; the outer loop remains the primary owner of structure changes",
                 "- use scoring expressions only when necessary; keep them simple and compiler-friendly",
                 "- do not use raw.* references in scoring expressions",
                 "- if the request lacks numeric target evidence, do not emit targets.* expressions, target-based *_error metrics, or acceptance rules that depend on missing targets",

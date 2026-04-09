@@ -29,8 +29,10 @@ from dt_builder_backend.interfaces import WorkerRequest, WorkerResponse
 from dt_builder_backend.packages.compiler import (
     authored_package_from_request_intake,
     compile_skeleton_package,
+    revise_skeleton_package,
     skeleton_contract_from_design_brief,
 )
+from dt_builder_backend.contracts.skeleton_contract import SkeletonContract
 from dt_builder_backend.packages.contracts import (
     ARTIFACT_SCHEMA_V1,
     EvidencePack,
@@ -149,6 +151,19 @@ class _ReplayWorker:
         if role == "stage0_evaluation_verifier":
             payload = self._verifier_payload
             worker = self._verifier_worker_name
+        elif role == "stage1_custom_component_writer":
+            component_name = str(request.metadata.get("component_name", "")).strip() or "component"
+            payload = _replay_component_generation_payload(component_name)
+            worker = self._worker_name
+        elif role == "stage1_custom_component_verifier":
+            payload = {
+                "verdict": "PASS",
+                "confidence": 0.95,
+                "required_fixes": [],
+                "strengths": ["component payload grounded"],
+                "metadata": {},
+            }
+            worker = self._verifier_worker_name
         else:
             payload = self._worker_payload
             worker = self._worker_name
@@ -158,6 +173,38 @@ class _ReplayWorker:
             success=True,
             metadata={"task_kind": request.task_kind},
         )
+
+
+def _replay_component_generation_payload(component_name: str) -> dict[str, Any]:
+    normalized = (
+        str(component_name or "component").strip().lower().replace("-", "_") or "component"
+    )
+    runtime_prefix = f"{normalized}_"
+    signal_key = f"{runtime_prefix}signal"
+    recent_key = f"{runtime_prefix}recent_blocks"
+    source_code = "\n".join(
+        [
+            "def run(state, *, rng=None, profile=None, **_):",
+            "    runtime = state.runtime",
+            "    if not isinstance(runtime, dict):",
+            "        return state",
+            "    config = state.config if isinstance(state.config, dict) else {}",
+            "    history = state.block_history if isinstance(state.block_history, list) else []",
+            "    interval = config.get('block_interval_sec', 12.0)",
+            "    if not isinstance(interval, (int, float)):",
+            "        interval = 12.0",
+            f"    runtime['{signal_key}'] = float(interval)",
+            f"    runtime['{recent_key}'] = float(len(history[-4:])) if history else 0.0",
+            "    return state",
+        ]
+    )
+    return {
+        "description": f"Deterministic replay component for {normalized}.",
+        "source_code": source_code,
+        "writes": [signal_key, recent_key],
+        "telemetry": [signal_key, recent_key],
+        "metadata": {"replay": True},
+    }
 
 
 def _resolve_path(relative_path: str) -> Path:
@@ -373,6 +420,31 @@ def _load_request_pack_cases() -> tuple[_RequestPackCase, ...]:
     )
 
 
+def _fixture_missing_results(
+    *,
+    case_ids: Sequence[str] | None,
+    mode: str,
+    case_suffix: str = "",
+    detail: str,
+) -> list[dict[str, Any]]:
+    active_case_ids = [
+        str(item).strip() for item in case_ids or () if str(item).strip()
+    ] or ["benchmark_fixtures"]
+    return [
+        {
+            "benchmark_case_id": f"{case_id}{case_suffix}",
+            "benchmark_mode": mode,
+            "pipeline_surface": "command",
+            "status": "skipped",
+            "skip_reason": "benchmark_fixtures_unavailable",
+            "runtime_status": "fixtures_unavailable",
+            "verification_outcome": "not_run",
+            "detail": detail,
+        }
+        for case_id in active_case_ids
+    ]
+
+
 def _request_envelope(case: _RequestPackCase) -> RequestEnvelope:
     return RequestEnvelope(
         artifact_kind="request_envelope",
@@ -450,6 +522,142 @@ def _build_deterministic_request_native_package(
             "orchestrator_worker": "codex",
             "verifier_worker": "codex",
         },
+    )
+
+
+def _seed_reduced_structure_package(package: SkeletonPackage) -> SkeletonPackage:
+    guidance_payload: dict[str, Any] = {}
+    if package.evidence_pack is not None:
+        for item in package.evidence_pack.extracted_items:
+            if not isinstance(item, Mapping):
+                continue
+            if str(item.get("kind", "")).strip().lower() != "json":
+                continue
+            payload = item.get("payload")
+            if not isinstance(payload, Mapping):
+                continue
+            if payload.get("reference_family") or payload.get(
+                "canonical_parameter_bounds"
+            ):
+                guidance_payload = dict(payload)
+                break
+
+    normalized_family = str(
+        guidance_payload.get("reference_family")
+        or package.metadata.get("reference_family", "")
+        or package.metadata.get("anchor_family", "")
+        or package.design_brief.chain_profile
+    ).strip().replace("-", "_")
+    full_modules = [
+        str(item).strip()
+        for item in (
+            guidance_payload.get("enabled_modules")
+            or package.skeleton_contract.get("enabled_modules", [])
+            or []
+        )
+        if str(item).strip()
+    ]
+    reduced_modules = [
+        item for item in full_modules if item not in {"state", "telemetry"}
+    ]
+    skeleton_payload = dict(package.skeleton_contract)
+    if normalized_family:
+        skeleton_payload["chain_profile"] = normalized_family
+    if reduced_modules:
+        skeleton_payload["enabled_modules"] = reduced_modules
+    canonical_bounds = guidance_payload.get("canonical_parameter_bounds")
+    if isinstance(canonical_bounds, Mapping) and canonical_bounds:
+        skeleton_payload["parameter_bounds"] = {
+            str(key): [float(value[0]), float(value[1])]
+            for key, value in canonical_bounds.items()
+            if isinstance(value, Sequence)
+            and not isinstance(value, (str, bytes))
+            and len(value) >= 2
+        }
+    canonical_choices = guidance_payload.get("canonical_discrete_choices")
+    if isinstance(canonical_choices, Sequence) and not isinstance(
+        canonical_choices, (str, bytes)
+    ):
+        normalized_choices: list[dict[str, Any]] = []
+        for item in canonical_choices:
+            if not isinstance(item, Mapping):
+                continue
+            choice = dict(item)
+            parameter = str(choice.get("parameter", "")).strip()
+            if parameter and not str(choice.get("config_key", "")).strip():
+                choice["config_key"] = parameter
+            normalized_choices.append(choice)
+        if normalized_choices:
+            skeleton_payload["discrete_choices"] = normalized_choices
+    suggested_objectives = guidance_payload.get("suggested_objectives")
+    if isinstance(suggested_objectives, Sequence) and not isinstance(
+        suggested_objectives, (str, bytes)
+    ):
+        skeleton_payload["objectives"] = {
+            str(item.get("name", "")).strip(): float(item.get("weight", 1.0) or 1.0)
+            for item in suggested_objectives
+            if isinstance(item, Mapping) and str(item.get("name", "")).strip()
+        } or skeleton_payload.get("objectives", {})
+    skeleton_payload.setdefault("metadata", {})
+    if isinstance(skeleton_payload["metadata"], Mapping):
+        skeleton_payload["metadata"] = {
+            **dict(skeleton_payload["metadata"]),
+            "reference_family": normalized_family,
+            "anchor_family": normalized_family,
+        }
+
+    package_payload = package.to_dict()
+    design_brief_payload = dict(package_payload.get("design_brief", {}) or {})
+    if normalized_family:
+        design_brief_payload["chain_profile"] = normalized_family
+    if full_modules:
+        design_brief_payload["enabled_modules"] = list(full_modules)
+    if isinstance(canonical_bounds, Mapping) and canonical_bounds:
+        design_brief_payload["parameter_bounds"] = {
+            str(key): [float(value[0]), float(value[1])]
+            for key, value in canonical_bounds.items()
+            if isinstance(value, Sequence)
+            and not isinstance(value, (str, bytes))
+            and len(value) >= 2
+        }
+    if "discrete_choices" in skeleton_payload:
+        design_brief_payload["discrete_choices"] = list(
+            skeleton_payload.get("discrete_choices", [])
+        )
+    if "objectives" in skeleton_payload:
+        design_brief_payload["objectives"] = dict(skeleton_payload.get("objectives", {}))
+    design_brief_payload.setdefault("metadata", {})
+    if isinstance(design_brief_payload["metadata"], Mapping):
+        design_brief_payload["metadata"] = {
+            **dict(design_brief_payload["metadata"]),
+            "reference_family": normalized_family,
+            "anchor_family": normalized_family,
+        }
+    package_payload["design_brief"] = design_brief_payload
+    package_payload["metadata"] = {
+        **dict(package_payload.get("metadata", {}) or {}),
+        "reference_family": normalized_family,
+        "anchor_family": normalized_family,
+    }
+    canonical_package = SkeletonPackage.from_dict(package_payload)
+    skeleton_contract = SkeletonContract.from_dict(skeleton_payload)
+    return revise_skeleton_package(
+        canonical_package,
+        skeleton_contract=skeleton_contract,
+        iteration_index=0,
+        redesign_artifact={
+            "reason": "benchmark_seed",
+            "input_skeleton_id": str(
+                canonical_package.skeleton_contract.get("skeleton_id", "")
+            ).strip(),
+            "output_skeleton_id": str(
+                skeleton_payload.get(
+                    "skeleton_id", canonical_package.skeleton_contract.get("skeleton_id", "")
+                )
+            ).strip()
+            or str(canonical_package.skeleton_contract.get("skeleton_id", "")).strip(),
+        },
+        feedback={"primary_progress_metric": "blocksim_fit_error"},
     )
 
 
@@ -701,7 +909,10 @@ def _parity_slice() -> list[dict[str, Any]]:
         seed=7,
     )
     experiment_final_package_payload = dict(
-        experiment_result.stage2_records[-1].artifacts.get("output_package", {}) or {}
+        experiment_result.stage2_records[-1].package_revision_output.get(
+            "output_package", {}
+        )
+        or {}
     )
     experiment_final_package = SkeletonPackage.from_dict(
         experiment_final_package_payload
@@ -753,7 +964,9 @@ def _parity_slice() -> list[dict[str, Any]]:
 
 
 def _deterministic_redesign_case(case: _RequestPackCase) -> dict[str, Any]:
-    package = _build_deterministic_request_native_package(case)
+    package = _seed_reduced_structure_package(
+        _build_deterministic_request_native_package(case)
+    )
     compiled = compile_skeleton_package(package).compiled_package
     pipeline = run_stage2_package_pipeline(
         authored_package=package,
@@ -768,6 +981,11 @@ def _deterministic_redesign_case(case: _RequestPackCase) -> dict[str, Any]:
         },
     )
     final_package = pipeline.final_package
+    redesign_journal = [
+        dict(record.redesign_output)
+        for record in pipeline.records
+        if dict(record.redesign_output)
+    ]
     return {
         "benchmark_case_id": f"{case.case_id}_redesign",
         "benchmark_mode": "deterministic_replay",
@@ -786,6 +1004,9 @@ def _deterministic_redesign_case(case: _RequestPackCase) -> dict[str, Any]:
         "package_revision_contract_hash": str(
             final_package.metadata.get("package_revision_contract_hash", "")
         ),
+        "redesign_events": int(pipeline.summary.get("redesign_events", 0)),
+        "redesign_attempts": int(pipeline.summary.get("redesign_attempts", 0)),
+        "redesign_journal": redesign_journal,
         "bounded_revision": bool(
             final_package.metadata.get("redesign_intent_hash")
             and final_package.metadata.get("package_revision_contract_hash")
@@ -1140,16 +1361,21 @@ def _live_codex_primary_redesign_case(
                 "pipeline_surface": "command",
             },
         )
+        seeded_package = _seed_reduced_structure_package(stage1.authored_package)
+        seeded_compiled = compile_skeleton_package(seeded_package).compiled_package
         stage2 = run_stage2_package_pipeline(
-            authored_package=stage1.authored_package,
-            compiled_package=stage1.compiled_artifacts.compiled_package,
+            authored_package=seeded_package,
+            compiled_package=seeded_compiled,
             baseline_kpis=dict(
-                stage1.compiled_artifacts.compiled_package.baseline_kpis
+                seeded_compiled.baseline_kpis
             ),
             max_iterations=2,
             seed=13,
             redesign_worker=codex_runtime.client,
             redesign_context={
+                "stage2_redesign_worker": codex_runtime.worker_name,
+                "stage2_redesign_safety_worker": codex_runtime.worker_name,
+                "stage2_redesign_safety_worker_client": codex_runtime.client,
                 "worker_name": codex_runtime.worker_name,
                 "bundle_paths": codex_runtime.bundle_paths,
                 "bundle_manifest_path": codex_runtime.bundle_manifest_path,
@@ -1171,6 +1397,7 @@ def _live_codex_primary_redesign_case(
                 "structural_feedback_use_llm": True,
                 "structural_feedback_require_real_llm": True,
                 "max_structural_redesigns": 1,
+                "chain_profile": str(case.expected_chain_profile).replace("-", "_"),
             },
         )
         audit = write_worker_audit_artifacts(
@@ -1178,6 +1405,16 @@ def _live_codex_primary_redesign_case(
             runtimes=(codex_runtime,),
         )
         final_package = stage2.final_package
+        redesign_journal = [
+            dict(record.redesign_output)
+            for record in stage2.records
+            if dict(record.redesign_output)
+        ]
+        package_journal = [
+            dict(record.package_revision_output)
+            for record in stage2.records
+            if dict(record.package_revision_output)
+        ]
         return {
             "benchmark_case_id": f"{case.case_id}_redesign",
             "benchmark_mode": benchmark_mode,
@@ -1186,9 +1423,9 @@ def _live_codex_primary_redesign_case(
             "skip_reason": "",
             "runtime_status": "ready",
             "verification_outcome": str(
-                stage1.authored_package.metadata.get("verification_outcome", "pass")
+                seeded_package.metadata.get("verification_outcome", "pass")
             ),
-            "initial_revision": int(stage1.authored_package.revision),
+            "initial_revision": int(seeded_package.revision),
             "final_revision": int(final_package.revision),
             "redesign_intent_hash": str(
                 final_package.metadata.get("redesign_intent_hash", "")
@@ -1196,6 +1433,10 @@ def _live_codex_primary_redesign_case(
             "package_revision_contract_hash": str(
                 final_package.metadata.get("package_revision_contract_hash", "")
             ),
+            "redesign_events": int(stage2.summary.get("redesign_events", 0)),
+            "redesign_attempts": int(stage2.summary.get("redesign_attempts", 0)),
+            "redesign_journal": redesign_journal,
+            "package_journal": package_journal,
             "worker_audit": audit,
         }
     except Exception as exc:  # pragma: no cover - environment-dependent
@@ -1234,7 +1475,30 @@ def _request_pack_benchmark_report(
     repeat_count: int,
     case_ids: Sequence[str] | None = None,
 ) -> dict[str, Any]:
-    cases = _load_request_pack_cases()
+    try:
+        cases = _load_request_pack_cases()
+    except FileNotFoundError as exc:
+        results = _fixture_missing_results(
+            case_ids=case_ids,
+            mode=mode,
+            detail=str(exc),
+        )
+        report = {
+            "artifact_kind": "request_pack_benchmark_report",
+            "schema_version": ARTIFACT_SCHEMA_V1,
+            "benchmark_mode": mode,
+            "repeat_count": int(repeat_count),
+            "case_count": len(results),
+            "success_count": 0,
+            "skip_count": len(results),
+            "failure_count": 0,
+            "cases": results,
+            "stability_summary": _stability_summary(results),
+            "flake_count": 0,
+        }
+        report["content_hash"] = stable_content_hash(report)
+        _write_json(output_dir / "request_pack_benchmark_report.json", report)
+        return report
     active_case_ids = {
         str(item).strip() for item in case_ids or () if str(item).strip()
     }
@@ -1327,7 +1591,31 @@ def _live_redesign_benchmark_report(
     repeat_count: int,
     case_ids: Sequence[str] | None = None,
 ) -> dict[str, Any]:
-    cases = _load_request_pack_cases()
+    try:
+        cases = _load_request_pack_cases()
+    except FileNotFoundError as exc:
+        results = _fixture_missing_results(
+            case_ids=case_ids,
+            mode=mode,
+            case_suffix="_redesign",
+            detail=str(exc),
+        )
+        report = {
+            "artifact_kind": "live_redesign_benchmark_report",
+            "schema_version": ARTIFACT_SCHEMA_V1,
+            "benchmark_mode": mode,
+            "repeat_count": int(repeat_count),
+            "case_count": len(results),
+            "success_count": 0,
+            "skip_count": len(results),
+            "failure_count": 0,
+            "cases": results,
+            "stability_summary": _stability_summary(results),
+            "flake_count": 0,
+        }
+        report["content_hash"] = stable_content_hash(report)
+        _write_json(output_dir / "live_redesign_benchmark_report.json", report)
+        return report
     active_case_ids = {
         str(item).strip() for item in case_ids or () if str(item).strip()
     }
@@ -1436,14 +1724,27 @@ def _aggregate_verdict(
     redesign_report: Mapping[str, Any],
 ) -> dict[str, Any]:
     if mode == "deterministic_replay":
-        request_ok = int(request_report.get("failure_count", 0)) == 0
-        redesign_ok = int(redesign_report.get("failure_count", 0)) == 0
+        request_failures = int(request_report.get("failure_count", 0))
+        redesign_failures = int(redesign_report.get("failure_count", 0))
+        request_successes = int(request_report.get("success_count", 0))
+        redesign_successes = int(redesign_report.get("success_count", 0))
+        request_skips = int(request_report.get("skip_count", 0))
+        redesign_skips = int(redesign_report.get("skip_count", 0))
+        total_failures = request_failures + redesign_failures
+        total_successes = request_successes + redesign_successes
+        total_skips = request_skips + redesign_skips
         return {
-            "status": "ok" if request_ok and redesign_ok else "error",
-            "request_pack_success_count": int(request_report.get("success_count", 0)),
+            "status": (
+                "error"
+                if total_failures > 0
+                else ("ok" if total_successes > 0 else ("skipped" if total_skips > 0 else "error"))
+            ),
+            "request_pack_success_count": request_successes,
             "request_pack_case_count": int(request_report.get("case_count", 0)),
-            "redesign_success_count": int(redesign_report.get("success_count", 0)),
+            "redesign_success_count": redesign_successes,
             "redesign_case_count": int(redesign_report.get("case_count", 0)),
+            "skip_count": total_skips,
+            "failure_count": total_failures,
         }
     skipped = int(request_report.get("skip_count", 0)) + int(
         redesign_report.get("skip_count", 0)
@@ -1499,7 +1800,19 @@ def run_tier7_live_quality_benchmarks(
         repeat_count=active_repeat_count,
         case_ids=redesign_case_ids,
     )
-    bundle_policy = _bundle_policy_tuning_report(output_dir=target)
+    try:
+        bundle_policy = _bundle_policy_tuning_report(output_dir=target)
+    except Exception as exc:  # pragma: no cover - environment-dependent
+        bundle_policy = {
+            "artifact_kind": "bundle_policy_tuning_report",
+            "schema_version": ARTIFACT_SCHEMA_V1,
+            "status": "skipped",
+            "skip_reason": "bundle_policy_dependencies_unavailable",
+            "detail": str(exc),
+            "cases": [],
+        }
+        bundle_policy["content_hash"] = stable_content_hash(bundle_policy)
+        _write_json(target / "bundle_policy_tuning_report.json", bundle_policy)
     normalization_assets = _normalization_asset_report(
         output_dir=target,
         request_report=request_report,

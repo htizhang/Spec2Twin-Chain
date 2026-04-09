@@ -58,7 +58,7 @@ def _mirror_candidate_to_root_v2(
     for key, value in required_paths.items():
         if value is None:
             raise RuntimeError(f"winner_missing_artifact:{key}")
-    return {
+    mirrored = {
         "skeleton_draft": _copy_file_v2(
             required_paths["skeleton_draft"], ledger.package_dir / "skeleton_draft.json"
         ),
@@ -96,6 +96,22 @@ def _mirror_candidate_to_root_v2(
             ledger.optimize_dir / "best_simulation.json",
         ),
     }
+    optional_optimize_artifacts = {
+        "stage2_redesign": winner.metadata.get("stage2_redesign_path"),
+        "stage2_skeleton_journal": winner.metadata.get("stage2_skeleton_journal_path"),
+        "stage2_package_journal": winner.metadata.get("stage2_package_journal_path"),
+        "stage2_feedback_payload": winner.metadata.get("stage2_feedback_payload_path"),
+    }
+    for key, source in optional_optimize_artifacts.items():
+        if not source:
+            continue
+        source_path = Path(str(source)).resolve()
+        if not source_path.is_file():
+            continue
+        mirrored[key] = _copy_file_v2(
+            source_path, ledger.optimize_dir / source_path.name
+        )
+    return mirrored
 
 
 def _write_request_turn_v2(

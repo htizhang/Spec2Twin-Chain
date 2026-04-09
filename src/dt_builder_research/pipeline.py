@@ -81,6 +81,12 @@ from dt_builder_backend.packages.evaluation import (
     problem_formulation_from_design_brief,
 )
 from dt_builder_backend.packages.pipeline import run_stage2_package_pipeline
+from dt_builder_backend.app.commands._command_common import (
+    stage2_feedback_payload as _stage2_feedback_payload,
+    stage2_package_journal as _stage2_package_journal,
+    stage2_redesign_payload as _stage2_redesign_payload,
+    stage2_skeleton_journal as _stage2_skeleton_journal,
+)
 
 class AgentSession(Protocol):
     def start_thread(self, *, cwd: str, developer_instructions: str) -> str: ...
@@ -138,6 +144,62 @@ def _run_id(request_text: str, attachments: Sequence[str]) -> str:
     ).hexdigest()
     return f"dt_builder_research_{digest[:12]}"
 
+
+def _normalized_worker_label(value: str | None, *, fallback: str) -> str:
+    text = str(value or "").strip()
+    return text or fallback
+
+
+def _stage2_redesign_settings(
+    *,
+    enabled: bool,
+    candidate_index: int,
+    root: Path,
+    redesign_worker_client: WorkerClient | None,
+    redesign_worker_name: str,
+    redesign_safety_worker_client: WorkerClient | None,
+    redesign_safety_worker_name: str,
+) -> tuple[WorkerClient | None, dict[str, Any], dict[str, Any]]:
+    if not enabled:
+        return (
+            None,
+            {
+                "builder": "dt_builder_research",
+                "candidate_index": int(candidate_index),
+                "stage2_redesign_enabled": False,
+            },
+            {
+                "enable_structural_feedback_loop": False,
+                "structural_feedback_use_llm": False,
+                "force_structural_redesign": False,
+            },
+        )
+    return (
+        redesign_worker_client,
+        {
+            "builder": "dt_builder_research",
+            "candidate_index": int(candidate_index),
+            "stage2_redesign_enabled": True,
+            "stage2_redesign_worker": str(redesign_worker_name),
+            "stage2_redesign_safety_worker": str(redesign_safety_worker_name),
+            "worker_name": str(redesign_worker_name),
+            "worker_cwd": str(root),
+            "verifier_client": redesign_safety_worker_client,
+            "verifier_name": str(redesign_safety_worker_name),
+            "verifier_cwd": str(root),
+        },
+        {
+            "enable_structural_feedback_loop": True,
+            "structural_feedback_use_llm": True,
+            "structural_feedback_require_real_llm": True,
+            "structural_feedback_strict_llm_redesign": True,
+            "force_structural_redesign": False,
+            "max_structural_redesigns": 1,
+            "stage2_redesign_worker": str(redesign_worker_name),
+            "stage2_redesign_safety_worker": str(redesign_safety_worker_name),
+        },
+    )
+
 def _build_candidate_v2(
     *,
     candidate_index: int,
@@ -163,6 +225,11 @@ def _build_candidate_v2(
     worker_name: str,
     verifier_client: WorkerClient | None,
     verifier_name: str,
+    enable_stage2_redesign: bool,
+    redesign_worker_client: WorkerClient | None,
+    redesign_worker_name: str,
+    redesign_safety_worker_client: WorkerClient | None,
+    redesign_safety_worker_name: str,
 ) -> SkeletonCandidateRecord:
     selected_skills = _candidate_skills_v2(
         registry=registry,
@@ -338,22 +405,25 @@ def _build_candidate_v2(
     ):
         raise RuntimeError("candidate_compile_state_incomplete")
 
+    redesign_worker, redesign_context, redesign_requirements = _stage2_redesign_settings(
+        enabled=bool(enable_stage2_redesign),
+        candidate_index=candidate_index,
+        root=root,
+        redesign_worker_client=redesign_worker_client,
+        redesign_worker_name=redesign_worker_name,
+        redesign_safety_worker_client=redesign_safety_worker_client,
+        redesign_safety_worker_name=redesign_safety_worker_name,
+    )
+
     try:
         stage2 = run_stage2_package_pipeline(
             authored_package=final_compile["authored_package"],
             compiled_package=final_compile["compiled_artifacts"].compiled_package,
             max_iterations=int(stage2_max_iterations),
             seed=int(stage2_seed),
-            redesign_worker=None,
-            redesign_context={
-                "builder": "dt_builder_research",
-                "candidate_index": candidate_index,
-            },
-            extra_requirements={
-                "enable_structural_feedback_loop": False,
-                "structural_feedback_use_llm": False,
-                "force_structural_redesign": False,
-            },
+            redesign_worker=redesign_worker,
+            redesign_context=redesign_context,
+            extra_requirements=redesign_requirements,
         )
     except Exception as exc:
         stage2_error_path = _json_dump(
@@ -392,6 +462,9 @@ def _build_candidate_v2(
                 "stage2_error_path": str(stage2_error_path),
                 "final_stage2_error": _normalized_error_text(exc),
                 "enable_custom_runtime": bool(enable_custom_runtime),
+                "stage2_redesign_enabled": bool(enable_stage2_redesign),
+                "stage2_redesign_worker": str(redesign_worker_name),
+                "stage2_redesign_safety_worker": str(redesign_safety_worker_name),
                 "custom_component_count": len(
                     final_compile.get("custom_components", ())
                 ),
@@ -404,6 +477,23 @@ def _build_candidate_v2(
         )
         ledger.write_json("candidate.json", record.to_dict())
         return record
+    stage2_records = list(getattr(stage2, "records", []) or [])
+    redesign_payload = _stage2_redesign_payload(stage2_records)
+    redesign_payload_path = _json_dump(
+        ledger.optimize_dir / "stage2_redesign.json", redesign_payload
+    )
+    skeleton_journal_path = _json_dump(
+        ledger.optimize_dir / "stage2_skeleton_journal.json",
+        _stage2_skeleton_journal(stage2_records),
+    )
+    package_journal_path = _json_dump(
+        ledger.optimize_dir / "stage2_package_journal.json",
+        _stage2_package_journal(stage2_records),
+    )
+    feedback_payload_path = _json_dump(
+        ledger.optimize_dir / "stage2_feedback_payload.json",
+        _stage2_feedback_payload(stage2_records),
+    )
     optimization_summary_path = _json_dump(
         ledger.optimize_dir / "stage2_summary.json", dict(stage2.summary)
     )
@@ -459,6 +549,19 @@ def _build_candidate_v2(
             "selected_seed_names": [seed.name for seed in seed_templates],
             "selected_skill_names": [skill.name for skill in selected_skills],
             "enable_custom_runtime": bool(enable_custom_runtime),
+            "stage2_redesign_enabled": bool(enable_stage2_redesign),
+            "stage2_redesign_worker": str(redesign_worker_name),
+            "stage2_redesign_safety_worker": str(redesign_safety_worker_name),
+            "stage2_redesign_path": str(redesign_payload_path),
+            "stage2_skeleton_journal_path": str(skeleton_journal_path),
+            "stage2_package_journal_path": str(package_journal_path),
+            "stage2_feedback_payload_path": str(feedback_payload_path),
+            "stage2_redesign_event_count": int(
+                stage2.summary.get("redesign_events", 0) or 0
+            ),
+            "stage2_redesign_attempt_count": int(
+                stage2.summary.get("redesign_attempts", 0) or 0
+            ),
             "custom_component_count": len(final_compile.get("custom_components", ())),
             "custom_component_names": [
                 str(getattr(item, "name", ""))
@@ -483,6 +586,9 @@ def run_build(
     model: str = "gpt-5.4",
     auth_mode: str = "chatgpt",
     enable_custom_runtime: bool = False,
+    enable_stage2_redesign: bool = True,
+    stage2_redesign_worker: str = "codex_app_server",
+    stage2_redesign_safety_worker: str = "codex_app_server",
     agent: AgentSession | None = None,
 ) -> BuildResult:
     if int(candidate_budget) < 1:
@@ -508,6 +614,11 @@ def run_build(
         status="running",
         model=str(model),
         enable_custom_runtime=bool(enable_custom_runtime),
+        metadata={
+            "enable_stage2_redesign": bool(enable_stage2_redesign),
+            "stage2_redesign_worker": str(stage2_redesign_worker),
+            "stage2_redesign_safety_worker": str(stage2_redesign_safety_worker),
+        },
         seed=int(seed),
         candidate_budget=int(candidate_budget),
         stage2_max_iterations=int(stage2_max_iterations),
@@ -547,6 +658,8 @@ def run_build(
     )
     writer_worker_client: AppServerWorkerClient | None = None
     verifier_worker_client: AppServerWorkerClient | None = None
+    redesign_worker_client: AppServerWorkerClient | None = None
+    redesign_safety_worker_client: AppServerWorkerClient | None = None
 
     try:
         thread_id = active_agent.start_thread(
@@ -623,10 +736,24 @@ def run_build(
                 developer_instructions=prompt_manager.component_verifier_instructions,
                 default_cwd=str(root),
             )
+        if bool(enable_stage2_redesign):
+            redesign_worker_client = AppServerWorkerClient(
+                agent=active_agent,  # type: ignore[arg-type]
+                developer_instructions=prompt_manager.developer_instructions,
+                default_cwd=str(root),
+            )
+            redesign_safety_worker_client = AppServerWorkerClient(
+                agent=active_agent,  # type: ignore[arg-type]
+                developer_instructions=prompt_manager.developer_instructions,
+                default_cwd=str(root),
+            )
         ledger.update_manifest(
             metadata={
                 **dict(ledger._manifest.get("metadata", {}) or {}),
                 "enable_custom_runtime": bool(enable_custom_runtime),
+                "enable_stage2_redesign": bool(enable_stage2_redesign),
+                "stage2_redesign_worker": str(stage2_redesign_worker),
+                "stage2_redesign_safety_worker": str(stage2_redesign_safety_worker),
             }
         )
 
@@ -670,6 +797,15 @@ def run_build(
                 worker_name="codex_app_server",
                 verifier_client=verifier_worker_client,
                 verifier_name="codex_app_server",
+                enable_stage2_redesign=bool(enable_stage2_redesign),
+                redesign_worker_client=redesign_worker_client,
+                redesign_worker_name=_normalized_worker_label(
+                    stage2_redesign_worker, fallback="codex_app_server"
+                ),
+                redesign_safety_worker_client=redesign_safety_worker_client,
+                redesign_safety_worker_name=_normalized_worker_label(
+                    stage2_redesign_safety_worker, fallback="codex_app_server"
+                ),
             )
             candidates.append(record)
             if record.feedback_summary is not None:
@@ -712,6 +848,14 @@ def run_build(
             "best_configuration": str(mirrored["best_configuration"]),
             "best_simulation": str(mirrored["best_simulation"]),
         }
+        for key in (
+            "stage2_redesign",
+            "stage2_skeleton_journal",
+            "stage2_package_journal",
+            "stage2_feedback_payload",
+        ):
+            if key in mirrored:
+                deliverables[key] = str(mirrored[key])
         deliverables_manifest_path = ledger.save_deliverables_manifest(deliverables)
         ledger.set_deliverables(deliverables)
         ledger.update_manifest(status="completed")

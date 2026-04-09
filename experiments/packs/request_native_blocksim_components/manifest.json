@@ -1,0 +1,6 @@
+{
+  "request": "Design a BlockSim-style Ethereum proof-of-work digital twin using bounded package-first components.",
+  "attachments": [
+    "benchmark_guidance.json"
+  ]
+}

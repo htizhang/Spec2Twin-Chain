@@ -119,7 +119,7 @@ class CodexAppServerClient:
                     f'model_reasoning_effort = "{self.config.reasoning_effort}"',
                     "project_doc_max_bytes = 0",
                     'web_search = "disabled"',
-                    f'model_instructions_file = "{instructions_path}"',
+                    f'model_instructions_file = "{instructions_path.as_posix()}"',
                     "",
                     "[features]",
                     "apps = false",
@@ -298,13 +298,41 @@ class CodexAppServerClient:
         self._send({"method": "initialized", "params": {}})
         self._initialized = True
 
+    @staticmethod
+    def _server_request_response(
+        message: Mapping[str, Any],
+    ) -> Mapping[str, Any] | None:
+        method = str(message.get("method", "") or "")
+        params = dict(message.get("params", {}) or {})
+        if method == "mcpServer/elicitation/request":
+            return {"action": "decline"}
+        if method in {
+            "item/commandExecution/requestApproval",
+            "item/fileChange/requestApproval",
+        }:
+            return {"decision": "decline"}
+        if method == "item/permissions/requestApproval":
+            return {"permissions": {}, "scope": "turn"}
+        if method in {"execCommandApproval", "applyPatchApproval"}:
+            return {"decision": "denied"}
+        if method == "item/tool/requestUserInput":
+            answers = {
+                str(question.get("id", "")).strip(): {"answers": []}
+                for question in list(params.get("questions", []) or [])
+                if str(dict(question).get("id", "")).strip()
+            }
+            return {"answers": answers}
+        return None
+
     def _handle_server_request(self, message: Mapping[str, Any]) -> None:
         method = str(message.get("method", "") or "")
         request_id = message.get("id")
         if request_id is None:
             return
-        if method == "mcpServer/elicitation/request":
-            self._send({"id": request_id, "result": {"action": "decline"}})
+        response = self._server_request_response(message)
+        if response is None:
+            raise AppServerError(f"unsupported_server_request:{method}")
+        self._send({"id": request_id, "result": dict(response)})
 
     def list_skills(
         self,
