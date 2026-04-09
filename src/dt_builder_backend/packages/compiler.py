@@ -100,10 +100,31 @@ def _apply_runtime_capability_contract(
     )
     if evaluation_gate_report:
         evaluation_gate_report.update(gate_metadata)
+    problem_formulation_hash = (
+        problem_formulation.to_dict().get("content_hash", "")
+        if problem_formulation is not None
+        else str(package.metadata.get("problem_formulation_hash", ""))
+    )
+    evaluation_contract_hash = (
+        evaluation_contract.to_dict().get("content_hash", "")
+        if evaluation_contract is not None
+        else str(package.metadata.get("evaluation_contract_hash", ""))
+    )
+    evaluation_gate_report_hash = (
+        stable_content_hash(
+            evaluation_gate_report,
+            exclude_fields=("generated_at_utc",),
+        )
+        if evaluation_gate_report
+        else str(package.metadata.get("evaluation_gate_report_hash", ""))
+    )
     metadata = {
         **dict(package.metadata),
         **gate_metadata,
+        "problem_formulation_hash": problem_formulation_hash,
+        "evaluation_contract_hash": evaluation_contract_hash,
         "evaluation_gate_report": evaluation_gate_report,
+        "evaluation_gate_report_hash": evaluation_gate_report_hash,
         "runtime_capability_contract": contract.to_dict(),
     }
     updated_package = SkeletonPackage(
@@ -1241,29 +1262,6 @@ def revise_skeleton_package(
         if package.evidence_pack is not None
         else None
     )
-    problem_formulation = (
-        ProblemFormulation.from_dict(
-            {
-                **package.problem_formulation.to_dict(),
-                "revision": next_revision,
-                "created_at_utc": utc_now_iso(),
-            }
-        )
-        if package.problem_formulation is not None
-        else None
-    )
-    evaluation_contract = (
-        EvaluationContract.from_dict(
-            {
-                **package.evaluation_contract.to_dict(),
-                "revision": next_revision,
-                "created_at_utc": utc_now_iso(),
-            }
-        )
-        if package.evaluation_contract is not None
-        else None
-    )
-
     design_brief = package.design_brief
     if design_brief is not None:
         brief_payload = design_brief.to_dict()
@@ -1295,30 +1293,105 @@ def revise_skeleton_package(
             dict.fromkeys(str(item) for item in assumptions)
         )
         design_brief = DesignBrief.from_dict(brief_payload)
-
-    scoring_spec = package.scoring_spec
-    if scoring_spec is not None:
-        scoring_payload = scoring_spec.to_dict()
-        scoring_payload.update(
-            {
-                "revision": next_revision,
-                "created_at_utc": utc_now_iso(),
-                "objectives": dict(skeleton_contract.objectives),
-                "constraints": [dict(item) for item in skeleton_contract.constraints],
-                "primary_progress_metric": str(
-                    scoring_payload.get("primary_progress_metric")
-                    or (
-                        "blocksim_fit_error"
-                        if "blocksim_fit_error" in skeleton_contract.objectives
-                        else next(
-                            iter(skeleton_contract.objectives.keys()),
-                            "blocksim_fit_error",
-                        )
-                    )
-                ),
-            }
+    problem_formulation = (
+        problem_formulation_from_design_brief(
+            design_brief,
+            metadata={
+                "source": "stage2_redesign_revision",
+                "request_native": bool(package.metadata.get("request_native", False)),
+                "worker": str(
+                    package.metadata.get("revision_orchestrator_worker")
+                    or package.metadata.get("orchestrator_worker", "")
+                ).strip(),
+                "verifier_worker": str(
+                    package.metadata.get("revision_verifier_worker")
+                    or package.metadata.get("verifier_worker", "")
+                ).strip(),
+                "build_session_id": str(
+                    package.metadata.get("build_session_id", "")
+                ).strip(),
+                "verification_outcome": str(
+                    package.metadata.get("verification_outcome", "not_run")
+                ).strip()
+                or "not_run",
+            },
         )
-        scoring_spec = ScoringSpec.from_dict(scoring_payload)
+        if design_brief is not None
+        else (
+            ProblemFormulation.from_dict(
+                {
+                    **package.problem_formulation.to_dict(),
+                    "revision": next_revision,
+                    "created_at_utc": utc_now_iso(),
+                }
+            )
+            if package.problem_formulation is not None
+            else None
+        )
+    )
+    evaluation_contract = (
+        evaluation_contract_from_design_brief(
+            design_brief,
+            compatibility_lane=bool(package.metadata.get("compatibility_lane", False)),
+            metadata={
+                "source": "stage2_redesign_revision",
+                "request_native": bool(package.metadata.get("request_native", False)),
+            },
+        )
+        if design_brief is not None
+        else (
+            EvaluationContract.from_dict(
+                {
+                    **package.evaluation_contract.to_dict(),
+                    "revision": next_revision,
+                    "created_at_utc": utc_now_iso(),
+                }
+            )
+            if package.evaluation_contract is not None
+            else None
+        )
+    )
+
+    scoring_spec = (
+        evaluation_contract_to_scoring_spec(
+            evaluation_contract,
+            lineage_id=package.lineage_id,
+            revision=next_revision,
+            metadata={
+                "request_native": bool(package.metadata.get("request_native", False)),
+                "targets": (
+                    dict(evaluation_contract.targets)
+                    if evaluation_contract is not None
+                    else {}
+                ),
+            },
+        )
+        if evaluation_contract is not None
+        else (
+            ScoringSpec.from_dict(
+                {
+                    **package.scoring_spec.to_dict(),
+                    "revision": next_revision,
+                    "created_at_utc": utc_now_iso(),
+                    "objectives": dict(skeleton_contract.objectives),
+                    "constraints": [dict(item) for item in skeleton_contract.constraints],
+                    "primary_progress_metric": str(
+                        package.scoring_spec.to_dict().get("primary_progress_metric")
+                        or (
+                            "blocksim_fit_error"
+                            if "blocksim_fit_error" in skeleton_contract.objectives
+                            else next(
+                                iter(skeleton_contract.objectives.keys()),
+                                "blocksim_fit_error",
+                            )
+                        )
+                    ),
+                }
+            )
+            if package.scoring_spec is not None
+            else None
+        )
+    )
 
     problem_formulation_hash = (
         problem_formulation.to_dict().get("content_hash", "")

@@ -38,6 +38,10 @@ from dt_builder_backend.app.commands._command_common import (
     fit_report_for_package as _fit_report_for_package,
     records_payload as _records_payload,
     runtime_summary as _runtime_summary,
+    stage2_feedback_payload as _stage2_feedback_payload,
+    stage2_package_journal as _stage2_package_journal,
+    stage2_redesign_payload as _stage2_redesign_payload,
+    stage2_skeleton_journal as _stage2_skeleton_journal,
     to_float as _to_float,
 )
 
@@ -129,7 +133,7 @@ def _collect_package_revisions(
         int(initial_package.revision): initial_package
     }
     for record in records:
-        payload = dict(record.artifacts.get("output_package") or {})
+        payload = dict(record.package_revision_output.get("output_package") or {})
         if not payload:
             continue
         package = SkeletonPackage.from_dict(payload)
@@ -155,7 +159,7 @@ def _best_simulation_payload(
     best_iteration = summary.get("best_iteration_index")
     best_record = next((item for item in records if item.index == best_iteration), None)
     best_simulation = (
-        dict(best_record.artifacts.get("best_simulation_results") or {})
+        dict(best_record.optimization_output.get("best_simulation_results") or {})
         if best_record is not None
         else {}
     )
@@ -463,6 +467,9 @@ def _run_request_native(args: argparse.Namespace) -> int:
             "compiled_package_hash": compiled_package.content_hash,
             "request_native": True,
             "design_brief": intake.design_brief.to_dict(),
+            "stage2_redesign_worker": worker_runtime.worker_name,
+            "stage2_redesign_safety_worker": verifier_runtime.worker_name,
+            "stage2_redesign_safety_worker_client": verifier_runtime.client,
             "worker_name": worker_runtime.worker_name,
             "bundle_paths": list(worker_runtime.bundle_paths),
             "bundle_manifest_path": worker_runtime.bundle_manifest_path,
@@ -565,34 +572,10 @@ def _run_request_native(args: argparse.Namespace) -> int:
             "worker": verifier_runtime.worker_name,
             "bundle_paths": list(verifier_runtime.bundle_paths),
         },
-        "stage2_feedback": [
-            dict((item.artifacts.get("feedback") or {})) for item in stage2_records
-        ],
-        "stage2_structural_redesign": [
-            dict((item.artifacts.get("structural_redesign") or {}))
-            for item in stage2_records
-        ],
-        "stage2_skeleton_journal": [
-            {
-                "iteration": int(item.index),
-                "input_skeleton_id": item.artifacts.get("input_skeleton_id"),
-                "output_skeleton_id": item.artifacts.get("output_skeleton_id"),
-            }
-            for item in stage2_records
-        ],
-        "stage2_package_journal": [
-            {
-                "iteration": int(item.index),
-                "input_package_revision": item.artifacts.get("input_package_revision"),
-                "output_package_revision": item.artifacts.get(
-                    "output_package_revision"
-                ),
-                "compiled_package_hash": item.artifacts.get(
-                    "active_compiled_package_hash"
-                ),
-            }
-            for item in stage2_records
-        ],
+        "stage2_feedback": _stage2_feedback_payload(stage2_records),
+        "stage2_structural_redesign": _stage2_redesign_payload(stage2_records),
+        "stage2_skeleton_journal": _stage2_skeleton_journal(stage2_records),
+        "stage2_package_journal": _stage2_package_journal(stage2_records),
     }
 
     out_dir = _output_dir(getattr(args, "output_dir", None))

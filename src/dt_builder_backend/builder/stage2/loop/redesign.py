@@ -1,4 +1,9 @@
-"""Structural redesign utilities for Stage-2 feedback loops."""
+"""Structural redesign utilities for Stage-2 feedback loops.
+
+This module owns deterministic trigger policy, worker selection, no-op
+redesign detection, and bounded skeleton updates. It intentionally separates
+redesign attempts from effective structural changes.
+"""
 
 from __future__ import annotations
 
@@ -56,13 +61,38 @@ def _resolve_stage2_worker_name(
     requirements: Mapping[str, Any],
     redesign_context: Mapping[str, Any] | None,
 ) -> str:
-    explicit = requirements.get("stage2_worker")
+    explicit = requirements.get("stage2_redesign_worker") or requirements.get(
+        "stage2_worker"
+    )
     if explicit:
         return str(explicit)
-    if isinstance(redesign_context, Mapping) and redesign_context.get("stage2_worker"):
-        return str(redesign_context["stage2_worker"])
+    if isinstance(redesign_context, Mapping):
+        context_value = redesign_context.get(
+            "stage2_redesign_worker"
+        ) or redesign_context.get("stage2_worker")
+        if context_value:
+            return str(context_value)
     env_value = os.getenv("DT_ENGINE_STAGE2_WORKER", "").strip()
     return env_value or default_worker_name()
+
+
+def _resolve_stage2_safety_worker_name(
+    requirements: Mapping[str, Any],
+    redesign_context: Mapping[str, Any] | None,
+    *,
+    default_worker: str,
+) -> str:
+    explicit = requirements.get("stage2_redesign_safety_worker")
+    if explicit:
+        return str(explicit)
+    if isinstance(redesign_context, Mapping):
+        context_value = redesign_context.get(
+            "stage2_redesign_safety_worker"
+        ) or redesign_context.get("verifier_name")
+        if context_value:
+            return str(context_value)
+    env_value = os.getenv("DT_ENGINE_STAGE2_SAFETY_WORKER", "").strip()
+    return env_value or str(default_worker)
 
 
 def select_redesign_worker(
@@ -87,6 +117,38 @@ def select_redesign_worker(
         )
     warnings.append(
         "Stage-2 redesign requested worker-backed LLM feedback but no worker client was provided; fallback to rule-based redesign."
+    )
+    return None, warnings
+
+
+def select_redesign_safety_worker(
+    *,
+    use_llm: bool,
+    explicit_worker: WorkerClient | None = None,
+    fallback_worker: WorkerClient | None = None,
+    require_real_llm: bool = False,
+) -> tuple[WorkerClient | None, list[str]]:
+    """Resolve the safety-review worker for structural redesign."""
+    warnings: list[str] = []
+    if explicit_worker is not None:
+        return explicit_worker, warnings
+    if not use_llm:
+        if require_real_llm:
+            raise RuntimeError(
+                "Stage-2 redesign safety review requires a worker-backed LLM call, but structural_feedback_use_llm is disabled."
+            )
+        return None, warnings
+    if fallback_worker is not None:
+        warnings.append(
+            "Stage-2 redesign safety review is falling back to the redesign worker identity because no explicit safety worker was provided."
+        )
+        return fallback_worker, warnings
+    if require_real_llm:
+        raise RuntimeError(
+            "Stage-2 redesign safety review requires a worker-backed LLM call, but no safety worker client was provided."
+        )
+    warnings.append(
+        "Stage-2 redesign safety review requested worker-backed LLM feedback but no safety worker client was provided; safety review is unavailable."
     )
     return None, warnings
 
@@ -326,8 +388,22 @@ def _rule_based_design(
     feedback: Mapping[str, Any],
 ) -> DesignSpec:
     modules = set(skeleton.enabled_modules)
-    fit_error = _to_float(feedback.get("fit_error"), None)
-    if fit_error is not None and fit_error > 0.2:
+    redesign_reason = str(feedback.get("redesign_reason", "")).strip().lower()
+    metric_values = (
+        dict(feedback.get("metric_values", {}) or {})
+        if isinstance(feedback.get("metric_values"), Mapping)
+        else {}
+    )
+    fit_error = _to_float(
+        metric_values.get("blocksim_fit_error"),
+        _to_float(
+            feedback.get("fit_error"),
+            _to_float(feedback.get("primary_progress_value"), None),
+        ),
+    )
+    if redesign_reason in {"forced", "constraint_failure"} or (
+        fit_error is not None and fit_error > 0.2
+    ):
         modules.update({"state", "telemetry"})
 
     objectives = dict(skeleton.objectives or {})
@@ -419,6 +495,73 @@ def _merge_design_into_skeleton(
     return updated
 
 
+def _normalized_redesign_signature(
+    *,
+    enabled_modules: list[str],
+    parameter_bounds: Mapping[str, Any],
+    objectives: Mapping[str, Any],
+    constraints: list[Any],
+    discrete_choices: list[Dict[str, Any]],
+    interaction_template: str | None,
+    architecture_candidates: list[Dict[str, Any]] | None,
+) -> Dict[str, Any]:
+    return {
+        "enabled_modules": list(enabled_modules),
+        "parameter_bounds": {
+            str(key): [float(bounds[0]), float(bounds[1])]
+            for key, bounds in dict(parameter_bounds).items()
+        },
+        "objectives": dict(objectives or {}),
+        "constraints": [dict(item) for item in constraints],
+        "discrete_choices": _sanitize_discrete_choices(list(discrete_choices)),
+        "interaction_template": str(interaction_template or DEFAULT_INTERACTION_TEMPLATE),
+        "architecture_candidates": _sanitize_architecture_candidates(
+            architecture_candidates or []
+        ),
+    }
+
+
+def _current_redesign_signature(
+    current_skeleton: SkeletonContract,
+) -> Dict[str, Any]:
+    return _normalized_redesign_signature(
+        enabled_modules=list(current_skeleton.enabled_modules),
+        parameter_bounds=current_skeleton.parameter_bounds,
+        objectives=current_skeleton.objectives,
+        constraints=list(current_skeleton.constraints),
+        discrete_choices=list(current_skeleton.discrete_choices),
+        interaction_template=current_skeleton.interaction_template,
+        architecture_candidates=(
+            list(
+                dict(item)
+                for item in current_skeleton.metadata.get("llm_architecture_candidates", [])
+                or []
+                if isinstance(item, Mapping)
+            )
+            if isinstance(current_skeleton.metadata, Mapping)
+            else []
+        ),
+    )
+
+
+def _candidate_redesign_signature(
+    current_skeleton: SkeletonContract,
+    *,
+    design: DesignSpec,
+    architecture_candidates: list[Dict[str, Any]] | None,
+) -> Dict[str, Any]:
+    return _normalized_redesign_signature(
+        enabled_modules=list(design.enabled_modules or current_skeleton.enabled_modules),
+        parameter_bounds=dict(design.parameter_bounds),
+        objectives=dict(design.objectives or current_skeleton.objectives or {}),
+        constraints=list(design.constraints),
+        discrete_choices=list(design.discrete_choices),
+        interaction_template=design.interaction_template
+        or current_skeleton.interaction_template,
+        architecture_candidates=architecture_candidates,
+    )
+
+
 def redesign_skeleton_contract(
     *,
     current_skeleton: SkeletonContract,
@@ -445,6 +588,7 @@ def redesign_skeleton_contract(
     safety_attempts = 0
     graph_failure_reason = ""
     architecture_candidates: list[Dict[str, Any]] | None = None
+    effective_change = True
 
     if use_llm and llm_provider is None and strict_llm:
         raise RuntimeError(
@@ -481,13 +625,30 @@ def redesign_skeleton_contract(
         }
         context["baseline_kpis"] = dict(baseline_kpis)
         worker_name = _resolve_stage2_worker_name(requirements, redesign_context)
+        safety_worker_name = _resolve_stage2_safety_worker_name(
+            requirements,
+            redesign_context,
+            default_worker=worker_name,
+        )
+        safety_worker, safety_worker_warnings = select_redesign_safety_worker(
+            use_llm=use_llm,
+            explicit_worker=(
+                dict(redesign_context or {}).get("stage2_redesign_safety_worker_client")
+                or dict(redesign_context or {}).get("verifier_client")
+            ),
+            fallback_worker=llm_provider,
+            require_real_llm=require_real_llm,
+        )
+        warnings.extend(safety_worker_warnings)
         try:
             graph_result = run_structural_redesign_graph(
-                worker_client=llm_provider,
-                worker_name=worker_name,
+                design_worker_client=llm_provider,
+                design_worker_name=worker_name,
+                safety_worker_client=safety_worker,
+                safety_worker_name=safety_worker_name,
                 design_context=context,
-                strict_llm=strict_llm,
-                max_design_attempts=max(
+                    strict_llm=strict_llm,
+                    max_design_attempts=max(
                     1,
                     _to_int(requirements.get("structural_feedback_design_retries"), 2),
                 ),
@@ -592,9 +753,17 @@ def redesign_skeleton_contract(
         redesign_reason=redesign_reason,
         architecture_candidates=architecture_candidates,
         warnings=warnings,
-    )
+    ) if _candidate_redesign_signature(
+        current_skeleton,
+        design=candidate_design,
+        architecture_candidates=architecture_candidates,
+    ) != _current_redesign_signature(current_skeleton) else current_skeleton
+    effective_change = updated.skeleton_id != current_skeleton.skeleton_id
+    if not effective_change:
+        warnings.append("Stage-2 redesign produced no material structural change.")
     artifact = {
         "triggered": True,
+        "effective_change": bool(effective_change),
         "mode": redesign_mode,
         "reason": redesign_reason,
         "input_skeleton_id": current_skeleton.skeleton_id,
@@ -624,6 +793,7 @@ def redesign_skeleton_contract(
 
 __all__ = [
     "select_redesign_worker",
+    "select_redesign_safety_worker",
     "should_trigger_structural_redesign",
     "redesign_skeleton_contract",
 ]

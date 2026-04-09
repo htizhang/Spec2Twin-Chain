@@ -489,6 +489,17 @@ class SkeletonCandidateRecord:
         custom_component_names = self.metadata.get("custom_component_names")
         if isinstance(custom_component_names, list):
             payload["custom_component_names"] = list(custom_component_names)
+        for key in (
+            "stage2_redesign_enabled",
+            "stage2_redesign_worker",
+            "stage2_redesign_safety_worker",
+            "stage2_redesign_event_count",
+            "stage2_redesign_attempt_count",
+        ):
+            value = self.metadata.get(key)
+            if value is None:
+                continue
+            payload[key] = _jsonable(value)
         if self.score_summary is not None:
             payload.update(
                 {

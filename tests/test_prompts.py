@@ -127,3 +127,27 @@ def test_request_prompt_discourages_unnecessary_repo_inspection() -> None:
         reference_summary="reference summary",
     )
     assert "do not inspect repository files or project memory" in prompt.prompt_text.lower()
+
+
+def test_request_pack_prompt_context_sanitizes_blocked_fidelity_terms() -> None:
+    registry = _registry()
+    prompt_manager = PromptManager(registry)
+    request_pack = RequestPack(
+        normalized_problem="Design a mainnet-faithful Bitcoin digital twin",
+        requested_outcomes=("Preserve exact Bitcoin behavior.",),
+        unresolved_gaps=("Need a protocol-faithful event-driven model.",),
+    )
+
+    prompt = prompt_manager.build_skeleton_draft_prompt(
+        request_pack=request_pack,
+        attachments=(),
+        skills=(),
+        reference_summary="catalog summary",
+        candidate_index=1,
+    )
+
+    lowered = prompt.prompt_text.lower()
+    assert "mainnet-faithful" not in lowered
+    assert "protocol-faithful" not in lowered
+    assert "event-driven" not in lowered
+    assert "preserve exact bitcoin behavior" not in lowered

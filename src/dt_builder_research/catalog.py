@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 from .contracts import RequestPack, SeedTemplate
 
@@ -192,10 +192,24 @@ class ReferenceCatalog:
                 canonical_reference_family,
                 get_reference_skill,
             )
-        except Exception:
-            return ""
+            from dt_builder_backend.catalog.parameter_registry import (
+                get_discrete_choice_entries,
+            )
+        except ImportError:
+            return (
+                "Canonical parameter surface unavailable: failed to load backend "
+                "reference skill metadata."
+            )
         family = canonical_reference_family(candidates[0])
         skill = get_reference_skill(family)
+        discrete_choice_keys: set[str] = set()
+        for entry in get_discrete_choice_entries():
+            entry_key = str(
+                getattr(entry, "canonical_key", "")
+                or getattr(entry, "config_key", "")
+            ).strip()
+            if entry_key:
+                discrete_choice_keys.add(entry_key)
         bounds_lines = [
             f"- {key}: [{float(bounds[0])}, {float(bounds[1])}]"
             for key, bounds in skill.default_parameter_bounds.items()
@@ -203,12 +217,17 @@ class ReferenceCatalog:
         return "\n".join(
             (
                 "Canonical parameter surface:",
-                "- Prefer these exact tunable parameter keys: "
+                "- Prefer these canonical tunable parameter keys: "
                 + ", ".join(skill.default_parameter_keys),
                 "Canonical parameter bounds:",
                 *bounds_lines,
                 "Canonical discrete choices:",
-                "- Supported discrete choice keys: consensus_technique",
+                "- Supported discrete choice keys: "
+                + (
+                    ", ".join(sorted(discrete_choice_keys))
+                    if discrete_choice_keys
+                    else "(none)"
+                ),
                 "- If a discrete choice is not necessary, leave it empty rather than inventing profile or policy selector keys.",
                 "- Default objective ids: "
                 + ", ".join(str(key) for key in skill.default_objectives.keys()),

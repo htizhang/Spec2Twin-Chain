@@ -40,6 +40,43 @@ def records_payload(records: list[Any]) -> list[Dict[str, Any]]:
     return payload
 
 
+def stage2_feedback_payload(records: list[Any]) -> list[Dict[str, Any]]:
+    return [dict(record.feedback_payload) for record in records]
+
+
+def stage2_redesign_payload(records: list[Any]) -> list[Dict[str, Any]]:
+    return [dict(record.redesign_output) for record in records]
+
+
+def stage2_skeleton_journal(records: list[Any]) -> list[Dict[str, Any]]:
+    return [
+        {
+            "iteration": int(record.index),
+            "input_skeleton_id": record.optimization_input.get("input_skeleton_id"),
+            "output_skeleton_id": record.redesign_output.get("output_skeleton_id"),
+        }
+        for record in records
+    ]
+
+
+def stage2_package_journal(records: list[Any]) -> list[Dict[str, Any]]:
+    return [
+        {
+            "iteration": int(record.index),
+            "input_package_revision": record.optimization_input.get(
+                "input_package_revision"
+            ),
+            "output_package_revision": record.package_revision_output.get(
+                "output_package_revision"
+            ),
+            "compiled_package_hash": record.package_revision_output.get(
+                "output_compiled_package_hash"
+            ),
+        }
+        for record in records
+    ]
+
+
 def to_float(value: Any) -> float | None:
     if isinstance(value, bool):
         return 1.0 if value else 0.0

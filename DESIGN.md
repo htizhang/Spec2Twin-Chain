@@ -119,7 +119,7 @@ The outer loop should revolve around these contracts:
   - evaluation contract content
   - derived metrics and acceptance rules
   - parameter priors
-  - redesign policy metadata (currently disabled in this prototype)
+  - redesign policy metadata for the bounded default-on Stage-2 helper in the research path
   - assumptions and unresolved gaps
   - bounded `component_intents` when custom runtime is explicitly enabled
   - primary progress metric, evidence confidence, and metadata
@@ -221,15 +221,61 @@ As of `2026-04-08`, the agreed outer-loop design is implemented in the prototype
 
 - Prompt packs are stage-specific and assembled from reusable sections, but some stage prompts are still composed as large joined strings in [prompts.py](./src/dt_builder_research/prompts.py) rather than tiny fragment objects.
 - Canonical parameter bounds, discrete-choice keys, and allowed seams are now injected into skeleton authoring from the backend catalog rather than being left implicit.
+- The outer loop does **not** currently maintain a run-level global Pareto archive across candidates. The research builder stores per-candidate artifacts and then picks a winner through candidate ranking.
+- The lower-level loop is not perfectly “fixed architecture only” in every path, because bounded Stage-2 redesign can intervene as a helper inside Stage 2 when enabled.
 - "No arbitrary runtime code generation" now means:
   - no free-form or unbounded runtime code generation path
   - optional bounded package-scoped custom components are allowed only behind an explicit CLI flag and compiler validation
 
+## Bilevel Interpretation And Boundaries
+
+The current `dt_builder_research` path can be read as an **agentic outer structural/problem-formulation loop** wrapped around an **inner numerical optimization loop**:
+
+- Codex/LLM authors the structured outer-loop candidate through `RequestPack` and `SkeletonDraft`.
+- The backend compiles that candidate into executable contracts and a compiled search surface.
+- Stage 2 then runs numerical optimization over the compiled surface and returns summarized feedback.
+- The next outer-loop candidate is authored from that feedback.
+
+This interpretation is useful, but it needs a few important boundaries:
+
+- The **loop-control logic is orchestrator-owned**, not LLM-owned:
+  - `candidate_budget` controls the outer candidate loop
+  - `repair_attempts` controls the inner compile-repair retries
+  - `stage2_max_iterations` controls the Stage 2 optimization iterations
+- The LLM **proposes the next structured candidate**, but it does not decide by itself whether the loop should continue.
+- This reading is strongest for the **`dt_builder_research` research-builder path**, not every path in the broader repository.
+- The broader backend can support Stage-2 structural redesign when enabled, and the research-builder path now enables it by default as a bounded helper while keeping primary structural ownership in the outer loop.
+- The lower level is therefore **mostly** conditioned on a fixed architecture, but not perfectly so: bounded Stage-2 redesign means the system can still revise structure within a candidate when that helper is enabled.
+- The outer loop currently carries forward candidate-level summaries rather than a true cross-candidate Pareto archive, so “history” is preserved, but not as a formal global frontier.
+- The current prototype is therefore better described as an **architecturally bilevel system** than as a single explicit mathematical bilevel program.
+
+## Relationship To SGA
+
+The current research-builder path is similar in spirit to SGA:
+
+- SGA describes a bilevel setup where LLMs handle **discrete scientific hypotheses/components** and simulations optimize **continuous parameters**.
+- `dt_builder_research` similarly uses Codex for the semantic/discrete structure of the problem and the backend for the compiled numerical search and simulation loop.
+
+However, the implementation here differs from SGA in a few important ways:
+
+- the research builder routes all proposals through a **typed compiler/package boundary**
+- the inner optimization loop uses **mixed-variable NSGA-II** over compiled search surfaces
+- the outer loop is a **budgeted orchestrated search** over candidates rather than a separately formalized upper-level optimizer
+- Stage 2 structural redesign exists in the broader backend, and the research-builder path now uses it as a bounded helper while outer-loop structure search stays explicit
+- the research builder does **not** keep a run-level global Pareto archive across outer candidates; instead, it ranks candidate outcomes and selects a single winner
+- outer-loop winner selection is therefore more scalarized than the idealized methodology, even though Stage 2 can still expose Pareto structure internally
+
 ## Practical Interpretation
 
-The prototype now matches the intended structure:
+The prototype now **largely** matches the intended structure:
 
 - `request -> RequestPack -> seed references + canonical parameter surface -> SkeletonDraft search loop -> compile/repair -> Stage 2 per candidate -> archive feedback -> next skeleton -> best final result`
+
+The main remaining methodological simplifications are:
+
+- no true run-level global Pareto archive across outer candidates
+- bounded Stage-2 redesign weakens strict lower-level fixed-architecture purity
+- outer-loop selection still resolves to a winner rather than preserving a final multi-candidate frontier artifact
 
 ## Remaining Follow-Ups
 

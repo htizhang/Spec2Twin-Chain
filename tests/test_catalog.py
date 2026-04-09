@@ -65,3 +65,12 @@ def test_reference_catalog_prefers_calibration_seed_for_plain_bitcoin_request() 
 
     assert bundle[0].name == "family-bitcoin"
     assert any(seed.name == "evaluation-calibration" for seed in bundle)
+
+
+def test_render_parameter_surface_includes_registry_discrete_choices() -> None:
+    catalog = _catalog()
+
+    summary = catalog.render_parameter_surface(("bitcoin",))
+
+    assert "block_interval_sec" in summary
+    assert "consensus_technique" in summary

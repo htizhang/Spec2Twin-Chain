@@ -1541,3 +1541,401 @@ def test_run_build_continues_after_stage2_failure(
         / "optimize"
         / "stage2_error.json"
     ).is_file()
+
+
+def test_run_build_enables_stage2_redesign_by_default_and_persists_redesign_artifacts(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    agent = _FakeAgent(
+        [
+            {
+                "normalized_problem": "Design an EVM PoW twin",
+                "evidence_summary": [],
+                "chain_family_candidates": ["evm_pow"],
+                "requested_outcomes": [],
+                "evaluation_signals": ["calibration error"],
+                "assumptions": [],
+                "unresolved_gaps": [],
+                "attachment_inventory": [],
+                "metadata": {"ingest_notes": [], "dataset_kinds": []},
+            },
+            {
+                "summary": "candidate one",
+                "chain_profile": "evm_pow",
+                "rationale": "",
+                "chain_family_hypothesis": "evm_pow",
+                "requested_capabilities": [],
+                "enabled_modules": [
+                    "network",
+                    "mempool",
+                    "consensus",
+                    "execution",
+                    "state",
+                    "telemetry",
+                ],
+                "component_selections": [],
+                "parameter_intents": [],
+                "discrete_choices": [],
+                "objective_specs": [],
+                "constraints": [],
+                "derived_metrics": [],
+                "acceptance_rules": {"all_of": [], "any_of": [], "notes": []},
+                "redesign_policy": {"enabled": False, "notes": ""},
+                "parameter_priors": {"strategy": "none", "notes": []},
+                "primary_progress_metric": "blocksim_fit_error",
+                "assumptions": [],
+                "unresolved_gaps": [],
+                "component_intents": [],
+                "evidence_confidence": 0.7,
+                "metadata": {"author_notes": [], "risk_flags": []},
+            },
+        ]
+    )
+    captured: dict[str, Any] = {}
+
+    def fake_stage2(**kwargs: Any) -> Any:
+        captured.update(kwargs)
+        record = SimpleNamespace(
+            index=1,
+            feedback_payload={"primary_progress_metric": "blocksim_fit_error"},
+            redesign_output={
+                "output_skeleton_id": "skeleton_2",
+                "effective_change": True,
+            },
+            optimization_input={
+                "input_skeleton_id": "skeleton_1",
+                "input_package_revision": 1,
+            },
+            package_revision_output={
+                "output_package_revision": 2,
+                "output_compiled_package_hash": "hash_2",
+            },
+        )
+        return SimpleNamespace(
+            records=[record],
+            summary={
+                "best_configuration": {"candidate_index": 1},
+                "primary_progress_direction": "min",
+                "redesign_events": 1,
+                "redesign_attempts": 1,
+            },
+            best_record=SimpleNamespace(best_configuration={"candidate_index": 1}),
+            best_simulation={"candidate_index": 1},
+            final_compiled_package=_FakeArtifact({"candidate_index": 1}),
+        )
+
+    monkeypatch.setattr(
+        "dt_builder_research.pipeline._compile_package_from_skeleton_draft",
+        lambda **kwargs: _fake_compile_result(candidate_index=1, chain_profile="evm_pow"),
+    )
+    monkeypatch.setattr(
+        "dt_builder_research.pipeline.run_stage2_package_pipeline", fake_stage2
+    )
+    monkeypatch.setattr(
+        "dt_builder_research.pipeline_ranking.build_score_report",
+        lambda **kwargs: {
+            "primary_progress_metric": "blocksim_fit_error",
+            "primary_progress_value": 0.1,
+            "accepted": True,
+            "constraint_ratio": 1.0,
+            "best_iteration_index": 1,
+            "objective_values": {"blocksim_fit_error": 0.1},
+            "derived_metrics": {},
+            "acceptance_details": {},
+        },
+    )
+
+    result = run_build(
+        request_text="Design an EVM PoW twin",
+        output_dir=str(tmp_path / "run"),
+        candidate_budget=1,
+        stage2_max_iterations=2,
+        repair_attempts=0,
+        agent=agent,
+    )
+
+    requirements = dict(captured["extra_requirements"])
+    assert requirements["enable_structural_feedback_loop"] is True
+    assert requirements["structural_feedback_use_llm"] is True
+    assert requirements["stage2_redesign_worker"] == "codex_app_server"
+    assert requirements["stage2_redesign_safety_worker"] == "codex_app_server"
+    assert captured["redesign_worker"] is not None
+
+    candidate_record = json.loads(
+        (tmp_path / "run" / "candidates" / "candidate_01" / "candidate.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert candidate_record["metadata"]["stage2_redesign_enabled"] is True
+    assert candidate_record["metadata"]["stage2_redesign_event_count"] == 1
+    assert Path(candidate_record["metadata"]["stage2_redesign_path"]).is_file()
+    assert Path(candidate_record["metadata"]["stage2_package_journal_path"]).is_file()
+    assert Path(candidate_record["metadata"]["stage2_feedback_payload_path"]).is_file()
+
+    deliverables = json.loads(
+        (tmp_path / "run" / "deliverables" / "manifest.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert "stage2_redesign" in deliverables
+    assert result.candidate_summaries[0]["stage2_redesign_enabled"] is True
+
+
+def test_run_build_supports_stage2_redesign_opt_out(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    agent = _FakeAgent(
+        [
+            {
+                "normalized_problem": "Design an EVM PoW twin",
+                "evidence_summary": [],
+                "chain_family_candidates": ["evm_pow"],
+                "requested_outcomes": [],
+                "evaluation_signals": ["calibration error"],
+                "assumptions": [],
+                "unresolved_gaps": [],
+                "attachment_inventory": [],
+                "metadata": {"ingest_notes": [], "dataset_kinds": []},
+            },
+            {
+                "summary": "candidate one",
+                "chain_profile": "evm_pow",
+                "rationale": "",
+                "chain_family_hypothesis": "evm_pow",
+                "requested_capabilities": [],
+                "enabled_modules": [
+                    "network",
+                    "mempool",
+                    "consensus",
+                    "execution",
+                    "state",
+                    "telemetry",
+                ],
+                "component_selections": [],
+                "parameter_intents": [],
+                "discrete_choices": [],
+                "objective_specs": [],
+                "constraints": [],
+                "derived_metrics": [],
+                "acceptance_rules": {"all_of": [], "any_of": [], "notes": []},
+                "redesign_policy": {"enabled": False, "notes": ""},
+                "parameter_priors": {"strategy": "none", "notes": []},
+                "primary_progress_metric": "blocksim_fit_error",
+                "assumptions": [],
+                "unresolved_gaps": [],
+                "component_intents": [],
+                "evidence_confidence": 0.7,
+                "metadata": {"author_notes": [], "risk_flags": []},
+            },
+        ]
+    )
+    captured: dict[str, Any] = {}
+
+    def fake_stage2(**kwargs: Any) -> Any:
+        captured.update(kwargs)
+        return SimpleNamespace(
+            records=[],
+            summary={
+                "best_configuration": {"candidate_index": 1},
+                "primary_progress_direction": "min",
+                "redesign_events": 0,
+                "redesign_attempts": 0,
+            },
+            best_record=SimpleNamespace(best_configuration={"candidate_index": 1}),
+            best_simulation={"candidate_index": 1},
+            final_compiled_package=_FakeArtifact({"candidate_index": 1}),
+        )
+
+    monkeypatch.setattr(
+        "dt_builder_research.pipeline._compile_package_from_skeleton_draft",
+        lambda **kwargs: _fake_compile_result(candidate_index=1, chain_profile="evm_pow"),
+    )
+    monkeypatch.setattr(
+        "dt_builder_research.pipeline.run_stage2_package_pipeline", fake_stage2
+    )
+    monkeypatch.setattr(
+        "dt_builder_research.pipeline_ranking.build_score_report",
+        lambda **kwargs: {
+            "primary_progress_metric": "blocksim_fit_error",
+            "primary_progress_value": 0.2,
+            "accepted": False,
+            "constraint_ratio": 1.0,
+            "best_iteration_index": 1,
+            "objective_values": {"blocksim_fit_error": 0.2},
+            "derived_metrics": {},
+            "acceptance_details": {},
+        },
+    )
+
+    run_build(
+        request_text="Design an EVM PoW twin",
+        output_dir=str(tmp_path / "run"),
+        candidate_budget=1,
+        stage2_max_iterations=2,
+        repair_attempts=0,
+        enable_stage2_redesign=False,
+        agent=agent,
+    )
+
+    requirements = dict(captured["extra_requirements"])
+    assert requirements["enable_structural_feedback_loop"] is False
+    assert requirements["structural_feedback_use_llm"] is False
+    assert captured["redesign_worker"] is None
+
+    candidate_record = json.loads(
+        (tmp_path / "run" / "candidates" / "candidate_01" / "candidate.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert candidate_record["metadata"]["stage2_redesign_enabled"] is False
+
+
+def test_run_build_keeps_feedback_history_candidate_level_when_redesign_is_enabled(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    agent = _FakeAgent(
+        [
+            {
+                "normalized_problem": "Design an EVM PoW twin",
+                "evidence_summary": [],
+                "chain_family_candidates": ["evm_pow"],
+                "requested_outcomes": [],
+                "evaluation_signals": ["calibration error"],
+                "assumptions": [],
+                "unresolved_gaps": [],
+                "attachment_inventory": [],
+                "metadata": {"ingest_notes": [], "dataset_kinds": []},
+            },
+            {
+                "summary": "candidate one",
+                "chain_profile": "evm_pow",
+                "rationale": "",
+                "chain_family_hypothesis": "evm_pow",
+                "requested_capabilities": [],
+                "enabled_modules": [
+                    "network",
+                    "mempool",
+                    "consensus",
+                    "execution",
+                    "state",
+                    "telemetry",
+                ],
+                "component_selections": [],
+                "parameter_intents": [],
+                "discrete_choices": [],
+                "objective_specs": [],
+                "constraints": [],
+                "derived_metrics": [],
+                "acceptance_rules": {"all_of": [], "any_of": [], "notes": []},
+                "redesign_policy": {"enabled": False, "notes": ""},
+                "parameter_priors": {"strategy": "none", "notes": []},
+                "primary_progress_metric": "blocksim_fit_error",
+                "assumptions": [],
+                "unresolved_gaps": [],
+                "component_intents": [],
+                "evidence_confidence": 0.7,
+                "metadata": {"author_notes": [], "risk_flags": []},
+            },
+            {
+                "summary": "candidate two",
+                "chain_profile": "evm_pow",
+                "rationale": "",
+                "chain_family_hypothesis": "evm_pow",
+                "requested_capabilities": [],
+                "enabled_modules": [
+                    "network",
+                    "mempool",
+                    "consensus",
+                    "execution",
+                    "state",
+                    "telemetry",
+                ],
+                "component_selections": [],
+                "parameter_intents": [],
+                "discrete_choices": [],
+                "objective_specs": [],
+                "constraints": [],
+                "derived_metrics": [],
+                "acceptance_rules": {"all_of": [], "any_of": [], "notes": []},
+                "redesign_policy": {"enabled": False, "notes": ""},
+                "parameter_priors": {"strategy": "none", "notes": []},
+                "primary_progress_metric": "blocksim_fit_error",
+                "assumptions": [],
+                "unresolved_gaps": [],
+                "component_intents": [],
+                "evidence_confidence": 0.7,
+                "metadata": {"author_notes": [], "risk_flags": []},
+            },
+        ]
+    )
+    calls = {"count": 0}
+
+    def fake_stage2(**kwargs: Any) -> Any:
+        calls["count"] += 1
+        candidate_index = calls["count"]
+        record = SimpleNamespace(
+            index=1,
+            feedback_payload={"primary_progress_metric": "blocksim_fit_error"},
+            redesign_output={"output_skeleton_id": f"skeleton_{candidate_index}_r1"},
+            optimization_input={
+                "input_skeleton_id": f"skeleton_{candidate_index}",
+                "input_package_revision": candidate_index,
+            },
+            package_revision_output={
+                "output_package_revision": candidate_index + 1,
+                "output_compiled_package_hash": f"hash_{candidate_index + 1}",
+            },
+        )
+        return SimpleNamespace(
+            records=[record],
+            summary={
+                "best_configuration": {"candidate_index": candidate_index},
+                "primary_progress_direction": "min",
+                "redesign_events": 1,
+                "redesign_attempts": 1,
+            },
+            best_record=SimpleNamespace(
+                best_configuration={"candidate_index": candidate_index}
+            ),
+            best_simulation={"candidate_index": candidate_index},
+            final_compiled_package=_FakeArtifact({"candidate_index": candidate_index}),
+        )
+
+    monkeypatch.setattr(
+        "dt_builder_research.pipeline._compile_package_from_skeleton_draft",
+        lambda **kwargs: _fake_compile_result(candidate_index=calls["count"] + 1, chain_profile="evm_pow"),
+    )
+    monkeypatch.setattr(
+        "dt_builder_research.pipeline.run_stage2_package_pipeline", fake_stage2
+    )
+    monkeypatch.setattr(
+        "dt_builder_research.pipeline_ranking.build_score_report",
+        lambda **kwargs: {
+            "primary_progress_metric": "blocksim_fit_error",
+            "primary_progress_value": 0.1,
+            "accepted": True,
+            "constraint_ratio": 1.0,
+            "best_iteration_index": 1,
+            "objective_values": {"blocksim_fit_error": 0.1},
+            "derived_metrics": {},
+            "acceptance_details": {},
+        },
+    )
+
+    run_build(
+        request_text="Design an EVM PoW twin",
+        output_dir=str(tmp_path / "run"),
+        candidate_budget=2,
+        stage2_max_iterations=2,
+        repair_attempts=0,
+        agent=agent,
+    )
+
+    second_candidate_prompt = agent.prompts[2]
+    assert "Prior candidate feedback summaries:" in second_candidate_prompt
+    assert "candidate 1 | outcome=stage2_evaluated" in second_candidate_prompt
+    assert "stage2_redesign" not in second_candidate_prompt
+    assert "output_skeleton_id" not in second_candidate_prompt

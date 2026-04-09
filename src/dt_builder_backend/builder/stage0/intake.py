@@ -706,6 +706,7 @@ def _parse_attachment_file(
             "kind": "json",
             "path": str(path),
             "top_level_keys": sorted(parsed.keys()),
+            "payload": parsed,
             "text_excerpt": _trim_text(json.dumps(parsed, indent=2, ensure_ascii=True)),
         }
     if suffix == ".jsonl":
@@ -740,6 +741,172 @@ def _parse_attachment_file(
             **_parse_xlsx(path),
         }
     return record, None
+
+
+def _evidence_surface_guidance(evidence_pack: EvidencePack) -> dict[str, Any]:
+    merged: dict[str, Any] = {}
+    for item in evidence_pack.extracted_items:
+        if not isinstance(item, Mapping):
+            continue
+        if str(item.get("kind", "")).strip().lower() != "json":
+            continue
+        payload = item.get("payload")
+        if not isinstance(payload, Mapping):
+            continue
+        for key in (
+            "enabled_modules",
+            "package_first_targets",
+            "canonical_parameter_bounds",
+            "canonical_discrete_choices",
+            "suggested_objectives",
+            "suggested_scoring_intent",
+        ):
+            value = payload.get(key)
+            if value in (None, "", [], {}):
+                continue
+            merged[key] = value
+    return merged
+
+
+def _apply_evidence_surface_guidance(
+    payload: Mapping[str, Any],
+    *,
+    evidence_pack: EvidencePack,
+) -> dict[str, Any]:
+    normalized = dict(payload)
+    guidance = _evidence_surface_guidance(evidence_pack)
+    if not guidance:
+        return normalized
+
+    if (
+        not normalized.get("enabled_modules")
+        and isinstance(guidance.get("enabled_modules"), Sequence)
+        and not isinstance(guidance.get("enabled_modules"), (str, bytes))
+    ):
+        normalized["enabled_modules"] = list(guidance["enabled_modules"])
+
+    parameter_bounds = normalized.get("parameter_bounds")
+    if (
+        (not isinstance(parameter_bounds, Mapping) or not dict(parameter_bounds))
+        and isinstance(guidance.get("canonical_parameter_bounds"), Mapping)
+        and dict(guidance["canonical_parameter_bounds"])
+    ):
+        normalized["parameter_bounds"] = dict(guidance["canonical_parameter_bounds"])
+
+    guidance_choices = guidance.get("canonical_discrete_choices")
+    current_choices = (
+        list(normalized.get("discrete_choices", []) or [])
+        if isinstance(normalized.get("discrete_choices", []), Sequence)
+        and not isinstance(normalized.get("discrete_choices", []), (str, bytes))
+        else []
+    )
+    if (
+        isinstance(guidance_choices, Sequence)
+        and not isinstance(guidance_choices, (str, bytes))
+        and guidance_choices
+        and (
+            not current_choices
+            or not all(
+                isinstance(item, Mapping) and str(item.get("parameter", "")).strip()
+                for item in current_choices
+            )
+        )
+    ):
+        normalized["discrete_choices"] = list(guidance_choices)
+
+    guidance_objectives = guidance.get("suggested_objectives")
+    current_objectives = (
+        list(normalized.get("objectives", []) or [])
+        if isinstance(normalized.get("objectives", []), Sequence)
+        and not isinstance(normalized.get("objectives", []), (str, bytes))
+        else []
+    )
+    if (
+        isinstance(guidance_objectives, Sequence)
+        and not isinstance(guidance_objectives, (str, bytes))
+        and guidance_objectives
+        and (
+            not current_objectives
+            or not all(
+                isinstance(item, Mapping) and str(item.get("name", "")).strip()
+                for item in current_objectives
+            )
+        )
+    ):
+        normalized["objectives"] = list(guidance_objectives)
+
+    scoring_intent = (
+        dict(normalized.get("scoring_intent", {}) or {})
+        if isinstance(normalized.get("scoring_intent", {}), Mapping)
+        else {}
+    )
+    suggested_scoring = guidance.get("suggested_scoring_intent")
+    if isinstance(suggested_scoring, Mapping):
+        for key, value in dict(suggested_scoring).items():
+            if key in {
+                "objectives",
+                "primary_progress_metric",
+                "derived_metrics",
+                "acceptance_rules",
+                "redesign_policy",
+                "targets",
+                "parameter_priors",
+            }:
+                scoring_intent[key] = value
+                continue
+            if scoring_intent.get(key) not in (None, "", [], {}):
+                continue
+            scoring_intent[key] = value
+        if scoring_intent:
+            normalized["scoring_intent"] = scoring_intent
+
+    if (
+        isinstance(guidance.get("package_first_targets"), Sequence)
+        and not isinstance(guidance.get("package_first_targets"), (str, bytes))
+    ):
+        package_targets = [
+            str(item).strip()
+            for item in guidance["package_first_targets"]
+            if str(item).strip()
+        ]
+        if package_targets:
+            normalized["component_overrides"] = list(package_targets)
+            raw_component_intents = normalized.get("component_intents")
+            if isinstance(raw_component_intents, Sequence) and not isinstance(
+                raw_component_intents, (str, bytes)
+            ):
+                filtered_intents: list[Any] = []
+                target_set = {item.lower() for item in package_targets}
+                for item in raw_component_intents:
+                    if isinstance(item, Mapping):
+                        component_name = (
+                            str(
+                                item.get("component")
+                                or item.get("name")
+                                or item.get("component_name")
+                                or ""
+                            )
+                            .strip()
+                            .lower()
+                        )
+                        if component_name in target_set:
+                            filtered_intents.append(dict(item))
+                    elif isinstance(item, str):
+                        lowered = item.lower()
+                        if any(target in lowered for target in target_set):
+                            filtered_intents.append(item)
+                if not filtered_intents:
+                    filtered_intents = [
+                        {
+                            "component": target,
+                            "name": target,
+                            "intent": f"Implement bounded package-first {target} behavior from evidence guidance.",
+                        }
+                        for target in package_targets
+                    ]
+                normalized["component_intents"] = filtered_intents
+
+    return normalized
 
 
 def _normalize_requested_capabilities(
@@ -989,6 +1156,8 @@ def _design_prompt(
             "parameter_bounds values must be [min, max] numeric pairs.",
             "discrete_choices items must have component, parameter, and options keys.",
             "Use config keys from parameter_registry_fragment for parameter_bounds and discrete_choices; do not invent synonyms when a canonical key is available.",
+            "If the evidence includes canonical_parameter_bounds, canonical_discrete_choices, suggested_objectives, or suggested_scoring_intent, treat them as the preferred bounded optimization surface and copy them into the output unless they directly conflict with the request.",
+            "Do not leave parameter_bounds, discrete_choices, objectives, or scoring_intent empty when the evidence already provides canonical benchmark guidance for them.",
             "If you need to mention simulation duration or topology hints that are not runtime-effective tunables, keep them concise and separate from the main optimization surface when possible.",
             "Choose objectives that can be optimized from runtime KPI outputs whenever possible.",
             "Set scoring_intent.primary_progress_metric to the main objective key.",
@@ -1043,6 +1212,7 @@ def _problem_formulation_verifier_prompt(
             "Use FAIL only for concrete evidence or contract mismatches.",
             "required_fixes must be short concrete bullets when verdict is FAIL.",
             "FAIL if parameter_bounds or discrete_choices use keys that are outside parameter_registry_fragment without a clear evidence-grounded reason.",
+            "FAIL if the evidence provides canonical_parameter_bounds, canonical_discrete_choices, suggested_objectives, or suggested_scoring_intent and the candidate leaves those corresponding fields empty or replaces them with weaker narrative placeholders.",
             "FAIL if scoring_intent.constraints or scoring_intent.acceptance_rules contain narrative prose that should live in assumptions instead of the scoring surface.",
             "FAIL if the candidate positively claims faithful, protocol-faithful, exact, per-node, event-driven, or BlockSim-equivalent fidelity for the shipped core runtime instead of framing those terms as limitations or unsupported targets.",
             *_orchestration_rules(benchmark_metadata),
@@ -1089,6 +1259,7 @@ def _problem_formulation_refinement_prompt(
             "Preserve valid fields from the candidate unless a required fix forces a change.",
             "Address every required fix concretely.",
             "Keep parameter_bounds and discrete_choices on canonical config keys from parameter_registry_fragment.",
+            "If the evidence contains canonical_parameter_bounds, canonical_discrete_choices, suggested_objectives, or suggested_scoring_intent, use those values directly unless a required fix or the request itself forces a narrow adjustment.",
             "Use structured scoring_intent.acceptance_rules when possible; move narrative requirements to assumptions.",
             "If a numeric threshold is not grounded, omit that acceptance rule instead of inventing one.",
             *_FIDELITY_GUARDRAIL_RULES,
@@ -1464,6 +1635,7 @@ def author_problem_formulation(
         worker_cwd=worker_cwd,
         benchmark_metadata=benchmark_metadata,
     )
+    payload = _apply_evidence_surface_guidance(payload, evidence_pack=evidence_pack)
     current_session_id = response.session_id
     verifier_verdict: dict[str, Any] = {}
     last_compile_error: Exception | None = None
@@ -1534,6 +1706,9 @@ def author_problem_formulation(
                     benchmark_metadata,
                     session_id=current_session_id,
                 ),
+            )
+            payload = _apply_evidence_surface_guidance(
+                payload, evidence_pack=evidence_pack
             )
             current_session_id = response.session_id or current_session_id
             continue
@@ -1623,6 +1798,9 @@ def author_problem_formulation(
                     benchmark_metadata,
                     session_id=current_session_id,
                 ),
+            )
+            payload = _apply_evidence_surface_guidance(
+                payload, evidence_pack=evidence_pack
             )
             current_session_id = response.session_id or current_session_id
 

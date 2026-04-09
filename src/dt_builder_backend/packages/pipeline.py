@@ -70,7 +70,7 @@ def _collect_package_revisions(
         int(initial_package.revision): initial_package
     }
     for record in records:
-        payload = dict(record.artifacts.get("output_package") or {})
+        payload = dict(record.package_revision_output.get("output_package") or {})
         if not payload:
             continue
         package = SkeletonPackage.from_dict(payload)
@@ -86,7 +86,7 @@ def _best_simulation_payload(
     best_iteration = summary.get("best_iteration_index")
     best_record = next((item for item in records if item.index == best_iteration), None)
     best_simulation = (
-        dict(best_record.artifacts.get("best_simulation_results") or {})
+        dict(best_record.optimization_output.get("best_simulation_results") or {})
         if best_record is not None
         else {}
     )

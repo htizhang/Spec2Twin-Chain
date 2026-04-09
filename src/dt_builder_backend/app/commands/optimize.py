@@ -40,6 +40,10 @@ from dt_builder_backend.app.commands._command_common import (
     fit_report_for_package as _fit_report_for_package,
     records_payload as _records_payload,
     runtime_summary as _runtime_summary,
+    stage2_feedback_payload as _stage2_feedback_payload,
+    stage2_package_journal as _stage2_package_journal,
+    stage2_redesign_payload as _stage2_redesign_payload,
+    stage2_skeleton_journal as _stage2_skeleton_journal,
     to_float as _to_float,
 )
 
@@ -109,7 +113,7 @@ def _collect_package_revisions(
     if initial_package is not None:
         revisions[int(initial_package.revision)] = initial_package
     for record in records:
-        payload = dict(record.artifacts.get("output_package") or {})
+        payload = dict(record.package_revision_output.get("output_package") or {})
         if not payload:
             continue
         package = SkeletonPackage.from_dict(payload)
@@ -354,6 +358,15 @@ def run(args: argparse.Namespace) -> int:
                 if authored_package.design_brief is not None
                 else {}
             ),
+            "stage2_redesign_worker": (
+                worker_runtime.worker_name if worker_runtime is not None else None
+            ),
+            "stage2_redesign_safety_worker": (
+                verifier_runtime.worker_name if verifier_runtime is not None else None
+            ),
+            "stage2_redesign_safety_worker_client": (
+                verifier_runtime.client if verifier_runtime is not None else None
+            ),
             "worker_name": (
                 worker_runtime.worker_name if worker_runtime is not None else None
             ),
@@ -428,33 +441,10 @@ def run(args: argparse.Namespace) -> int:
         summary=summary,
     )
     llm_artifacts = {
-        "stage2_feedback": [
-            dict((item.artifacts.get("feedback") or {})) for item in records
-        ],
-        "stage2_structural_redesign": [
-            dict((item.artifacts.get("structural_redesign") or {})) for item in records
-        ],
-        "stage2_skeleton_journal": [
-            {
-                "iteration": int(item.index),
-                "input_skeleton_id": item.artifacts.get("input_skeleton_id"),
-                "output_skeleton_id": item.artifacts.get("output_skeleton_id"),
-            }
-            for item in records
-        ],
-        "stage2_package_journal": [
-            {
-                "iteration": int(item.index),
-                "input_package_revision": item.artifacts.get("input_package_revision"),
-                "output_package_revision": item.artifacts.get(
-                    "output_package_revision"
-                ),
-                "compiled_package_hash": item.artifacts.get(
-                    "active_compiled_package_hash"
-                ),
-            }
-            for item in records
-        ],
+        "stage2_feedback": _stage2_feedback_payload(records),
+        "stage2_structural_redesign": _stage2_redesign_payload(records),
+        "stage2_skeleton_journal": _stage2_skeleton_journal(records),
+        "stage2_package_journal": _stage2_package_journal(records),
     }
     component_summary = _custom_component_summary(
         final_compiled_package.custom_components

@@ -85,3 +85,22 @@ def test_build_parser_supports_enable_custom_runtime_flag() -> None:
         ]
     )
     assert args.enable_custom_runtime is True
+
+
+def test_build_parser_supports_stage2_redesign_controls() -> None:
+    parser = create_parser()
+    args = parser.parse_args(
+        [
+            "build",
+            "--request",
+            "Design a twin",
+            "--disable-stage2-redesign",
+            "--stage2-redesign-worker",
+            "codex_app_server",
+            "--stage2-redesign-safety-worker",
+            "codex_app_server",
+        ]
+    )
+    assert args.disable_stage2_redesign is True
+    assert args.stage2_redesign_worker == "codex_app_server"
+    assert args.stage2_redesign_safety_worker == "codex_app_server"

@@ -50,6 +50,21 @@ def _build_parser(
     parser.add_argument("--candidate-budget", type=int, default=1)
     parser.add_argument("--stage2-max-iterations", type=int, default=None)
     parser.add_argument(
+        "--disable-stage2-redesign",
+        action="store_true",
+        help="Disable default-on bounded Stage-2 redesign in the research path.",
+    )
+    parser.add_argument(
+        "--stage2-redesign-worker",
+        default="codex_app_server",
+        help="Worker identity label for research-path Stage-2 redesign.",
+    )
+    parser.add_argument(
+        "--stage2-redesign-safety-worker",
+        default="codex_app_server",
+        help="Safety-worker identity label for research-path Stage-2 redesign.",
+    )
+    parser.add_argument(
         "--max-iterations",
         type=int,
         default=None,
@@ -169,6 +184,9 @@ def _run_build(args: argparse.Namespace) -> int:
         model=str(args.model),
         auth_mode=str(args.auth_mode),
         enable_custom_runtime=bool(args.enable_custom_runtime),
+        enable_stage2_redesign=not bool(args.disable_stage2_redesign),
+        stage2_redesign_worker=str(args.stage2_redesign_worker),
+        stage2_redesign_safety_worker=str(args.stage2_redesign_safety_worker),
     )
     print(json.dumps(result.to_dict(), indent=2))
     return 0
