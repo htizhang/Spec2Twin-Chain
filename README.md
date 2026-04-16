@@ -18,7 +18,7 @@ This repository has three primary layers:
 - `src/dt_builder_backend/packages/pipeline.py` — canonical backend stage-1 / stage-2 package pipeline
 - `src/dt_builder_backend/catalog/spec/dt_contract.py` — `DTContract` and contract validation entrypoint
 - `app_bundle/` — bundle seeds, worker settings, policies, and reference skills
-- `experiments/packs/` — committed benchmark/request fixtures
+- `experiments/packs/` — committed benchmark/request fixtures; `experiments/packs/phase_e/*` are partial benchmark fixtures, not full authored `RequestPack`/`SkeletonDraft` artifacts
 - `tests/` — executable spec across orchestration, backend/runtime, redesign, and bundle drift
 
 ## Entry points
@@ -43,6 +43,8 @@ dt-builder-research build --request "Design a Bitcoin digital twin"
 ```
 
 The repo-local `python3 run_builder.py ...` flow is the canonical contributor path for this repository. The installed `dt-builder-research ...` path is the canonical packaged-user entrypoint.
+Installed-package execution uses the bundled fallback assets shipped under
+`dt_builder_backend/_bundled_app_bundle/` rather than requiring a repo checkout.
 
 ## Workflow
 
@@ -73,13 +75,14 @@ python3 scripts/sync_app_bundle.py --check
 python3 -m pytest -q tests/test_cli.py tests/test_pipeline.py tests/test_app_server.py tests/test_backend_preflight.py tests/test_bundle_sync.py tests/test_worker_runtime.py tests/test_stage2_redesign.py
 ```
 
-Full `build` runs still require a working Codex app-server environment and suitable authentication (`--auth-mode chatgpt`, `api_key`, or `auto`). A deterministic fixture-backed end-to-end example is **not** published yet; until one exists, prefer the deterministic checks above for repo validation.
+Full live `build` runs still require a working Codex app-server environment and suitable authentication (`--auth-mode chatgpt`, `api_key`, or `auto`). The repo now also includes an offline deterministic fixture-backed build example in `tests/test_end_to_end_fixture.py`; use that when you need a reproducible build-shaped check without live app-server credentials.
 
 ## Design notes
 
 - Built-in DT components are treated as reference templates and execution anchors.
 - Seed templates in `app_bundle/seeds/` are advisory authoring references, not executable truth.
 - Optional custom runtime synthesis is bounded, package-scoped, and compiler-validated.
+- Custom runtime validation is a hardened research/runtime guardrail, not a hardened adversarial sandbox; generated handlers are still validated and executed in-process.
 - The skill system is deterministic and explicit; it does not rely on fuzzy skill matching.
 - `dt_builder_backend` is the canonical backend implementation for compilation, runtime, evaluation/scoring normalization, and Stage 2 optimization.
 
@@ -91,3 +94,14 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for:
 - bundle-sync and test commands
 - current license status
 - current containerization scope
+
+## Historical planning artifacts
+
+The repo keeps some older planning documents for historical context:
+
+- [`CUSTOM_RUNTIME_COMPONENTS_PLAN.md`](./CUSTOM_RUNTIME_COMPONENTS_PLAN.md)
+- [`DT_ENGINE_INDEPENDENCE_PLAN.md`](./DT_ENGINE_INDEPENDENCE_PLAN.md)
+
+They are **not** the current implementation source of truth. Prefer this
+`README.md`, [`DESIGN.md`](./DESIGN.md), and the current code when reconciling
+behavior.

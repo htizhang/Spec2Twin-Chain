@@ -1,6 +1,6 @@
 ---
 name: blockchain-mev-pbs
-description: Reference skill for MEV, builder, relay, and PBS component synthesis and review in DT engine experiments.
+description: Reference skill for MEV, builder, relay, and PBS component synthesis and review in DT backend experiments.
 ---
 
 # Blockchain MEV and PBS
@@ -15,6 +15,7 @@ Focus areas:
 - protocol-version assumptions
 
 Canonical references:
-- `src/dt_builder_backend/blockchain_components/runtime/handlers/mev_pbs.py`
-- `src/dt_builder_backend/blockchain_components/runtime/handlers/execution.py`
-- `src/dt_builder_backend/blockchain_components/definitions/spec/`
+- `dt_builder_backend.runtime.handlers.mev_pbs`
+- `dt_builder_backend.runtime.handlers.execution`
+- `dt_builder_backend.catalog.spec`
+- `dt_builder_backend.catalog.manifests.mev_pbs`

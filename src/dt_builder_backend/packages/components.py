@@ -955,7 +955,7 @@ def _verifier_prompt(
                 "verdict must be PASS or FAIL.",
                 "Return PASS only if the code and component_spec are coherent and the handler appears safe for package-scoped replacement of the mempool node.",
                 "If FAIL, required_fixes must be concrete.",
-                "Treat local_validation as authoritative for the current dry-run contract; do not invent failures that contradict a passing local_validation report unless you cite a concrete rule violation in required_fixes.",
+                "Use local_validation as a concrete baseline for the dry-run contract and cite specific rule violations in required_fixes whenever you return FAIL.",
                 "FAIL if component_spec.mode is not replace or component_spec.replaces is not mempool.",
                 "FAIL if component_spec.name drifts from component_contract.name.",
                 "FAIL if component_spec.allowed_state_reads is not exactly ['runtime', 'config', 'tick', 'max_ticks'].",
@@ -1008,7 +1008,7 @@ def _verifier_prompt(
                 "verdict must be PASS or FAIL.",
                 "Return PASS only if the code and component_spec are coherent and the handler appears safe for package-scoped replacement of the execution node.",
                 "If FAIL, required_fixes must be concrete.",
-                "Treat local_validation as authoritative for the current dry-run contract; do not invent failures that contradict a passing local_validation report unless you cite a concrete rule violation in required_fixes.",
+                "Use local_validation as a concrete baseline for the dry-run contract and cite specific rule violations in required_fixes whenever you return FAIL.",
                 "FAIL if component_spec.mode is not replace or component_spec.replaces is not execution.",
                 "FAIL if component_spec.name drifts from component_contract.name.",
                 "FAIL if component_spec.allowed_state_reads is not exactly ['block_history', 'config', 'max_ticks', 'runtime', 'tick'].",
@@ -1060,7 +1060,7 @@ def _verifier_prompt(
                 "verdict must be PASS or FAIL.",
                 "Return PASS only if the code and component_spec are coherent and the handler appears safe for package-scoped DT runtime execution.",
                 "If FAIL, required_fixes must be concrete.",
-                "Treat local_validation as authoritative for the current dry-run contract; do not invent failures that contradict a passing local_validation report unless you cite a concrete rule violation in required_fixes.",
+                "Use local_validation as a concrete baseline for the dry-run contract and cite specific rule violations in required_fixes whenever you return FAIL.",
                 "Prefixed state.runtime reads and writes are allowed and expected; do not FAIL solely because the handler mutates prefixed state.runtime keys.",
                 "FAIL if the code uses hasattr(...) or getattr(...); the validator sandbox does not expose them.",
                 "FAIL if the code uses state[...] access, state.get(...), membership tests like 'runtime' in state, state.mempool, or mutates any non-runtime state.",
@@ -1459,23 +1459,6 @@ def synthesize_custom_components(
                     verifier_response.session_id or ""
                 ).strip()
             effective_verdict = verdict
-            if provisional_outcome.report.valid and verdict.verdict != "PASS":
-                effective_verdict = verdict_from_mapping(
-                    {
-                        "verdict": "PASS",
-                        "confidence": max(float(verdict.confidence), 0.5),
-                        "required_fixes": [],
-                        "strengths": [
-                            *list(verdict.strengths),
-                            "local_validation_passed",
-                        ],
-                        "metadata": {
-                            **dict(verdict.metadata),
-                            "original_verdict": verdict.verdict,
-                            "overridden_by_local_validation": True,
-                        },
-                    }
-                )
             outcome = validate_component_handler_code(
                 component_name=component_spec.name,
                 source_code=source_code,

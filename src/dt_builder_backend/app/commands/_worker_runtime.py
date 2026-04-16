@@ -99,6 +99,19 @@ def _seed_worker_auth_artifacts(worker_name: str, runtime_root: Path) -> None:
         shutil.copy2(source, runtime_root / artifact_name)
 
 
+def _resolve_bundle_manifest_entry(name: str, value: Any) -> Path | None:
+    text = str(value or "").strip()
+    if not text:
+        return None
+    candidate = Path(text)
+    if candidate.is_absolute():
+        return candidate.resolve()
+    layout = app_bundle_layout(__file__)
+    if name in layout:
+        return layout[name].resolve()
+    return (layout["root"].parent / candidate).resolve()
+
+
 def _seed_codex_runtime_surface(
     bundle_manifest: Mapping[str, Any],
     runtime_root: Path,
@@ -106,10 +119,9 @@ def _seed_codex_runtime_surface(
     copy_root_children: bool = True,
 ) -> None:
     """Seed isolated Codex home/project config from the repo-owned bundle surface."""
-    raw_root = bundle_manifest.get("codex")
-    if raw_root is None:
+    source_root = _resolve_bundle_manifest_entry("codex", bundle_manifest.get("codex"))
+    if source_root is None:
         return
-    source_root = Path(str(raw_root)).resolve()
     if not source_root.exists():
         return
     runtime_root.mkdir(parents=True, exist_ok=True)
@@ -141,7 +153,11 @@ def _bundle_manifest_payload() -> dict[str, Any]:
         except (OSError, json.JSONDecodeError):
             payload = {}
         if isinstance(payload, Mapping):
-            return dict(payload)
+            normalized_payload = dict(payload)
+            normalized_payload["bundle_paths"] = {
+                name: str(path.resolve()) for name, path in sorted(layout.items())
+            }
+            return normalized_payload
     return {
         "bundle_paths": {
             name: str(path.resolve()) for name, path in sorted(layout.items())
@@ -160,9 +176,10 @@ def _bundle_paths_from_manifest(bundle_manifest: Mapping[str, Any]) -> tuple[str
     bundle_paths = bundle_manifest.get("bundle_paths")
     if isinstance(bundle_paths, Mapping):
         resolved = [
-            str(Path(str(value)).resolve())
-            for _, value in sorted(bundle_paths.items())
-            if isinstance(value, str) and str(value).strip()
+            str(path)
+            for name, value in sorted(bundle_paths.items())
+            for path in [_resolve_bundle_manifest_entry(str(name), value)]
+            if path is not None
         ]
         if resolved:
             return tuple(resolved)

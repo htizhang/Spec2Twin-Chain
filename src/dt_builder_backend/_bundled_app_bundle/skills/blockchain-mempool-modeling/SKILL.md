@@ -15,6 +15,6 @@ Focus areas:
 - congestion and fee sensitivity
 
 Canonical references:
-- `src/dt_builder_backend/blockchain_components/runtime/handlers/mempool.py`
-- `src/dt_builder_backend/blockchain_components/definitions/spec/`
-- `src/dt_builder_backend/blockchain_components/definitions/catalog/`
+- `dt_builder_backend.runtime.handlers.mempool`
+- `dt_builder_backend.catalog.spec`
+- `dt_builder_backend.catalog.manifests.mempool`

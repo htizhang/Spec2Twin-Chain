@@ -1,16 +1,23 @@
 from __future__ import annotations
 
 import ast
+from dataclasses import replace
+import json
 from pathlib import Path
 
 import dt_builder_backend.packages.compiler as compiler_module
 import dt_builder_backend.packages.components as components_module
 import dt_builder_backend.packages.evaluation as evaluation_module
 import dt_builder_backend.packages.runtime_capabilities as runtime_capability_module
+from dt_builder_backend.interfaces import WorkerResponse
 from dt_builder_backend.packages.compiler import compile_skeleton_package
 from dt_builder_backend.packages.contracts import CustomComponentArtifact
+from dt_builder_backend.runtime.custom_components.contracts import (
+    ComponentValidationOutcome,
+    ComponentValidationReport,
+)
 
-from conftest import make_minimal_skeleton_package
+from tests.conftest import make_minimal_skeleton_package
 
 
 def test_compile_skeleton_package_builds_runtime_requirements() -> None:
@@ -95,3 +102,95 @@ def test_package_modules_no_longer_define_extracted_helper_bodies() -> None:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
         }
         assert forbidden.isdisjoint(defined)
+
+
+def test_synthesize_custom_components_requires_pass_verifier_even_with_local_validation(
+    monkeypatch,
+) -> None:
+    package = make_minimal_skeleton_package()
+    design_brief = replace(
+        package.design_brief,
+        component_intents=(
+            {
+                "name": "custom_overlay",
+                "intent": "Track custom telemetry",
+                "mode": "overlay",
+                "insert_after": "execution",
+            },
+        ),
+        metadata={},
+    )
+
+    class _FakeWorkerClient:
+        def invoke(self, request):
+            if "generate" in request.task_id:
+                return WorkerResponse(
+                    worker=request.worker,
+                    text=json.dumps(
+                        {
+                            "description": "Custom overlay",
+                            "source_code": "def run(state, *, rng=None, profile=None, **kwargs):\\n    return state\\n",
+                        }
+                    ),
+                    success=True,
+                    session_id="writer-session",
+                )
+            if "verify" in request.task_id:
+                return WorkerResponse(
+                    worker=request.worker,
+                    text=json.dumps(
+                        {
+                            "verdict": "FAIL",
+                            "confidence": 0.9,
+                            "required_fixes": ["verifier_detected_rule_violation"],
+                            "strengths": [],
+                            "metadata": {},
+                        }
+                    ),
+                    success=True,
+                    session_id="verifier-session",
+                )
+            raise AssertionError(f"unexpected task id: {request.task_id}")
+
+    def _fake_validate_component_handler_code(**kwargs):
+        verdict = kwargs.get("verifier_verdict", {}) or {}
+        if hasattr(verdict, "verdict"):
+            verdict_value = str(verdict.verdict)
+        else:
+            verdict_value = str(dict(verdict).get("verdict", "PASS"))
+        valid = verdict_value == "PASS"
+        return ComponentValidationOutcome(
+            report=ComponentValidationReport(
+                component_name="custom_overlay",
+                runtime_prefix="custom_overlay_",
+                valid=valid,
+                errors=[] if valid else [f"verifier_verdict_not_pass:{verdict_value}"],
+            ),
+            handler=(lambda state, *, rng=None, profile=None, **kwargs: state)
+            if valid
+            else None,
+        )
+
+    monkeypatch.setattr(
+        components_module,
+        "validate_component_handler_code",
+        _fake_validate_component_handler_code,
+    )
+    monkeypatch.setattr(
+        components_module,
+        "_CUSTOM_COMPONENT_REFINEMENT_ATTEMPTS",
+        0,
+    )
+
+    try:
+        components_module.synthesize_custom_components(
+            design_brief=design_brief,
+            worker_client=_FakeWorkerClient(),
+            worker_name="codex",
+            bundle_paths=(),
+            runtime_capability_contract=package.runtime_capability_contract,
+        )
+    except RuntimeError as exc:
+        assert "custom_component_validation_failed:custom_overlay" in str(exc)
+    else:
+        raise AssertionError("expected verifier failure to remain authoritative")

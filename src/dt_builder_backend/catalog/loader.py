@@ -23,6 +23,7 @@ from .chain_profiles import (
     default_profiles_dir,
     resolve_profile_path,
 )
+from .components import normalize_enabled_modules
 
 
 @dataclass
@@ -70,7 +71,12 @@ class ChainProfile:
 
 
 class ProfileLoader:
-    """Loader for chain profiles."""
+    """Convenience loader for shipped chain-profile presets.
+
+    The canonical schema/contract path still lives under ``catalog.spec``; this
+    loader exists to read shipped profile JSON and expose compatibility-oriented
+    profile metadata without acting as the canonical config-construction path.
+    """
 
     def __init__(self, profiles_dir: Optional[Path] = None) -> None:
         self.profiles_dir = profiles_dir or default_profiles_dir()
@@ -108,36 +114,15 @@ class ProfileLoader:
     def merge_profile_with_config(
         self, profile_name: str, user_config: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Merge profile defaults with user configuration."""
-        profile = self.load_profile(profile_name)
-        merged_config: Dict[str, Any] = {"chain_profile": profile.name}
+        """Raise a clear error for the deprecated merge helper.
 
-        components: Dict[str, Any] = merged_config.setdefault("components", {})
-        for component in profile.component_defaults:
-            components[component] = profile.get_component_config(component)
-
-        user_components = user_config.get("components")
-        if isinstance(user_components, dict):
-            for component, config in user_components.items():
-                if component in components:
-                    if isinstance(components[component], dict) and isinstance(
-                        config, dict
-                    ):
-                        components[component].update(config)
-                else:
-                    components[component] = config
-
-        try:
-            from dt_builder_backend.catalog.spec.schema import SchemaValidator
-
-            validator = SchemaValidator()
-            is_valid, errors = validator.validate_full_config(merged_config)
-            if not is_valid:
-                raise ValueError(f"Invalid configuration after profile merge: {errors}")
-        except ImportError:
-            pass
-
-        return merged_config
+        The loader remains available for compatibility profile inspection, but
+        canonical config construction must flow through the schema-backed
+        contract path under ``dt_builder_backend.catalog.spec``.
+        """
+        raise NotImplementedError(
+            "profile_loader_merge_helper_removed_use_canonical_dt_contract_path"
+        )
 
     def get_available_profiles(self) -> List[str]:
         """Get list of available profile names."""
@@ -196,18 +181,44 @@ class ProfileLoader:
             compatibility_window=compatibility_window,
         )
 
+        raw_component_defaults = profile_data.get("component_defaults", {}) or {}
+        component_defaults = (
+            dict(raw_component_defaults) if isinstance(raw_component_defaults, dict) else {}
+        )
+        raw_component_overrides = (
+            profile_data.get("component_overrides")
+            or profile_data.get("parameter_overrides")
+            or {}
+        )
+        component_overrides = (
+            dict(raw_component_overrides)
+            if isinstance(raw_component_overrides, dict)
+            else {}
+        )
+        raw_disabled = profile_data.get(
+            "disabled_components", profile_data.get("disabled_modules", [])
+        )
+        raw_enabled = profile_data.get(
+            "enabled_components", profile_data.get("enabled_modules", [])
+        )
+        disabled_components = (
+            [str(item).strip().lower() for item in raw_disabled if str(item).strip()]
+            if isinstance(raw_disabled, list)
+            else []
+        )
+        enabled_components = (
+            normalize_enabled_modules(raw_enabled)
+            if isinstance(raw_enabled, list)
+            else []
+        )
         return ChainProfile(
             name=profile_name,
             consensus_type=profile_data.get("consensus_type", "unknown"),
             execution_model=profile_data.get("execution_model", "unknown"),
-            component_defaults=profile_data.get("component_defaults", {}),
-            component_overrides=profile_data.get("component_overrides", {}),
-            disabled_components=profile_data.get(
-                "disabled_components", profile_data.get("disabled_modules", [])
-            ),
-            enabled_components=profile_data.get(
-                "enabled_components", profile_data.get("enabled_modules", [])
-            ),
+            component_defaults=component_defaults,
+            component_overrides=component_overrides,
+            disabled_components=disabled_components,
+            enabled_components=enabled_components,
             description=profile_data.get("description", ""),
             profile_version=profile_version,
             compatibility_window=compatibility_window,
@@ -235,5 +246,7 @@ def load_profile(profile_name: str) -> ChainProfile:
 def merge_profile_with_config(
     profile_name: str, user_config: Dict[str, Any]
 ) -> Dict[str, Any]:
-    """Merge profile with user config."""
-    return get_profile_loader().merge_profile_with_config(profile_name, user_config)
+    """Raise a clear error for the deprecated module-level merge helper."""
+    raise NotImplementedError(
+        "profile_loader_merge_helper_removed_use_canonical_dt_contract_path"
+    )

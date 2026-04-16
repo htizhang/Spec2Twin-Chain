@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from typing import Any, Sequence
 
+from dt_builder_backend._paths import app_bundle_layout
+
 from .contracts import RequestPack, SeedTemplate
 
 
@@ -40,10 +42,18 @@ def _token_set(text: str) -> set[str]:
 
 
 class ReferenceCatalog:
-    def __init__(self, project_root: str | Path) -> None:
-        self.project_root = Path(project_root).resolve()
-        self.catalog_root = self.project_root / "src" / "dt_builder_backend" / "catalog"
-        self.seed_root = self.project_root / "app_bundle" / "seeds"
+    def __init__(self, project_root: str | Path | None = None) -> None:
+        self.project_root = (
+            Path(project_root).resolve() if project_root is not None else None
+        )
+        try:
+            import dt_builder_backend.catalog as backend_catalog_module
+
+            self.catalog_root = Path(backend_catalog_module.__file__).resolve().parent
+        except Exception:
+            fallback_root = self.project_root or Path.cwd().resolve()
+            self.catalog_root = fallback_root / "src" / "dt_builder_backend" / "catalog"
+        self.seed_root = app_bundle_layout(__file__)["seeds"]
         self.profiles = self._load_profiles()
         self.components = self._load_components()
         self.seed_templates = self._load_seeds()

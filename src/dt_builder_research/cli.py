@@ -7,17 +7,13 @@ import json
 from pathlib import Path
 from typing import Sequence
 
-from .backend import project_root
+from dt_builder_backend._paths import app_bundle_layout
+
 from .pipeline import run_build
 from .skills import SkillRegistry
 
-
-def _prototype_root() -> Path:
-    return project_root()
-
-
 def _registry() -> SkillRegistry:
-    return SkillRegistry(_prototype_root() / "app_bundle" / "skills")
+    return SkillRegistry(app_bundle_layout(__file__)["skills"])
 
 
 def _resolve_stage2_max_iterations(args: argparse.Namespace) -> int:

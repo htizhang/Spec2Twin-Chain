@@ -1,4 +1,10 @@
-"""Validation and restricted compilation for custom orchestrator components."""
+"""Validation and restricted compilation for custom orchestrator components.
+
+This module is a hardened research/runtime validation boundary, not a hardened
+adversarial sandbox. It performs AST checks, restricted builtins, contract
+validation, and dry-run execution, but validated handlers are still compiled and
+executed in-process.
+"""
 
 from __future__ import annotations
 

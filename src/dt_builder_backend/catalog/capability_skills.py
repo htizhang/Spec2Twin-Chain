@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, Mapping, Sequence
 
+from dt_builder_backend._paths import app_bundle_layout
 from dt_builder_backend.catalog.node_contracts import replaceable_node_names
 from dt_builder_backend.catalog.parameter_registry import (
     get_discrete_choice_entry,
@@ -135,7 +136,7 @@ def _discrete_defaults(
 def _skill_metadata(skill_slug: str) -> dict[str, Any]:
     return {
         "skill_path": str(
-            (Path("app_bundle") / "skills" / skill_slug / "SKILL.md").as_posix()
+            (app_bundle_layout(__file__)["skills"] / skill_slug / "SKILL.md").resolve()
         ),
     }
 

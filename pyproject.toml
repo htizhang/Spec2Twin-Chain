@@ -28,3 +28,21 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+dt_builder_backend = [
+    "catalog/manifests/*.json",
+    "catalog/profiles/*.json",
+    "catalog/spec/*.json",
+    "catalog/spec/VERSION",
+    "_bundled_app_bundle/codex/*.toml",
+    "_bundled_app_bundle/codex/agents/*.toml",
+    "_bundled_app_bundle/manifests/*",
+    "_bundled_app_bundle/policies/*",
+    "_bundled_app_bundle/seeds/*.json",
+    "_bundled_app_bundle/settings/*.json",
+    "_bundled_app_bundle/skills/*/SKILL.md",
+    "_bundled_app_bundle/skills/*/*.md",
+    "_bundled_app_bundle/skills/*/scripts/*",
+    "_bundled_app_bundle/skills/*/templates/*",
+]

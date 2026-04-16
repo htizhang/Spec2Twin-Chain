@@ -21,7 +21,12 @@ import ast
 from typing import Any, Mapping, Sequence
 
 from .contracts import ObjectiveSpec, RequestPack, SkeletonDraft
-from .pipeline_request import _normalize_chain_profile, _normalize_enabled_modules
+from .pipeline_request import (
+    _chain_profile_normalization_note,
+    _enabled_modules_normalization_notes,
+    _normalize_chain_profile,
+    _normalize_enabled_modules,
+)
 from dt_builder_backend.catalog.kpi_extractors import supported_kpi_names
 
 
@@ -129,6 +134,7 @@ def _normalize_component_intents(
         raw_parameters = intent.get("parameters")
         if isinstance(raw_parameters, list):
             parameters: dict[str, Any] = {}
+            parameter_notes: dict[str, str] = {}
             for entry in raw_parameters:
                 if not isinstance(entry, Mapping):
                     continue
@@ -136,7 +142,12 @@ def _normalize_component_intents(
                 if not key:
                     continue
                 parameters[key] = entry.get("value")
+                note = str(entry.get("notes", "")).strip()
+                if note:
+                    parameter_notes[key] = note
             intent["parameters"] = parameters
+            if parameter_notes:
+                intent["parameter_notes"] = parameter_notes
         normalized.append(intent)
     return tuple(normalized)
 
@@ -459,8 +470,17 @@ def _normalize_skeleton_draft(
     request_pack: RequestPack | None = None,
 ) -> SkeletonDraft:
     draft = SkeletonDraft.from_dict(payload)
+    metadata = dict(draft.metadata)
+    existing_notes = list(metadata.get("notes", []) or [])
     normalized_profile = _normalize_chain_profile(draft.chain_profile)
     normalized_modules = _normalize_enabled_modules(draft.enabled_modules)
+    normalization_notes: list[str] = []
+    chain_profile_note = _chain_profile_normalization_note(draft.chain_profile)
+    if chain_profile_note:
+        normalization_notes.append(chain_profile_note)
+    normalization_notes.extend(
+        _enabled_modules_normalization_notes(draft.enabled_modules)
+    )
     allow_targets = _request_has_numeric_target_evidence(request_pack)
     allowed_metrics = _allowed_metrics_for_draft(
         chain_profile=normalized_profile,
@@ -608,10 +628,9 @@ def _normalize_skeleton_draft(
         target_gap = "No numeric target evidence was supplied at intake; target-based scoring terms were removed during prototype normalization."
         if target_gap not in unresolved_gaps:
             unresolved_gaps.append(target_gap)
-    metadata = dict(draft.metadata)
-    if sanitization_notes:
-        existing_notes = list(metadata.get("notes", []) or [])
-        metadata["notes"] = [*existing_notes, *sanitization_notes]
+    combined_notes = [*existing_notes, *normalization_notes, *sanitization_notes]
+    if combined_notes:
+        metadata["notes"] = combined_notes
     return SkeletonDraft(
         summary=draft.summary,
         chain_profile=normalized_profile,

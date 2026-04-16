@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Mapping, Sequence
 
+from dt_builder_backend._paths import app_bundle_layout
 from dt_builder_backend.catalog.aliases import canonicalize_chain_profile
 from dt_builder_backend.catalog.parameter_registry import get_parameter_entries
 from dt_builder_backend.runtime.component_bindings import handler_nodes_for_component
@@ -139,7 +140,9 @@ def _profile_targets(raw_profile: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def _skill_path(skill_slug: str) -> str:
-    return str((Path("app_bundle") / "skills" / skill_slug / "SKILL.md").as_posix())
+    return str(
+        (app_bundle_layout(__file__)["skills"] / skill_slug / "SKILL.md").resolve()
+    )
 
 
 def _skill_metadata(

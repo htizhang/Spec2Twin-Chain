@@ -10,17 +10,23 @@ The live bundle layout is:
 - `settings/`
 - `policies/`
 - `manifests/`
+- `seeds/`
 - `codex/`
 
 Codex-specific delivery truth:
 
-- `app_bundle/codex/config.toml` is the shipped project-scoped Codex config.
+- `app_bundle/codex/config.toml` is the shipped project-scoped Codex config for
+  bundle delivery and worker/tooling flows.
 - `app_bundle/codex/agents/` contains the shipped project agents:
   - `request_planner.toml`
   - `component_author.toml`
   - `evaluation_reviewer.toml`
   - `redesign_reviewer.toml`
 - isolated Codex runtimes receive `app_bundle/codex/` as `.codex/`
+- the `dt_builder_research` app-server runtime does **not** use the shipped
+  `config.toml` as its exact execution config; it writes a minimal generated
+  isolated `CODEX_HOME` config in `src/dt_builder_research/app_server.py`, and
+  that generated config is authoritative for research-builder turns
 
 Manifest truth:
 
@@ -30,3 +36,5 @@ Manifest truth:
   worker-context audit artifacts under isolated worker runtime roots
 - doc/test drift checks should treat the Codex project-agent surface as part of
   the canonical bundle contract
+- seed templates under `app_bundle/seeds/` are part of the canonical bundle
+  contract and must stay in sync with preflight/tests and the packaged fallback

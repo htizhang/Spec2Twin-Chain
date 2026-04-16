@@ -1,4 +1,10 @@
-"""Compatibility re-export surface for legacy catalog imports."""
+"""Compatibility re-export surface for legacy catalog imports.
+
+The canonical catalog entrypoint lives under ``dt_builder_backend.catalog`` and
+the schema-backed contract path lives under ``dt_builder_backend.catalog.spec``.
+Legacy loader helpers are intentionally not re-exported from this compatibility
+surface.
+"""
 
 from dt_builder_backend.catalog.aliases import (
     CHAIN_PROFILE_ALIASES,
@@ -33,7 +39,6 @@ from dt_builder_backend.catalog.execution_profiles import (
     PRODUCTION_REALISTIC_PROFILE,
     canonical_execution_profile,
 )
-from dt_builder_backend.catalog.loader import ChainProfile, ProfileLoader
 from dt_builder_backend.catalog.models import (
     CatalogSnapshot,
     ComponentManifest,
@@ -62,8 +67,6 @@ __all__ = [
     "known_components",
     "module_to_component",
     "normalize_enabled_modules",
-    "ChainProfile",
-    "ProfileLoader",
     "CatalogSnapshot",
     "ComponentManifest",
     "RuntimeBindingDescriptor",

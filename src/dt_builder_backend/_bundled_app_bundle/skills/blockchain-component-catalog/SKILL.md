@@ -1,16 +1,16 @@
 ---
 name: blockchain-component-catalog
-description: Reference skill for DT engine blockchain component taxonomy, manifests, runtime ownership, and synthesis-safe component planning.
+description: Reference skill for DT backend blockchain component taxonomy, manifests, runtime ownership, and synthesis-safe component planning.
 ---
 
 # Blockchain Component Catalog
 
-Use this skill when synthesizing or reviewing blockchain runtime components for the DT engine.
+Use this skill when synthesizing or reviewing blockchain runtime components for the DT backend.
 
 Reference only:
-- canonical component manifests live in `src/dt_builder_backend/blockchain_components/definitions/catalog/`
-- canonical contracts and specs live in `src/dt_builder_backend/blockchain_components/definitions/`
-- canonical runtime handlers live in `src/dt_builder_backend/blockchain_components/runtime/`
+- canonical component manifests live under the `dt_builder_backend.catalog.manifests` package data
+- canonical contracts and specs live under `dt_builder_backend.catalog.spec`
+- canonical runtime handlers live under `dt_builder_backend.runtime.handlers`
 
 When proposing new components:
 1. align with the existing component taxonomy

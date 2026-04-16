@@ -80,6 +80,9 @@ def test_env_uses_isolated_codex_home_and_seeds_auth(tmp_path, monkeypatch) -> N
     assert 'model_instructions_file = "' in config_text
     assert "\\tmp\\" not in config_text
     assert 'apps = false' in config_text
+    assert 'multi_agent = false' in config_text
+    assert '[agents]' not in config_text
+    assert 'multi_agent = true' not in config_text
     assert (codex_home / "builder_instructions.md").is_file()
 
 

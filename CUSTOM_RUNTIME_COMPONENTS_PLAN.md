@@ -1,5 +1,12 @@
 # DT Builder Research - Custom Runtime Components Plan
 
+> **Historical planning artifact — not the current source of truth.**
+>
+> This document records an earlier planning/review pass. The current
+> implementation truth lives in `README.md`, `DESIGN.md`, and the live
+> `src/dt_builder_research/` + `src/dt_builder_backend/` codepaths.
+> Keep this file for historical reasoning only.
+
 ## Goal
 
 Enable `dt_builder_research` to let Codex propose bounded runtime component intents and compile them into validated, package-scoped custom components before Stage 2, without redesigning the existing Stage 2 path.

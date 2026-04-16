@@ -34,7 +34,7 @@ from dt_builder_backend.packages.live_quality_benchmarks import (
     run_tier7_live_quality_benchmarks,
 )
 
-from conftest import make_minimal_skeleton_package
+from tests.conftest import make_minimal_skeleton_package
 
 
 class _FakeWorkerClient:

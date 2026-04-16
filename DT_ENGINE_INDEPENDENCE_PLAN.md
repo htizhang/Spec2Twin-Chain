@@ -1,5 +1,13 @@
 # DT Builder Research — dt_engine Independence Plan
 
+> **Historical planning artifact — not the current source of truth.**
+>
+> This document records an earlier migration plan from a `dt_engine`-based
+> structure. The current implementation truth lives in `README.md`,
+> `DESIGN.md`, and the live `src/dt_builder_research/` +
+> `src/dt_builder_backend/` codepaths.
+> Keep this file for historical reasoning only.
+
 ## Goal
 
 Make `projects/dt_builder_research/` operationally independent from the repo-level `dt_engine` package while preserving the current request-pack → candidate search → compile → Stage 2 → winner-selection workflow.
@@ -507,4 +515,3 @@ Start with **Phase 1 only**:
 4. run the project tests
 
 Do **not** start with Stage 2.
-

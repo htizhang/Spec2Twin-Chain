@@ -86,6 +86,19 @@ def _normalize_chain_profile(raw_value: str) -> str:
     return "evm_pos"
 
 
+def _chain_profile_normalization_note(raw_value: str) -> str | None:
+    raw = str(raw_value or "").strip()
+    normalized = _normalize_chain_profile(raw)
+    if not raw:
+        return f"No chain profile was supplied; defaulted to `{normalized}`."
+    key = raw.lower().replace("-", " ").replace("_", " ")
+    if _CHAIN_PROFILE_ALIASES.get(key) is None and normalized == "evm_pos":
+        return f"Unrecognized chain profile `{raw}`; defaulted to `{normalized}`."
+    if raw != normalized:
+        return f"Normalized chain profile `{raw}` to canonical `{normalized}`."
+    return None
+
+
 def _normalize_enabled_modules(values: Sequence[str]) -> tuple[str, ...]:
     selected: list[str] = []
     for value in values:
@@ -105,6 +118,31 @@ def _normalize_enabled_modules(values: Sequence[str]) -> tuple[str, ...]:
             "telemetry",
         ]
     return tuple(selected)
+
+
+def _enabled_modules_normalization_notes(values: Sequence[str]) -> tuple[str, ...]:
+    raw_values = tuple(str(value).strip() for value in values if str(value).strip())
+    normalized = _normalize_enabled_modules(values)
+    if not raw_values:
+        return (
+            "No enabled modules were supplied; defaulted to "
+            + ", ".join(f"`{item}`" for item in normalized)
+            + ".",
+        )
+    lowered_unique: list[str] = []
+    for value in raw_values:
+        lowered = value.lower()
+        if lowered not in lowered_unique:
+            lowered_unique.append(lowered)
+    if tuple(lowered_unique) != normalized:
+        return (
+            "Normalized enabled modules from "
+            + ", ".join(f"`{item}`" for item in raw_values)
+            + " to "
+            + ", ".join(f"`{item}`" for item in normalized)
+            + ".",
+        )
+    return tuple()
 
 
 def _normalize_request_pack(

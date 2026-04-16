@@ -29,6 +29,10 @@ jobs:
           python - <<'PY'
           from pathlib import Path
 
+          stale_plan_docs = {
+              "CUSTOM_RUNTIME_COMPONENTS_PLAN.md": Path("CUSTOM_RUNTIME_COMPONENTS_PLAN.md").read_text(encoding="utf-8"),
+              "DT_ENGINE_INDEPENDENCE_PLAN.md": Path("DT_ENGINE_INDEPENDENCE_PLAN.md").read_text(encoding="utf-8"),
+          }
           readme = Path("README.md").read_text(encoding="utf-8")
           design = Path("DESIGN.md").read_text(encoding="utf-8")
           contributing = Path("CONTRIBUTING.md").read_text(encoding="utf-8")
@@ -59,6 +63,14 @@ jobs:
           for token in required:
               if token not in combined:
                   raise SystemExit(f"required repo anchor missing from docs: {token}")
+
+          for path, text in stale_plan_docs.items():
+              if "Historical planning artifact" not in text:
+                  raise SystemExit(f"historical banner missing from: {path}")
+
+          worker_bundle = Path("app_bundle/manifests/worker_bundle.md").read_text(encoding="utf-8")
+          if "generated config is authoritative for research-builder turns" not in worker_bundle:
+              raise SystemExit("worker bundle config-authority note missing")
           PY
 
       - name: Verify repo-local entrypoint
@@ -67,9 +79,19 @@ jobs:
       - name: Verify bundle sync
         run: python scripts/sync_app_bundle.py --check
 
+      - name: Verify packaged installability and deterministic fixture smoke
+        run: |
+          pytest -q \
+            tests/test_wheel_contents.py \
+            tests/test_packaged_install.py \
+            tests/test_end_to_end_fixture.py \
+            tests/test_repo_hygiene_additional.py
+
       - name: Run deterministic regression slice
         run: |
           pytest -q \
+            tests/test_bundle_assets.py \
+            tests/test_catalog_loader.py \
             tests/test_cli.py \
             tests/test_pipeline.py \
             tests/test_app_server.py \

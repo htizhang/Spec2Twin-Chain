@@ -1,0 +1,47 @@
+{
+  "stage_payloads": {
+    "request_pack": [
+      {
+        "normalized_problem": "Design a Bitcoin digital twin",
+        "evidence_summary": [],
+        "chain_family_candidates": ["bitcoin"],
+        "requested_outcomes": [],
+        "evaluation_signals": ["calibration error"],
+        "assumptions": [],
+        "unresolved_gaps": [],
+        "attachment_inventory": [],
+        "metadata": {"ingest_notes": [], "dataset_kinds": []}
+      }
+    ],
+    "skeleton_draft": [
+      {
+        "summary": "candidate one",
+        "chain_profile": "bitcoin",
+        "rationale": "",
+        "chain_family_hypothesis": "bitcoin",
+        "requested_capabilities": [],
+        "enabled_modules": ["network", "mempool", "consensus", "execution", "state", "telemetry"],
+        "component_selections": [],
+        "parameter_intents": [],
+        "discrete_choices": [],
+        "objective_specs": [],
+        "constraints": [],
+        "derived_metrics": [],
+        "acceptance_rules": {"all_of": [], "any_of": [], "notes": []},
+        "redesign_policy": {
+          "allow_repair": true,
+          "allow_structural_redesign": false,
+          "notes": []
+        },
+        "parameter_priors": {},
+        "primary_progress_metric": "blocksim_fit_error",
+        "assumptions": [],
+        "unresolved_gaps": [],
+        "component_intents": [],
+        "evidence_confidence": 0.7,
+        "metadata": {"selected_references": [], "notes": []}
+      }
+    ]
+  },
+  "discovered_skills": []
+}

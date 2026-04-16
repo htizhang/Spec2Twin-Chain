@@ -1,4 +1,10 @@
-"""Canonical blockchain catalog exports."""
+"""Canonical blockchain catalog exports.
+
+The schema-backed contract path under ``dt_builder_backend.catalog.spec`` is the
+canonical surface. The profile loader remains available from
+``dt_builder_backend.catalog.loader`` as a legacy convenience helper, but it is
+not re-exported here as the primary public entrypoint.
+"""
 
 from .aliases import CHAIN_PROFILE_ALIASES, canonicalize_chain_profile
 from .chain_profiles import (
@@ -17,7 +23,6 @@ from .execution_profiles import (
     DEFAULT_EXECUTION_PROFILE,
     canonical_execution_profile,
 )
-from .loader import ChainProfile, ProfileLoader, get_profile_loader
 from .registry import (
     get_catalog_snapshot,
     load_component_manifests,
@@ -28,11 +33,9 @@ from .templates import DEFAULT_INTERACTION_TEMPLATE
 
 __all__ = [
     "CHAIN_PROFILE_ALIASES",
-    "ChainProfile",
     "DEFAULT_CHAIN_PROFILE",
     "DEFAULT_EXECUTION_PROFILE",
     "DEFAULT_INTERACTION_TEMPLATE",
-    "ProfileLoader",
     "available_chain_profiles",
     "canonicalize_chain_profile",
     "canonical_execution_profile",
@@ -41,7 +44,6 @@ __all__ = [
     "default_stage1_objectives",
     "default_stage1_parameter_bounds",
     "get_catalog_snapshot",
-    "get_profile_loader",
     "known_components",
     "load_component_manifests",
     "module_to_component",

@@ -21,7 +21,7 @@ The main implementation anchors for the current design are:
 - [`src/dt_builder_backend/runtime/engine/engine.py`](./src/dt_builder_backend/runtime/engine/engine.py) — deterministic runtime execution
 - [`src/dt_builder_backend/catalog/spec/dt_contract.py`](./src/dt_builder_backend/catalog/spec/dt_contract.py) — `DTContract` and contract validation
 - [`app_bundle/`](./app_bundle/) — canonical worker/reference bundle
-- [`experiments/packs/`](./experiments/packs/) — committed benchmark/request fixtures
+- [`experiments/packs/`](./experiments/packs/) — committed benchmark/request fixtures; `phase_e/*` contains partial benchmark inputs rather than full front-end authored artifacts
 - [`tests/`](./tests/) — executable regression/spec surface
 
 ## Core Position
@@ -202,6 +202,7 @@ As of `2026-04-08`, the agreed outer-loop design is implemented in the prototype
 
 - App-server transport is real in [app_server.py](./src/dt_builder_research/app_server.py).
 - The app-server client now runs inside an isolated `CODEX_HOME` with a minimal generated Codex config and model-instructions file in [app_server.py](./src/dt_builder_research/app_server.py).
+- That generated isolated config is the authoritative runtime config for `dt_builder_research` app-server turns; the shipped bundle config under `app_bundle/codex/` exists for bundle delivery and related worker/tooling flows, not as the exact research-runtime mirror.
 - Structured request intake exists through `RequestPack` in [contracts.py](./src/dt_builder_research/contracts.py).
 - Structured skeleton authoring exists through `SkeletonDraft` in [contracts.py](./src/dt_builder_research/contracts.py).
 - Prompt packs are already separated by stage in [prompts.py](./src/dt_builder_research/prompts.py).
@@ -216,6 +217,8 @@ As of `2026-04-08`, the agreed outer-loop design is implemented in the prototype
 - The catalog now also contributes canonical parameter-surface guidance to skeleton authoring in [catalog.py](./src/dt_builder_research/catalog.py) and [pipeline.py](./src/dt_builder_research/pipeline.py).
 - The CLI now exposes outer-loop controls in [cli.py](./src/dt_builder_research/cli.py).
 - The prototype now supports bounded package-scoped custom runtime synthesis behind `--enable-custom-runtime` in [cli.py](./src/dt_builder_research/cli.py) and [pipeline_compile.py](./src/dt_builder_research/pipeline_compile.py).
+- Package-scoped custom runtime synthesis now requires both local validator success and verifier PASS; local dry-run validation is necessary evidence, but it does not override verifier failure.
+- The validator boundary is intentionally a hardened research/runtime guardrail, not a strong adversarial sandbox; custom handler code is still compiled and executed in-process after AST and contract checks.
 
 ### Now Realized In Code
 

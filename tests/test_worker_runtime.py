@@ -200,3 +200,28 @@ def test_local_codex_worker_uses_fresh_exec_for_benchmark_turns(
     assert response.session_id == "persisted_thread"
     assert calls[0][:2] == ["codex", "exec"]
     assert "resume" not in calls[0]
+
+
+def test_bundle_paths_from_manifest_are_cwd_insensitive(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    manifest = {
+        "bundle_paths": {
+            "root": "app_bundle",
+            "skills": "app_bundle/skills",
+            "settings": "app_bundle/settings",
+            "policies": "app_bundle/policies",
+            "manifests": "app_bundle/manifests",
+            "seeds": "app_bundle/seeds",
+            "codex": "app_bundle/codex",
+        }
+    }
+
+    resolved = worker_runtime_module._bundle_paths_from_manifest(manifest)
+    layout = worker_runtime_module.app_bundle_layout(worker_runtime_module.__file__)
+
+    assert resolved == tuple(
+        str(path.resolve()) for _, path in sorted(layout.items()) if path.exists()
+    )

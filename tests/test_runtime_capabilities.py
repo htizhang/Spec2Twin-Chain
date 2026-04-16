@@ -7,7 +7,7 @@ from dt_builder_backend.packages.runtime_capabilities import (
     validate_runtime_capability_coherence,
 )
 
-from conftest import make_minimal_skeleton_package
+from tests.conftest import make_minimal_skeleton_package
 
 
 def test_build_runtime_capability_summary_reflects_compiled_requirements() -> None:

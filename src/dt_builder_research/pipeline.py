@@ -88,6 +88,7 @@ from dt_builder_backend.app.commands._command_common import (
     stage2_redesign_payload as _stage2_redesign_payload,
     stage2_skeleton_journal as _stage2_skeleton_journal,
 )
+from dt_builder_backend._paths import app_bundle_layout
 
 class AgentSession(Protocol):
     def start_thread(self, *, cwd: str, developer_instructions: str) -> str: ...
@@ -674,7 +675,8 @@ def run_build(
     root = project_root()
     run_dir = _run_dir(output_dir)
     ledger = RunLedger(run_dir)
-    registry = SkillRegistry(root / "app_bundle" / "skills")
+    bundle_layout = app_bundle_layout(__file__)
+    registry = SkillRegistry(bundle_layout["skills"])
     catalog = ReferenceCatalog(root)
     prompt_manager = PromptManager(registry)
     run_id = _run_id(request_text, attachments)
@@ -744,7 +746,7 @@ def run_build(
 
         discovered_skills = active_agent.list_available_skills(
             cwd=str(root),
-            extra_skill_root=str(root / "app_bundle" / "skills"),
+            extra_skill_root=str(bundle_layout["skills"]),
         )
         ledger.write_json(
             ledger.skills_dir / "discovered_by_app_server.json", discovered_skills

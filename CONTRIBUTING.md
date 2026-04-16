@@ -33,7 +33,7 @@ The repo-local `python3 run_builder.py ...` flow is the canonical contributor pa
 This repo is currently Python-first. The minimum deterministic checks are:
 
 ```bash
-python3.12 -m venv .venv
+python -m venv .venv
 . .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e '.[dev]'
@@ -48,6 +48,12 @@ Use the full test suite when making broader changes:
 python3 -m pytest -q
 ```
 
+For packaged-installability checks, run:
+
+```bash
+python3 -m pytest -q tests/test_wheel_contents.py tests/test_packaged_install.py tests/test_end_to_end_fixture.py
+```
+
 ## Bundle integrity
 
 `app_bundle/` is the canonical bundle source in the repo. Keep it synchronized with the packaged fallback via:
@@ -55,6 +61,11 @@ python3 -m pytest -q
 ```bash
 python3 scripts/sync_app_bundle.py --check
 ```
+
+`app_bundle/codex/config.toml` and `app_bundle/settings/codex.json` are shipped
+bundle artifacts. For the `dt_builder_research` app-server path, the
+authoritative runtime config is the minimal generated isolated `CODEX_HOME`
+written by `src/dt_builder_research/app_server.py`.
 
 ## License status
 

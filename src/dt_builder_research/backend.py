@@ -1,4 +1,4 @@
-"""Helpers for locating the local project root."""
+"""Helpers for locating the active workspace root."""
 
 from __future__ import annotations
 
@@ -6,6 +6,12 @@ from pathlib import Path
 
 
 def project_root(start: str | Path | None = None) -> Path:
+    """Return repo root when available, else fall back to the active cwd.
+
+    Research-builder runtime paths should not fail outright outside a source
+    checkout. In installed-package mode, the current working directory becomes
+    the workspace root, while install-aware asset loading is handled elsewhere.
+    """
     current = Path(start or __file__).resolve()
     if current.is_file():
         current = current.parent
@@ -14,4 +20,4 @@ def project_root(start: str | Path | None = None) -> Path:
             candidate / "src" / "dt_builder_research"
         ).exists():
             return candidate
-    raise RuntimeError("project_root_not_found")
+    return Path.cwd().resolve()

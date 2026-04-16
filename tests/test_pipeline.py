@@ -411,6 +411,99 @@ def test_normalize_skeleton_draft_strips_target_logic_when_only_document_attachm
     assert any("No numeric target evidence" in gap for gap in draft.unresolved_gaps)
 
 
+def test_normalize_skeleton_draft_records_profile_and_module_fallback_notes() -> None:
+    draft = _normalize_skeleton_draft(
+        {
+            "summary": "Fallback-heavy candidate",
+            "chain_profile": "mystery-chain",
+            "rationale": "",
+            "chain_family_hypothesis": "",
+            "requested_capabilities": [],
+            "enabled_modules": [],
+            "component_selections": [],
+            "parameter_intents": [],
+            "discrete_choices": [],
+            "objective_specs": [],
+            "constraints": [],
+            "derived_metrics": [],
+            "acceptance_rules": {"all_of": [], "any_of": [], "notes": []},
+            "redesign_policy": {
+                "allow_repair": True,
+                "allow_structural_redesign": False,
+                "notes": [],
+            },
+            "parameter_priors": {},
+            "primary_progress_metric": "blocksim_fit_error",
+            "assumptions": [],
+            "unresolved_gaps": [],
+            "component_intents": [],
+            "evidence_confidence": 0.7,
+            "metadata": {"selected_references": [], "notes": []},
+        }
+    )
+
+    assert draft.chain_profile == "evm_pos"
+    assert draft.enabled_modules == (
+        "network",
+        "mempool",
+        "consensus",
+        "execution",
+        "state",
+        "telemetry",
+    )
+    notes = list(draft.metadata.get("notes", []) or [])
+    assert any("Unrecognized chain profile `mystery-chain`" in note for note in notes)
+    assert any("No enabled modules were supplied" in note for note in notes)
+
+
+def test_normalize_skeleton_draft_preserves_component_parameter_notes() -> None:
+    draft = _normalize_skeleton_draft(
+        {
+            "summary": "Component-intent candidate",
+            "chain_profile": "bitcoin",
+            "rationale": "",
+            "chain_family_hypothesis": "bitcoin",
+            "requested_capabilities": [],
+            "enabled_modules": ["network", "mempool", "consensus", "execution"],
+            "component_selections": [],
+            "parameter_intents": [],
+            "discrete_choices": [],
+            "objective_specs": [],
+            "constraints": [],
+            "derived_metrics": [],
+            "acceptance_rules": {"all_of": [], "any_of": [], "notes": []},
+            "redesign_policy": {
+                "allow_repair": True,
+                "allow_structural_redesign": False,
+                "notes": [],
+            },
+            "parameter_priors": {},
+            "primary_progress_metric": "blocksim_fit_error",
+            "assumptions": [],
+            "unresolved_gaps": [],
+            "component_intents": [
+                {
+                    "name": "mempool_overlay",
+                    "intent": "Track mempool pressure",
+                    "mode": "overlay",
+                    "insert_after": "mempool",
+                    "parameters": [
+                        {"key": "sensitivity", "value": 0.5, "notes": "tuning knob"}
+                    ],
+                    "notes": "bounded overlay",
+                }
+            ],
+            "evidence_confidence": 0.7,
+            "metadata": {"selected_references": [], "notes": []},
+        }
+    )
+
+    assert draft.component_intents[0]["parameters"] == {"sensitivity": 0.5}
+    assert draft.component_intents[0]["parameter_notes"] == {
+        "sensitivity": "tuning knob"
+    }
+
+
 def test_skeleton_draft_schema_accepts_rich_component_intents() -> None:
     payload = {
         "summary": "Bitcoin candidate",
