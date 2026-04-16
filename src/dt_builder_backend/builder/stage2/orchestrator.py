@@ -7,6 +7,7 @@ redesign attempts and effective redesign events separately.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, Dict, List, Mapping
 
 from dt_builder_backend.contracts.skeleton_contract import SkeletonContract
@@ -96,8 +97,48 @@ def _resolve_primary_progress(requirements: Mapping[str, Any]) -> tuple[str, str
     return str(requirements.get("primary_progress_metric", "blocksim_fit_error")), "min"
 
 
+@dataclass(frozen=True)
+class DesignLoopInputs:
+    """Typed input bundle for Stage-2 design-loop execution."""
+
+    skeleton_contract: Dict[str, Any] | SkeletonContract
+    baseline_kpis: Mapping[str, Any] | None = None
+    requirements: Mapping[str, Any] | None = None
+    authored_package: Mapping[str, Any] | SkeletonPackage | None = None
+    compiled_package: Mapping[str, Any] | CompiledPackage | None = None
+
+
+@dataclass(frozen=True)
+class DesignLoopConfig:
+    """Typed execution config for Stage-2 design-loop execution."""
+
+    max_iterations: int = 1
+    seed: int = 0
+    redesign_worker: WorkerClient | None = None
+    redesign_context: Mapping[str, Any] | None = None
+
+
+def _coerce_design_loop_inputs(
+    skeleton_contract: Dict[str, Any] | SkeletonContract | DesignLoopInputs,
+    *,
+    baseline_kpis: Mapping[str, Any] | None = None,
+    requirements: Mapping[str, Any] | None = None,
+    authored_package: Mapping[str, Any] | SkeletonPackage | None = None,
+    compiled_package: Mapping[str, Any] | CompiledPackage | None = None,
+) -> DesignLoopInputs:
+    if isinstance(skeleton_contract, DesignLoopInputs):
+        return skeleton_contract
+    return DesignLoopInputs(
+        skeleton_contract=skeleton_contract,
+        baseline_kpis=baseline_kpis,
+        requirements=requirements,
+        authored_package=authored_package,
+        compiled_package=compiled_package,
+    )
+
+
 def run_design_loop(
-    skeleton_contract: Dict[str, Any] | SkeletonContract,
+    skeleton_contract: Dict[str, Any] | SkeletonContract | DesignLoopInputs,
     *,
     baseline_kpis: Mapping[str, Any] | None = None,
     requirements: Mapping[str, Any] | None = None,
@@ -107,26 +148,40 @@ def run_design_loop(
     redesign_context: Mapping[str, Any] | None = None,
     authored_package: Mapping[str, Any] | SkeletonPackage | None = None,
     compiled_package: Mapping[str, Any] | CompiledPackage | None = None,
+    config: DesignLoopConfig | None = None,
 ) -> List[LoopIterationRecord]:
     """Run Stage-2 design loop over a Stage-1 skeleton contract."""
-    baseline = dict(baseline_kpis or {})
-    runtime_requirements: Dict[str, Any] = dict(requirements or {})
-    active_skeleton = _coerce_skeleton(skeleton_contract)
+    inputs = _coerce_design_loop_inputs(
+        skeleton_contract,
+        baseline_kpis=baseline_kpis,
+        requirements=requirements,
+        authored_package=authored_package,
+        compiled_package=compiled_package,
+    )
+    resolved_config = config or DesignLoopConfig(
+        max_iterations=max_iterations,
+        seed=seed,
+        redesign_worker=redesign_worker,
+        redesign_context=redesign_context,
+    )
+    baseline = dict(inputs.baseline_kpis or {})
+    runtime_requirements: Dict[str, Any] = dict(inputs.requirements or {})
+    active_skeleton = _coerce_skeleton(inputs.skeleton_contract)
     active_authored_package = (
-        authored_package
-        if isinstance(authored_package, SkeletonPackage)
+        inputs.authored_package
+        if isinstance(inputs.authored_package, SkeletonPackage)
         else (
-            SkeletonPackage.from_dict(dict(authored_package))
-            if isinstance(authored_package, Mapping)
+            SkeletonPackage.from_dict(dict(inputs.authored_package))
+            if isinstance(inputs.authored_package, Mapping)
             else None
         )
     )
     active_compiled_package = (
-        compiled_package
-        if isinstance(compiled_package, CompiledPackage)
+        inputs.compiled_package
+        if isinstance(inputs.compiled_package, CompiledPackage)
         else (
-            CompiledPackage.from_dict(dict(compiled_package))
-            if isinstance(compiled_package, Mapping)
+            CompiledPackage.from_dict(dict(inputs.compiled_package))
+            if isinstance(inputs.compiled_package, Mapping)
             else None
         )
     )
@@ -149,11 +204,12 @@ def run_design_loop(
     registry = EvaluationRegistry()
     records: List[LoopIterationRecord] = []
     feedback_history: List[Dict[str, Any]] = []
+    resolved_redesign_context = dict(resolved_config.redesign_context or {})
     previous_primary_value: float | None = None
     previous_primary_metric: str | None = None
     no_improvement_streak = 0
     redesign_count = 0
-    iterations = max(1, int(max_iterations))
+    iterations = max(1, int(resolved_config.max_iterations))
     early_stop_threshold = runtime_requirements.get("fit_error_threshold")
     threshold_value = (
         float(early_stop_threshold)
@@ -171,7 +227,7 @@ def run_design_loop(
     )
     llm_provider, provider_warnings = select_redesign_worker(
         use_llm=use_redesign_llm,
-        explicit_worker=redesign_worker,
+        explicit_worker=resolved_config.redesign_worker,
         require_real_llm=require_real_llm,
     )
 
@@ -191,7 +247,7 @@ def run_design_loop(
             active_skeleton,
             baseline_kpis=baseline,
             requirements=runtime_requirements,
-            seed=seed + idx,
+            seed=int(resolved_config.seed) + idx,
         )
         best_candidate = optimization.get("best_candidate") or {}
         if not isinstance(best_candidate, dict):
@@ -302,7 +358,7 @@ def run_design_loop(
                 iteration_index=iteration_index,
                 use_llm=use_redesign_llm,
                 llm_provider=llm_provider,
-                redesign_context=redesign_context,
+                redesign_context=resolved_redesign_context,
                 strict_llm=strict_llm_redesign,
                 require_real_llm=require_real_llm,
             )
@@ -332,7 +388,7 @@ def run_design_loop(
                         worker_client=llm_provider,
                         worker_name=str(
                             (
-                                dict(redesign_context or {}).get("worker_name")
+                                resolved_redesign_context.get("worker_name")
                                 or (
                                     active_authored_package.design_brief.metadata.get(
                                         "worker"
@@ -346,18 +402,15 @@ def run_design_loop(
                         bundle_paths=tuple(
                             str(item)
                             for item in (
-                                dict(redesign_context or {}).get("bundle_paths", [])
-                                or []
+                                resolved_redesign_context.get("bundle_paths", []) or []
                             )
                         ),
-                        bundle_manifest_path=dict(redesign_context or {}).get(
+                        bundle_manifest_path=resolved_redesign_context.get(
                             "bundle_manifest_path"
                         ),
-                        verifier_client=dict(redesign_context or {}).get(
-                            "verifier_client"
-                        ),
+                        verifier_client=resolved_redesign_context.get("verifier_client"),
                         verifier_name=str(
-                            dict(redesign_context or {}).get("verifier_name")
+                            resolved_redesign_context.get("verifier_name")
                             or active_authored_package.metadata.get(
                                 "verifier_worker", ""
                             )
@@ -365,33 +418,33 @@ def run_design_loop(
                                 active_authored_package.design_brief.metadata.get(
                                     "verifier_worker"
                                 )
-                                if active_authored_package.design_brief is not None
-                                else ""
-                            )
-                            or dict(redesign_context or {}).get("worker_name")
+                                    if active_authored_package.design_brief is not None
+                                    else ""
+                                )
+                            or resolved_redesign_context.get("worker_name")
                             or "codex"
                         ),
                         verifier_bundle_paths=tuple(
                             str(item)
                             for item in (
-                                dict(redesign_context or {}).get(
+                                resolved_redesign_context.get(
                                     "verifier_bundle_paths", []
                                 )
-                                or dict(redesign_context or {}).get("bundle_paths", [])
+                                or resolved_redesign_context.get("bundle_paths", [])
                                 or []
                             )
                         ),
-                        verifier_bundle_manifest_path=dict(redesign_context or {}).get(
+                        verifier_bundle_manifest_path=resolved_redesign_context.get(
                             "verifier_bundle_manifest_path"
                         ),
-                        worker_cwd=dict(redesign_context or {}).get("worker_cwd"),
-                        verifier_cwd=dict(redesign_context or {}).get("verifier_cwd"),
+                        worker_cwd=resolved_redesign_context.get("worker_cwd"),
+                        verifier_cwd=resolved_redesign_context.get("verifier_cwd"),
                         iteration_index=iteration_index,
                         redesign_artifact=redesign_artifact,
                         feedback=feedback,
                         redesign_intent=redesign_intent,
                         package_revision_contract=package_revision_contract,
-                        benchmark_metadata=dict(redesign_context or {}).get(
+                        benchmark_metadata=resolved_redesign_context.get(
                             "benchmark_metadata"
                         ),
                     )
@@ -622,4 +675,9 @@ def summarize_design_loop(records: List[LoopIterationRecord]) -> Dict[str, Any]:
     }
 
 
-__all__ = ["run_design_loop", "summarize_design_loop"]
+__all__ = [
+    "DesignLoopConfig",
+    "DesignLoopInputs",
+    "run_design_loop",
+    "summarize_design_loop",
+]

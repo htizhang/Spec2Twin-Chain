@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import traceback
 from typing import Any, Mapping
 
 from dt_builder_backend.interfaces.contracts import (
@@ -148,6 +149,7 @@ class AppServerWorkerClient(WorkerClient):
                 },
             )
         except Exception as exc:
+            traceback_text = traceback.format_exc()
             return WorkerResponse(
                 worker=str(request.worker),
                 text="",
@@ -164,5 +166,6 @@ class AppServerWorkerClient(WorkerClient):
                         else "unexpected_error"
                     ),
                     "error": str(exc),
+                    "traceback": traceback_text,
                 },
             )

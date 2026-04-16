@@ -25,6 +25,7 @@ from dt_builder_research.pipeline import (
     _normalize_request_pack,
     _normalize_skeleton_draft,
     _request_has_numeric_target_evidence,
+    _run_id,
     run_build,
 )
 from dt_builder_research.contracts import StructuredTurnResult
@@ -74,6 +75,26 @@ def test_pipeline_source_no_longer_defines_extracted_helper_bodies() -> None:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
     }
     assert helper_names.isdisjoint(defined)
+
+
+def test_run_id_hashes_attachment_content_instead_of_paths(tmp_path: Path) -> None:
+    left = tmp_path / "left" / "attachment.json"
+    right = tmp_path / "right" / "attachment.json"
+    left.parent.mkdir(parents=True, exist_ok=True)
+    right.parent.mkdir(parents=True, exist_ok=True)
+    left.write_text('{"sample": 1}\n', encoding="utf-8")
+    right.write_text('{"sample": 1}\n', encoding="utf-8")
+
+    left_run_id = _run_id("Design a Bitcoin twin", [str(left)])
+    right_run_id = _run_id("Design a Bitcoin twin", [str(right)])
+
+    assert left_run_id == right_run_id
+
+    right.write_text('{"sample": 2}\n', encoding="utf-8")
+
+    assert _run_id("Design a Bitcoin twin", [str(left)]) != _run_id(
+        "Design a Bitcoin twin", [str(right)]
+    )
 
 
 def test_design_brief_from_skeleton_draft_preserves_dynamic_scoring_surface() -> None:
@@ -1232,6 +1253,31 @@ def test_run_build_uses_outer_loop_after_candidate_compile_failure(
         tmp_path / "run" / "candidates" / "candidate_01" / "feedback" / "summary.json"
     ).is_file()
     assert (tmp_path / "run" / "package" / "compiled_package.json").is_file()
+    candidate_record = json.loads(
+        (
+            tmp_path / "run" / "candidates" / "candidate_01" / "candidate.json"
+        ).read_text(encoding="utf-8")
+    )
+    compile_error = json.loads(
+        (
+            tmp_path
+            / "run"
+            / "candidates"
+            / "candidate_01"
+            / "attempts"
+            / "attempt_01"
+            / "compile_error.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert (
+        candidate_record["metadata"]["final_compile_traceback"]
+        == candidate_record["compile_attempts"][0]["metadata"]["compile_traceback"]
+    )
+    assert "RuntimeError: unsupported_parameter_key" in compile_error["traceback"]
+    assert (
+        compile_error["traceback"]
+        == candidate_record["metadata"]["final_compile_traceback"]
+    )
 
 
 def test_run_build_ranks_candidates_from_score_report(
@@ -1541,6 +1587,28 @@ def test_run_build_continues_after_stage2_failure(
         / "optimize"
         / "stage2_error.json"
     ).is_file()
+    candidate_record = json.loads(
+        (
+            tmp_path / "run" / "candidates" / "candidate_01" / "candidate.json"
+        ).read_text(encoding="utf-8")
+    )
+    stage2_error = json.loads(
+        (
+            tmp_path
+            / "run"
+            / "candidates"
+            / "candidate_01"
+            / "optimize"
+            / "stage2_error.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert "RuntimeError: unknown_attribute:mempool_utilization" in stage2_error[
+        "traceback"
+    ]
+    assert (
+        candidate_record["metadata"]["final_stage2_traceback"]
+        == stage2_error["traceback"]
+    )
 
 
 def test_run_build_enables_stage2_redesign_by_default_and_persists_redesign_artifacts(

@@ -18,7 +18,12 @@ from dt_builder_backend.builder.stage2.loop.redesign import (
     select_redesign_safety_worker,
     should_trigger_structural_redesign,
 )
-from dt_builder_backend.builder.stage2.orchestrator import run_design_loop, summarize_design_loop
+from dt_builder_backend.builder.stage2.orchestrator import (
+    DesignLoopConfig,
+    DesignLoopInputs,
+    run_design_loop,
+    summarize_design_loop,
+)
 from dt_builder_backend.interfaces.contracts import WorkerResponse
 from dt_builder_backend.packages.compiler import compile_skeleton_package, revise_skeleton_package
 from dt_builder_backend.packages.live_quality_benchmarks import (
@@ -380,6 +385,42 @@ def test_run_design_loop_counts_noop_redesign_as_attempt_not_event(monkeypatch: 
     summary = summarize_design_loop(records)
     assert summary["redesign_attempts"] == 1
     assert summary["redesign_events"] == 0
+
+
+def test_run_design_loop_accepts_inputs_and_config_dataclasses(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    package = make_minimal_skeleton_package()
+    compiled = compile_skeleton_package(package)
+
+    monkeypatch.setattr(
+        "dt_builder_backend.builder.stage2.orchestrator.run_mixed_nsga2",
+        lambda *args, **kwargs: {
+            "best_candidate": {
+                "configuration": {"network.latency_ms": 25.0},
+                "constraints_satisfied": True,
+                "objectives": {"blocksim_fit_error": 0.25},
+                "score_evaluation": {
+                    "acceptance_passed": True,
+                    "primary_progress_value": 0.25,
+                },
+            }
+        },
+    )
+
+    records = run_design_loop(
+        DesignLoopInputs(
+            skeleton_contract=compiled.compiled_package.skeleton_contract,
+            baseline_kpis=compiled.compiled_package.baseline_kpis,
+            requirements=compiled.compiled_package.runtime_requirements,
+            authored_package=package,
+            compiled_package=compiled.compiled_package,
+        ),
+        config=DesignLoopConfig(max_iterations=1, seed=7),
+    )
+
+    assert len(records) == 1
+    assert records[0].best_objectives["blocksim_fit_error"] == 0.25
 
 
 def test_command_common_stage2_journals_consume_namespaced_artifacts(monkeypatch: pytest.MonkeyPatch) -> None:

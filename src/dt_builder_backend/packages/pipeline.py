@@ -16,7 +16,12 @@ from typing import Any, Callable, Mapping, Sequence
 
 from dt_builder_backend.builder.stage0 import IntakeArtifacts, run_request_intake
 from dt_builder_backend.builder.stage1.orchestrator import run_stage1_setup
-from dt_builder_backend.builder.stage2 import run_design_loop, summarize_design_loop
+from dt_builder_backend.builder.stage2 import (
+    DesignLoopConfig,
+    DesignLoopInputs,
+    run_design_loop,
+    summarize_design_loop,
+)
 from dt_builder_backend.contracts.input_bundle import InputBundle
 from dt_builder_backend.contracts.skeleton_contract import SkeletonContract
 
@@ -270,15 +275,19 @@ def run_stage2_package_pipeline(
         ),
     )
     records = design_loop_runner(
-        compiled_package.skeleton_contract,
-        baseline_kpis=dict(baseline_kpis or compiled_package.baseline_kpis),
-        requirements=stage2_requirements,
-        max_iterations=max(1, int(max_iterations)),
-        seed=int(seed),
-        redesign_worker=redesign_worker,
-        redesign_context=dict(redesign_context or {}),
-        authored_package=authored_package,
-        compiled_package=compiled_package,
+        DesignLoopInputs(
+            skeleton_contract=compiled_package.skeleton_contract,
+            baseline_kpis=dict(baseline_kpis or compiled_package.baseline_kpis),
+            requirements=stage2_requirements,
+            authored_package=authored_package,
+            compiled_package=compiled_package,
+        ),
+        config=DesignLoopConfig(
+            max_iterations=max(1, int(max_iterations)),
+            seed=int(seed),
+            redesign_worker=redesign_worker,
+            redesign_context=dict(redesign_context or {}),
+        ),
     )
     summary = summarize_runner(records)
     best_record, best_simulation = _best_simulation_payload(records, summary)

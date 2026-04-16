@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import io
+import logging
 from pathlib import Path
 
 import pytest
 
+from dt_builder_research import app_server as app_server_module
 from dt_builder_research.app_server import AppServerConfig, CodexAppServerClient
 
 
@@ -95,6 +97,97 @@ def test_stdout_loop_routes_server_requests_to_notifications() -> None:
     message = client._notifications.get_nowait()
     assert message["method"] == "mcpServer/elicitation/request"
     assert message["id"] == 0
+
+
+def test_stdout_loop_records_bounded_invalid_json_diagnostics(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    client = CodexAppServerClient()
+    client._initialized = True
+    sample_limit = app_server_module._INVALID_JSON_SAMPLE_LIMIT
+    invalid_lines = [
+        f'{{"broken": {index}'
+        for index in range(sample_limit + 3)
+    ]
+
+    class _Process:
+        stdout = io.StringIO(
+            "\n".join(
+                [
+                    *invalid_lines,
+                    '{"id":0,"method":"mcpServer/elicitation/request","params":{"serverName":"omx_state","threadId":"thr_1","requestedSchema":{"type":"object","properties":{}},"mode":"form","message":"Allow?"}}',
+                ]
+            )
+            + "\n"
+        )
+
+    client._process = _Process()  # type: ignore[assignment]
+    with caplog.at_level(logging.WARNING):
+        client._stdout_loop()
+
+    diagnostics = client.invalid_json_diagnostics
+    assert diagnostics == {
+        "count": len(invalid_lines),
+        "recent_lines": invalid_lines[-sample_limit:],
+        "sample_limit": sample_limit,
+        "truncated": True,
+        "startup_failure_threshold": app_server_module._INVALID_JSON_STARTUP_FAILURE_THRESHOLD,
+        "startup_failure_triggered": False,
+    }
+    assert "codex app-server emitted invalid JSON line #1" in caplog.text
+
+    message = client._notifications.get_nowait()
+    assert message["method"] == "mcpServer/elicitation/request"
+    assert client._notifications.empty()
+
+
+def test_request_uses_pending_future_and_cleans_up_entry() -> None:
+    client = CodexAppServerClient()
+
+    class _Process:
+        pass
+
+    client._process = _Process()  # type: ignore[assignment]
+
+    def _send(message: dict[str, object]) -> None:
+        request_id = int(message["id"])
+        with client._pending_lock:
+            pending_future = client._pending[request_id]
+        pending_future.set_result({"result": {"ok": True}})
+
+    client._send = _send  # type: ignore[method-assign]
+
+    assert client._request("ping") == {"ok": True}
+    with client._pending_lock:
+        assert client._pending == {}
+
+
+def test_request_fails_fast_when_startup_invalid_json_threshold_is_exceeded() -> None:
+    client = CodexAppServerClient()
+
+    def _send(_: dict[str, object]) -> None:
+        for index in range(app_server_module._INVALID_JSON_STARTUP_FAILURE_THRESHOLD):
+            client._record_invalid_json(f'{{"broken": {index}')
+
+    client._send = _send  # type: ignore[method-assign]
+
+    with pytest.raises(
+        app_server_module.AppServerError,
+        match="codex_app_server_startup_invalid_json_threshold_exceeded",
+    ):
+        client._request("initialize", timeout_seconds=0.1)
+
+    assert client.invalid_json_diagnostics == {
+        "count": app_server_module._INVALID_JSON_STARTUP_FAILURE_THRESHOLD,
+        "recent_lines": [
+            f'{{"broken": {index}'
+            for index in range(app_server_module._INVALID_JSON_STARTUP_FAILURE_THRESHOLD)
+        ],
+        "sample_limit": app_server_module._INVALID_JSON_SAMPLE_LIMIT,
+        "truncated": False,
+        "startup_failure_threshold": app_server_module._INVALID_JSON_STARTUP_FAILURE_THRESHOLD,
+        "startup_failure_triggered": True,
+    }
 
 
 def test_handle_server_request_declines_mcp_elicitation() -> None:
@@ -191,6 +284,14 @@ def test_close_resets_state_and_allows_reinitialize() -> None:
     assert client._pending == {}
     assert client._notifications.empty()
     assert client._stderr_lines == []
+    assert client.invalid_json_diagnostics == {
+        "count": 0,
+        "recent_lines": [],
+        "sample_limit": app_server_module._INVALID_JSON_SAMPLE_LIMIT,
+        "truncated": False,
+        "startup_failure_threshold": app_server_module._INVALID_JSON_STARTUP_FAILURE_THRESHOLD,
+        "startup_failure_triggered": False,
+    }
     assert client._process is None
 
     client._process = _Process()  # type: ignore[assignment]

@@ -8,7 +8,12 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Mapping, Sequence
 
-from dt_builder_backend.builder.stage2 import run_design_loop, summarize_design_loop
+from dt_builder_backend.builder.stage2 import (
+    DesignLoopConfig,
+    DesignLoopInputs,
+    run_design_loop,
+    summarize_design_loop,
+)
 from dt_builder_backend.catalog.reference_skills import get_reference_skill
 from dt_builder_backend.packages.authoring_contracts import (
     SkeletonAuthoringContract,
@@ -400,13 +405,14 @@ def run_novel_archetype_mode_pilot(
     compiled_artifacts = compile_skeleton_package(authored_package)
     compiled_package = compiled_artifacts.compiled_package
     records = run_design_loop(
-        compiled_package.skeleton_contract,
-        baseline_kpis=compiled_package.baseline_kpis,
-        requirements=_stage2_requirements(compiled_package),
-        max_iterations=1,
-        seed=42,
-        authored_package=authored_package,
-        compiled_package=compiled_package,
+        DesignLoopInputs(
+            skeleton_contract=compiled_package.skeleton_contract,
+            baseline_kpis=compiled_package.baseline_kpis,
+            requirements=_stage2_requirements(compiled_package),
+            authored_package=authored_package,
+            compiled_package=compiled_package,
+        ),
+        config=DesignLoopConfig(max_iterations=1, seed=42),
     )
     stage2_summary = summarize_design_loop(records)
 

@@ -131,4 +131,6 @@ def test_app_server_worker_client_does_not_reuse_foreign_session_and_reports_fai
     assert response.success is False
     assert response.session_id == "thread_123"
     assert response.metadata["transport_status"] == "unexpected_error"
+    assert "RuntimeError: turn_failed" in response.metadata["traceback"]
+    assert response.raw_stderr == "turn_failed"
     assert len(agent.started) == 1

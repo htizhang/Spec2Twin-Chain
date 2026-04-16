@@ -4,6 +4,26 @@ This document records the agreed next-step design for `dt_builder_research` afte
 
 The goal is not to turn the research builder into another large platform. The goal is to keep the prototype flat, agent-driven, and inspectable while preserving the DT backend's compiler and runtime boundary.
 
+## Where this lives in code today
+
+For first-time navigation, start with [`README.md`](./README.md). It is the primary repository map. This document is the deeper architectural reference.
+
+The main implementation anchors for the current design are:
+
+- [`run_builder.py`](./run_builder.py) — repo-local launcher
+- [`src/dt_builder_research/cli.py`](./src/dt_builder_research/cli.py) — research-builder CLI surface
+- [`src/dt_builder_research/pipeline.py`](./src/dt_builder_research/pipeline.py) — candidate-search orchestration loop
+- [`src/dt_builder_research/app_server.py`](./src/dt_builder_research/app_server.py) — Codex app-server transport and isolated `CODEX_HOME` runtime
+- [`src/dt_builder_backend/packages/pipeline.py`](./src/dt_builder_backend/packages/pipeline.py) — canonical backend stage-1 / stage-2 package pipeline
+- [`src/dt_builder_backend/builder/stage0/intake.py`](./src/dt_builder_backend/builder/stage0/intake.py) — Stage 0 request-native intake and bounded author/verify loops
+- [`src/dt_builder_backend/builder/stage2/orchestrator.py`](./src/dt_builder_backend/builder/stage2/orchestrator.py) — Stage 2 optimize/redesign orchestration
+- [`src/dt_builder_backend/builder/stage2/orchestrator.py`](./src/dt_builder_backend/builder/stage2/orchestrator.py) also now exposes typed `DesignLoopInputs` / `DesignLoopConfig` so Stage-2 call sites do not need to thread large keyword bundles manually
+- [`src/dt_builder_backend/runtime/engine/engine.py`](./src/dt_builder_backend/runtime/engine/engine.py) — deterministic runtime execution
+- [`src/dt_builder_backend/catalog/spec/dt_contract.py`](./src/dt_builder_backend/catalog/spec/dt_contract.py) — `DTContract` and contract validation
+- [`app_bundle/`](./app_bundle/) — canonical worker/reference bundle
+- [`experiments/packs/`](./experiments/packs/) — committed benchmark/request fixtures
+- [`tests/`](./tests/) — executable regression/spec surface
+
 ## Core Position
 
 - `codex app-server` remains the control plane.
