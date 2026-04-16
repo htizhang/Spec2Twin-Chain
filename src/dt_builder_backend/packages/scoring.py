@@ -1,4 +1,18 @@
-"""Compiled scoring DSL helpers for package-scoped Stage-2 evaluation."""
+"""Compiled scoring DSL helpers for package-scoped Stage-2 evaluation.
+
+This module is the authoritative enforcement boundary for the scoring DSL.
+Upstream draft normalization in :mod:`dt_builder_research.pipeline_skeleton`
+may rewrite convenience shorthand and reject obviously unsupported constructs,
+but every compiled scoring expression is reparsed here, validated against the
+allowed AST surface, and evaluated without ``eval`` / ``exec``.
+
+That two-layer contract matters:
+
+* the front-line sanitizer improves ergonomics and drops clearly invalid input
+  earlier in the research pipeline;
+* this module owns the final safety and semantics guarantees for package-scoped
+  Stage-2 scoring, constraints, and acceptance evaluation.
+"""
 
 from __future__ import annotations
 
@@ -254,6 +268,12 @@ def _normalize_scoring_expression(
 
 
 def _validate_ast(node: ast.AST) -> None:
+    """Validate the compiled scoring AST against the canonical DSL surface.
+
+    Keep this stricter compiler/evaluator gate intact even if upstream
+    normalization gets more capable; authored expressions must still survive
+    this whitelist before they are compiled or executed.
+    """
     if isinstance(node, ast.Expression):
         _validate_ast(node.body)
         return

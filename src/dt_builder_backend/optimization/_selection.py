@@ -41,6 +41,12 @@ def _dominates(
     right: Mapping[str, Any],
     directions: Mapping[str, str],
 ) -> bool:
+    """Return strict Pareto dominance under the current feasibility policy.
+
+    Score-based tie-breaking is intentionally *not* part of front membership.
+    Lower score still acts as a deterministic tiebreak later in environmental
+    selection and crowded tournament, after front ranks have been assigned.
+    """
     left_feasible = bool(left.get("constraints_satisfied", True))
     right_feasible = bool(right.get("constraints_satisfied", True))
     if left_feasible and not right_feasible:
@@ -64,11 +70,7 @@ def _dominates(
                 return False
             if lv > rv + 1e-12:
                 better_any = True
-    if better_any:
-        return True
-    return float(left.get("score", float("inf"))) < float(
-        right.get("score", float("inf"))
-    )
+    return better_any
 
 
 def _fast_non_dominated_sort(
@@ -84,14 +86,16 @@ def _fast_non_dominated_sort(
     fronts: List[List[int]] = [[]]
 
     for i in range(size):
-        for j in range(size):
-            if i == j:
-                continue
+        for j in range(i + 1, size):
             if _dominates(population[i], population[j], directions):
                 dominated[i].append(j)
+                domination_count[j] += 1
             elif _dominates(population[j], population[i], directions):
+                dominated[j].append(i)
                 domination_count[i] += 1
-        if domination_count[i] == 0:
+
+    for i, count in enumerate(domination_count):
+        if count == 0:
             fronts[0].append(i)
 
     current = 0

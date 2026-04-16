@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import traceback
 from typing import Any, Mapping, Protocol, Sequence
 
 from .app_server import AppServerConfig, CodexAppServerAgent
@@ -133,16 +134,74 @@ def _run_dir(output_dir: str | None) -> Path:
     return (project_root() / "runs" / f"run_{timestamp}").resolve()
 
 def _run_id(request_text: str, attachments: Sequence[str]) -> str:
+    attachment_fingerprints: list[str] = []
+    for item in attachments:
+        attachment_path = Path(item)
+        if attachment_path.is_file():
+            attachment_fingerprints.append(
+                hashlib.sha256(attachment_path.read_bytes()).hexdigest()
+            )
+        else:
+            attachment_fingerprints.append(
+                hashlib.sha256(str(attachment_path.resolve()).encode("utf-8")).hexdigest()
+            )
     digest = hashlib.sha256(
         json.dumps(
             {
                 "request_text": str(request_text),
-                "attachments": [str(Path(item).resolve()) for item in attachments],
+                "attachments": attachment_fingerprints,
             },
             sort_keys=True,
         ).encode("utf-8")
     ).hexdigest()
     return f"dt_builder_research_{digest[:12]}"
+
+
+def _candidate_record_kwargs(
+    *,
+    candidate_index: int,
+    ledger: CandidateLedger,
+    status: str,
+    stage2_seed: int,
+    seed_templates: Sequence[SeedTemplate],
+    selected_skills: Sequence[SkillDefinition],
+    attempts: Sequence[CompileAttemptRecord],
+    request_pack_path: Path,
+    skeleton_draft_path: Path | None = None,
+    design_brief_path: Path | None = None,
+    authored_package_path: Path | None = None,
+    compiled_package_path: Path | None = None,
+    compiled_skeleton_path: Path | None = None,
+    compile_report_path: Path | None = None,
+) -> dict[str, Any]:
+    return {
+        "candidate_index": candidate_index,
+        "candidate_dir": str(ledger.root),
+        "status": status,
+        "stage2_seed": int(stage2_seed),
+        "seed_names": tuple(seed.name for seed in seed_templates),
+        "skill_names": tuple(skill.name for skill in selected_skills),
+        "compile_attempts": tuple(attempts),
+        "request_pack_path": str(request_pack_path),
+        "skeleton_draft_path": (
+            str(skeleton_draft_path) if skeleton_draft_path is not None else None
+        ),
+        "design_brief_path": (
+            str(design_brief_path) if design_brief_path is not None else None
+        ),
+        "authored_package_path": (
+            str(authored_package_path) if authored_package_path is not None else None
+        ),
+        "compiled_package_path": (
+            str(compiled_package_path) if compiled_package_path is not None else None
+        ),
+        "compiled_skeleton_path": (
+            str(compiled_skeleton_path) if compiled_skeleton_path is not None else None
+        ),
+        "compile_report_path": (
+            str(compile_report_path) if compile_report_path is not None else None
+        ),
+    }
 
 
 def _normalized_worker_label(value: str | None, *, fallback: str) -> str:
@@ -303,7 +362,11 @@ def _build_candidate_v2(
             )
         except Exception as exc:
             error_text = str(exc)
-            _json_dump(attempt_dir / "compile_error.json", {"message": error_text})
+            traceback_text = traceback.format_exc()
+            _json_dump(
+                attempt_dir / "compile_error.json",
+                {"message": error_text, "traceback": traceback_text},
+            )
             attempts.append(
                 CompileAttemptRecord(
                     attempt_index=attempt_index,
@@ -311,7 +374,10 @@ def _build_candidate_v2(
                     compile_error=error_text,
                     request_pack_path=str(request_pack_path),
                     skeleton_draft_path=str(skeleton_draft_path),
-                    metadata={"turn_id": design_turn.turn_id},
+                    metadata={
+                        "turn_id": design_turn.turn_id,
+                        "compile_traceback": traceback_text,
+                    },
                 )
             )
             if attempt_index > int(repair_attempts):
@@ -323,20 +389,21 @@ def _build_candidate_v2(
                 )
                 ledger.write_json("feedback/summary.json", feedback_summary.to_dict())
                 record = SkeletonCandidateRecord(
-                    candidate_index=candidate_index,
-                    candidate_dir=str(ledger.root),
-                    status="compile_failed",
-                    stage2_seed=int(stage2_seed),
-                    seed_names=tuple(seed.name for seed in seed_templates),
-                    skill_names=tuple(skill.name for skill in selected_skills),
-                    compile_attempts=tuple(attempts),
-                    request_pack_path=str(request_pack_path),
-                    skeleton_draft_path=(
-                        str(skeleton_draft_path) if skeleton_draft_path else None
+                    **_candidate_record_kwargs(
+                        candidate_index=candidate_index,
+                        ledger=ledger,
+                        status="compile_failed",
+                        stage2_seed=int(stage2_seed),
+                        seed_templates=seed_templates,
+                        selected_skills=selected_skills,
+                        attempts=attempts,
+                        request_pack_path=request_pack_path,
+                        skeleton_draft_path=skeleton_draft_path,
                     ),
                     feedback_summary=feedback_summary,
                     metadata={
                         "final_compile_error": _normalized_error_text(error_text),
+                        "final_compile_traceback": traceback_text,
                         "enable_custom_runtime": bool(enable_custom_runtime),
                     },
                 )
@@ -426,9 +493,10 @@ def _build_candidate_v2(
             extra_requirements=redesign_requirements,
         )
     except Exception as exc:
+        traceback_text = traceback.format_exc()
         stage2_error_path = _json_dump(
             ledger.optimize_dir / "stage2_error.json",
-            {"message": str(exc)},
+            {"message": str(exc), "traceback": traceback_text},
         )
         feedback_summary = _feedback_from_stage2_failure(
             candidate_index=candidate_index,
@@ -438,20 +506,22 @@ def _build_candidate_v2(
         )
         ledger.write_json("feedback/summary.json", feedback_summary.to_dict())
         record = SkeletonCandidateRecord(
-            candidate_index=candidate_index,
-            candidate_dir=str(ledger.root),
-            status="stage2_failed",
-            stage2_seed=int(stage2_seed),
-            seed_names=tuple(seed.name for seed in seed_templates),
-            skill_names=tuple(skill.name for skill in selected_skills),
-            compile_attempts=tuple(attempts),
-            request_pack_path=str(request_pack_path),
-            skeleton_draft_path=str(skeleton_draft_path),
-            design_brief_path=str(design_brief_path),
-            authored_package_path=str(authored_package_path),
-            compiled_package_path=str(compiled_package_path),
-            compiled_skeleton_path=str(compiled_skeleton_path),
-            compile_report_path=str(compile_report_path),
+            **_candidate_record_kwargs(
+                candidate_index=candidate_index,
+                ledger=ledger,
+                status="stage2_failed",
+                stage2_seed=int(stage2_seed),
+                seed_templates=seed_templates,
+                selected_skills=selected_skills,
+                attempts=attempts,
+                request_pack_path=request_pack_path,
+                skeleton_draft_path=skeleton_draft_path,
+                design_brief_path=design_brief_path,
+                authored_package_path=authored_package_path,
+                compiled_package_path=compiled_package_path,
+                compiled_skeleton_path=compiled_skeleton_path,
+                compile_report_path=compile_report_path,
+            ),
             compiled_skeleton=_compiled_skeleton_artifact(
                 final_compile["compiled_skeleton"]
             ),
@@ -461,6 +531,7 @@ def _build_candidate_v2(
                 "selected_skill_names": [skill.name for skill in selected_skills],
                 "stage2_error_path": str(stage2_error_path),
                 "final_stage2_error": _normalized_error_text(exc),
+                "final_stage2_traceback": traceback_text,
                 "enable_custom_runtime": bool(enable_custom_runtime),
                 "stage2_redesign_enabled": bool(enable_stage2_redesign),
                 "stage2_redesign_worker": str(redesign_worker_name),
@@ -522,20 +593,22 @@ def _build_candidate_v2(
     ledger.write_json("feedback/summary.json", feedback_summary.to_dict())
 
     record = SkeletonCandidateRecord(
-        candidate_index=candidate_index,
-        candidate_dir=str(ledger.root),
-        status="evaluated",
-        stage2_seed=int(stage2_seed),
-        seed_names=tuple(seed.name for seed in seed_templates),
-        skill_names=tuple(skill.name for skill in selected_skills),
-        compile_attempts=tuple(attempts),
-        request_pack_path=str(request_pack_path),
-        skeleton_draft_path=str(skeleton_draft_path),
-        design_brief_path=str(design_brief_path),
-        authored_package_path=str(authored_package_path),
-        compiled_package_path=str(compiled_package_path),
-        compiled_skeleton_path=str(compiled_skeleton_path),
-        compile_report_path=str(compile_report_path),
+        **_candidate_record_kwargs(
+            candidate_index=candidate_index,
+            ledger=ledger,
+            status="evaluated",
+            stage2_seed=int(stage2_seed),
+            seed_templates=seed_templates,
+            selected_skills=selected_skills,
+            attempts=attempts,
+            request_pack_path=request_pack_path,
+            skeleton_draft_path=skeleton_draft_path,
+            design_brief_path=design_brief_path,
+            authored_package_path=authored_package_path,
+            compiled_package_path=compiled_package_path,
+            compiled_skeleton_path=compiled_skeleton_path,
+            compile_report_path=compile_report_path,
+        ),
         optimization_summary_path=str(optimization_summary_path),
         score_report_path=str(score_report_path),
         best_configuration_path=str(best_configuration_path),

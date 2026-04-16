@@ -1,4 +1,19 @@
-"""Skeleton normalization helpers for the research builder pipeline."""
+"""Skeleton normalization helpers for the research builder pipeline.
+
+The scoring DSL has a deliberate two-layer safety contract:
+
+1. This module performs front-line normalization for authored skeleton drafts.
+   It rewrites the small supported shorthand surface (for example bare KPI names
+   and ``sim``/``target`` aliases) into the canonical ``dt_kpis`` / ``targets``
+   namespaces and rejects obviously unsupported syntax early.
+2. :mod:`dt_builder_backend.packages.scoring` remains the authoritative
+   enforcement boundary. That compiler reparses the normalized expressions,
+   validates the full AST, and evaluates only the explicitly supported DSL.
+
+This file should therefore be strict enough to drop clearly invalid or unsafe
+draft content before it reaches package compilation, while still preserving
+valid authored expressions for the downstream scoring layer to compile.
+"""
 
 from __future__ import annotations
 
@@ -40,7 +55,9 @@ _MODULE_GATED_METRICS = {
 }
 
 
-_SAFE_EXPRESSION_NAMES = frozenset({"abs", "clamp", "max", "min", "round"})
+_SAFE_EXPRESSION_NAMES = frozenset(
+    {"abs", "avg", "average", "clamp", "max", "mean", "min", "round", "sum"}
+)
 
 
 _EXPRESSION_CONTEXT_NAMES = frozenset(
@@ -55,6 +72,47 @@ _EXPRESSION_CONTEXT_NAMES = frozenset(
         "baseline",
     }
 )
+
+
+_ALLOWED_EXPRESSION_NODES = (
+    ast.Add,
+    ast.And,
+    ast.Attribute,
+    ast.BinOp,
+    ast.BoolOp,
+    ast.Call,
+    ast.Compare,
+    ast.Constant,
+    ast.Div,
+    ast.Eq,
+    ast.Expression,
+    ast.Gt,
+    ast.GtE,
+    ast.Load,
+    ast.Lt,
+    ast.LtE,
+    ast.Mod,
+    ast.Mult,
+    ast.Name,
+    ast.NotEq,
+    ast.Or,
+    ast.Pow,
+    ast.Sub,
+    ast.UAdd,
+    ast.UnaryOp,
+    ast.USub,
+)
+_ALLOWED_BINARY_OPERATORS = (ast.Add, ast.Div, ast.Mod, ast.Mult, ast.Pow, ast.Sub)
+_ALLOWED_BOOLEAN_OPERATORS = (ast.And, ast.Or)
+_ALLOWED_COMPARISON_OPERATORS = (
+    ast.Eq,
+    ast.Gt,
+    ast.GtE,
+    ast.Lt,
+    ast.LtE,
+    ast.NotEq,
+)
+_ALLOWED_UNARY_OPERATORS = (ast.UAdd, ast.USub)
 
 
 def _normalize_component_intents(
@@ -153,6 +211,60 @@ class _ExpressionSanitizer(ast.NodeTransformer):
         self.known_symbols = known_symbols
         self.allow_targets = allow_targets
         self.invalid_references: list[str] = []
+        self.unsupported_constructs: list[str] = []
+
+    def _reject(self, token: str) -> None:
+        if token not in self.unsupported_constructs:
+            self.unsupported_constructs.append(token)
+
+    def generic_visit(self, node: ast.AST) -> ast.AST:
+        if not isinstance(node, _ALLOWED_EXPRESSION_NODES):
+            self._reject(type(node).__name__)
+            return node
+        return super().generic_visit(node)
+
+    def visit_Constant(self, node: ast.Constant) -> ast.AST:
+        if isinstance(node.value, bool):
+            return node
+        if not isinstance(node.value, (int, float)):
+            self._reject("Constant")
+        return node
+
+    def visit_BinOp(self, node: ast.BinOp) -> ast.AST:
+        node = self.generic_visit(node)
+        if not isinstance(node.op, _ALLOWED_BINARY_OPERATORS):
+            self._reject(type(node.op).__name__)
+        return node
+
+    def visit_UnaryOp(self, node: ast.UnaryOp) -> ast.AST:
+        node = self.generic_visit(node)
+        if not isinstance(node.op, _ALLOWED_UNARY_OPERATORS):
+            self._reject(type(node.op).__name__)
+        return node
+
+    def visit_BoolOp(self, node: ast.BoolOp) -> ast.AST:
+        node = self.generic_visit(node)
+        if not isinstance(node.op, _ALLOWED_BOOLEAN_OPERATORS):
+            self._reject(type(node.op).__name__)
+        return node
+
+    def visit_Compare(self, node: ast.Compare) -> ast.AST:
+        node = self.generic_visit(node)
+        for operator in node.ops:
+            if not isinstance(operator, _ALLOWED_COMPARISON_OPERATORS):
+                self._reject(type(operator).__name__)
+        return node
+
+    def visit_Call(self, node: ast.Call) -> ast.AST:
+        node = self.generic_visit(node)
+        if not isinstance(node.func, ast.Name) or node.func.id not in _SAFE_EXPRESSION_NAMES:
+            self._reject("Call")
+            return node
+        for keyword in node.keywords:
+            if keyword.arg is None:
+                self._reject("Call")
+                break
+        return node
 
     def visit_Name(self, node: ast.Name) -> ast.AST:
         if node.id in _SAFE_EXPRESSION_NAMES or node.id in _EXPRESSION_CONTEXT_NAMES:
@@ -176,6 +288,7 @@ class _ExpressionSanitizer(ast.NodeTransformer):
         if not isinstance(node, ast.Attribute):
             return node
         if not isinstance(node.value, ast.Name):
+            self._reject("Attribute")
             return node
         root = node.value.id
         attr = str(node.attr)
@@ -230,7 +343,7 @@ def _sanitize_expression(
     )
     tree = sanitizer.visit(tree)
     ast.fix_missing_locations(tree)
-    if sanitizer.invalid_references:
+    if sanitizer.invalid_references or sanitizer.unsupported_constructs:
         return None
     return ast.unparse(tree)
 

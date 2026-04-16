@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from collections import OrderedDict
+from collections import OrderedDict, deque
+from concurrent.futures import Future, TimeoutError as FutureTimeoutError
 from dataclasses import dataclass, field
 import json
+import logging
 import os
 from pathlib import Path
 import queue
@@ -51,6 +53,9 @@ _ISOLATED_MODEL_INSTRUCTIONS = """Use the provided developer instructions and th
 Do not inspect repository files, project memory, MCP tools, or apps unless explicitly required by the prompt.
 Keep responses concise and schema-faithful.
 """
+_INVALID_JSON_SAMPLE_LIMIT = 20
+_INVALID_JSON_STARTUP_FAILURE_THRESHOLD = 5
+_LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -79,9 +84,13 @@ class CodexAppServerClient:
 
     def _reset_session_state(self) -> None:
         self._request_counter = 0
-        self._pending: dict[int, queue.Queue[dict[str, Any]]] = {}
+        self._pending_lock = threading.RLock()
+        self._pending: dict[int, Future[dict[str, Any]]] = {}
         self._notifications: "queue.Queue[dict[str, Any]]" = queue.Queue()
         self._stderr_lines: list[str] = []
+        self._invalid_json_count = 0
+        self._invalid_json_samples: deque[str] = deque(maxlen=_INVALID_JSON_SAMPLE_LIMIT)
+        self._startup_invalid_json_failure: AppServerError | None = None
         self._process: subprocess.Popen[str] | None = None
         self._stdout_thread: threading.Thread | None = None
         self._stderr_thread: threading.Thread | None = None
@@ -222,18 +231,57 @@ class CodexAppServerClient:
             try:
                 message = json.loads(line)
             except json.JSONDecodeError:
-                self._notifications.put(
-                    {"method": "invalid/json", "params": {"line": line}}
-                )
+                self._record_invalid_json(line)
                 continue
             if "id" in message and ("result" in message or "error" in message):
-                queue_for_id = self._pending.get(int(message["id"]))
-                if queue_for_id is not None:
-                    queue_for_id.put(message)
+                with self._pending_lock:
+                    pending_future = self._pending.get(int(message["id"]))
+                if pending_future is not None:
+                    if not pending_future.done():
+                        pending_future.set_result(message)
+                    else:
+                        self._notifications.put(message)
                 else:
                     self._notifications.put(message)
                 continue
             self._notifications.put(message)
+
+    def _record_invalid_json(self, line: str) -> None:
+        self._invalid_json_count += 1
+        self._invalid_json_samples.append(line)
+        _LOGGER.warning(
+            "codex app-server emitted invalid JSON line #%s; retaining %s recent samples",
+            self._invalid_json_count,
+            min(self._invalid_json_count, _INVALID_JSON_SAMPLE_LIMIT),
+        )
+        if (
+            not self._initialized
+            and self._startup_invalid_json_failure is None
+            and self._invalid_json_count >= _INVALID_JSON_STARTUP_FAILURE_THRESHOLD
+        ):
+            self._startup_invalid_json_failure = AppServerError(
+                "codex_app_server_startup_invalid_json_threshold_exceeded"
+            )
+            _LOGGER.error(
+                "codex app-server exceeded malformed JSON startup threshold (%s)",
+                _INVALID_JSON_STARTUP_FAILURE_THRESHOLD,
+            )
+            with self._pending_lock:
+                for pending_future in self._pending.values():
+                    if not pending_future.done():
+                        pending_future.set_exception(self._startup_invalid_json_failure)
+
+    @property
+    def invalid_json_diagnostics(self) -> dict[str, Any]:
+        recent_lines = list(self._invalid_json_samples)
+        return {
+            "count": self._invalid_json_count,
+            "recent_lines": recent_lines,
+            "sample_limit": _INVALID_JSON_SAMPLE_LIMIT,
+            "truncated": self._invalid_json_count > len(recent_lines),
+            "startup_failure_threshold": _INVALID_JSON_STARTUP_FAILURE_THRESHOLD,
+            "startup_failure_triggered": self._startup_invalid_json_failure is not None,
+        }
 
     def _stderr_loop(self) -> None:
         assert self._process is not None and self._process.stderr is not None
@@ -262,18 +310,22 @@ class CodexAppServerClient:
         *,
         timeout_seconds: int = 60,
     ) -> dict[str, Any]:
+        if not self._initialized and self._startup_invalid_json_failure is not None:
+            raise self._startup_invalid_json_failure
         request_id = self._next_id()
-        response_queue: "queue.Queue[dict[str, Any]]" = queue.Queue()
-        self._pending[request_id] = response_queue
+        response_future: Future[dict[str, Any]] = Future()
+        with self._pending_lock:
+            self._pending[request_id] = response_future
         self._send(
             {"method": str(method), "id": request_id, "params": dict(params or {})}
         )
         try:
-            message = response_queue.get(timeout=timeout_seconds)
-        except queue.Empty as exc:
+            message = response_future.result(timeout=timeout_seconds)
+        except FutureTimeoutError as exc:
             raise AppServerError(f"codex_app_server_timeout:{method}") from exc
         finally:
-            self._pending.pop(request_id, None)
+            with self._pending_lock:
+                self._pending.pop(request_id, None)
         if "error" in message:
             error = dict(message.get("error", {}) or {})
             raise AppServerError(f"{method}: {error.get('message', 'unknown_error')}")

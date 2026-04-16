@@ -1,0 +1,79 @@
+name: repo-hygiene
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev]'
+
+      - name: Verify repo narrative
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          readme = Path("README.md").read_text(encoding="utf-8")
+          design = Path("DESIGN.md").read_text(encoding="utf-8")
+          contributing = Path("CONTRIBUTING.md").read_text(encoding="utf-8")
+          combined = readme + "\n" + design + "\n" + contributing
+
+          forbidden = [
+              r"projects\dt_builder_research\run_builder.py",
+              "src/dt_engine",
+              "live DT builder under `src/dt_engine`",
+              "ARCHITECTURE.md",
+              "REVISED_DT_BUILDER_PROFILE.md",
+              "dt_core/optimization/design_loop.py",
+              "scripts/run/dt_builder.py",
+          ]
+          for token in forbidden:
+              if token in combined:
+                  raise SystemExit(f"forbidden stale reference found: {token}")
+
+          required = [
+              "run_builder.py",
+              "src/dt_builder_research/cli.py",
+              "src/dt_builder_research/pipeline.py",
+              "dt_builder_backend",
+              "app_bundle/",
+              "experiments/",
+              "tests/",
+          ]
+          for token in required:
+              if token not in combined:
+                  raise SystemExit(f"required repo anchor missing from docs: {token}")
+          PY
+
+      - name: Verify repo-local entrypoint
+        run: python run_builder.py --help
+
+      - name: Verify bundle sync
+        run: python scripts/sync_app_bundle.py --check
+
+      - name: Run deterministic regression slice
+        run: |
+          pytest -q \
+            tests/test_cli.py \
+            tests/test_pipeline.py \
+            tests/test_app_server.py \
+            tests/test_backend_preflight.py \
+            tests/test_bundle_sync.py \
+            tests/test_worker_runtime.py \
+            tests/test_stage2_redesign.py

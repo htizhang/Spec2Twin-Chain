@@ -19,7 +19,8 @@ dt-builder-research = "dt_builder_research.cli:main"
 
 [project.optional-dependencies]
 dev = [
-    "black>=26.3.1,<27",
+    "black>=25,<26",
+    "pytest>=8,<9",
 ]
 
 [tool.setuptools]

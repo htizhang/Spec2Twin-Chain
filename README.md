@@ -1,22 +1,48 @@
 # DT Builder Research
 
-`dt_builder_research` is the isolated, app-server-first DT research builder.
+`dt_builder_research` is an app-server-first research builder for blockchain digital twins.
 
-It keeps the existing `dt_engine` backend for:
-- package compilation
-- evaluation/scoring normalization
-- deterministic runtime execution
-- Stage 2 optimization
+This repository has three primary layers:
 
-It replaces the old front-half orchestration with a simpler agent-driven flow:
-- one Codex control plane: `codex app-server`
-- one persistent thread per run
-- one intake artifact: `RequestPack`
-- one outer loop over `SkeletonDraft` candidates
-- one bounded compile-repair loop per candidate
-- one inspectable run ledger
+- **`src/dt_builder_research/`** — the research orchestration layer: Codex app-server turns, request intake, candidate search, prompt/skill selection, and run-ledger archiving.
+- **`src/dt_builder_backend/`** — the canonical backend/engine layer: typed contracts, package compilation, runtime-capability checks, deterministic runtime execution, evaluation/scoring, and Stage 2 optimization/redesign.
+- **`app_bundle/`** — shipped worker/reference assets: skills, settings, policies, seeds, and Codex agent configs used by local tooling and packaged fallback flows.
 
-The implementation now follows the candidate-search architecture documented in [DESIGN.md](./DESIGN.md).
+`README.md` is the **primary navigation surface** for the repository. Use [`DESIGN.md`](./DESIGN.md) as the architectural deep dive once you know where the main entrypoints live.
+
+## Repository map
+
+- `run_builder.py` — repo-local convenience launcher for the research builder CLI
+- `src/dt_builder_research/cli.py` — canonical research-builder CLI surface (`build`, `skills`, `inspect-run`)
+- `src/dt_builder_research/pipeline.py` — candidate-search orchestration loop
+- `src/dt_builder_backend/packages/pipeline.py` — canonical backend stage-1 / stage-2 package pipeline
+- `src/dt_builder_backend/catalog/spec/dt_contract.py` — `DTContract` and contract validation entrypoint
+- `app_bundle/` — bundle seeds, worker settings, policies, and reference skills
+- `experiments/packs/` — committed benchmark/request fixtures
+- `tests/` — executable spec across orchestration, backend/runtime, redesign, and bundle drift
+
+## Entry points
+
+### Repo-local contributor path
+
+Use the repo-local launcher when working from a checkout:
+
+```bash
+python3 run_builder.py build --request "Design a Bitcoin digital twin"
+python3 run_builder.py skills list
+python3 run_builder.py skills show reference-family-evm-pos
+python3 run_builder.py inspect-run /path/to/run_dir
+```
+
+### Installed-package path
+
+When the package is installed from `pyproject.toml`, the console script is:
+
+```bash
+dt-builder-research build --request "Design a Bitcoin digital twin"
+```
+
+The repo-local `python3 run_builder.py ...` flow is the canonical contributor path for this repository. The installed `dt-builder-research ...` path is the canonical packaged-user entrypoint.
 
 ## Workflow
 
@@ -24,7 +50,7 @@ The implementation now follows the candidate-search architecture documented in [
 2. Codex authors a `RequestPack`.
 3. The builder selects deterministic seed templates from `app_bundle/seeds/`.
 4. Codex authors one `SkeletonDraft` candidate using the request pack, selected skills, selected seeds, and prior candidate feedback.
-5. Python compiles that draft into the existing backend artifacts:
+5. The backend compiles that draft into:
    - `DesignBrief`
    - `ProblemFormulation`
    - `EvaluationContract`
@@ -35,23 +61,33 @@ The implementation now follows the candidate-search architecture documented in [
 8. The builder archives the candidate, summarizes Stage 2 feedback, and moves to the next candidate until the outer-loop budget is exhausted.
 9. The best candidate is mirrored back to the run root under `package/`, `optimize/`, and `deliverables/`.
 
-## Commands
+This workflow is documented in more depth in [`DESIGN.md`](./DESIGN.md).
 
-From the repo root:
+## Deterministic local checks
 
-```powershell
-python .\projects\dt_builder_research\run_builder.py build --request "Design a Bitcoin digital twin"
-python .\projects\dt_builder_research\run_builder.py skills list
-python .\projects\dt_builder_research\run_builder.py skills show reference-family-evm-pos
-python .\projects\dt_builder_research\run_builder.py inspect-run .\projects\dt_builder_research\runs\run_20260331_000000
+Use these commands in a Python 3.11+ environment with `.[dev]` installed to verify repository state without depending on live app-server credentials:
+
+```bash
+python3 run_builder.py --help
+python3 scripts/sync_app_bundle.py --check
+python3 -m pytest -q tests/test_cli.py tests/test_pipeline.py tests/test_app_server.py tests/test_backend_preflight.py tests/test_bundle_sync.py tests/test_worker_runtime.py tests/test_stage2_redesign.py
 ```
 
-Local prototype runs default to `--auth-mode chatgpt`, which uses the machine's existing Codex ChatGPT-managed login instead of forwarding an API key.
+Full `build` runs still require a working Codex app-server environment and suitable authentication (`--auth-mode chatgpt`, `api_key`, or `auto`). A deterministic fixture-backed end-to-end example is **not** published yet; until one exists, prefer the deterministic checks above for repo validation.
 
-## Design Notes
+## Design notes
 
 - Built-in DT components are treated as reference templates and execution anchors.
-- Seed templates live under `app_bundle/seeds/` and remain advisory authoring references, not executable truth.
-- Arbitrary runtime code generation is out of scope in v1.
-- The skill system is deterministic and explicit; it does not use fuzzy skill matching as the control plane.
-- The live DT builder under `src/dt_engine` remains unchanged.
+- Seed templates in `app_bundle/seeds/` are advisory authoring references, not executable truth.
+- Optional custom runtime synthesis is bounded, package-scoped, and compiler-validated.
+- The skill system is deterministic and explicit; it does not rely on fuzzy skill matching.
+- `dt_builder_backend` is the canonical backend implementation for compilation, runtime, evaluation/scoring normalization, and Stage 2 optimization.
+
+## Development and repository-hygiene notes
+
+See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for:
+
+- local Python-first development guidance
+- bundle-sync and test commands
+- current license status
+- current containerization scope

@@ -1,0 +1,65 @@
+# Contributing
+
+## Canonical docs
+
+- [`README.md`](./README.md) is the primary navigation surface for the repository.
+- [`DESIGN.md`](./DESIGN.md) is the architectural deep dive.
+
+When updating docs, prefer tightening those two files before adding new top-level documents.
+
+## Canonical entrypoints
+
+### Repo-local contributor flow
+
+From a local checkout, use:
+
+```bash
+python3 run_builder.py --help
+python3 run_builder.py build --request "Design a Bitcoin digital twin"
+```
+
+### Installed-package flow
+
+After installing the package from `pyproject.toml`, the console-script entrypoint is:
+
+```bash
+dt-builder-research --help
+```
+
+The repo-local `python3 run_builder.py ...` flow is the canonical contributor path in this repository.
+
+## Local development workflow
+
+This repo is currently Python-first. The minimum deterministic checks are:
+
+```bash
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e '.[dev]'
+python3 run_builder.py --help
+python3 scripts/sync_app_bundle.py --check
+python3 -m pytest -q tests/test_cli.py tests/test_pipeline.py tests/test_app_server.py tests/test_backend_preflight.py tests/test_bundle_sync.py tests/test_worker_runtime.py tests/test_stage2_redesign.py
+```
+
+Use the full test suite when making broader changes:
+
+```bash
+python3 -m pytest -q
+```
+
+## Bundle integrity
+
+`app_bundle/` is the canonical bundle source in the repo. Keep it synchronized with the packaged fallback via:
+
+```bash
+python3 scripts/sync_app_bundle.py --check
+```
+
+## License status
+
+Repository license selection is currently **deferred pending owner decision**. Do not add or claim a public license in follow-up changes unless that decision is made explicitly.
+
+## Containerization status
+
+Container/Docker support is currently **deferred**. The canonical development path is the local Python workflow described above. Add a `Dockerfile` only when there is a concrete contributor or CI need.

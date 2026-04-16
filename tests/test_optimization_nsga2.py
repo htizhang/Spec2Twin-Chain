@@ -4,6 +4,7 @@ import ast
 from pathlib import Path
 
 import dt_builder_backend.optimization.mixed_nsga2 as nsga2
+from dt_builder_backend.optimization import _selection
 from dt_builder_backend.contracts.skeleton_contract import SkeletonContract
 
 
@@ -102,3 +103,152 @@ def test_mixed_nsga2_source_no_longer_defines_extracted_helper_bodies() -> None:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
     }
     assert forbidden.isdisjoint(defined)
+
+
+def _reference_fast_non_dominated_sort(population, directions):
+    size = len(population)
+    if size == 0:
+        return []
+
+    dominated = [[] for _ in range(size)]
+    domination_count = [0 for _ in range(size)]
+    fronts = [[]]
+
+    for i in range(size):
+        for j in range(size):
+            if i == j:
+                continue
+            if _selection._dominates(population[i], population[j], directions):
+                dominated[i].append(j)
+            elif _selection._dominates(population[j], population[i], directions):
+                domination_count[i] += 1
+        if domination_count[i] == 0:
+            fronts[0].append(i)
+
+    current = 0
+    while current < len(fronts) and fronts[current]:
+        next_front = []
+        for idx in fronts[current]:
+            for dominated_idx in dominated[idx]:
+                domination_count[dominated_idx] -= 1
+                if domination_count[dominated_idx] == 0:
+                    next_front.append(dominated_idx)
+        current += 1
+        if next_front:
+            fronts.append(next_front)
+    return fronts
+
+
+def test_fast_non_dominated_sort_matches_reference_full_pair_scan() -> None:
+    directions = {"latency": "min", "throughput": "max"}
+    population = [
+        {
+            "score": 3.0,
+            "constraints_satisfied": True,
+            "objectives": {"latency": 10.0, "throughput": 100.0},
+        },
+        {
+            "score": 2.0,
+            "constraints_satisfied": True,
+            "objectives": {"latency": 10.0, "throughput": 100.0},
+        },
+        {
+            "score": 1.0,
+            "constraints_satisfied": True,
+            "objectives": {"latency": 8.0, "throughput": 95.0},
+        },
+        {
+            "score": 5.0,
+            "constraints_satisfied": False,
+            "violations": ["latency", "throughput"],
+            "constraint_ratio": 0.4,
+            "objectives": {"latency": 5.0, "throughput": 110.0},
+        },
+        {
+            "score": 4.0,
+            "constraints_satisfied": False,
+            "violations": ["latency"],
+            "constraint_ratio": 0.8,
+            "objectives": {"latency": 7.0, "throughput": 98.0},
+        },
+        {
+            "score": 0.5,
+            "constraints_satisfied": True,
+            "objectives": {"latency": 12.0, "throughput": 120.0},
+        },
+    ]
+
+    expected = _reference_fast_non_dominated_sort(population, directions)
+
+    assert _selection._fast_non_dominated_sort(population, directions) == expected
+
+
+def test_fast_non_dominated_sort_preserves_expected_fronts_for_mixed_population() -> None:
+    directions = {"error": "min", "cost": "min"}
+    population = [
+        {
+            "score": 0.5,
+            "constraints_satisfied": True,
+            "objectives": {"error": 1.0, "cost": 10.0},
+        },
+        {
+            "score": 1.0,
+            "constraints_satisfied": True,
+            "objectives": {"error": 1.0, "cost": 10.0},
+        },
+        {
+            "score": 0.75,
+            "constraints_satisfied": True,
+            "objectives": {"error": 0.9, "cost": 12.0},
+        },
+        {
+            "score": 2.0,
+            "constraints_satisfied": False,
+            "violations": ["a", "b"],
+            "constraint_ratio": 0.2,
+        },
+        {
+            "score": 1.5,
+            "constraints_satisfied": False,
+            "violations": ["a"],
+            "constraint_ratio": 0.8,
+        },
+        {
+            "score": 0.4,
+            "constraints_satisfied": True,
+            "objectives": {"error": 1.2, "cost": 9.0},
+        },
+    ]
+
+    fronts = _selection._fast_non_dominated_sort(population, directions)
+
+    assert fronts == [[0, 1, 2, 5], [4], [3]]
+
+
+def test_equal_objective_candidates_share_front_but_score_breaks_later_selection() -> None:
+    directions = {"blocksim_fit_error": "min"}
+    population = [
+        {
+            "score": 2.0,
+            "constraints_satisfied": True,
+            "objectives": {"blocksim_fit_error": 1.0},
+        },
+        {
+            "score": 0.5,
+            "constraints_satisfied": True,
+            "objectives": {"blocksim_fit_error": 1.0},
+        },
+    ]
+
+    fronts = _selection._fast_non_dominated_sort(population, directions)
+
+    assert fronts == [[0, 1]]
+
+    selected = _selection._environmental_selection(
+        population,
+        population_size=1,
+        directions=directions,
+    )
+
+    assert len(selected) == 1
+    assert selected[0]["score"] == 0.5
