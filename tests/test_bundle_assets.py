@@ -65,3 +65,46 @@ def test_bundle_skill_and_compatibility_references_do_not_point_to_stale_surface
     assert "blockchain_components/runtime/handlers" not in combined
     assert "blockchain_components/definitions/catalog" not in combined
     assert "blockchain_components/definitions/spec" not in combined
+
+
+def test_doc_skill_does_not_reference_missing_render_helper() -> None:
+    doc_skill = (BUNDLE_ROOT / "skills" / "doc" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+
+    assert "render_docx.py" not in doc_skill
+
+
+def test_stage1_input_parser_does_not_keep_duplicate_attachment_skill_files() -> None:
+    duplicate_paths = [
+        PROJECT_ROOT
+        / "src"
+        / "dt_builder_backend"
+        / "builder"
+        / "stage1"
+        / "input_parser"
+        / "skills"
+        / "doc"
+        / "SKILL.md",
+        PROJECT_ROOT
+        / "src"
+        / "dt_builder_backend"
+        / "builder"
+        / "stage1"
+        / "input_parser"
+        / "skills"
+        / "pdf"
+        / "SKILL.md",
+        PROJECT_ROOT
+        / "src"
+        / "dt_builder_backend"
+        / "builder"
+        / "stage1"
+        / "input_parser"
+        / "skills"
+        / "spreadsheet"
+        / "SKILL.md",
+    ]
+
+    for path in duplicate_paths:
+        assert not path.exists(), path

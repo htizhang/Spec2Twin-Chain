@@ -315,13 +315,13 @@ Either:
 
 ## 4. Bundle metadata and bundle docs drift around `seeds/`
 
-- **Status:** CONFIRMED
-- **Severity:** HIGH
-- **Type:** asset metadata drift
+- **Status:** NOT CONFIRMED (stale review)
+- **Severity:** LOW
+- **Type:** stale audit conclusion
 
 ### Summary
 
-`app_bundle/seeds/` is treated as required by tests and by live code, but bundle manifest/docs omit it from the advertised bundle layout.
+This claim is stale. The current manifest and bundle docs already include `seeds/` in the advertised bundle layout.
 
 ### Evidence
 
@@ -351,61 +351,48 @@ And missing `seeds` is treated as a preflight failure.
 
 - `tests/test_catalog.py:14-18`
 
-#### But manifest/docs omit them
+#### Current manifest/docs include them
 
 - `app_bundle/manifests/bundle_manifest.json:2-9`
 - `app_bundle/manifests/worker_bundle.md:7-13`
 
-Manifest `bundle_paths` list:
+Current `bundle_paths` list:
 
 - root
 - skills
 - settings
 - policies
 - manifests
+- seeds
 - codex
-
-No `seeds`.
 
 ### Why this matters
 
-This creates drift among:
-
-- source/runtime expectations,
-- preflight/test expectations,
-- and shipped metadata/documentation.
+The original claim no longer matches the repo, so future readers should treat it as historical analysis rather than current state.
 
 ### Recommended action
 
-- add `seeds` to bundle manifest `bundle_paths`
-- include seed-file checksums
-- update `worker_bundle.md` so the documented bundle layout matches reality
+- keep this section clearly marked as stale or refresh it to current truth
 
 ---
 
 ## 5. Several bundle skills still point at `blockchain_components` as if it were canonical
 
-- **Status:** CONFIRMED
-- **Severity:** MEDIUM
-- **Type:** stale asset references
+- **Status:** NOT CONFIRMED (stale review)
+- **Severity:** LOW
+- **Type:** stale audit conclusion
 
 ### Summary
 
-`blockchain_components/` is mostly compatibility scaffolding now, but bundle skills still point to it as if it owns the active runtime/catalog surface.
+This claim is stale. The current bundle skills point to `dt_builder_backend.catalog.*` / `dt_builder_backend.runtime.*`, not the compatibility-only `blockchain_components/*` surfaces.
 
 ### Evidence
 
-#### Skills point to blockchain_components paths
+#### Current skills point to canonical catalog/runtime paths
 
 - `app_bundle/skills/blockchain-component-catalog/SKILL.md:10-20`
 - `app_bundle/skills/blockchain-mempool-modeling/SKILL.md:17-20`
 - `app_bundle/skills/blockchain-mev-pbs/SKILL.md:17-20`
-
-Examples include references like:
-
-- `src/dt_builder_backend/blockchain_components/definitions/catalog/`
-- `src/dt_builder_backend/blockchain_components/definitions/spec/`
-- `src/dt_builder_backend/blockchain_components/runtime/handlers/...`
 
 #### Actual `blockchain_components/` surface is compatibility-only
 
@@ -418,16 +405,11 @@ I also confirmed there are no imports of `dt_builder_backend.blockchain_componen
 
 ### Why this matters
 
-The skills are shipped guidance. If they direct users toward compatibility shims instead of the active catalog/runtime surface, they make the repo harder to understand correctly.
+The important point now is not a live skill-reference bug; it is that this section should not be mistaken for current repo truth.
 
 ### Recommended action
 
-Update the skills to reference the active surfaces under:
-
-- `dt_builder_backend.catalog.*`
-- `dt_builder_backend.runtime.*`
-
-instead of legacy compatibility locations.
+- keep this section explicitly historical or refresh it when doing future audit maintenance
 
 ---
 
@@ -585,7 +567,7 @@ If generated runtime config is intentionally authoritative, document that explic
 
 ### Summary
 
-The repo-hygiene workflow checks README / DESIGN / CONTRIBUTING narrative anchors, but not the older tracked planning docs that still live at repo root.
+The repo-hygiene workflow now explicitly covers the older tracked planning docs and enforces their historical-artifact banner.
 
 ### Evidence
 
@@ -602,21 +584,18 @@ across:
 - `DESIGN.md`
 - `CONTRIBUTING.md`
 
-But not:
+It now also covers:
 
 - `CUSTOM_RUNTIME_COMPONENTS_PLAN.md`
 - `DT_ENGINE_INDEPENDENCE_PLAN.md`
 
 ### Why this matters
 
-That is why those historical docs can drift while the “canonical” docs stay fresh.
+The historical docs are no longer outside hygiene coverage; the remaining responsibility is to keep them clearly marked as historical.
 
 ### Recommended action
 
-Either:
-
-- archive or clearly mark those plan docs as historical, or
-- extend the hygiene policy to cover them too.
+- keep the historical-artifact banner enforcement in place
 
 ---
 

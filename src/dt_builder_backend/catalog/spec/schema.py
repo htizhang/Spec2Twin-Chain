@@ -248,7 +248,7 @@ class SchemaValidator:
         errors = []
 
         # Get valid profiles from schema
-        profile_schema = self.schema.get("chain_profile", {})
+        profile_schema = self.schema.get("properties", {}).get("chain_profile", {})
         valid_profiles = list(
             profile_schema.get(
                 "enum", ["evm-pos", "evm-pow", "tendermint", "solana", "bitcoin"]

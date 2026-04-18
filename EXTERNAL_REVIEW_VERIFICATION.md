@@ -65,7 +65,7 @@ checkout.
 | Installed-package path is broken | **CONFIRMED** | Built wheel still excludes required data assets; isolated installed CLI fails at import time. |
 | Source-checkout assumptions conflict with installed-package story | **CONFIRMED** | `backend.py` and `catalog.py` still assume `pyproject.toml`, `src/`, and repo-root `app_bundle/`. |
 | Checked-in bundle manifest is stale | **NOT CONFIRMED (stale review)** | Current manifest has 51 checksum entries for 51 files; missing/extra/bad counts are all zero. |
-| No deterministic end-to-end build fixture yet | **CONFIRMED** | README still explicitly says no deterministic fixture-backed end-to-end example is published. |
+| No deterministic end-to-end build fixture yet | **NOT CONFIRMED (stale review)** | README now points to `tests/test_end_to_end_fixture.py` as an offline deterministic fixture-backed build example. |
 | No public license yet | **CONFIRMED** | No top-level license file; `CONTRIBUTING.md` still says license choice is deferred. |
 | `sample_review_attachment.pdf` is not actually a PDF | **CONFIRMED** | File is ASCII text containing `not numeric`. |
 | Custom runtime execution is not a real security boundary | **CONFIRMED, with nuance** | Validator is significantly hardened, but it still compiles and executes generated code in-process. |
@@ -233,38 +233,37 @@ Either:
 
 ## 3. No deterministic fixture-backed end-to-end build example is published yet
 
-- **Status:** CONFIRMED
-- **Severity:** MEDIUM
-- **Type:** reproducibility gap
+- **Status:** NOT CONFIRMED (stale review)
+- **Severity:** LOW
+- **Type:** stale audit conclusion
 
 ### What I verified
 
-The current README still explicitly says:
+The current README no longer says this. It now explicitly points to an offline deterministic fixture-backed build example:
 
-- `README.md:76`
+- `README.md:78`
 
-> A deterministic fixture-backed end-to-end example is **not** published yet.
+> The repo now also includes an offline deterministic fixture-backed build example in `tests/test_end_to_end_fixture.py`.
 
-I also searched for evidence of such a fixture run and found partial benchmark
-fixtures, but not a published offline end-to-end request → candidate → package →
-Stage 2 → deliverables fixture.
+I also verified that the fixture-backed test exists:
+
+- `tests/test_end_to_end_fixture.py`
 
 What exists today:
 
 - `experiments/packs/phase_e/*.json`
 - these are partial benchmark/experiment fixtures, not full front-end authored
   `RequestPack` / `SkeletonDraft` / end-to-end offline runs
+- `tests/test_end_to_end_fixture.py`
+  - deterministic fixture-backed build-shaped regression exists
 
 ### Why this matters
 
-This is not a correctness bug, but it is still an important reproducibility gap.
-A contributor can run tests, but still cannot exercise the repo’s flagship flow
-offline in one deterministic example.
+The stale claim should not be mistaken for current repo truth. The remaining nuance is that the benchmark fixtures and the end-to-end fixture serve different purposes.
 
 ### Recommended follow-up
 
-Add one tiny offline fixture-backed build example that produces stable outputs
-under `package/`, `optimize/`, and `deliverables/`.
+Keep the docs clear that `experiments/packs/phase_e/*` are partial benchmark inputs while `tests/test_end_to_end_fixture.py` is the deterministic build-shaped example.
 
 ---
 
