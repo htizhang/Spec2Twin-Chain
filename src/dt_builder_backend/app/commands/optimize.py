@@ -4,11 +4,22 @@ from __future__ import annotations
 
 import argparse
 import json
-import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
+from dt_builder_backend.app.commands._command_common import (
+    build_output_dir,
+    custom_component_summary as _custom_component_summary,
+    fit_report_for_package as _fit_report_for_package,
+    records_payload as _records_payload,
+    runtime_summary as _runtime_summary,
+    stage2_feedback_payload as _stage2_feedback_payload,
+    stage2_package_journal as _stage2_package_journal,
+    stage2_redesign_payload as _stage2_redesign_payload,
+    stage2_skeleton_journal as _stage2_skeleton_journal,
+    write_package_revisions as _write_package_revisions,
+)
 from dt_builder_backend.app.commands._worker_audit import write_worker_audit_artifacts
 from dt_builder_backend.app.commands._worker_runtime import create_worker_runtime
 from dt_builder_backend.builder.stage2 import (
@@ -20,7 +31,6 @@ from dt_builder_backend.packages import (
     SkeletonPackage,
     authored_package_from_skeleton_payload,
     build_score_report,
-    build_runtime_capability_report,
     compile_skeleton_package,
     ensure_compiled_package,
     load_authored_package,
@@ -28,27 +38,13 @@ from dt_builder_backend.packages import (
     read_json,
     run_preflight,
     run_stage2_package_pipeline,
-    scoring_plan_requests_fit_metric,
     write_authored_package,
     write_compiled_package,
     write_runtime_capability_report,
 )
 
-from dt_builder_backend.app.commands import _command_common
-from dt_builder_backend.app.commands._command_common import (
-    fit_report as _fit_report,
-    fit_report_for_package as _fit_report_for_package,
-    records_payload as _records_payload,
-    runtime_summary as _runtime_summary,
-    stage2_feedback_payload as _stage2_feedback_payload,
-    stage2_package_journal as _stage2_package_journal,
-    stage2_redesign_payload as _stage2_redesign_payload,
-    stage2_skeleton_journal as _stage2_skeleton_journal,
-    to_float as _to_float,
-)
-
 def _output_dir(raw: str | None) -> Path:
-    return _command_common.build_output_dir(raw, prefix="stage2_optimize")
+    return build_output_dir(raw, prefix="stage2_optimize")
 
 def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
     parser = subparsers.add_parser(
@@ -74,73 +70,17 @@ def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentPar
     parser.set_defaults(command_fn=run)
     return parser
 
-def _load_json(path: str | None) -> Dict[str, Any]:
+def _load_json(path: str | None) -> dict[str, Any]:
     if not path:
         return {}
     return read_json(path)
-
-def _custom_component_summary(
-    custom_components: tuple[Any, ...] | list[Any],
-) -> dict[str, Any]:
-    names: list[str] = []
-    replacement_nodes: list[str] = []
-    for item in custom_components or ():
-        if isinstance(item, dict):
-            spec = dict(item.get("component_spec", item) or {})
-            name = str(item.get("name") or spec.get("name", "")).strip()
-        else:
-            spec = dict(getattr(item, "component_spec", {}) or {})
-            name = str(getattr(item, "name", "") or spec.get("name", "")).strip()
-        if name and name not in names:
-            names.append(name)
-        mode = str(spec.get("mode", "overlay")).strip().lower()
-        replaces = str(spec.get("replaces", "")).strip()
-        if mode == "replace" and replaces and replaces not in replacement_nodes:
-            replacement_nodes.append(replaces)
-    return {
-        "custom_component_names": names,
-        "custom_component_count": len(names),
-        "replacement_nodes": sorted(replacement_nodes),
-        "replacement_component_count": len(replacement_nodes),
-    }
-
-def _collect_package_revisions(
-    *,
-    initial_package: SkeletonPackage | None,
-    records: list[Any],
-) -> tuple[SkeletonPackage | None, dict[int, SkeletonPackage]]:
-    revisions: dict[int, SkeletonPackage] = {}
-    if initial_package is not None:
-        revisions[int(initial_package.revision)] = initial_package
-    for record in records:
-        payload = dict(record.package_revision_output.get("output_package") or {})
-        if not payload:
-            continue
-        package = SkeletonPackage.from_dict(payload)
-        revisions[int(package.revision)] = package
-    if not revisions:
-        return None, {}
-    final_revision = max(revisions.keys())
-    return revisions[final_revision], revisions
-
-def _write_package_revisions(
-    *,
-    revisions: dict[int, SkeletonPackage],
-    out_dir: Path,
-) -> None:
-    revision_root = out_dir / "package_revisions"
-    for revision, package in sorted(revisions.items()):
-        revision_dir = revision_root / f"rev_{revision}"
-        compiled = compile_skeleton_package(package)
-        write_authored_package(package, revision_dir)
-        write_compiled_package(compiled, revision_dir)
 
 def run(args: argparse.Namespace) -> int:
     if not getattr(args, "skeleton", None) and not getattr(args, "package", None):
         raise ValueError("One of --skeleton or --package is required.")
 
     explicit_requirements = _load_json(getattr(args, "requirements", None))
-    compiled_runtime_requirements: Dict[str, Any] = {}
+    compiled_runtime_requirements: dict[str, Any] = {}
     if getattr(args, "package", None):
         package_path = Path(str(args.package))
         if package_path.is_dir() and (package_path / "compiled_package.json").exists():
@@ -256,7 +196,7 @@ def run(args: argparse.Namespace) -> int:
         requirements.setdefault("structural_feedback_strict_llm_redesign", True)
     worker_runtime = None
     verifier_runtime = None
-    worker_preflight: Dict[str, Any] | None = None
+    worker_preflight: dict[str, Any] | None = None
     verifier_worker_name = (
         str(getattr(args, "verifier_worker", None) or getattr(args, "worker", "codex"))
         .strip()

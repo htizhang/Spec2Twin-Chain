@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 from dt_builder_backend.packages import (
     build_runtime_capability_report,
+    compile_skeleton_package,
     scoring_plan_requests_fit_metric,
+    write_authored_package,
+    write_compiled_package,
 )
 
 
@@ -25,30 +28,28 @@ def build_output_dir(raw: str | None, *, prefix: str) -> Path:
     return Path("experiments") / "reports" / f"{prefix}_{time.strftime('%Y%m%d_%H%M%S')}"
 
 
-def records_payload(records: list[Any]) -> list[Dict[str, Any]]:
-    payload = []
-    for record in records:
-        payload.append(
-            {
-                "index": int(record.index),
-                "best_objectives": dict(record.best_objectives),
-                "best_configuration": dict(record.best_configuration),
-                "constraints_satisfied": bool(record.constraints_satisfied),
-                "artifacts": dict(record.artifacts),
-            }
-        )
-    return payload
+def records_payload(records: list[Any]) -> list[dict[str, Any]]:
+    return [
+        {
+            "index": int(record.index),
+            "best_objectives": dict(record.best_objectives),
+            "best_configuration": dict(record.best_configuration),
+            "constraints_satisfied": bool(record.constraints_satisfied),
+            "artifacts": dict(record.artifacts),
+        }
+        for record in records
+    ]
 
 
-def stage2_feedback_payload(records: list[Any]) -> list[Dict[str, Any]]:
+def stage2_feedback_payload(records: list[Any]) -> list[dict[str, Any]]:
     return [dict(record.feedback_payload) for record in records]
 
 
-def stage2_redesign_payload(records: list[Any]) -> list[Dict[str, Any]]:
+def stage2_redesign_payload(records: list[Any]) -> list[dict[str, Any]]:
     return [dict(record.redesign_output) for record in records]
 
 
-def stage2_skeleton_journal(records: list[Any]) -> list[Dict[str, Any]]:
+def stage2_skeleton_journal(records: list[Any]) -> list[dict[str, Any]]:
     return [
         {
             "iteration": int(record.index),
@@ -59,7 +60,7 @@ def stage2_skeleton_journal(records: list[Any]) -> list[Dict[str, Any]]:
     ]
 
 
-def stage2_package_journal(records: list[Any]) -> list[Dict[str, Any]]:
+def stage2_package_journal(records: list[Any]) -> list[dict[str, Any]]:
     return [
         {
             "iteration": int(record.index),
@@ -85,7 +86,10 @@ def to_float(value: Any) -> float | None:
     return None
 
 
-def fit_report(baseline_kpis: Dict[str, Any], dt_kpis: Dict[str, Any]) -> Dict[str, Any]:
+def fit_report(
+    baseline_kpis: dict[str, Any],
+    dt_kpis: dict[str, Any],
+) -> dict[str, Any]:
     metric_rows = []
     for key in sorted(set(baseline_kpis.keys()) | set(dt_kpis.keys())):
         target = to_float(baseline_kpis.get(key))
@@ -124,9 +128,9 @@ def fit_report(baseline_kpis: Dict[str, Any], dt_kpis: Dict[str, Any]) -> Dict[s
 def fit_report_for_package(
     *,
     compiled_package: Any,
-    baseline_kpis: Dict[str, Any],
-    dt_kpis: Dict[str, Any],
-) -> Dict[str, Any]:
+    baseline_kpis: dict[str, Any],
+    dt_kpis: dict[str, Any],
+) -> dict[str, Any]:
     if not scoring_plan_requests_fit_metric(
         dict(getattr(compiled_package, "scoring_plan", {}) or {})
     ):
@@ -163,3 +167,62 @@ def runtime_summary(
         "runtime_status": str(runtime_status),
         "verification_outcome": str(verification_outcome),
     }
+
+
+def custom_component_summary(
+    custom_components: tuple[Any, ...] | list[Any],
+) -> dict[str, Any]:
+    names: list[str] = []
+    replacement_nodes: list[str] = []
+    for item in custom_components or ():
+        if isinstance(item, dict):
+            spec = dict(item.get("component_spec", item) or {})
+            name = str(item.get("name") or spec.get("name", "")).strip()
+        else:
+            spec = dict(getattr(item, "component_spec", {}) or {})
+            name = str(getattr(item, "name", "") or spec.get("name", "")).strip()
+        if name and name not in names:
+            names.append(name)
+        mode = str(spec.get("mode", "overlay")).strip().lower()
+        replaces = str(spec.get("replaces", "")).strip()
+        if mode == "replace" and replaces and replaces not in replacement_nodes:
+            replacement_nodes.append(replaces)
+    return {
+        "custom_component_names": names,
+        "custom_component_count": len(names),
+        "replacement_nodes": sorted(replacement_nodes),
+        "replacement_component_count": len(replacement_nodes),
+    }
+
+
+def request_native_failure(command: str, exc: Exception) -> RuntimeError:
+    detail = str(exc)
+    lowered = detail.lower()
+    verification_outcome = "not_run"
+    if "stage0_verifier_rejected:" in lowered:
+        verification_outcome = "rejected"
+    elif any(
+        token in lowered
+        for token in (
+            "stage0_verifier_failed:",
+            "request_native_requires_verifier_worker",
+            "stage0_verifier_invalid_json",
+        )
+    ):
+        verification_outcome = "worker_failed"
+    return RuntimeError(
+        f"{command}_request_native_failed:verification_outcome={verification_outcome};detail={detail}"
+    )
+
+
+def write_package_revisions(
+    *,
+    revisions: dict[int, Any],
+    out_dir: Path,
+) -> None:
+    revision_root = out_dir / "package_revisions"
+    for revision, package in sorted(revisions.items()):
+        revision_dir = revision_root / f"rev_{revision}"
+        compiled = compile_skeleton_package(package)
+        write_authored_package(package, revision_dir)
+        write_compiled_package(compiled, revision_dir)

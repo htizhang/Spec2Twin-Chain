@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+from dataclasses import replace
 from pathlib import Path
 
 from dt_builder_backend.app.cli import create_parser
@@ -12,6 +13,7 @@ from dt_builder_backend.app.commands._command_common import (
     fit_report_for_package,
     resolved_verifier_worker_name,
 )
+from tests.conftest import make_minimal_skeleton_package
 
 
 def test_backend_cli_parser_exposes_expected_commands() -> None:
@@ -55,6 +57,81 @@ def test_fit_report_for_package_preserves_build_command_schema() -> None:
     assert report["metrics"][0]["metric"] == "latency"
 
 
+def test_custom_component_summary_preserves_expected_output_shape() -> None:
+    component_object = type(
+        "ComponentObject",
+        (),
+        {
+            "name": "overlay_b",
+            "component_spec": {"mode": "replace", "replaces": "execution"},
+        },
+    )()
+
+    summary = skeleton_command._custom_component_summary(
+        [
+            {
+                "name": "overlay_a",
+                "component_spec": {"mode": "overlay"},
+            },
+            {
+                "name": "overlay_b",
+                "component_spec": {"mode": "replace", "replaces": "consensus"},
+            },
+            component_object,
+        ]
+    )
+
+    assert summary == {
+        "custom_component_names": ["overlay_a", "overlay_b"],
+        "custom_component_count": 2,
+        "replacement_nodes": ["consensus", "execution"],
+        "replacement_component_count": 2,
+    }
+
+
+def test_request_native_failure_preserves_error_mapping() -> None:
+    verifier_rejected = build_command._request_native_failure(
+        "build",
+        RuntimeError("stage0_verifier_rejected:missing-evidence"),
+    )
+    verifier_failed = skeleton_command._request_native_failure(
+        "skeleton",
+        RuntimeError("stage0_verifier_failed:transport-error"),
+    )
+    generic_failure = skeleton_command._request_native_failure(
+        "skeleton",
+        RuntimeError("unexpected failure"),
+    )
+
+    assert (
+        str(verifier_rejected)
+        == "build_request_native_failed:verification_outcome=rejected;detail=stage0_verifier_rejected:missing-evidence"
+    )
+    assert (
+        str(verifier_failed)
+        == "skeleton_request_native_failed:verification_outcome=worker_failed;detail=stage0_verifier_failed:transport-error"
+    )
+    assert (
+        str(generic_failure)
+        == "skeleton_request_native_failed:verification_outcome=not_run;detail=unexpected failure"
+    )
+
+
+def test_write_package_revisions_preserves_revision_output_layout(tmp_path: Path) -> None:
+    package_v1 = make_minimal_skeleton_package()
+    package_v2 = replace(package_v1, revision=2)
+
+    build_command._write_package_revisions(
+        revisions={1: package_v1, 2: package_v2},
+        out_dir=tmp_path,
+    )
+
+    assert (tmp_path / "package_revisions" / "rev_1" / "skeleton_package.json").is_file()
+    assert (
+        tmp_path / "package_revisions" / "rev_2" / "compiled" / "compile_report.json"
+    ).is_file()
+
+
 def test_command_modules_use_shared_helper_sources() -> None:
     assert build_command._fit_report_for_package.__module__ == (
         "dt_builder_backend.app.commands._command_common"
@@ -65,11 +142,36 @@ def test_command_modules_use_shared_helper_sources() -> None:
     assert skeleton_command._runtime_summary.__module__ == (
         "dt_builder_backend.app.commands._command_common"
     )
+    assert build_command._custom_component_summary.__module__ == (
+        "dt_builder_backend.app.commands._command_common"
+    )
+    assert optimize_command._custom_component_summary.__module__ == (
+        "dt_builder_backend.app.commands._command_common"
+    )
+    assert skeleton_command._custom_component_summary.__module__ == (
+        "dt_builder_backend.app.commands._command_common"
+    )
+    assert build_command._request_native_failure.__module__ == (
+        "dt_builder_backend.app.commands._command_common"
+    )
+    assert skeleton_command._request_native_failure.__module__ == (
+        "dt_builder_backend.app.commands._command_common"
+    )
+    assert build_command._write_package_revisions.__module__ == (
+        "dt_builder_backend.app.commands._command_common"
+    )
+    assert optimize_command._write_package_revisions.__module__ == (
+        "dt_builder_backend.app.commands._command_common"
+    )
 
 
 def test_command_modules_no_longer_define_removed_duplicate_helpers() -> None:
     files_and_forbidden = {
         Path(build_command.__file__): {
+            "_custom_component_summary",
+            "_request_native_failure",
+            "_collect_package_revisions",
+            "_write_package_revisions",
             "_records_payload",
             "_to_float",
             "_fit_report",
@@ -77,6 +179,9 @@ def test_command_modules_no_longer_define_removed_duplicate_helpers() -> None:
             "_runtime_summary",
         },
         Path(optimize_command.__file__): {
+            "_custom_component_summary",
+            "_collect_package_revisions",
+            "_write_package_revisions",
             "_records_payload",
             "_to_float",
             "_fit_report",
@@ -84,6 +189,8 @@ def test_command_modules_no_longer_define_removed_duplicate_helpers() -> None:
             "_runtime_summary",
         },
         Path(skeleton_command.__file__): {
+            "_custom_component_summary",
+            "_request_native_failure",
             "_runtime_summary",
         },
     }

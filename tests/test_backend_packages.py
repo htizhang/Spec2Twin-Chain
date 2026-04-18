@@ -4,10 +4,12 @@ import ast
 from dataclasses import replace
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import dt_builder_backend.packages.compiler as compiler_module
 import dt_builder_backend.packages.components as components_module
 import dt_builder_backend.packages.evaluation as evaluation_module
+import dt_builder_backend.packages.pipeline as pipeline_module
 import dt_builder_backend.packages.runtime_capabilities as runtime_capability_module
 from dt_builder_backend.interfaces import WorkerResponse
 from dt_builder_backend.packages.compiler import compile_skeleton_package
@@ -53,6 +55,62 @@ def test_compile_skeleton_package_serializes_custom_component_manifests() -> Non
     assert artifacts.compiled_package.custom_components[0]["name"] == "mempool_overlay"
 
 
+def test_package_pipeline_collect_package_revisions_prefers_highest_revision() -> None:
+    package_v1 = make_minimal_skeleton_package()
+    package_v2 = replace(package_v1, revision=2)
+    package_v3 = replace(package_v1, revision=3)
+
+    final_package, revisions = pipeline_module._collect_package_revisions(
+        initial_package=package_v1,
+        records=[
+            SimpleNamespace(
+                package_revision_output={"output_package": package_v2.to_dict()}
+            ),
+            SimpleNamespace(
+                package_revision_output={"output_package": package_v3.to_dict()}
+            ),
+        ],
+    )
+
+    assert final_package.revision == 3
+    assert set(revisions.keys()) == {1, 2, 3}
+
+
+def test_run_stage2_package_pipeline_preserves_package_revision_collection() -> None:
+    authored_package = make_minimal_skeleton_package()
+    compiled_package = compile_skeleton_package(authored_package).compiled_package
+    package_v2 = replace(authored_package, revision=2)
+    package_v3 = replace(authored_package, revision=3)
+
+    records = [
+        SimpleNamespace(
+            index=1,
+            package_revision_output={"output_package": package_v2.to_dict()},
+            optimization_output={"best_simulation_results": {"fit": 1.0}},
+        ),
+        SimpleNamespace(
+            index=2,
+            package_revision_output={"output_package": package_v3.to_dict()},
+            optimization_output={"best_simulation_results": {"fit": 0.5}},
+        ),
+    ]
+
+    result = pipeline_module.run_stage2_package_pipeline(
+        authored_package=authored_package,
+        compiled_package=compiled_package,
+        max_iterations=2,
+        seed=0,
+        design_loop_runner=lambda *_args, **_kwargs: records,
+        summarize_runner=lambda _records: {"best_iteration_index": 2},
+        compiler=compile_skeleton_package,
+    )
+
+    assert result.final_package.revision == 3
+    assert set(result.package_revisions.keys()) == {1, 2, 3}
+    assert result.best_record.index == 2
+    assert result.best_simulation == {"fit": 0.5}
+
+
 def test_package_modules_use_extracted_helper_sources() -> None:
     assert compiler_module.file_sha256.__module__ == (
         "dt_builder_backend.packages._compiler_helpers"
@@ -65,6 +123,9 @@ def test_package_modules_use_extracted_helper_sources() -> None:
     )
     assert components_module._orchestration_task_kind.__module__ == (
         "dt_builder_backend.packages._component_session"
+    )
+    assert pipeline_module._collect_package_revisions.__module__ == (
+        "dt_builder_backend.packages.pipeline"
     )
 
 
@@ -102,6 +163,53 @@ def test_package_modules_no_longer_define_extracted_helper_bodies() -> None:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
         }
         assert forbidden.isdisjoint(defined)
+
+
+def test_package_pipeline_keeps_local_collect_package_revisions_definition() -> None:
+    module = ast.parse(Path(pipeline_module.__file__).read_text(encoding="utf-8"))
+    defined = {
+        node.name
+        for node in module.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+    }
+
+    assert "_collect_package_revisions" in defined
+
+
+def test_package_pipeline_run_stage2_pipeline_uses_local_collect_package_revisions() -> (
+    None
+):
+    authored_package = make_minimal_skeleton_package()
+    compiled_package = compile_skeleton_package(authored_package).compiled_package
+    package_v2 = replace(authored_package, revision=2)
+    package_v3 = replace(authored_package, revision=3)
+
+    records = [
+        SimpleNamespace(
+            index=1,
+            package_revision_output={"output_package": package_v2.to_dict()},
+            optimization_output={"best_simulation_results": {"fit": 1.0}},
+        ),
+        SimpleNamespace(
+            index=2,
+            package_revision_output={"output_package": package_v3.to_dict()},
+            optimization_output={"best_simulation_results": {"fit": 0.5}},
+        ),
+    ]
+
+    result = pipeline_module.run_stage2_package_pipeline(
+        authored_package=authored_package,
+        compiled_package=compiled_package,
+        max_iterations=2,
+        seed=0,
+        design_loop_runner=lambda *_args, **_kwargs: records,
+        summarize_runner=lambda _records: {"best_iteration_index": 2},
+        compiler=compile_skeleton_package,
+    )
+
+    assert result.final_package.revision == 3
+    assert set(result.package_revisions.keys()) == {1, 2, 3}
+    assert result.best_record.index == 2
 
 
 def test_synthesize_custom_components_requires_pass_verifier_even_with_local_validation(

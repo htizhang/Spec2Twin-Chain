@@ -4,11 +4,24 @@ from __future__ import annotations
 
 import argparse
 import json
-import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Mapping
 
+from dt_builder_backend.app.commands._command_common import (
+    build_output_dir,
+    custom_component_summary as _custom_component_summary,
+    fit_report_for_package as _fit_report_for_package,
+    records_payload as _records_payload,
+    request_native_failure as _request_native_failure,
+    resolved_verifier_worker_name,
+    runtime_summary as _runtime_summary,
+    stage2_feedback_payload as _stage2_feedback_payload,
+    stage2_package_journal as _stage2_package_journal,
+    stage2_redesign_payload as _stage2_redesign_payload,
+    stage2_skeleton_journal as _stage2_skeleton_journal,
+    write_package_revisions as _write_package_revisions,
+)
 from dt_builder_backend.app.commands._request_inputs import resolve_request_mode_inputs
 from dt_builder_backend.app.commands._worker_audit import write_worker_audit_artifacts
 from dt_builder_backend.app.commands._worker_runtime import create_worker_runtime
@@ -18,12 +31,9 @@ from dt_builder_backend.orchestration import (
     normalize_orchestration_metadata,
 )
 from dt_builder_backend.packages import (
-    SkeletonPackage,
     build_score_report,
-    build_runtime_capability_report,
     compile_skeleton_package,
     run_preflight,
-    scoring_plan_requests_fit_metric,
     write_authored_package,
     write_compiled_package,
 )
@@ -32,27 +42,16 @@ from dt_builder_backend.packages.pipeline import (
     run_stage2_package_pipeline,
 )
 
-from dt_builder_backend.app.commands import _command_common
-from dt_builder_backend.app.commands._command_common import (
-    fit_report as _fit_report,
-    fit_report_for_package as _fit_report_for_package,
-    records_payload as _records_payload,
-    runtime_summary as _runtime_summary,
-    stage2_feedback_payload as _stage2_feedback_payload,
-    stage2_package_journal as _stage2_package_journal,
-    stage2_redesign_payload as _stage2_redesign_payload,
-    stage2_skeleton_journal as _stage2_skeleton_journal,
-    to_float as _to_float,
-)
-
 def _resolved_verifier_worker_name(args: argparse.Namespace) -> str:
-    return _command_common.resolved_verifier_worker_name(
+    return resolved_verifier_worker_name(
         str(getattr(args, "worker", "codex")),
         getattr(args, "verifier_worker", None),
     )
 
+
 def _output_dir(raw: str | None) -> Path:
-    return _command_common.build_output_dir(raw, prefix="dt_engine_build")
+    return build_output_dir(raw, prefix="dt_engine_build")
+
 
 def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
     parser = subparsers.add_parser(
@@ -79,91 +78,6 @@ def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentPar
     )
     parser.set_defaults(command_fn=run)
     return parser
-
-def _custom_component_summary(
-    custom_components: tuple[Any, ...] | list[Any],
-) -> dict[str, Any]:
-    names: list[str] = []
-    replacement_nodes: list[str] = []
-    for item in custom_components or ():
-        if isinstance(item, dict):
-            spec = dict(item.get("component_spec", item) or {})
-            name = str(item.get("name") or spec.get("name", "")).strip()
-        else:
-            spec = dict(getattr(item, "component_spec", {}) or {})
-            name = str(getattr(item, "name", "") or spec.get("name", "")).strip()
-        if name and name not in names:
-            names.append(name)
-        mode = str(spec.get("mode", "overlay")).strip().lower()
-        replaces = str(spec.get("replaces", "")).strip()
-        if mode == "replace" and replaces and replaces not in replacement_nodes:
-            replacement_nodes.append(replaces)
-    return {
-        "custom_component_names": names,
-        "custom_component_count": len(names),
-        "replacement_nodes": sorted(replacement_nodes),
-        "replacement_component_count": len(replacement_nodes),
-    }
-
-def _request_native_failure(command: str, exc: Exception) -> RuntimeError:
-    detail = str(exc)
-    lowered = detail.lower()
-    verification_outcome = "not_run"
-    if "stage0_verifier_rejected:" in lowered:
-        verification_outcome = "rejected"
-    elif any(
-        token in lowered
-        for token in (
-            "stage0_verifier_failed:",
-            "request_native_requires_verifier_worker",
-            "stage0_verifier_invalid_json",
-        )
-    ):
-        verification_outcome = "worker_failed"
-    return RuntimeError(
-        f"{command}_request_native_failed:verification_outcome={verification_outcome};detail={detail}"
-    )
-
-def _collect_package_revisions(
-    *,
-    initial_package: SkeletonPackage,
-    records: list[Any],
-) -> tuple[SkeletonPackage, dict[int, SkeletonPackage]]:
-    revisions: dict[int, SkeletonPackage] = {
-        int(initial_package.revision): initial_package
-    }
-    for record in records:
-        payload = dict(record.package_revision_output.get("output_package") or {})
-        if not payload:
-            continue
-        package = SkeletonPackage.from_dict(payload)
-        revisions[int(package.revision)] = package
-    final_revision = max(revisions.keys())
-    return revisions[final_revision], revisions
-
-def _write_package_revisions(
-    *,
-    revisions: dict[int, SkeletonPackage],
-    out_dir: Path,
-) -> None:
-    revision_root = out_dir / "package_revisions"
-    for revision, package in sorted(revisions.items()):
-        revision_dir = revision_root / f"rev_{revision}"
-        compiled = compile_skeleton_package(package)
-        write_authored_package(package, revision_dir)
-        write_compiled_package(compiled, revision_dir)
-
-def _best_simulation_payload(
-    records: list[Any], summary: Mapping[str, Any]
-) -> tuple[Any | None, dict[str, Any]]:
-    best_iteration = summary.get("best_iteration_index")
-    best_record = next((item for item in records if item.index == best_iteration), None)
-    best_simulation = (
-        dict(best_record.optimization_output.get("best_simulation_results") or {})
-        if best_record is not None
-        else {}
-    )
-    return best_record, best_simulation
 
 def _write_common_build_outputs(
     *,
@@ -314,11 +228,11 @@ def _run_manifest_request_native(
     *,
     args: argparse.Namespace,
     intake: Any,
-    summary: Dict[str, Any],
+    summary: dict[str, Any],
     output_dir: Path,
     custom_components: tuple[Any, ...] | list[Any],
     runtime_summary: Mapping[str, Any] | None = None,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     component_summary = _custom_component_summary(custom_components)
     return {
         "schema_version": "1.0",
@@ -428,7 +342,6 @@ def _run_request_native(args: argparse.Namespace) -> int:
     skeleton_contract = stage1_pipeline.skeleton_contract
     custom_components = stage1_pipeline.custom_components
     authored_package = stage1_pipeline.authored_package
-    compiled_artifacts = stage1_pipeline.compiled_artifacts
     compiled_package = stage1_pipeline.compiled_artifacts.compiled_package
 
     stage2_requirements = dict(compiled_package.runtime_requirements)

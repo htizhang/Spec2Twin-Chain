@@ -4,10 +4,16 @@ from __future__ import annotations
 
 import argparse
 import json
-import time
 from pathlib import Path
 from typing import Any
 
+from dt_builder_backend.app.commands._command_common import (
+    build_output_dir,
+    custom_component_summary as _custom_component_summary,
+    request_native_failure as _request_native_failure,
+    resolved_verifier_worker_name,
+    runtime_summary as _runtime_summary,
+)
 from dt_builder_backend.app.commands._request_inputs import resolve_request_mode_inputs
 from dt_builder_backend.app.commands._worker_audit import write_worker_audit_artifacts
 from dt_builder_backend.app.commands._worker_runtime import create_worker_runtime
@@ -16,29 +22,24 @@ from dt_builder_backend.orchestration import (
     normalize_orchestration_metadata,
 )
 from dt_builder_backend.packages import (
-    build_runtime_capability_report,
     run_preflight,
     write_authored_package,
     write_compiled_package,
 )
-from dt_builder_backend.packages.compiler import compile_skeleton_package
 from dt_builder_backend.packages.pipeline import (
     run_request_native_stage1_pipeline,
 )
 
-from dt_builder_backend.app.commands import _command_common
-from dt_builder_backend.app.commands._command_common import (
-    runtime_summary as _runtime_summary,
-)
-
 def _resolved_verifier_worker_name(args: argparse.Namespace) -> str:
-    return _command_common.resolved_verifier_worker_name(
+    return resolved_verifier_worker_name(
         str(getattr(args, "worker", "codex")),
         getattr(args, "verifier_worker", None),
     )
 
+
 def _output_dir(raw: str | None) -> Path:
-    return _command_common.build_output_dir(raw, prefix="stage1_skeleton")
+    return build_output_dir(raw, prefix="stage1_skeleton")
+
 
 def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
     parser = subparsers.add_parser(
@@ -63,50 +64,6 @@ def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentPar
     )
     parser.set_defaults(command_fn=run)
     return parser
-
-def _custom_component_summary(
-    custom_components: tuple[Any, ...] | list[Any],
-) -> dict[str, Any]:
-    names: list[str] = []
-    replacement_nodes: list[str] = []
-    for item in custom_components or ():
-        if isinstance(item, dict):
-            spec = dict(item.get("component_spec", item) or {})
-            name = str(item.get("name") or spec.get("name", "")).strip()
-        else:
-            spec = dict(getattr(item, "component_spec", {}) or {})
-            name = str(getattr(item, "name", "") or spec.get("name", "")).strip()
-        if name and name not in names:
-            names.append(name)
-        mode = str(spec.get("mode", "overlay")).strip().lower()
-        replaces = str(spec.get("replaces", "")).strip()
-        if mode == "replace" and replaces and replaces not in replacement_nodes:
-            replacement_nodes.append(replaces)
-    return {
-        "custom_component_names": names,
-        "custom_component_count": len(names),
-        "replacement_nodes": sorted(replacement_nodes),
-        "replacement_component_count": len(replacement_nodes),
-    }
-
-def _request_native_failure(command: str, exc: Exception) -> RuntimeError:
-    detail = str(exc)
-    lowered = detail.lower()
-    verification_outcome = "not_run"
-    if "stage0_verifier_rejected:" in lowered:
-        verification_outcome = "rejected"
-    elif any(
-        token in lowered
-        for token in (
-            "stage0_verifier_failed:",
-            "request_native_requires_verifier_worker",
-            "stage0_verifier_invalid_json",
-        )
-    ):
-        verification_outcome = "worker_failed"
-    return RuntimeError(
-        f"{command}_request_native_failed:verification_outcome={verification_outcome};detail={detail}"
-    )
 
 def _request_native_setup_payload(
     *,
