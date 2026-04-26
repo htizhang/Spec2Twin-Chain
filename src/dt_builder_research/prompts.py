@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Sequence
+from typing import Any, Mapping, Sequence
 
 from .contracts import (
     CandidateFeedbackSummary,
@@ -55,6 +55,48 @@ Rules:
 """
 
 
+def architecture_critic_schema() -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {
+            "decision": {"type": "string", "enum": ["accept", "revise"]},
+            "rationale": {"type": "string"},
+            "proposed_changes": {
+                "type": "array",
+                "items": {"type": "string"},
+            },
+        },
+        "required": ["decision", "rationale", "proposed_changes"],
+        "additionalProperties": False,
+    }
+
+
+def redesign_diagnostician_schema() -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {
+            "root_cause": {"type": "string"},
+            "should_trigger_legacy_compatible": {"type": "boolean"},
+            "confidence": {"type": "number"},
+            "recommended_action": {"type": "string"},
+            "estimated_effort": {
+                "type": "string",
+                "enum": ["low", "medium", "high"],
+            },
+            "revised_parameters": {"type": "object"},
+        },
+        "required": [
+            "root_cause",
+            "should_trigger_legacy_compatible",
+            "confidence",
+            "recommended_action",
+            "estimated_effort",
+            "revised_parameters",
+        ],
+        "additionalProperties": False,
+    }
+
+
 def _compact_json(value: object) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"))
 
@@ -91,7 +133,9 @@ def _truncate_text(text: str, *, max_chars: int = 140) -> str:
 
 def _request_pack_prompt_context(request_pack: RequestPack) -> str:
     payload = {
-        "normalized_problem": _truncate_text(request_pack.normalized_problem, max_chars=220),
+        "normalized_problem": _truncate_text(
+            request_pack.normalized_problem, max_chars=220
+        ),
         "chain_family_candidates": list(request_pack.chain_family_candidates[:3]),
         "requested_outcomes": [
             _truncate_text(item) for item in request_pack.requested_outcomes[:3]
@@ -127,11 +171,43 @@ class PromptManager:
     def component_verifier_instructions(self) -> str:
         return _COMPONENT_VERIFIER_INSTRUCTIONS.strip()
 
+    @classmethod
+    def live_prompt_schema_registry(cls) -> dict[str, dict[str, Any]]:
+        return {
+            "request_pack": {
+                "schema_name": "RequestPack",
+                "schema": request_pack_schema(),
+            },
+            "skeleton_draft": {
+                "schema_name": "SkeletonDraft",
+                "schema": skeleton_draft_schema(),
+            },
+            "architecture_critic": {
+                "schema_name": "ArchitectureCriticDecision",
+                "schema": architecture_critic_schema(),
+            },
+            "redesign_diagnostician": {
+                "schema_name": "RedesignDiagnosticianDecision",
+                "schema": redesign_diagnostician_schema(),
+            },
+        }
+
+    @classmethod
+    def _schema_entry(cls, stage: str) -> tuple[str, dict[str, Any]]:
+        entry = cls.live_prompt_schema_registry()[stage]
+        return str(entry["schema_name"]), dict(entry["schema"])
+
+    @staticmethod
+    def _attachment_paths(attachments: Sequence[str]) -> tuple[str, ...]:
+        return tuple(str(Path(path).resolve()) for path in attachments)
+
     @staticmethod
     def _attachment_lines(attachments: Sequence[str]) -> str:
         if not attachments:
             return "- none"
-        return "\n".join(f"- {str(Path(path).resolve())}" for path in attachments)
+        return "\n".join(
+            f"- {path}" for path in PromptManager._attachment_paths(attachments)
+        )
 
     @staticmethod
     def _skill_invocation(skills: Sequence[SkillDefinition]) -> str:
@@ -193,6 +269,49 @@ class PromptManager:
                 lines.append("  notes: " + " | ".join(item.notes))
         return "\n".join(lines).strip()
 
+    @staticmethod
+    def _exemplar_section(exemplars: Sequence[Mapping[str, Any]]) -> str:
+        if not exemplars:
+            return ""
+        lines = ["Archive exemplars:"]
+        for raw_item in exemplars:
+            item = dict(raw_item)
+            parts = []
+            candidate_index = item.get("candidate_index")
+            if isinstance(candidate_index, int):
+                parts.append(f"candidate {candidate_index}")
+            chain_profile = str(item.get("chain_profile", "")).strip()
+            if chain_profile:
+                parts.append(f"chain_profile={chain_profile}")
+            enabled_modules = [
+                str(module)
+                for module in item.get("enabled_modules", []) or []
+                if str(module).strip()
+            ]
+            if enabled_modules:
+                parts.append("enabled_modules=" + ",".join(enabled_modules))
+            signature = [
+                tuple(entry)
+                for entry in item.get("objective_signature", []) or []
+                if isinstance(entry, (list, tuple)) and len(entry) == 2
+            ]
+            if signature:
+                parts.append(
+                    "objective_signature="
+                    + ",".join(f"{name}:{direction}" for name, direction in signature)
+                )
+            primary_metric = str(item.get("primary_progress_metric", "")).strip()
+            primary_value = item.get("primary_progress_value")
+            if primary_metric and isinstance(primary_value, (int, float)):
+                parts.append(f"{primary_metric}={float(primary_value)}")
+            if "constraints_satisfied" in item:
+                parts.append(
+                    "constraints_satisfied="
+                    + str(bool(item.get("constraints_satisfied", False))).lower()
+                )
+            lines.append("- " + " | ".join(parts))
+        return "\n".join(lines).strip()
+
     def build_request_pack_prompt(
         self,
         *,
@@ -201,6 +320,7 @@ class PromptManager:
         skills: Sequence[SkillDefinition],
         reference_summary: str,
     ) -> PromptPack:
+        schema_name, schema = self._schema_entry("request_pack")
         prompt_text = "\n\n".join(
             part
             for part in (
@@ -226,11 +346,11 @@ class PromptManager:
         )
         return PromptPack(
             stage="request_pack",
-            schema_name="RequestPack",
-            schema=request_pack_schema(),
+            schema_name=schema_name,
+            schema=schema,
             prompt_text=prompt_text.strip(),
             skill_names=tuple(skill.name for skill in skills),
-            attachment_paths=tuple(str(Path(path).resolve()) for path in attachments),
+            attachment_paths=self._attachment_paths(attachments),
             metadata={"stage": "request_pack"},
         )
 
@@ -243,10 +363,12 @@ class PromptManager:
         reference_summary: str,
         candidate_index: int,
         seed_templates: Sequence[SeedTemplate] = (),
+        exemplars: Sequence[Mapping[str, Any]] = (),
         feedback_history: Sequence[CandidateFeedbackSummary] = (),
         compile_error: str | None = None,
         prior_draft: dict | None = None,
     ) -> PromptPack:
+        schema_name, schema = self._schema_entry("skeleton_draft")
         repair_section = ""
         if compile_error:
             repair_section = (
@@ -258,8 +380,7 @@ class PromptManager:
         prior_section = ""
         if prior_draft:
             prior_section = (
-                "Previous SkeletonDraft JSON:\n"
-                f"{_compact_json(dict(prior_draft))}"
+                "Previous SkeletonDraft JSON:\n" f"{_compact_json(dict(prior_draft))}"
             )
         prompt_text = "\n\n".join(
             part
@@ -287,6 +408,7 @@ class PromptManager:
                 repair_section,
                 prior_section,
                 self._seed_section(seed_templates),
+                self._exemplar_section(exemplars),
                 self._feedback_section(feedback_history),
                 "RequestPack JSON:",
                 _request_pack_prompt_context(request_pack),
@@ -299,15 +421,86 @@ class PromptManager:
         )
         return PromptPack(
             stage="skeleton_draft",
-            schema_name="SkeletonDraft",
-            schema=skeleton_draft_schema(),
+            schema_name=schema_name,
+            schema=schema,
             prompt_text=prompt_text.strip(),
             skill_names=tuple(skill.name for skill in skills),
-            attachment_paths=tuple(str(Path(path).resolve()) for path in attachments),
+            attachment_paths=self._attachment_paths(attachments),
             metadata={
                 "stage": "skeleton_draft",
                 "repair_mode": bool(compile_error),
                 "candidate_index": int(candidate_index),
                 "seed_names": [seed.name for seed in seed_templates],
+                "exemplar_count": len(exemplars),
+            },
+        )
+
+    def build_architecture_critic_prompt(
+        self,
+        *,
+        request_pack: RequestPack,
+        skeleton_draft: Mapping[str, Any],
+        candidate_index: int,
+    ) -> PromptPack:
+        schema_name, schema = self._schema_entry("architecture_critic")
+        prompt_text = "\n\n".join(
+            (
+                f"Stage: Architecture Critic (candidate {candidate_index})",
+                "Review the proposed SkeletonDraft and return a binary advisory decision.",
+                "Output JSON with keys: decision, rationale, proposed_changes.",
+                "Use decision=`accept` when the structure is already viable.",
+                "Use decision=`revise` only when you can name concrete bounded changes.",
+                "RequestPack JSON:",
+                _request_pack_prompt_context(request_pack),
+                "Proposed SkeletonDraft JSON:",
+                _compact_json(dict(skeleton_draft)),
+            )
+        )
+        return PromptPack(
+            stage="architecture_critic",
+            schema_name=schema_name,
+            schema=schema,
+            prompt_text=prompt_text.strip(),
+            metadata={
+                "stage": "architecture_critic",
+                "candidate_index": int(candidate_index),
+            },
+        )
+
+    def build_redesign_diagnostician_prompt(
+        self,
+        *,
+        request_pack: RequestPack,
+        candidate_index: int,
+        stage2_summary: Mapping[str, Any],
+    ) -> PromptPack:
+        skills = self.skill_registry.list(("redesign-diagnostic-playbook",))
+        schema_name, schema = self._schema_entry("redesign_diagnostician")
+        prompt_text = "\n\n".join(
+            part
+            for part in (
+                f"Stage: Redesign Diagnostician (candidate {candidate_index})",
+                self._skill_invocation(skills),
+                "Analyze the completed Stage 2 summary and emit a bounded shadow diagnosis.",
+                "Output JSON with keys: root_cause, should_trigger_legacy_compatible, confidence, recommended_action, estimated_effort, revised_parameters.",
+                "This output is advisory only and must not assume authority to replace the current redesign heuristic.",
+                "RequestPack JSON:",
+                _request_pack_prompt_context(request_pack),
+                "Stage 2 summary JSON:",
+                _compact_json(dict(stage2_summary)),
+                "Selected skills:",
+                self._skill_summary(skills),
+            )
+            if part
+        )
+        return PromptPack(
+            stage="redesign_diagnostician",
+            schema_name=schema_name,
+            schema=schema,
+            prompt_text=prompt_text.strip(),
+            skill_names=tuple(skill.name for skill in skills),
+            metadata={
+                "stage": "redesign_diagnostician",
+                "candidate_index": int(candidate_index),
             },
         )

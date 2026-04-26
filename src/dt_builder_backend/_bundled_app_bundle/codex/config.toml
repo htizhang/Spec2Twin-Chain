@@ -1,5 +1,6 @@
 model = "gpt-5.4"
 model_reasoning_effort = "xhigh"
+required_min_version = "0.47.0"
 
 [agents]
 max_threads = 6

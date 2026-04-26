@@ -1,0 +1,22 @@
+Table 1: Part 1 calibration KPI comparison (baseline vs DT)
+
+config_id | mode | seed | blocksim_fit_error | constraint_satisfaction_ratio | searched_parameter_count
+----------+------+------+--------------------+-------------------------------+-------------------------
+baseline | author | 0 | 0.6317958538524199 | 1.0 | 9
+baseline | replay | 0 | 0.6317958538524199 | 1.0 | 9
+baseline | replay | 1 | 0.507995816543753 | 1.0 | 9
+baseline | replay | 2 | 0.6381716490648937 | 1.0 | 9
+baseline | replay | 3 | 0.6391107119390345 | 1.0 | 9
+baseline | replay | 4 | 0.6415008717673436 | 1.0 | 9
+long_interval | author | 0 | 0.6488845923326657 | 1.0 | 9
+long_interval | replay | 0 | 0.6481796026495381 | 1.0 | 9
+long_interval | replay | 1 | 0.6877367073649014 | 1.0 | 9
+long_interval | replay | 2 | 0.6459224137050926 | 1.0 | 9
+long_interval | replay | 3 | 0.6430689456025587 | 1.0 | 9
+long_interval | replay | 4 | 0.6765149127421692 | 1.0 | 9
+low_latency | author | 0 | 0.7015349815752174 | 1.0 | 9
+low_latency | replay | 0 | 0.642669566838596 | 1.0 | 9
+low_latency | replay | 1 | 0.6413330096565147 | 1.0 | 9
+low_latency | replay | 2 | 0.6296252429131673 | 1.0 | 9
+low_latency | replay | 3 | 0.6516490989372512 | 1.0 | 9
+low_latency | replay | 4 | 0.646082808009404 | 1.0 | 9

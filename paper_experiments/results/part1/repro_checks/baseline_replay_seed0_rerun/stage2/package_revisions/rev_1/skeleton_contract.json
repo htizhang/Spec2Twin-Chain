@@ -1,0 +1,460 @@
+{
+  "skeleton_id": "skeleton_095c3f9df957f378",
+  "chain_profile": "evm_pow",
+  "enabled_modules": [
+    "consensus",
+    "execution",
+    "fee_market",
+    "mempool",
+    "mining",
+    "network",
+    "state",
+    "telemetry"
+  ],
+  "interaction_template": "default_timeline",
+  "timeline": [],
+  "parameter_bounds": {
+    "block_interval_sec": [
+      10.0,
+      16.0
+    ],
+    "pow_hash_rate": [
+      1.0,
+      1e+18
+    ],
+    "pow_difficulty": [
+      1.0,
+      1e+18
+    ],
+    "block_gas_limit": [
+      6000000.0,
+      12000000.0
+    ],
+    "base_tx_per_tick": [
+      150.0,
+      320.0
+    ],
+    "mempool_max_size": [
+      2048.0,
+      8192.0
+    ],
+    "network_latency_ms": [
+      3000.0,
+      9000.0
+    ],
+    "fee_per_tx": [
+      1000.0,
+      1000000.0
+    ],
+    "gas_per_tx": [
+      21000.0,
+      500000.0
+    ]
+  },
+  "discrete_choices": [],
+  "objectives": {
+    "blocksim_fit_error": 1.0
+  },
+  "constraints": [
+    {
+      "metric": "block_time_avg",
+      "op": "<=",
+      "value": 20.0
+    }
+  ],
+  "assumptions": [],
+  "warnings": [],
+  "metadata": {
+    "duration_ticks": 33,
+    "trace_stats": {
+      "block_count": 33,
+      "avg_block_time": 15.22113720890188,
+      "block_time_p95": 33.85430157175465,
+      "block_time_p99": 35.975194216929935
+    },
+    "calibration_summary": {
+      "status": "heuristic",
+      "consensus": {
+        "method": "heuristic",
+        "target_avg_block_time": 15.22113720890188,
+        "slot_duration_sec": 15
+      },
+      "mempool": {
+        "method": "heuristic",
+        "target_throughput": 137.3939393939394,
+        "max_size": 274788
+      }
+    },
+    "llm_journal": [
+      {
+        "ts": 1776541844.2918074,
+        "node": "perception",
+        "backend": "deterministic",
+        "decision": "ACCEPTED",
+        "fallback_reason": "",
+        "parsed_output_summary": {
+          "model": "ethereum",
+          "trace_block_count": 33,
+          "requested_modules_count": 8
+        }
+      },
+      {
+        "ts": 1776541844.2948062,
+        "node": "design",
+        "prompt_hash": "6d99575e2dd10709",
+        "prompt_key_fields": [
+          "blocksim_spec",
+          "perception",
+          "reference_skill",
+          "requirements",
+          "response_rules",
+          "runtime_capability_context",
+          "schema_hint",
+          "skeleton_authoring_contract",
+          "task"
+        ],
+        "provider": "deterministic",
+        "transport": "in_process",
+        "model": "",
+        "decision": "ACCEPTED",
+        "fallback_reason": "",
+        "backend": "deterministic",
+        "parsed_output_summary": {
+          "json_found": true,
+          "enabled_modules_count": 8,
+          "objective_count": 1,
+          "reference_family": "evm_pow",
+          "skeleton_resolution_mode": "reference_skill_compiler_only",
+          "compiler_resolved_node_count": 7,
+          "architecture_candidates_count": 0,
+          "retry_feedback_used": false
+        }
+      },
+      {
+        "ts": 1776541844.2948062,
+        "node": "safety",
+        "prompt_hash": "ce83740ea9588ff2",
+        "prompt_key_fields": [
+          "chain_profile",
+          "constraints",
+          "enable_structural_feedback_loop",
+          "enabled_modules",
+          "objectives",
+          "paper_context",
+          "parameter_bounds",
+          "primary_progress_metric",
+          "structural_feedback_use_llm"
+        ],
+        "provider": "deterministic",
+        "transport": "",
+        "model": null,
+        "decision": "APPROVE",
+        "fallback_reason": "",
+        "parsed_output_summary": {
+          "decision_source": "deterministic",
+          "required_fixes_count": 0,
+          "risk_flags_count": 0
+        },
+        "backend": "deterministic"
+      }
+    ],
+    "llm_architecture_candidates": [],
+    "reference_family": "evm_pow",
+    "resolved_skill_set": [
+      "blockchain-component-catalog",
+      "reference-family-evm-pow"
+    ],
+    "skeleton_resolution_mode": "reference_skill_compiler_only",
+    "effective_execution_schema": "evm_pow_block_v1",
+    "novel_components_required": [],
+    "effective_parameter_surface": [
+      "base_tx_per_tick",
+      "block_gas_limit",
+      "block_interval_sec",
+      "fee_per_tx",
+      "gas_per_tx",
+      "mempool_max_size",
+      "network_latency_ms",
+      "pow_difficulty",
+      "pow_hash_rate"
+    ],
+    "skeleton_authoring_contract": {
+      "reference_family": "evm_pow",
+      "anchor_family": "evm_pow",
+      "profile_name": "evm-pow",
+      "resolved_skill_set": [
+        "blockchain-component-catalog",
+        "reference-family-evm-pow"
+      ],
+      "skeleton_resolution_mode": "reference_skill_compiler_only",
+      "enabled_modules": [
+        "consensus",
+        "execution",
+        "fee_market",
+        "mempool",
+        "mining",
+        "network",
+        "state",
+        "telemetry"
+      ],
+      "required_components": [
+        "consensus",
+        "execution",
+        "mempool",
+        "mining",
+        "network",
+        "state",
+        "telemetry"
+      ],
+      "optional_components": [
+        "fee_market"
+      ],
+      "required_nodes": [
+        "consensus",
+        "execution",
+        "mempool",
+        "mining",
+        "network",
+        "state_commit",
+        "telemetry"
+      ],
+      "optional_nodes": [],
+      "allowed_replacement_seams": [
+        "mempool",
+        "consensus",
+        "mining",
+        "execution"
+      ],
+      "effective_parameter_surface": {
+        "parameter_bounds": {
+          "block_interval_sec": [
+            10.0,
+            16.0
+          ],
+          "pow_hash_rate": [
+            1.0,
+            1e+18
+          ],
+          "pow_difficulty": [
+            1.0,
+            1e+18
+          ],
+          "block_gas_limit": [
+            6000000.0,
+            12000000.0
+          ],
+          "base_tx_per_tick": [
+            150.0,
+            320.0
+          ],
+          "mempool_max_size": [
+            2048.0,
+            8192.0
+          ],
+          "network_latency_ms": [
+            3000.0,
+            9000.0
+          ],
+          "fee_per_tx": [
+            1000.0,
+            1000000.0
+          ],
+          "gas_per_tx": [
+            21000.0,
+            500000.0
+          ]
+        },
+        "discrete_choices": [],
+        "effective_parameter_keys": [
+          "base_tx_per_tick",
+          "block_gas_limit",
+          "block_interval_sec",
+          "fee_per_tx",
+          "gas_per_tx",
+          "mempool_max_size",
+          "network_latency_ms",
+          "pow_difficulty",
+          "pow_hash_rate"
+        ],
+        "warnings": []
+      },
+      "default_execution_schema": "evm_pow_block_v1",
+      "default_scoring_scaffold": {
+        "objectives": {
+          "blocksim_fit_error": 1.0
+        },
+        "constraints": [
+          {
+            "metric": "block_time_avg",
+            "op": "<=",
+            "value": 20.0
+          }
+        ],
+        "primary_progress_metric": "blocksim_fit_error",
+        "targets": {
+          "block_time": {
+            "target": 13.2,
+            "tolerance": 2.0,
+            "units": "seconds"
+          },
+          "uncle_rate": {
+            "max": 0.1,
+            "units": "percentage"
+          },
+          "hash_rate_stability": {
+            "min": 0.8,
+            "units": "coefficient_variation"
+          },
+          "chain_reorganization_depth": {
+            "max": 3,
+            "units": "blocks"
+          },
+          "mining_decentralization": {
+            "min": 0.6,
+            "units": "nakamoto_coefficient"
+          }
+        }
+      },
+      "novel_components_required": [],
+      "unresolved_gaps": [],
+      "applied_capability_skills": [],
+      "composition_basis": {
+        "anchor_family": "evm_pow",
+        "anchor_skill_slug": "reference-family-evm-pow",
+        "applied_capability_skills": [],
+        "capability_skill_slugs": [],
+        "non_native_components": [],
+        "parameter_surface_keys": [
+          "base_tx_per_tick",
+          "block_gas_limit",
+          "block_interval_sec",
+          "fee_per_tx",
+          "gas_per_tx",
+          "mempool_max_size",
+          "network_latency_ms",
+          "pow_difficulty",
+          "pow_hash_rate"
+        ],
+        "composition_ruleset": "tier3_5_capability_composition_v1"
+      },
+      "novel_gap_contracts": [],
+      "scoring_gap_contract": {
+        "gap_id": "scoring_refinement",
+        "reason": "bounded_scoring_refinement",
+        "allowed_metrics": [
+          "blocksim_fit_error",
+          "block_time_avg"
+        ],
+        "allowed_objectives": [
+          "blocksim_fit_error",
+          "block_time_avg"
+        ],
+        "allowed_constraints": [
+          "block_time_avg"
+        ],
+        "default_scaffold": {
+          "objectives": {
+            "blocksim_fit_error": 1.0
+          },
+          "constraints": [
+            {
+              "metric": "block_time_avg",
+              "op": "<=",
+              "value": 20.0
+            }
+          ],
+          "primary_progress_metric": "blocksim_fit_error",
+          "targets": {
+            "block_time": {
+              "target": 13.2,
+              "tolerance": 2.0,
+              "units": "seconds"
+            },
+            "uncle_rate": {
+              "max": 0.1,
+              "units": "percentage"
+            },
+            "hash_rate_stability": {
+              "min": 0.8,
+              "units": "coefficient_variation"
+            },
+            "chain_reorganization_depth": {
+              "max": 3,
+              "units": "blocks"
+            },
+            "mining_decentralization": {
+              "min": 0.6,
+              "units": "nakamoto_coefficient"
+            }
+          }
+        },
+        "compiler_owned_fields": [
+          "primary_progress_metric",
+          "targets"
+        ]
+      },
+      "safety_invariants": [
+        "difficulty_adjustment_valid",
+        "block_time_bounds",
+        "uncle_validity",
+        "total_difficulty_increasing",
+        "gas_limit_bounds",
+        "state_root_consistency",
+        "transaction_ordering",
+        "gas_price_positive",
+        "fee_payment_consistency",
+        "block_reward_consistent",
+        "nonce_validity",
+        "difficulty_target_met"
+      ],
+      "interaction_template": "default_timeline"
+    },
+    "skeleton_resolution_report": {
+      "reference_family": "evm_pow",
+      "anchor_family": "evm_pow",
+      "profile_name": "evm-pow",
+      "resolved_skill_set": [
+        "blockchain-component-catalog",
+        "reference-family-evm-pow"
+      ],
+      "skeleton_resolution_mode": "reference_skill_compiler_only",
+      "selected_components": [
+        "consensus",
+        "execution",
+        "fee_market",
+        "mempool",
+        "mining",
+        "network",
+        "state",
+        "telemetry"
+      ],
+      "selected_node_count": 7,
+      "compiler_resolved_node_count": 7,
+      "compiler_resolution_rate_nodes": 1.0,
+      "effective_parameter_surface": [
+        "base_tx_per_tick",
+        "block_gas_limit",
+        "block_interval_sec",
+        "fee_per_tx",
+        "gas_per_tx",
+        "mempool_max_size",
+        "network_latency_ms",
+        "pow_difficulty",
+        "pow_hash_rate"
+      ],
+      "requested_parameter_count": 9,
+      "compiler_resolved_parameter_count": 9,
+      "compiler_resolution_rate_parameters": 1.0,
+      "novel_components_required": [],
+      "novel_component_count": 0,
+      "unresolved_gaps": [],
+      "applied_capability_skills": [],
+      "novel_gap_contract_count": 0,
+      "scoring_gap_contract_present": true,
+      "default_execution_schema": "evm_pow_block_v1",
+      "schema_warning_count": 0,
+      "parameter_surface_warnings": [],
+      "zero_inert_parameters": true
+    }
+  }
+}

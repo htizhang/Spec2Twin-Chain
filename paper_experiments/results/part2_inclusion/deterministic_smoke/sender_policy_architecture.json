@@ -1,0 +1,35 @@
+{
+  "architecture_name": "deterministic_sender_inclusion_policy_oracle",
+  "target_system": "2.2b_sender_policy_twin",
+  "paper_section": "d_{2.2b}",
+  "parent_template": "part1_mempool_calibration",
+  "substrate_dependency": "part1",
+  "policy": "static_fee_multiplier_with_replacement",
+  "fee_bidding_strategy": "base_fee_multiplier_scaled",
+  "replacement_strategy": "urgency_triggered_bump",
+  "urgency_tier_architecture": "threshold_based",
+  "congestion_awareness": true,
+  "candidate_parameter_surface": [
+    "inclusion_base_fee_multiplier",
+    "inclusion_fee_cap_eth",
+    "inclusion_replacement_bump_pct",
+    "inclusion_retry_interval_ms",
+    "inclusion_target_horizon_blocks",
+    "inclusion_urgency_threshold"
+  ],
+  "scoring_plan_summary": "J_fit=inclusion_curve_ks; J_stab=regime_variance; J_cost=fee_paid+overpayment+sweep",
+  "guardrail_candidates": [
+    "min_inclusion_prob_over_N >= 0.9",
+    "fee_paid_gwei <= fee_cap",
+    "replacement_invalid_count == 0",
+    "target_horizon_blocks >= 1"
+  ],
+  "parameters_used": {
+    "base_fee_multiplier": 2.0,
+    "urgency_threshold": 0.5,
+    "retry_interval_ms": 12000,
+    "replacement_bump_pct": 15.0,
+    "target_horizon_blocks": 6,
+    "fee_cap_gwei": 50000000.0
+  }
+}

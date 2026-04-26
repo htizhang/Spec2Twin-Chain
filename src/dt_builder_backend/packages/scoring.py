@@ -19,7 +19,7 @@ from __future__ import annotations
 import ast
 from dataclasses import dataclass
 import re
-from typing import Any, Callable, Dict, Mapping
+from typing import Any, Callable, Dict, Mapping, Sequence
 
 from dt_builder_backend.catalog.kpi_extractors import (
     kpi_support_level,
@@ -454,6 +454,22 @@ def _raw_metric_map(simulation_result: Mapping[str, Any]) -> Dict[str, float]:
         numeric = _to_float(value)
         if numeric is not None:
             metrics[str(key)] = numeric
+    final_telemetry = simulation_result.get("final_telemetry", {})
+    if isinstance(final_telemetry, Mapping):
+        backend_metrics = final_telemetry.get("backend_metrics", {})
+        if isinstance(backend_metrics, Mapping):
+            for key, value in backend_metrics.items():
+                numeric = _to_float(value)
+                if numeric is not None:
+                    metrics.setdefault(str(key), numeric)
+        tick_telemetry = final_telemetry.get("tick_telemetry", [])
+        if isinstance(tick_telemetry, Sequence) and tick_telemetry:
+            last_tick = tick_telemetry[-1]
+            if isinstance(last_tick, Mapping):
+                for key, value in last_tick.items():
+                    numeric = _to_float(value)
+                    if numeric is not None:
+                        metrics.setdefault(str(key), numeric)
     return metrics
 
 

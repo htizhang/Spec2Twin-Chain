@@ -1,0 +1,162 @@
+{
+  "table_id": "Table 1: Part 1 calibration KPI comparison (baseline vs DT)",
+  "experiment_id": "part1",
+  "columns": [
+    "config_id",
+    "mode",
+    "seed",
+    "blocksim_fit_error",
+    "constraint_satisfaction_ratio",
+    "searched_parameter_count"
+  ],
+  "rows": [
+    {
+      "config_id": "baseline",
+      "mode": "author",
+      "seed": 0,
+      "blocksim_fit_error": 0.6317958538524199,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "baseline",
+      "mode": "replay",
+      "seed": 0,
+      "blocksim_fit_error": 0.6317958538524199,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "baseline",
+      "mode": "replay",
+      "seed": 1,
+      "blocksim_fit_error": 0.507995816543753,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "baseline",
+      "mode": "replay",
+      "seed": 2,
+      "blocksim_fit_error": 0.6381716490648937,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "baseline",
+      "mode": "replay",
+      "seed": 3,
+      "blocksim_fit_error": 0.6391107119390345,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "baseline",
+      "mode": "replay",
+      "seed": 4,
+      "blocksim_fit_error": 0.6415008717673436,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "long_interval",
+      "mode": "author",
+      "seed": 0,
+      "blocksim_fit_error": 0.6488845923326657,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "long_interval",
+      "mode": "replay",
+      "seed": 0,
+      "blocksim_fit_error": 0.6481796026495381,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "long_interval",
+      "mode": "replay",
+      "seed": 1,
+      "blocksim_fit_error": 0.6877367073649014,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "long_interval",
+      "mode": "replay",
+      "seed": 2,
+      "blocksim_fit_error": 0.6459224137050926,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "long_interval",
+      "mode": "replay",
+      "seed": 3,
+      "blocksim_fit_error": 0.6430689456025587,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "long_interval",
+      "mode": "replay",
+      "seed": 4,
+      "blocksim_fit_error": 0.6765149127421692,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "low_latency",
+      "mode": "author",
+      "seed": 0,
+      "blocksim_fit_error": 0.7015349815752174,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "low_latency",
+      "mode": "replay",
+      "seed": 0,
+      "blocksim_fit_error": 0.642669566838596,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "low_latency",
+      "mode": "replay",
+      "seed": 1,
+      "blocksim_fit_error": 0.6413330096565147,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "low_latency",
+      "mode": "replay",
+      "seed": 2,
+      "blocksim_fit_error": 0.6296252429131673,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "low_latency",
+      "mode": "replay",
+      "seed": 3,
+      "blocksim_fit_error": 0.6516490989372512,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    },
+    {
+      "config_id": "low_latency",
+      "mode": "replay",
+      "seed": 4,
+      "blocksim_fit_error": 0.646082808009404,
+      "constraint_satisfaction_ratio": 1.0,
+      "searched_parameter_count": 9
+    }
+  ],
+  "metadata": {
+    "result_root": "paper_experiments/results/part1",
+    "deterministic_fallback": true
+  }
+}

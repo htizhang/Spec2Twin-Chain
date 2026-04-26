@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "C:\Users\jack9\OneDrive\Documents\dt_builder_research\run_builder.py", line 20, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "C:\Users\jack9\OneDrive\Documents\dt_builder_research\run_builder.py", line 16, in main
+    return int(cli_main())
+               ^^^^^^^^^^
+  File "C:\Users\jack9\OneDrive\Documents\dt_builder_research\src\dt_builder_research\cli.py", line 198, in main
+    return int(command_fn(args))
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\jack9\OneDrive\Documents\dt_builder_research\src\dt_builder_research\cli.py", line 171, in _run_build
+    result = run_build(
+             ^^^^^^^^^^
+  File "C:\Users\jack9\OneDrive\Documents\dt_builder_research\src\dt_builder_research\pipeline.py", line 849, in run_build
+    record = _build_candidate_v2(
+             ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jack9\OneDrive\Documents\dt_builder_research\src\dt_builder_research\pipeline.py", line 313, in _build_candidate_v2
+    parameter_surface = catalog.render_parameter_surface(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jack9\OneDrive\Documents\dt_builder_research\src\dt_builder_research\catalog.py", line 214, in render_parameter_surface
+    skill = get_reference_skill(family)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jack9\OneDrive\Documents\dt_builder_research\src\dt_builder_backend\catalog\reference_skills.py", line 663, in get_reference_skill
+    raise ValueError(f"unsupported_reference_family:{profile_or_family}")
+ValueError: unsupported_reference_family:evm_pow (primary canonical target)

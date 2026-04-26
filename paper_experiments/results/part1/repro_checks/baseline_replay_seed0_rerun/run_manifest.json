@@ -1,0 +1,44 @@
+{
+  "adapter": {
+    "baseline_keys": [
+      "block_time_avg",
+      "block_time_p95",
+      "block_time_p99",
+      "blocks",
+      "total_gas_used",
+      "tps",
+      "tx_avg_per_block",
+      "tx_total",
+      "uncle_count_total",
+      "uncle_rate"
+    ],
+    "baseline_kpis_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\adapter\\baseline_kpis.json",
+    "blocksim_spec_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\adapter\\blocksim_spec.json",
+    "fit_ready": true,
+    "inputs_config_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\adapter\\inputs_config.py",
+    "metadata_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\adapter\\adapter_metadata.json",
+    "raw_capture_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\adapter\\captured_report.json",
+    "trace_block_count": 33,
+    "trace_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\adapter\\trace.jsonl"
+  },
+  "author_preflight": null,
+  "config_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1\\runs\\baseline\\replay\\seed_0\\effective_adapter_config.json",
+  "mode": "replay",
+  "resolved_requirements_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\resolved_requirements.json",
+  "stage1": {
+    "orchestrator_worker": null,
+    "output_dir": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\stage1",
+    "use_llm": false
+  },
+  "stage2": {
+    "best_iteration_index": 3,
+    "best_objectives": {
+      "blocksim_fit_error": 0.6317958538524199,
+      "constraint_satisfaction_ratio": 1.0
+    },
+    "fit_error_metrics_compared": 10,
+    "output_dir": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\stage2",
+    "package_revision_count": 1
+  },
+  "structured_manifest_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\structured_stage1_manifest.json"
+}

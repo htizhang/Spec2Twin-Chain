@@ -5,6 +5,8 @@ from __future__ import annotations
 import random
 from typing import List, Sequence, Tuple
 
+from dt_builder_backend.optimization._types import DiscreteChoice
+
 
 def _sbx_crossover(
     parent1: Sequence[float],

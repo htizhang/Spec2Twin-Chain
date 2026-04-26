@@ -13,6 +13,7 @@ from typing import Any
 _EXPORT_MAP = {
     "CompileArtifacts": "dt_builder_backend.packages.compiler",
     "authored_package_from_request_intake": "dt_builder_backend.packages.compiler",
+    "authored_package_from_skeleton_contract": "dt_builder_backend.packages.compiler",
     "authored_package_from_skeleton_payload": "dt_builder_backend.packages.compiler",
     "build_attachment_record": "dt_builder_backend.packages.compiler",
     "build_score_report": "dt_builder_backend.packages.compiler",
@@ -56,6 +57,7 @@ _EXPORT_MAP = {
     "reauthor_request_native_package": "dt_builder_backend.packages.redesign",
     "run_tier7_live_quality_benchmarks": "dt_builder_backend.packages.live_quality_benchmarks",
     "run_request_native_stage1_pipeline": "dt_builder_backend.packages.pipeline",
+    "run_stage1_package_pipeline": "dt_builder_backend.packages.pipeline",
     "run_stage2_package_pipeline": "dt_builder_backend.packages.pipeline",
     "resolve_component_authoring_contract": "dt_builder_backend.packages.authoring_contracts",
     "ScoringDslError": "dt_builder_backend.packages.scoring",

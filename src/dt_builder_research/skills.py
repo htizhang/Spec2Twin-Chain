@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Sequence
 
 _GENERAL_SKILLS = (
     "blockchain-component-catalog",
@@ -21,6 +21,9 @@ _ATTACHMENT_SKILLS = {
 }
 _DOMAIN_SKILLS = {
     "mempool": "blockchain-mempool-modeling",
+    "congestion": "congestion-regime-modeling",
+    "backpressure": "congestion-regime-modeling",
+    "breakdown": "congestion-regime-modeling",
     "mev": "blockchain-mev-pbs",
     "pbs": "blockchain-mev-pbs",
     "builder": "blockchain-mev-pbs",
@@ -39,6 +42,8 @@ _CAPABILITY_SKILLS = {
     "runtime": "capability-program-runtime",
     "mev": "capability-mev-pbs",
     "pbs": "capability-mev-pbs",
+    "congestion": "congestion-regime-modeling",
+    "backpressure": "congestion-regime-modeling",
 }
 _REFERENCE_SKILLS = {
     "bitcoin": "reference-family-bitcoin",
@@ -48,6 +53,7 @@ _REFERENCE_SKILLS = {
     "solana": "reference-family-solana",
     "tendermint": "reference-family-tendermint",
 }
+_PART1_ATTACHMENT_NAMES = frozenset({"baseline_kpis.json", "blocksim_spec.json"})
 
 
 def _strip_frontmatter(text: str) -> tuple[dict[str, str], str]:
@@ -173,6 +179,11 @@ class SkillRegistry:
             skill_name = _ATTACHMENT_SKILLS.get(suffix)
             if skill_name:
                 add(skill_name)
+        attachment_names = {
+            Path(str(attachment)).name.lower() for attachment in attachments if str(attachment).strip()
+        }
+        if _PART1_ATTACHMENT_NAMES.issubset(attachment_names):
+            add("part1-evm-pow-calibration")
         lowered = str(request_text).lower()
         for token, skill_name in _DOMAIN_SKILLS.items():
             if token in lowered:

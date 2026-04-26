@@ -1,3 +1,8 @@
+---
+name: redesign-contract-recipes
+description: Contract-bounded Stage 2 redesign guidance that preserves engine-owned invariants and revision-gap limits.
+---
+
 # Redesign Contract Recipes
 
 Use this reference when Stage 2 redesign is bounded by compiler-owned `RedesignIntent` and `PackageRevisionContract` artifacts.

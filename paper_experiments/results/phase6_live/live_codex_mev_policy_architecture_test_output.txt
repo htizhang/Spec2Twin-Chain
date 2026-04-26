@@ -1,0 +1,11 @@
+﻿Phase 6 live Codex MEV policy architecture evidence
+
+Command:
+$env:DT_ENGINE_RUN_REAL_LLM_TESTS='1'; $env:DT_ENGINE_RUN_TIER7_LIVE_BENCHMARKS='1'; $env:DT_ENGINE_RUN_PHASE6_MEV_LIVE_TESTS='1'; pytest -q tests/test_phase6_live_llm_mev.py::test_live_codex_mev_policy_architecture_is_gated -s
+
+Observed result:
+.
+1 passed in 165.29s (0:02:45)
+
+Date: 2026-04-23
+Status: PASS

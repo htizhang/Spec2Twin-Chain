@@ -1,0 +1,68 @@
+{
+  "chain_profile": "evm_pow",
+  "enabled_modules": [
+    "network",
+    "mempool",
+    "consensus",
+    "execution",
+    "state",
+    "mining",
+    "telemetry",
+    "fee_market"
+  ],
+  "parameter_bounds": {
+    "block_interval_sec": [
+      10.0,
+      16.0
+    ],
+    "pow_hash_rate": [
+      1.0,
+      1e+18
+    ],
+    "pow_difficulty": [
+      1.0,
+      1e+18
+    ],
+    "block_gas_limit": [
+      6000000.0,
+      12000000.0
+    ],
+    "base_tx_per_tick": [
+      150.0,
+      320.0
+    ],
+    "mempool_max_size": [
+      2048.0,
+      8192.0
+    ],
+    "network_latency_ms": [
+      3000.0,
+      9000.0
+    ],
+    "fee_per_tx": [
+      1000.0,
+      1000000.0
+    ],
+    "gas_per_tx": [
+      21000.0,
+      500000.0
+    ]
+  },
+  "objectives": {
+    "blocksim_fit_error": 1.0
+  },
+  "constraints": [
+    {
+      "metric": "block_time_avg",
+      "op": "<=",
+      "value": 20.0
+    }
+  ],
+  "primary_progress_metric": "blocksim_fit_error",
+  "enable_structural_feedback_loop": false,
+  "structural_feedback_use_llm": false,
+  "paper_context": {
+    "scope": "part1_blocksim_calibration",
+    "protocol_context_markdown": ""
+  }
+}

@@ -15,6 +15,20 @@ from dt_builder_backend.packages import (
 )
 
 
+DEFAULT_AGENTIC_AUTHORING_MODE = "admit"
+
+
+def resolve_agentic_authoring_mode(args: Any) -> str:
+    requested = getattr(args, "agentic_authoring", None)
+    if requested is None:
+        return (
+            DEFAULT_AGENTIC_AUTHORING_MODE
+            if bool(getattr(args, "enable_custom_runtime", True))
+            else "off"
+        )
+    return str(requested)
+
+
 def resolved_verifier_worker_name(worker: str, verifier_worker: str | None) -> str:
     verifier_value = str(verifier_worker or "").strip().lower()
     if verifier_value:

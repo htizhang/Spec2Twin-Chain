@@ -20,10 +20,11 @@ python3 run_builder.py build --request "Design a Bitcoin digital twin"
 
 ### Installed-package flow
 
-After installing the package from `pyproject.toml`, the console-script entrypoint is:
+After installing the package from `pyproject.toml`, the console-script entrypoints are:
 
 ```bash
 dt-builder-research --help
+dt-engine --help
 ```
 
 The repo-local `python3 run_builder.py ...` flow is the canonical contributor path in this repository.
@@ -51,7 +52,19 @@ python3 -m pytest -q
 For packaged-installability checks, run:
 
 ```bash
-python3 -m pytest -q tests/test_wheel_contents.py tests/test_packaged_install.py tests/test_end_to_end_fixture.py
+python3 -m pytest -q tests/test_wheel_contents.py tests/test_dt_engine_entry.py tests/test_packaged_install.py tests/test_end_to_end_fixture.py
+```
+
+## Pre-commit
+
+The repo ships a `.pre-commit-config.yaml` for local convenience. CI remains the
+authoritative gate, but you can install and run the same hook wrapper locally
+with:
+
+```bash
+python -m pip install pre-commit
+pre-commit install
+pre-commit run --all-files
 ```
 
 ## Bundle integrity

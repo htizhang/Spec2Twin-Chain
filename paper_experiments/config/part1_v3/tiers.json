@@ -1,0 +1,74 @@
+{
+  "T1": {
+    "candidate_budget": 1,
+    "stage2_max_iterations": 3,
+    "repair_attempts": 2,
+    "reasoning_effort": "high",
+    "include_protocol_context": false,
+    "include_trace_summary": false,
+    "include_seed_guidance": false,
+    "include_prior_feedback": false,
+    "include_outer_loop_history": false,
+    "enable_stage2_redesign": false
+  },
+  "T2": {
+    "candidate_budget": 1,
+    "stage2_max_iterations": 3,
+    "repair_attempts": 2,
+    "reasoning_effort": "high",
+    "include_protocol_context": true,
+    "include_trace_summary": true,
+    "include_seed_guidance": false,
+    "include_prior_feedback": false,
+    "include_outer_loop_history": false,
+    "enable_stage2_redesign": false
+  },
+  "T3": {
+    "candidate_budget": 1,
+    "stage2_max_iterations": 3,
+    "repair_attempts": 2,
+    "reasoning_effort": "high",
+    "include_protocol_context": true,
+    "include_trace_summary": true,
+    "include_seed_guidance": false,
+    "include_prior_feedback": false,
+    "include_outer_loop_history": false,
+    "enable_stage2_redesign": false
+  },
+  "T4": {
+    "candidate_budget": 1,
+    "stage2_max_iterations": 3,
+    "repair_attempts": 2,
+    "reasoning_effort": "high",
+    "include_protocol_context": true,
+    "include_trace_summary": true,
+    "include_seed_guidance": true,
+    "include_prior_feedback": false,
+    "include_outer_loop_history": false,
+    "enable_stage2_redesign": false
+  },
+  "T5": {
+    "candidate_budget": 1,
+    "stage2_max_iterations": 3,
+    "repair_attempts": 2,
+    "reasoning_effort": "high",
+    "include_protocol_context": true,
+    "include_trace_summary": true,
+    "include_seed_guidance": true,
+    "include_prior_feedback": true,
+    "include_outer_loop_history": false,
+    "enable_stage2_redesign": false
+  },
+  "T6": {
+    "candidate_budget": 5,
+    "stage2_max_iterations": 3,
+    "repair_attempts": 2,
+    "reasoning_effort": "high",
+    "include_protocol_context": true,
+    "include_trace_summary": true,
+    "include_seed_guidance": true,
+    "include_prior_feedback": true,
+    "include_outer_loop_history": true,
+    "enable_stage2_redesign": false
+  }
+}

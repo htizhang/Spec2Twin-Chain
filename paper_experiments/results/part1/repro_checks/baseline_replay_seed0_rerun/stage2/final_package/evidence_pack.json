@@ -1,0 +1,35 @@
+{
+  "artifact_kind": "evidence_pack",
+  "schema_version": "1.0",
+  "lineage_id": "318e08af-44ae-5bed-963a-206cf3086dee",
+  "revision": 1,
+  "created_at_utc": "2026-04-18T19:50:44.310744+00:00",
+  "extracted_items": [
+    {
+      "kind": "trace",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\adapter\\trace.jsonl"
+    },
+    {
+      "kind": "blocksim_spec",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\adapter\\blocksim_spec.json"
+    },
+    {
+      "kind": "inputs_config",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\adapter\\inputs_config.py"
+    },
+    {
+      "kind": "requirements",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\resolved_requirements.json"
+    },
+    {
+      "kind": "baseline_kpis",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\tmp\\replay_determinism_baseline_seed0\\adapter\\baseline_kpis.json"
+    }
+  ],
+  "warnings": [],
+  "unresolved_gaps": [],
+  "metadata": {
+    "compatibility_lane": true
+  },
+  "content_hash": "a3638401cb059bd4af4cefa8c4a21ba2997e448d5f767e2a30b93df98f4debd2"
+}

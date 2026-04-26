@@ -1,0 +1,87 @@
+{
+  "acceptance_details": {},
+  "accepted": true,
+  "artifact_kind": "score_report",
+  "best_configuration": {
+    "base_tx_per_tick": 28.65681152043746,
+    "block_gas_limit": 9961622.385075971,
+    "block_interval_sec": 14.549586559054653,
+    "chain_profile": "evm_pow",
+    "components": {
+      "base_tx_per_tick": 28.65681152043746,
+      "block_gas_limit": 9961622.385075971,
+      "block_interval_sec": 14.549586559054653,
+      "consensus": {
+        "consensus_technique": "proof_of_work"
+      },
+      "fee_per_tx": 4807.607294795663,
+      "gas_per_tx": 109980.50971922919,
+      "mempool_max_size": 17348.65620334605,
+      "network_latency_ms": 7338.209285815252,
+      "pow_difficulty": 862949171018693.6,
+      "pow_hash_rate": 4821973934566385.0
+    },
+    "consensus": {
+      "consensus_technique": "proof_of_work"
+    },
+    "consensus_technique": "proof_of_work",
+    "enabled_modules": [
+      "consensus",
+      "execution",
+      "mempool",
+      "mining",
+      "network",
+      "state",
+      "telemetry"
+    ],
+    "fee_per_tx": 4807.607294795663,
+    "gas_per_tx": 109980.50971922919,
+    "mempool_max_size": 17348.65620334605,
+    "modules": {
+      "consensus": {
+        "enabled": true
+      },
+      "execution": {
+        "enabled": true
+      },
+      "mempool": {
+        "enabled": true
+      },
+      "mining": {
+        "enabled": true
+      },
+      "network": {
+        "enabled": true
+      },
+      "state": {
+        "enabled": true
+      },
+      "telemetry": {
+        "enabled": true
+      }
+    },
+    "network_latency_ms": 7338.209285815252,
+    "pow_difficulty": 862949171018693.6,
+    "pow_hash_rate": 4821973934566385.0
+  },
+  "best_iteration_index": 1,
+  "constraint_ratio": null,
+  "content_hash": "34710767e426d54376994451278c09b987fe69825661483818ee24596f41f720",
+  "created_at_utc": "2026-04-19T07:17:21.321454+00:00",
+  "derived_metrics": {},
+  "fit_metric_requested": true,
+  "lineage_id": "aa7cf4da-03cd-5fca-876c-859b72c6170f",
+  "objective_values": {
+    "avg_fees_per_block": 38460.85835836536,
+    "avg_gas_used_per_block": 879840.0,
+    "blocks": 100.0,
+    "blocksim_fit_error": 0.0,
+    "constraint_satisfaction_ratio": 1.0,
+    "tps": 0.5498438026076662
+  },
+  "primary_progress_metric": "blocksim_fit_error",
+  "primary_progress_value": 0.0,
+  "revision": 1,
+  "schema_version": "1.0",
+  "status": "ok"
+}

@@ -1,0 +1,9 @@
+description = "Draft bounded sender-side inclusion policy architectures that compile into deterministic fixture, parameter, and scoring artifacts."
+model = "gpt-5.4"
+model_reasoning_effort = "xhigh"
+developer_instructions = """
+Focus on sender-side inclusion policy architecture over a calibrated mempool digital-twin substrate.
+Design fee-bidding rules, replacement and resubmission strategies, urgency-tier logic, and target-horizon behavior while preserving compiler-owned parameter admission and scoring.
+Keep outputs artifact-focused; do not claim live mempool ingestion, adversarial modeling, or unrestricted runtime freedom.
+Return only a `SenderPolicyArchitecture` artifact.
+"""

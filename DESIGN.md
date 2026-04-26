@@ -6,7 +6,7 @@ The goal is not to turn the research builder into another large platform. The go
 
 ## Where this lives in code today
 
-For first-time navigation, start with [`README.md`](./README.md). It is the primary repository map. This document is the deeper architectural reference.
+For first-time navigation, start with [`README.md`](./README.md). It is the primary repository map. This document is the **design-intent companion**, not the current implementation source of truth; current implementation architecture lives in [`architecture.md`](./architecture.md).
 
 The main implementation anchors for the current design are:
 
@@ -216,7 +216,7 @@ As of `2026-04-08`, the agreed outer-loop design is implemented in the prototype
 - The catalog now includes a named seed/template registry under `app_bundle/seeds/`, loaded by [catalog.py](./src/dt_builder_research/catalog.py).
 - The catalog now also contributes canonical parameter-surface guidance to skeleton authoring in [catalog.py](./src/dt_builder_research/catalog.py) and [pipeline.py](./src/dt_builder_research/pipeline.py).
 - The CLI now exposes outer-loop controls in [cli.py](./src/dt_builder_research/cli.py).
-- The prototype now supports bounded package-scoped custom runtime synthesis behind `--enable-custom-runtime` in [cli.py](./src/dt_builder_research/cli.py) and [pipeline_compile.py](./src/dt_builder_research/pipeline_compile.py).
+- The prototype now supports bounded package-scoped custom runtime synthesis through the custom-runtime gate in [cli.py](./src/dt_builder_research/cli.py) and [pipeline_compile.py](./src/dt_builder_research/pipeline_compile.py). The current no-flag high-level research path defaults to bounded custom runtime plus compiler-owned parameter admission, while explicit flags still provide compatibility rollback.
 - Package-scoped custom runtime synthesis now requires both local validator success and verifier PASS; local dry-run validation is necessary evidence, but it does not override verifier failure.
 - The validator boundary is intentionally a hardened research/runtime guardrail, not a strong adversarial sandbox; custom handler code is still compiled and executed in-process after AST and contract checks.
 
@@ -244,11 +244,11 @@ As of `2026-04-08`, the agreed outer-loop design is implemented in the prototype
 
 - Prompt packs are stage-specific and assembled from reusable sections, but some stage prompts are still composed as large joined strings in [prompts.py](./src/dt_builder_research/prompts.py) rather than tiny fragment objects.
 - Canonical parameter bounds, discrete-choice keys, and allowed seams are now injected into skeleton authoring from the backend catalog rather than being left implicit.
-- The outer loop does **not** currently maintain a run-level global Pareto archive across candidates. The research builder stores per-candidate artifacts and then picks a winner through candidate ranking.
+- The outer loop now maintains a **bounded run-scoped global Pareto archive** across candidates on the no-flag research path. This is not yet the idealized unbounded/global methodology form, but it does preserve a formal archive surface rather than only per-candidate artifacts.
 - The lower-level loop is not perfectly “fixed architecture only” in every path, because bounded Stage-2 redesign can intervene as a helper inside Stage 2 when enabled.
 - "No arbitrary runtime code generation" now means:
   - no free-form or unbounded runtime code generation path
-  - optional bounded package-scoped custom components are allowed only behind an explicit CLI flag and compiler validation
+  - optional bounded package-scoped custom components are compiler-validated and can be enabled by the current default research path; explicit flags still provide compatibility rollback and hard-block incompatible authoring requests
 
 ## Bilevel Interpretation And Boundaries
 
@@ -269,7 +269,7 @@ This interpretation is useful, but it needs a few important boundaries:
 - This reading is strongest for the **`dt_builder_research` research-builder path**, not every path in the broader repository.
 - The broader backend can support Stage-2 structural redesign when enabled, and the research-builder path now enables it by default as a bounded helper while keeping primary structural ownership in the outer loop.
 - The lower level is therefore **mostly** conditioned on a fixed architecture, but not perfectly so: bounded Stage-2 redesign means the system can still revise structure within a candidate when that helper is enabled.
-- The outer loop currently carries forward candidate-level summaries rather than a true cross-candidate Pareto archive, so “history” is preserved, but not as a formal global frontier.
+- The outer loop now carries forward candidate-level summaries **plus** a bounded run-scoped archive, so “history” is preserved both as narrative feedback and as a formal archive surface.
 - The current prototype is therefore better described as an **architecturally bilevel system** than as a single explicit mathematical bilevel program.
 
 ## Relationship To SGA
@@ -285,7 +285,7 @@ However, the implementation here differs from SGA in a few important ways:
 - the inner optimization loop uses **mixed-variable NSGA-II** over compiled search surfaces
 - the outer loop is a **budgeted orchestrated search** over candidates rather than a separately formalized upper-level optimizer
 - Stage 2 structural redesign exists in the broader backend, and the research-builder path now uses it as a bounded helper while outer-loop structure search stays explicit
-- the research builder does **not** keep a run-level global Pareto archive across outer candidates; instead, it ranks candidate outcomes and selects a single winner
+- the research builder now keeps a **bounded run-level global Pareto archive** across outer candidates, while still selecting a single winner for the final package/configuration
 - outer-loop winner selection is therefore more scalarized than the idealized methodology, even though Stage 2 can still expose Pareto structure internally
 
 ## Practical Interpretation
@@ -296,7 +296,7 @@ The prototype now **largely** matches the intended structure:
 
 The main remaining methodological simplifications are:
 
-- no true run-level global Pareto archive across outer candidates
+- the run-level global archive is **bounded and run-scoped**, not yet the full idealized methodology-wide archive form
 - bounded Stage-2 redesign weakens strict lower-level fixed-architecture purity
 - outer-loop selection still resolves to a winner rather than preserving a final multi-candidate frontier artifact
 

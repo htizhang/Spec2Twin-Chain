@@ -1,0 +1,117 @@
+{
+  "parameter_bounds": {
+    "congestion_traffic_rate_multiplier": [
+      0.5,
+      2.0
+    ],
+    "congestion_queue_threshold": [
+      100.0,
+      5000.0
+    ],
+    "congestion_backpressure_coeff": [
+      0.0,
+      1.0
+    ],
+    "congestion_elasticity_exponent": [
+      0.5,
+      3.0
+    ],
+    "congestion_latency_sensitivity": [
+      0.1,
+      5.0
+    ]
+  },
+  "records": [
+    {
+      "raw_key": "congestion_traffic_rate_multiplier",
+      "classification": "canonical",
+      "effective_key": "congestion_traffic_rate_multiplier",
+      "owner_component": "congestion",
+      "expected_type": "float",
+      "runtime_config_key": "congestion_traffic_rate_multiplier",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": null,
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        0.5,
+        2.0
+      ]
+    },
+    {
+      "raw_key": "congestion_queue_threshold",
+      "classification": "canonical",
+      "effective_key": "congestion_queue_threshold",
+      "owner_component": "congestion",
+      "expected_type": "float",
+      "runtime_config_key": "congestion_queue_threshold",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": "transactions",
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        100.0,
+        5000.0
+      ]
+    },
+    {
+      "raw_key": "congestion_backpressure_coeff",
+      "classification": "canonical",
+      "effective_key": "congestion_backpressure_coeff",
+      "owner_component": "congestion",
+      "expected_type": "float",
+      "runtime_config_key": "congestion_backpressure_coeff",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": null,
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "raw_key": "congestion_elasticity_exponent",
+      "classification": "canonical",
+      "effective_key": "congestion_elasticity_exponent",
+      "owner_component": "congestion",
+      "expected_type": "float",
+      "runtime_config_key": "congestion_elasticity_exponent",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": null,
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        0.5,
+        3.0
+      ]
+    },
+    {
+      "raw_key": "congestion_latency_sensitivity",
+      "classification": "canonical",
+      "effective_key": "congestion_latency_sensitivity",
+      "owner_component": "congestion",
+      "expected_type": "float",
+      "runtime_config_key": "congestion_latency_sensitivity",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": null,
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        0.1,
+        5.0
+      ]
+    }
+  ],
+  "warnings": []
+}

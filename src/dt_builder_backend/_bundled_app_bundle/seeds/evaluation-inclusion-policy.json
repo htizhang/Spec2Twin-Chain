@@ -1,0 +1,112 @@
+{
+  "name": "evaluation-inclusion-policy",
+  "kind": "evaluation",
+  "description": "Biases the draft toward sender-side inclusion-probability fit, regime-stability guardrails, and cost-aware fee scoring over the calibrated mempool substrate.",
+  "match": {
+    "tokens": [
+      "inclusion",
+      "sender",
+      "fee",
+      "replacement",
+      "horizon",
+      "urgency"
+    ]
+  },
+  "recommended_skill_names": [
+    "inclusion-policy-twin",
+    "blockchain-mempool-modeling",
+    "evaluation-normalization"
+  ],
+  "catalog_refs": [
+    "metric:inclusion_prob_final",
+    "metric:fee_paid_gwei",
+    "metric:overpayment_gwei"
+  ],
+  "draft_seed": {
+    "evaluation_name": "inclusion_policy_twin_v1",
+    "primary_progress_metric": "J_fit",
+    "objectives": {
+      "J_fit": {
+        "expression": "raw.inclusion_reference_ks_distance",
+        "direction": "min",
+        "weight": 1.0,
+        "units": "dimensionless"
+      },
+      "J_stab": {
+        "expression": "abs(raw.inclusion_prob_final - raw.inclusion_prob_at_horizon)",
+        "direction": "min",
+        "weight": 1.0
+      },
+      "J_cost": {
+        "expression": "raw.fee_paid_gwei + raw.overpayment_gwei",
+        "direction": "min",
+        "weight": 1.0,
+        "units": "gwei"
+      }
+    },
+    "guardrails": [
+      {
+        "name": "min_inclusion_prob_over_N_blocks",
+        "expression": "raw.inclusion_prob_at_horizon",
+        "operator": ">=",
+        "value": 0.8,
+        "description": "Inclusion probability over the target horizon must meet the 0.8 reference curve floor; violation produces feasibility penalty."
+      },
+      {
+        "name": "fee_cap_gwei",
+        "expression": "raw.fee_paid_gwei",
+        "operator": "<=",
+        "value": 50000000,
+        "description": "Total fee paid must not exceed the configured inclusion_fee_cap_eth converted to gwei; hard constraint that rejects the candidate."
+      },
+      {
+        "name": "no_invalid_replacement",
+        "expression": "raw.replacement_invalid_count",
+        "operator": "==",
+        "value": 0,
+        "description": "Replacement attempts violating EIP-1559 minimum bump rules produce a guardrail violation."
+      },
+      {
+        "name": "target_horizon_valid",
+        "expression": "raw.target_horizon_blocks",
+        "operator": ">=",
+        "value": 1,
+        "description": "N-block target must be a positive integer within the fixture range; zero or negative values are rejected."
+      }
+    ],
+    "constraints": [
+      {
+        "name": "min_inclusion_prob_over_N_blocks",
+        "expression": "raw.inclusion_prob_at_horizon",
+        "operator": ">=",
+        "value": 0.8
+      },
+      {
+        "name": "fee_cap_gwei",
+        "expression": "raw.fee_paid_gwei",
+        "operator": "<=",
+        "value": 50000000
+      },
+      {
+        "name": "no_invalid_replacement",
+        "expression": "raw.replacement_invalid_count",
+        "operator": "==",
+        "value": 0
+      },
+      {
+        "name": "target_horizon_valid",
+        "expression": "raw.target_horizon_blocks",
+        "operator": ">=",
+        "value": 1
+      }
+    ]
+  },
+  "prompt_notes": [
+    "J_fit uses raw.inclusion_reference_ks_distance (KS-distance between achieved and reference fee-vs-inclusion curves); direction is minimize.",
+    "J_stab uses abs(raw.inclusion_prob_final - raw.inclusion_prob_at_horizon) as a per-scenario stability proxy; direction is minimize.",
+    "J_cost sums raw.fee_paid_gwei + raw.overpayment_gwei; direction is minimize; units are gwei.",
+    "Guardrails: min_inclusion_prob_over_N_blocks >= 0.8, fee_cap_gwei <= 50000000, no_invalid_replacement == 0, target_horizon_valid >= 1.",
+    "All six inclusion_* parameters are package-scoped; do not reference them as canonical registry keys in scoring expressions."
+  ],
+  "priority": 9
+}

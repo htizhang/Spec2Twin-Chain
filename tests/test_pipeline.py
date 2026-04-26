@@ -21,17 +21,26 @@ from dt_builder_research.contracts import (
 )
 from dt_builder_research.pipeline import (
     _compile_package_from_skeleton_draft,
-    _design_brief_from_skeleton_draft,
     _normalize_request_pack,
     _normalize_skeleton_draft,
-    _request_has_numeric_target_evidence,
     _run_id,
     run_build,
 )
+from dt_builder_research.pipeline_compile import _design_brief_from_skeleton_draft
+from dt_builder_research.pipeline_skeleton import _request_has_numeric_target_evidence
 from dt_builder_research.contracts import StructuredTurnResult
 
 from dt_builder_backend.packages.contracts import CustomComponentArtifact
 from dt_builder_backend.packages.evaluation import evaluation_contract_from_design_brief
+
+
+def _function_line_count(relative_path: str, function_name: str) -> int:
+    module = ast.parse(Path(relative_path).read_text(encoding="utf-8"))
+    for node in module.body:
+        if isinstance(node, ast.FunctionDef) and node.name == function_name:
+            start_lineno = node.body[0].lineno if node.body else node.lineno
+            return int(getattr(node, "end_lineno", node.lineno)) - start_lineno + 1
+    raise AssertionError(f"function not found: {relative_path}::{function_name}")
 
 
 def test_pipeline_has_single_active_run_build_definition() -> None:
@@ -47,7 +56,9 @@ def test_pipeline_has_single_active_run_build_definition() -> None:
 
 def test_pipeline_exposes_extracted_helper_implementations() -> None:
     assert _normalize_request_pack.__module__ == "dt_builder_research.pipeline_request"
-    assert _normalize_skeleton_draft.__module__ == "dt_builder_research.pipeline_skeleton"
+    assert (
+        _normalize_skeleton_draft.__module__ == "dt_builder_research.pipeline_skeleton"
+    )
     assert (
         _compile_package_from_skeleton_draft.__module__
         == "dt_builder_research.pipeline_compile"
@@ -75,6 +86,32 @@ def test_pipeline_source_no_longer_defines_extracted_helper_bodies() -> None:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
     }
     assert helper_names.isdisjoint(defined)
+
+
+def test_wave6_ast_size_guards_hold() -> None:
+    assert (
+        _function_line_count(
+            "src/dt_builder_research/pipeline.py", "_build_candidate_v2"
+        )
+        <= 40
+    )
+    assert (
+        _function_line_count("src/dt_builder_research/pipeline.py", "run_build") <= 50
+    )
+
+    for node_name in {
+        node.name
+        for node in ast.parse(
+            Path("src/dt_builder_research/pipeline.py").read_text(encoding="utf-8")
+        ).body
+        if isinstance(node, ast.FunctionDef)
+    }:
+        if node_name in {"_build_candidate_v2", "run_build"}:
+            continue
+        assert (
+            _function_line_count("src/dt_builder_research/pipeline.py", node_name)
+            <= 120
+        )
 
 
 def test_run_id_hashes_attachment_content_instead_of_paths(tmp_path: Path) -> None:
@@ -740,7 +777,8 @@ def test_compile_package_from_skeleton_draft_skips_custom_synthesis_when_disable
         )
 
     monkeypatch.setattr(
-        "dt_builder_research.pipeline_compile.authored_package_from_request_intake", fake_author
+        "dt_builder_research.pipeline_compile.authored_package_from_request_intake",
+        fake_author,
     )
     monkeypatch.setattr(
         "dt_builder_research.pipeline_compile.compile_skeleton_package", fake_compile
@@ -831,10 +869,12 @@ def test_compile_package_from_skeleton_draft_synthesizes_custom_components_when_
         )
 
     monkeypatch.setattr(
-        "dt_builder_research.pipeline_compile.authored_package_from_request_intake", fake_author
+        "dt_builder_research.pipeline_compile.authored_package_from_request_intake",
+        fake_author,
     )
     monkeypatch.setattr(
-        "dt_builder_research.pipeline_compile.synthesize_custom_components", fake_synthesize
+        "dt_builder_research.pipeline_compile.synthesize_custom_components",
+        fake_synthesize,
     )
     monkeypatch.setattr(
         "dt_builder_research.pipeline_compile.compile_skeleton_package", fake_compile
@@ -1337,6 +1377,7 @@ def test_run_build_uses_outer_loop_after_candidate_compile_failure(
         candidate_budget=2,
         stage2_max_iterations=1,
         repair_attempts=0,
+        committee_mode="off",
         agent=agent,
     )
 
@@ -1347,9 +1388,9 @@ def test_run_build_uses_outer_loop_after_candidate_compile_failure(
     ).is_file()
     assert (tmp_path / "run" / "package" / "compiled_package.json").is_file()
     candidate_record = json.loads(
-        (
-            tmp_path / "run" / "candidates" / "candidate_01" / "candidate.json"
-        ).read_text(encoding="utf-8")
+        (tmp_path / "run" / "candidates" / "candidate_01" / "candidate.json").read_text(
+            encoding="utf-8"
+        )
     )
     compile_error = json.loads(
         (
@@ -1517,6 +1558,7 @@ def test_run_build_ranks_candidates_from_score_report(
         candidate_budget=2,
         stage2_max_iterations=1,
         repair_attempts=0,
+        committee_mode="off",
         agent=agent,
     )
 
@@ -1664,6 +1706,7 @@ def test_run_build_continues_after_stage2_failure(
         candidate_budget=2,
         stage2_max_iterations=1,
         repair_attempts=0,
+        committee_mode="off",
         agent=agent,
     )
 
@@ -1681,9 +1724,9 @@ def test_run_build_continues_after_stage2_failure(
         / "stage2_error.json"
     ).is_file()
     candidate_record = json.loads(
-        (
-            tmp_path / "run" / "candidates" / "candidate_01" / "candidate.json"
-        ).read_text(encoding="utf-8")
+        (tmp_path / "run" / "candidates" / "candidate_01" / "candidate.json").read_text(
+            encoding="utf-8"
+        )
     )
     stage2_error = json.loads(
         (
@@ -1695,9 +1738,10 @@ def test_run_build_continues_after_stage2_failure(
             / "stage2_error.json"
         ).read_text(encoding="utf-8")
     )
-    assert "RuntimeError: unknown_attribute:mempool_utilization" in stage2_error[
-        "traceback"
-    ]
+    assert (
+        "RuntimeError: unknown_attribute:mempool_utilization"
+        in stage2_error["traceback"]
+    )
     assert (
         candidate_record["metadata"]["final_stage2_traceback"]
         == stage2_error["traceback"]
@@ -1788,7 +1832,9 @@ def test_run_build_enables_stage2_redesign_by_default_and_persists_redesign_arti
 
     monkeypatch.setattr(
         "dt_builder_research.pipeline._compile_package_from_skeleton_draft",
-        lambda **kwargs: _fake_compile_result(candidate_index=1, chain_profile="evm_pow"),
+        lambda **kwargs: _fake_compile_result(
+            candidate_index=1, chain_profile="evm_pow"
+        ),
     )
     monkeypatch.setattr(
         "dt_builder_research.pipeline.run_stage2_package_pipeline", fake_stage2
@@ -1911,7 +1957,9 @@ def test_run_build_supports_stage2_redesign_opt_out(
 
     monkeypatch.setattr(
         "dt_builder_research.pipeline._compile_package_from_skeleton_draft",
-        lambda **kwargs: _fake_compile_result(candidate_index=1, chain_profile="evm_pow"),
+        lambda **kwargs: _fake_compile_result(
+            candidate_index=1, chain_profile="evm_pow"
+        ),
     )
     monkeypatch.setattr(
         "dt_builder_research.pipeline.run_stage2_package_pipeline", fake_stage2
@@ -2067,7 +2115,9 @@ def test_run_build_keeps_feedback_history_candidate_level_when_redesign_is_enabl
 
     monkeypatch.setattr(
         "dt_builder_research.pipeline._compile_package_from_skeleton_draft",
-        lambda **kwargs: _fake_compile_result(candidate_index=calls["count"] + 1, chain_profile="evm_pow"),
+        lambda **kwargs: _fake_compile_result(
+            candidate_index=calls["count"] + 1, chain_profile="evm_pow"
+        ),
     )
     monkeypatch.setattr(
         "dt_builder_research.pipeline.run_stage2_package_pipeline", fake_stage2
@@ -2092,6 +2142,7 @@ def test_run_build_keeps_feedback_history_candidate_level_when_redesign_is_enabl
         candidate_budget=2,
         stage2_max_iterations=2,
         repair_attempts=0,
+        committee_mode="off",
         agent=agent,
     )
 

@@ -2,10 +2,19 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from .contracts import AttachmentDescriptor, RequestPack
+
+
+_PARENTHETICAL_ANNOTATION_RE = re.compile(r"\s*\([^)]*\)")
+
+
+def _strip_annotations(raw_value: str) -> str:
+    """Strip parenthetical annotations (e.g. "(primary canonical target)") from a label."""
+    return _PARENTHETICAL_ANNOTATION_RE.sub("", str(raw_value)).strip()
 
 
 def _attachment_inventory(
@@ -76,7 +85,8 @@ _MODULE_ALIASES = {
 
 
 def _normalize_chain_profile(raw_value: str) -> str:
-    key = str(raw_value).strip().lower().replace("-", " ").replace("_", " ")
+    stripped = _strip_annotations(raw_value)
+    key = stripped.lower().replace("-", " ").replace("_", " ")
     canonical = _CHAIN_PROFILE_ALIASES.get(key)
     if canonical:
         return canonical
@@ -87,7 +97,7 @@ def _normalize_chain_profile(raw_value: str) -> str:
 
 
 def _chain_profile_normalization_note(raw_value: str) -> str | None:
-    raw = str(raw_value or "").strip()
+    raw = _strip_annotations(raw_value)
     normalized = _normalize_chain_profile(raw)
     if not raw:
         return f"No chain profile was supplied; defaulted to `{normalized}`."

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+from dt_builder_backend.contracts.skeleton_contract import SkeletonContract
+
 
 def _simulation_lane(_: Mapping[str, Any]) -> str:
     return "core"

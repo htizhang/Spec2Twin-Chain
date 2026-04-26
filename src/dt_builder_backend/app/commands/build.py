@@ -14,6 +14,7 @@ from dt_builder_backend.app.commands._command_common import (
     fit_report_for_package as _fit_report_for_package,
     records_payload as _records_payload,
     request_native_failure as _request_native_failure,
+    resolve_agentic_authoring_mode,
     resolved_verifier_worker_name,
     runtime_summary as _runtime_summary,
     stage2_feedback_payload as _stage2_feedback_payload,
@@ -26,6 +27,7 @@ from dt_builder_backend.app.commands._request_inputs import resolve_request_mode
 from dt_builder_backend.app.commands._worker_audit import write_worker_audit_artifacts
 from dt_builder_backend.app.commands._worker_runtime import create_worker_runtime
 from dt_builder_backend.builder.stage2 import run_design_loop, summarize_design_loop
+from dt_builder_backend.optimization._telemetry import create_telemetry_writer
 from dt_builder_backend.orchestration import (
     build_orchestration_metadata,
     normalize_orchestration_metadata,
@@ -41,6 +43,7 @@ from dt_builder_backend.packages.pipeline import (
     run_request_native_stage1_pipeline,
     run_stage2_package_pipeline,
 )
+
 
 def _resolved_verifier_worker_name(args: argparse.Namespace) -> str:
     return resolved_verifier_worker_name(
@@ -70,14 +73,39 @@ def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentPar
     parser.add_argument("--max-iterations", type=int, default=1)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--output-dir", required=False)
+    parser.add_argument("--bench-output", nargs="?", const="__AUTO__", default=None)
     parser.add_argument("--worker", default="codex")
     parser.add_argument(
         "--verifier-worker",
         default=None,
         help="Optional challenger/eval worker. Defaults to the primary --worker.",
     )
+    custom_runtime_group = parser.add_mutually_exclusive_group()
+    custom_runtime_group.add_argument(
+        "--enable-custom-runtime",
+        dest="enable_custom_runtime",
+        action="store_true",
+        default=True,
+        help="Allow bounded package-scoped custom runtime component synthesis (default).",
+    )
+    custom_runtime_group.add_argument(
+        "--disable-custom-runtime",
+        dest="enable_custom_runtime",
+        action="store_false",
+        help="Disable custom runtime synthesis and preserve the canonical-only rollback path.",
+    )
+    parser.add_argument(
+        "--agentic-authoring",
+        choices=("off", "audit", "admit"),
+        default=None,
+        help=(
+            "Phase 6 parameter admission mode for component-owned optimizer surfaces "
+            "(default: admit when custom runtime is enabled; off when disabled)."
+        ),
+    )
     parser.set_defaults(command_fn=run)
     return parser
+
 
 def _write_common_build_outputs(
     *,
@@ -125,6 +153,7 @@ def _write_common_build_outputs(
         encoding="utf-8",
     )
 
+
 def _request_native_stage1_payload(
     *,
     intake: Any,
@@ -163,8 +192,26 @@ def _request_native_stage1_payload(
             "chain_profile": skeleton_contract.chain_profile,
             "request_native": True,
             "agent_mode": "required",
+            "agentic_authoring_mode": str(
+                getattr(authored_package, "metadata", {}).get(
+                    "agentic_authoring_mode",
+                    getattr(authored_package, "metadata", {})
+                    .get("stage1_requirements", {})
+                    .get("agentic_authoring_mode", "off"),
+                )
+            ),
+            "enable_custom_runtime": bool(
+                getattr(authored_package, "metadata", {}).get(
+                    "enable_custom_runtime",
+                    getattr(authored_package, "metadata", {})
+                    .get("stage1_requirements", {})
+                    .get("enable_custom_runtime", False),
+                )
+            ),
         },
-        "baseline_kpis": {},
+        "baseline_kpis": dict(
+            getattr(authored_package, "metadata", {}).get("baseline_kpis", {}) or {}
+        ),
         "duration_ticks": int(skeleton_contract.metadata.get("duration_ticks", 100)),
         "calibration_summary": {},
         "execution_context": {
@@ -212,6 +259,22 @@ def _request_native_stage1_payload(
             "build_session_id": str(
                 intake.design_brief.metadata.get("build_session_id", "")
             ).strip(),
+            "agentic_authoring_mode": str(
+                getattr(authored_package, "metadata", {}).get(
+                    "agentic_authoring_mode",
+                    getattr(authored_package, "metadata", {})
+                    .get("stage1_requirements", {})
+                    .get("agentic_authoring_mode", "off"),
+                )
+            ),
+            "enable_custom_runtime": bool(
+                getattr(authored_package, "metadata", {}).get(
+                    "enable_custom_runtime",
+                    getattr(authored_package, "metadata", {})
+                    .get("stage1_requirements", {})
+                    .get("enable_custom_runtime", False),
+                )
+            ),
             **dict(runtime_summary or {}),
             "worker_audit": dict(worker_audit or {}),
         },
@@ -223,6 +286,7 @@ def _request_native_stage1_payload(
         "skeleton_resolution_report": resolution_report,
         "skeleton_contract": skeleton_contract.to_dict(),
     }
+
 
 def _run_manifest_request_native(
     *,
@@ -249,6 +313,8 @@ def _run_manifest_request_native(
             "max_iterations": int(getattr(args, "max_iterations", 1)),
             "seed": int(getattr(args, "seed", 0)),
             "agent_mode": str(getattr(args, "agent_mode", "required")),
+            "agentic_authoring_mode": resolve_agentic_authoring_mode(args),
+            "enable_custom_runtime": bool(getattr(args, "enable_custom_runtime", False)),
             "worker": str(getattr(args, "worker", "codex")),
             "verifier_worker": _resolved_verifier_worker_name(args),
         },
@@ -275,12 +341,35 @@ def _run_manifest_request_native(
         "runtime": dict(runtime_summary or {}),
     }
 
+
 def _run_request_native(args: argparse.Namespace) -> int:
     request_inputs = resolve_request_mode_inputs(args)
     if not request_inputs.enabled:
         raise RuntimeError("request_native_inputs_not_resolved")
     if str(getattr(args, "agent_mode", "required")) != "required":
         raise ValueError("request_native_mode_requires_agent_mode=required")
+    agentic_authoring_mode = resolve_agentic_authoring_mode(args)
+    if agentic_authoring_mode != "off" and not bool(
+        getattr(args, "enable_custom_runtime", False)
+    ):
+        raise ValueError(
+            "agentic_authoring_requires_enable_custom_runtime_in_cli_request_native_build"
+        )
+    out_dir = _output_dir(getattr(args, "output_dir", None))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    telemetry_writer = create_telemetry_writer(
+        getattr(args, "bench_output", None),
+        default_root=out_dir,
+    )
+    if telemetry_writer is not None:
+        telemetry_writer.emit(
+            "build_started",
+            command="build",
+            output_dir=str(out_dir),
+            bench_root=str(telemetry_writer.root),
+            seed=int(getattr(args, "seed", 0)),
+            max_iterations=int(getattr(args, "max_iterations", 1)),
+        )
 
     verifier_worker_name = _resolved_verifier_worker_name(args)
     preflight = run_preflight(
@@ -334,6 +423,8 @@ def _run_request_native(args: argparse.Namespace) -> int:
                 "request_native": True,
                 "agent_mode": "required",
             },
+            agentic_authoring_mode=agentic_authoring_mode,
+            enable_custom_runtime=bool(getattr(args, "enable_custom_runtime", False)),
             benchmark_metadata=build_orchestration,
         )
     except Exception as exc:
@@ -367,6 +458,8 @@ def _run_request_native(args: argparse.Namespace) -> int:
     if bool(stage2_requirements.get("structural_feedback_use_llm", False)):
         stage2_requirements.setdefault("structural_feedback_require_real_llm", True)
         stage2_requirements.setdefault("structural_feedback_strict_llm_redesign", True)
+    if telemetry_writer is not None:
+        stage2_requirements["_telemetry_writer"] = telemetry_writer
 
     stage2_pipeline = run_stage2_package_pipeline(
         authored_package=authored_package,
@@ -464,7 +557,7 @@ def _run_request_native(args: argparse.Namespace) -> int:
     }
     fit_report = _fit_report_for_package(
         compiled_package=final_compiled_package,
-        baseline_kpis={},
+        baseline_kpis=dict(final_compiled_package.baseline_kpis),
         dt_kpis=canonical_payload["dt_kpis"],
     )
     score_report = build_score_report(
@@ -491,8 +584,6 @@ def _run_request_native(args: argparse.Namespace) -> int:
         "stage2_package_journal": _stage2_package_journal(stage2_records),
     }
 
-    out_dir = _output_dir(getattr(args, "output_dir", None))
-    out_dir.mkdir(parents=True, exist_ok=True)
     runtime_capability_report_path = str(
         (out_dir / "runtime_capability_report.json").resolve()
     )
@@ -538,9 +629,19 @@ def _run_request_native(args: argparse.Namespace) -> int:
         llm_artifacts=llm_artifacts,
         run_manifest=run_manifest,
     )
+    if telemetry_writer is not None:
+        telemetry_writer.emit(
+            "build_completed",
+            command="build",
+            output_dir=str(out_dir),
+            bench_root=str(telemetry_writer.root),
+            status="completed",
+            total_iterations=len(stage2_records),
+        )
 
     print(f"build artifacts written to {out_dir}")
     return 0
+
 
 def run(args: argparse.Namespace) -> int:
     request_inputs = resolve_request_mode_inputs(args)

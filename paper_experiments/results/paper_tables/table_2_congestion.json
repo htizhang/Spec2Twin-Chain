@@ -1,0 +1,31 @@
+{
+  "table_id": "Table 2: Congestion breakdown thresholds + guardrails",
+  "experiment_id": "part2_congestion_2.1a",
+  "columns": [
+    "scenario_id",
+    "breakdown_threshold_tps",
+    "guardrails_satisfied"
+  ],
+  "rows": [
+    {
+      "scenario_id": "peak_load_tps_spike",
+      "breakdown_threshold_tps": 92.0,
+      "guardrails_satisfied": true
+    },
+    {
+      "scenario_id": "gas_spike_trace",
+      "breakdown_threshold_tps": 76.0,
+      "guardrails_satisfied": true
+    },
+    {
+      "scenario_id": "throughput_collapse",
+      "breakdown_threshold_tps": 88.0,
+      "guardrails_satisfied": true
+    }
+  ],
+  "metadata": {
+    "result_root": "paper_experiments/results/part2_congestion/deterministic_smoke",
+    "deterministic_fallback": true,
+    "wall_clock_cost_ms": null
+  }
+}

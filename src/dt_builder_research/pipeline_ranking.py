@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from time import perf_counter
 from typing import Any, Mapping, Sequence
+
+from dt_builder_backend.optimization.hypervolume import exact_hypervolume
 
 from .contracts import (
     CandidateFeedbackSummary,
@@ -11,6 +14,7 @@ from .contracts import (
     SkeletonCandidateRecord,
     Stage2ScoreSummary,
 )
+from .pareto_archive import ArchiveBucket, ArchiveState, archive_member_utility
 from .skills import SkillDefinition
 from dt_builder_backend.packages.compiler import build_score_report
 
@@ -208,10 +212,250 @@ def _candidate_rank_key(
     )
 
 
+def _eligible_records(
+    records: Sequence[SkeletonCandidateRecord],
+) -> list[SkeletonCandidateRecord]:
+    return [record for record in records if record.score_summary is not None]
+
+
+def _legacy_rank_scores(
+    records: Sequence[SkeletonCandidateRecord],
+) -> list[dict[str, Any]]:
+    return [
+        {
+            "candidate_index": int(record.candidate_index),
+            "legacy_rank_key": list(_candidate_rank_key(record)),
+        }
+        for record in records
+    ]
+
+
+def _normalized_archive_vector(
+    bucket: ArchiveBucket,
+    member: Any,
+) -> tuple[float, ...]:
+    vector: list[float] = []
+    for objective_name, _direction in bucket.objective_signature:
+        adjusted_values = []
+        for bucket_member in bucket.members:
+            raw_value = bucket_member.objective_values.get(objective_name)
+            if not isinstance(raw_value, (int, float)):
+                continue
+            adjusted_values.append(
+                float(raw_value)
+                if bucket_member.objective_directions.get(objective_name, "max")
+                == "max"
+                else -float(raw_value)
+            )
+        raw_current = member.objective_values.get(objective_name)
+        if not isinstance(raw_current, (int, float)):
+            vector.append(0.0)
+            continue
+        adjusted_current = (
+            float(raw_current)
+            if member.objective_directions.get(objective_name, "max") == "max"
+            else -float(raw_current)
+        )
+        if not adjusted_values:
+            vector.append(1.0)
+            continue
+        minimum = min(adjusted_values)
+        maximum = max(adjusted_values)
+        if maximum > minimum:
+            vector.append((adjusted_current - minimum) / (maximum - minimum))
+        else:
+            vector.append(1.0)
+    return tuple(vector)
+
+
+def _single_bucket_for_selection(
+    archive_state: ArchiveState | None,
+) -> tuple[ArchiveBucket | None, str | None]:
+    if archive_state is None or not archive_state.enabled:
+        return None, "archive_disabled"
+    buckets = [bucket for bucket in archive_state.buckets if bucket.members]
+    if not buckets:
+        return None, "archive_empty"
+    if len(buckets) > 1:
+        return None, "incompatible_objective_signatures"
+    return buckets[0], None
+
+
+def _top_k_candidate_scores(
+    records: Sequence[SkeletonCandidateRecord],
+    bucket: ArchiveBucket,
+) -> list[dict[str, Any]]:
+    scores: list[dict[str, Any]] = []
+    for record in records:
+        member_scores = [
+            archive_member_utility(bucket, member)
+            for member in bucket.members
+            if member.candidate_index == record.candidate_index
+        ]
+        score = max(member_scores) if member_scores else float("-inf")
+        scores.append(
+            {
+                "candidate_index": int(record.candidate_index),
+                "score": score,
+                "legacy_rank_key": list(_candidate_rank_key(record)),
+            }
+        )
+    return scores
+
+
+def _hypervolume_candidate_scores(
+    records: Sequence[SkeletonCandidateRecord],
+    bucket: ArchiveBucket,
+) -> list[dict[str, Any]]:
+    final_vectors = [
+        _normalized_archive_vector(bucket, member) for member in bucket.members
+    ]
+    total_hv = exact_hypervolume(final_vectors)
+    top_k_scores = {
+        int(item["candidate_index"]): float(item["score"])
+        for item in _top_k_candidate_scores(records, bucket)
+    }
+    scores: list[dict[str, Any]] = []
+    for record in records:
+        candidate_members = [
+            member
+            for member in bucket.members
+            if member.candidate_index == record.candidate_index
+        ]
+        if not candidate_members:
+            contribution = 0.0
+        else:
+            without_candidate = [
+                _normalized_archive_vector(bucket, member)
+                for member in bucket.members
+                if member.candidate_index != record.candidate_index
+            ]
+            contribution = total_hv - exact_hypervolume(without_candidate)
+        scores.append(
+            {
+                "candidate_index": int(record.candidate_index),
+                "score": float(contribution),
+                "top_k_score": top_k_scores.get(
+                    int(record.candidate_index), float("-inf")
+                ),
+                "legacy_rank_key": list(_candidate_rank_key(record)),
+            }
+        )
+    return scores
+
+
+def _select_best_candidate_with_reasoning(
+    records: Sequence[SkeletonCandidateRecord],
+    *,
+    archive_state: ArchiveState | None = None,
+    strategy_requested: str = "legacy_rank",
+) -> tuple[SkeletonCandidateRecord | None, dict[str, Any]]:
+    eligible = _eligible_records(records)
+    reasoning: dict[str, Any] = {
+        "strategy_requested": str(strategy_requested or "legacy_rank"),
+        "strategy_effective": "legacy_rank",
+        "fallback_reason": None,
+        "candidate_scores": [],
+    }
+    if not eligible:
+        return None, reasoning
+    if (
+        strategy_requested in ("", "legacy_rank", None)
+        or archive_state is None
+        or not archive_state.enabled
+    ):
+        winner = max(eligible, key=_candidate_rank_key)
+        reasoning["candidate_scores"] = _legacy_rank_scores(eligible)
+        return winner, reasoning
+
+    bucket, fallback_reason = _single_bucket_for_selection(archive_state)
+    if strategy_requested == "top_k":
+        if bucket is None:
+            winner = max(eligible, key=_candidate_rank_key)
+            reasoning["candidate_scores"] = _legacy_rank_scores(eligible)
+            reasoning["fallback_reason"] = fallback_reason
+            return winner, reasoning
+        candidate_scores = _top_k_candidate_scores(eligible, bucket)
+        winner_payload = max(
+            candidate_scores,
+            key=lambda item: (
+                float(item["score"]),
+                tuple(item["legacy_rank_key"]),
+                -int(item["candidate_index"]),
+            ),
+        )
+        reasoning.update(
+            {
+                "strategy_effective": "top_k",
+                "bucket_key": bucket.bucket_key,
+                "candidate_scores": candidate_scores,
+            }
+        )
+        winner = next(
+            record
+            for record in eligible
+            if int(record.candidate_index) == int(winner_payload["candidate_index"])
+        )
+        return winner, reasoning
+
+    if strategy_requested == "hypervolume":
+        if bucket is None:
+            winner = max(eligible, key=_candidate_rank_key)
+            reasoning["candidate_scores"] = _legacy_rank_scores(eligible)
+            reasoning["fallback_reason"] = fallback_reason
+            return winner, reasoning
+        dimensions = len(bucket.objective_signature)
+        if dimensions not in (2, 3):
+            winner, reasoning = _select_best_candidate_with_reasoning(
+                eligible,
+                archive_state=archive_state,
+                strategy_requested="top_k",
+            )
+            reasoning["strategy_requested"] = "hypervolume"
+            reasoning["fallback_reason"] = "hypervolume_unsupported_dimensions"
+            return winner, reasoning
+        hypervolume_started_at = perf_counter()
+        candidate_scores = _hypervolume_candidate_scores(eligible, bucket)
+        hypervolume_compute_time_ms = (perf_counter() - hypervolume_started_at) * 1000.0
+        winner_payload = max(
+            candidate_scores,
+            key=lambda item: (
+                float(item["score"]),
+                float(item["top_k_score"]),
+                tuple(item["legacy_rank_key"]),
+                -int(item["candidate_index"]),
+            ),
+        )
+        reasoning.update(
+            {
+                "strategy_effective": "hypervolume",
+                "bucket_key": bucket.bucket_key,
+                "candidate_scores": candidate_scores,
+                "hypervolume_compute_time_ms": hypervolume_compute_time_ms,
+            }
+        )
+        winner = next(
+            record
+            for record in eligible
+            if int(record.candidate_index) == int(winner_payload["candidate_index"])
+        )
+        return winner, reasoning
+
+    winner = max(eligible, key=_candidate_rank_key)
+    reasoning["candidate_scores"] = _legacy_rank_scores(eligible)
+    reasoning["fallback_reason"] = "unknown_strategy"
+    return winner, reasoning
+
+
 def _select_best_candidate(
     records: Sequence[SkeletonCandidateRecord],
+    *,
+    archive_state: ArchiveState | None = None,
+    strategy_requested: str = "legacy_rank",
 ) -> SkeletonCandidateRecord | None:
-    eligible = [record for record in records if record.score_summary is not None]
-    if not eligible:
-        return None
-    return max(eligible, key=_candidate_rank_key)
+    winner, _reasoning = _select_best_candidate_with_reasoning(
+        records,
+        archive_state=archive_state,
+        strategy_requested=strategy_requested,
+    )
+    return winner

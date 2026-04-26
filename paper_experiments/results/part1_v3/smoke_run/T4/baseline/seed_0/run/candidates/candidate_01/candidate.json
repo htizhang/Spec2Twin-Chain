@@ -1,0 +1,112 @@
+{
+  "authored_package_path": null,
+  "best_configuration_path": null,
+  "best_simulation_path": null,
+  "candidate_dir": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\run\\candidates\\candidate_01",
+  "candidate_index": 1,
+  "compile_attempts": [
+    {
+      "attempt_index": 1,
+      "compile_error": "acceptance_rule_not_normalizable:{\"name\":\"enough_blocks_sampled\",\"metric\":\"blocks\",\"op\":\">=\",\"value\":25}",
+      "compile_report_path": null,
+      "compiled_skeleton_path": null,
+      "design_brief_path": null,
+      "metadata": {
+        "compile_traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_research\\pipeline.py\", line 377, in _build_candidate_v2\n    final_compile = _compile_package_from_skeleton_draft(\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_research\\pipeline_compile.py\", line 228, in _compile_package_from_skeleton_draft\n    evaluation_contract = evaluation_contract_from_design_brief(\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 1245, in evaluation_contract_from_design_brief\n    return compile_evaluation_contract(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 943, in compile_evaluation_contract\n    acceptance_rules = _normalize_acceptance_rules(\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 651, in _normalize_acceptance_rules\n    raise ValueError(f\"acceptance_rule_not_normalizable:{item}\")\nValueError: acceptance_rule_not_normalizable:{\"name\":\"enough_blocks_sampled\",\"metric\":\"blocks\",\"op\":\">=\",\"value\":25}\n",
+        "turn_id": "019dac87-411e-7032-a351-bad988e8ed7b"
+      },
+      "request_pack_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\run\\request\\request_pack.json",
+      "skeleton_draft_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\run\\candidates\\candidate_01\\attempts\\attempt_01\\skeleton_draft.json",
+      "status": "compile_failed"
+    },
+    {
+      "attempt_index": 2,
+      "compile_error": "acceptance_rule_not_normalizable:enough_blocks_sampled",
+      "compile_report_path": null,
+      "compiled_skeleton_path": null,
+      "design_brief_path": null,
+      "metadata": {
+        "compile_traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_research\\pipeline.py\", line 377, in _build_candidate_v2\n    final_compile = _compile_package_from_skeleton_draft(\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_research\\pipeline_compile.py\", line 228, in _compile_package_from_skeleton_draft\n    evaluation_contract = evaluation_contract_from_design_brief(\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 1245, in evaluation_contract_from_design_brief\n    return compile_evaluation_contract(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 943, in compile_evaluation_contract\n    acceptance_rules = _normalize_acceptance_rules(\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 651, in _normalize_acceptance_rules\n    raise ValueError(f\"acceptance_rule_not_normalizable:{item}\")\nValueError: acceptance_rule_not_normalizable:enough_blocks_sampled\n",
+        "turn_id": "019dac89-64c1-7930-a75f-c54dc665f443"
+      },
+      "request_pack_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\run\\request\\request_pack.json",
+      "skeleton_draft_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\run\\candidates\\candidate_01\\attempts\\attempt_02\\skeleton_draft.json",
+      "status": "compile_failed"
+    },
+    {
+      "attempt_index": 3,
+      "compile_error": "acceptance_rule_not_normalizable:{\"name\":\"enough_blocks_sampled\",\"metric\":\"blocks\",\"op\":\">=\",\"value\":25}",
+      "compile_report_path": null,
+      "compiled_skeleton_path": null,
+      "design_brief_path": null,
+      "metadata": {
+        "compile_traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_research\\pipeline.py\", line 377, in _build_candidate_v2\n    final_compile = _compile_package_from_skeleton_draft(\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_research\\pipeline_compile.py\", line 228, in _compile_package_from_skeleton_draft\n    evaluation_contract = evaluation_contract_from_design_brief(\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 1245, in evaluation_contract_from_design_brief\n    return compile_evaluation_contract(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 943, in compile_evaluation_contract\n    acceptance_rules = _normalize_acceptance_rules(\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 651, in _normalize_acceptance_rules\n    raise ValueError(f\"acceptance_rule_not_normalizable:{item}\")\nValueError: acceptance_rule_not_normalizable:{\"name\":\"enough_blocks_sampled\",\"metric\":\"blocks\",\"op\":\">=\",\"value\":25}\n",
+        "turn_id": "019dac8a-7abf-7ab2-bdca-a550cfd4b8c1"
+      },
+      "request_pack_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\run\\request\\request_pack.json",
+      "skeleton_draft_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\run\\candidates\\candidate_01\\attempts\\attempt_03\\skeleton_draft.json",
+      "status": "compile_failed"
+    }
+  ],
+  "compile_report_path": null,
+  "compiled_package_path": null,
+  "compiled_skeleton": null,
+  "compiled_skeleton_path": null,
+  "design_brief_path": null,
+  "feedback_summary": {
+    "acceptance_passed": null,
+    "candidate_index": 1,
+    "compile_error": "acceptance_rule_not_normalizable:{\"name\":\"enough_blocks_sampled\",\"metric\":\"blocks\",\"op\":\">=\",\"value\":25}",
+    "compile_status": "compile_failed",
+    "constraint_ratio": null,
+    "metric_snapshot": {},
+    "notes": [
+      "Use the compile error and prior feedback to propose a structurally different skeleton."
+    ],
+    "outcome": "compile_failed",
+    "primary_progress_direction": null,
+    "primary_progress_metric": null,
+    "primary_progress_value": null,
+    "seed_names": [
+      "family-evm-pow",
+      "capability-mev-pbs",
+      "evaluation-part1-evm-pow-calibration"
+    ],
+    "skill_names": [
+      "reference-family-evm-pow",
+      "blockchain-mempool-modeling",
+      "blockchain-component-catalog",
+      "evaluation-normalization",
+      "capability-mev-pbs",
+      "blockchain-mev-pbs",
+      "part1-evm-pow-calibration"
+    ]
+  },
+  "metadata": {
+    "enable_custom_runtime": false,
+    "final_compile_error": "acceptance_rule_not_normalizable:{\"name\":\"enough_blocks_sampled\",\"metric\":\"blocks\",\"op\":\">=\",\"value\":25}",
+    "final_compile_traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_research\\pipeline.py\", line 377, in _build_candidate_v2\n    final_compile = _compile_package_from_skeleton_draft(\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_research\\pipeline_compile.py\", line 228, in _compile_package_from_skeleton_draft\n    evaluation_contract = evaluation_contract_from_design_brief(\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 1245, in evaluation_contract_from_design_brief\n    return compile_evaluation_contract(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 943, in compile_evaluation_contract\n    acceptance_rules = _normalize_acceptance_rules(\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 651, in _normalize_acceptance_rules\n    raise ValueError(f\"acceptance_rule_not_normalizable:{item}\")\nValueError: acceptance_rule_not_normalizable:{\"name\":\"enough_blocks_sampled\",\"metric\":\"blocks\",\"op\":\">=\",\"value\":25}\n"
+  },
+  "optimization_summary_path": null,
+  "request_pack_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\run\\request\\request_pack.json",
+  "score_report_path": null,
+  "score_summary": null,
+  "seed_names": [
+    "family-evm-pow",
+    "capability-mev-pbs",
+    "evaluation-part1-evm-pow-calibration"
+  ],
+  "selected": false,
+  "skeleton_draft_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\run\\candidates\\candidate_01\\attempts\\attempt_03\\skeleton_draft.json",
+  "skill_names": [
+    "reference-family-evm-pow",
+    "blockchain-mempool-modeling",
+    "blockchain-component-catalog",
+    "evaluation-normalization",
+    "capability-mev-pbs",
+    "blockchain-mev-pbs",
+    "part1-evm-pow-calibration"
+  ],
+  "stage2_seed": 0,
+  "status": "compile_failed"
+}

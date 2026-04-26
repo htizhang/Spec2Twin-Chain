@@ -29,6 +29,10 @@ from dt_builder_backend.catalog.parameter_registry import (
 )
 from dt_builder_backend.catalog.templates import DEFAULT_INTERACTION_TEMPLATE
 from dt_builder_backend.interfaces import ComponentSpec
+from dt_builder_backend.packages.parameter_admission import (
+    PackageScopedParameterSpec,
+    normalize_package_scoped_parameter_specs,
+)
 from dt_builder_backend.runtime.custom_components import normalize_runtime_prefix
 from dt_builder_backend.runtime.component_bindings import handler_nodes_for_component
 
@@ -237,6 +241,7 @@ class ComponentAuthoringContract:
     effective_parameter_keys: tuple[str, ...]
     parameter_entries: tuple[dict[str, Any], ...]
     parameter_registry_fragment: str
+    component_parameter_contracts: tuple[PackageScopedParameterSpec, ...] = tuple()
 
     def to_prompt_payload(self) -> dict[str, Any]:
         payload = asdict(self.component_spec)
@@ -247,6 +252,9 @@ class ComponentAuthoringContract:
             "effective_parameter_keys": list(self.effective_parameter_keys),
             "parameter_entries": [dict(item) for item in self.parameter_entries],
             "parameter_registry": self.parameter_registry_fragment,
+            "component_parameter_contracts": [
+                item.to_dict() for item in self.component_parameter_contracts
+            ],
         }
 
 
@@ -1517,6 +1525,29 @@ def resolve_component_authoring_contract(
         if mode == _REPLACE_MODE and replaces is not None
         else None
     )
+    raw_parameter_contracts = (
+        intent.get("parameter_contracts")
+        if isinstance(intent.get("parameter_contracts"), Mapping)
+        else intent.get("parameters")
+    )
+    component_parameter_contracts = normalize_package_scoped_parameter_specs(
+        raw_parameter_contracts if isinstance(raw_parameter_contracts, Mapping) else {},
+        owner_component=component_name,
+        strict=True,
+    )
+    parameter_mapping = {
+        item.effective_key: item.to_parameter_mapping()
+        for item in component_parameter_contracts
+    }
+    contract_metadata = {
+        "component_role": str(
+            intent.get("component_role") or intent.get("role") or ""
+        ).strip(),
+        "safe_fallback": str(
+            intent.get("safe_fallback") or intent.get("fallback_behavior") or ""
+        ).strip(),
+        "failure_modes": list(intent.get("failure_modes", []) or []),
+    }
     node_name_for_parameters = replaces or insert_after
     if replacement_contract is not None and replacement_contract.replaceable:
         telemetry = tuple(sorted(replacement_contract.required_outputs)[:1])
@@ -1547,6 +1578,8 @@ def resolve_component_authoring_contract(
             allowed_state_writes=_ordered_runtime_keys(
                 tuple(replacement_contract.allowed_state_writes)
             ),
+            parameters=parameter_mapping,
+            metadata=contract_metadata,
             required_runtime_keys=_ordered_runtime_keys(
                 tuple(replacement_contract.required_outputs)
             ),
@@ -1561,6 +1594,8 @@ def resolve_component_authoring_contract(
             description=description_seed,
             insert_after=insert_after,
             runtime_prefix=runtime_prefix,
+            parameters=parameter_mapping,
+            metadata=contract_metadata,
             mode=mode,
             replaces=replaces,
         )
@@ -1581,6 +1616,7 @@ def resolve_component_authoring_contract(
             node_name=node_name_for_parameters,
             effective_parameter_keys=effective_parameter_keys,
         ),
+        component_parameter_contracts=tuple(component_parameter_contracts),
     )
 
 

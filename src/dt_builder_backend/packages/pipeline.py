@@ -11,10 +11,16 @@ command, benchmark, or public package workflow.
 
 from __future__ import annotations
 
+import json
+import warnings
 from dataclasses import dataclass
-from typing import Any, Callable, Mapping, Sequence
+from pathlib import Path
+from typing import Any, Callable, Dict, Mapping, Sequence
 
 from dt_builder_backend.builder.stage0 import IntakeArtifacts, run_request_intake
+from dt_builder_backend.builder.stage1.input_preparation.connectors.baseline import (
+    _read_baseline_file,
+)
 from dt_builder_backend.builder.stage1.orchestrator import run_stage1_setup
 from dt_builder_backend.builder.stage2 import (
     DesignLoopConfig,
@@ -24,6 +30,7 @@ from dt_builder_backend.builder.stage2 import (
 )
 from dt_builder_backend.contracts.input_bundle import InputBundle
 from dt_builder_backend.contracts.skeleton_contract import SkeletonContract
+from dt_builder_backend.runtime.metrics.block_metrics import normalize_kpi_keys
 
 from .compiler import (
     CompileArtifacts,
@@ -33,6 +40,34 @@ from .compiler import (
 )
 from .components import synthesize_custom_components
 from .contracts import CompiledPackage, SkeletonPackage
+
+
+def load_baseline_kpis_from_attachments(
+    attachments: Sequence[str],
+) -> Dict[str, Any]:
+    """Detect a baseline-KPI JSON attachment and return normalized KPI dict.
+
+    Mirrors the heuristic used by the structured lane's input_parser agent so
+    the request-native path populates CompiledPackage.baseline_kpis rather than
+    shipping an empty dict to the Stage-2 scorer.
+    """
+    for item in attachments:
+        text = str(item).strip()
+        if not text:
+            continue
+        path = Path(text)
+        name = path.name.lower()
+        suffix = path.suffix.lower()
+        if not ("baseline" in name or ("kpi" in name and suffix == ".json")):
+            continue
+        try:
+            payload = _read_baseline_file(path)
+        except (OSError, ValueError, json.JSONDecodeError):
+            continue
+        if payload is None:
+            continue
+        return dict(normalize_kpi_keys(payload))
+    return {}
 
 
 @dataclass(frozen=True)
@@ -106,6 +141,9 @@ def run_request_native_stage1_pipeline(
     worker_runtime: Any,
     verifier_runtime: Any | None = None,
     requirements: Mapping[str, Any] | None = None,
+    baseline_kpis: Mapping[str, Any] | None = None,
+    agentic_authoring_mode: str | None = None,
+    enable_custom_runtime: bool = True,
     benchmark_metadata: Mapping[str, Any] | None = None,
     intake_runner: Callable[..., IntakeArtifacts] = run_request_intake,
     component_synthesizer: Callable[
@@ -116,7 +154,17 @@ def run_request_native_stage1_pipeline(
     ] = authored_package_from_request_intake,
     compiler: Callable[[SkeletonPackage], CompileArtifacts] = compile_skeleton_package,
 ) -> RequestNativeStage1PipelineResult:
+    resolved_agentic_authoring_mode = (
+        str(agentic_authoring_mode).strip()
+        if agentic_authoring_mode is not None and str(agentic_authoring_mode).strip()
+        else ("admit" if bool(enable_custom_runtime) else "off")
+    )
     active_verifier_runtime = verifier_runtime or worker_runtime
+    resolved_baseline_kpis: Dict[str, Any] = (
+        dict(baseline_kpis)
+        if baseline_kpis is not None
+        else load_baseline_kpis_from_attachments(attachments)
+    )
     intake = intake_runner(
         request_text=request_text,
         attachments=attachments,
@@ -152,31 +200,38 @@ def run_request_native_stage1_pipeline(
         problem_formulation=intake.problem_formulation,
         evaluation_contract=intake.evaluation_contract,
         skeleton_contract=skeleton_contract,
+        baseline_kpis=resolved_baseline_kpis,
         custom_components=tuple(),
         requirements={
             "request_native": True,
             "agent_mode": "required",
+            "agentic_authoring_mode": resolved_agentic_authoring_mode,
+            "enable_custom_runtime": bool(enable_custom_runtime),
             "orchestrator_worker": worker_runtime.worker_name,
             "verifier_worker": active_verifier_runtime.worker_name,
             **dict(requirements or {}),
         },
     )
-    custom_components = component_synthesizer(
-        design_brief=intake.design_brief,
-        worker_client=worker_runtime.client,
-        worker_name=worker_runtime.worker_name,
-        bundle_paths=worker_runtime.bundle_paths,
-        bundle_manifest_path=getattr(worker_runtime, "bundle_manifest_path", None),
-        verifier_client=active_verifier_runtime.client,
-        verifier_name=active_verifier_runtime.worker_name,
-        verifier_bundle_paths=active_verifier_runtime.bundle_paths,
-        verifier_bundle_manifest_path=getattr(
-            active_verifier_runtime, "bundle_manifest_path", None
-        ),
-        worker_cwd=getattr(worker_runtime, "runtime_root", None),
-        verifier_cwd=getattr(active_verifier_runtime, "runtime_root", None),
-        runtime_capability_contract=provisional_package.runtime_capability_contract,
-        benchmark_metadata=benchmark_metadata,
+    custom_components = (
+        component_synthesizer(
+            design_brief=intake.design_brief,
+            worker_client=worker_runtime.client,
+            worker_name=worker_runtime.worker_name,
+            bundle_paths=worker_runtime.bundle_paths,
+            bundle_manifest_path=getattr(worker_runtime, "bundle_manifest_path", None),
+            verifier_client=active_verifier_runtime.client,
+            verifier_name=active_verifier_runtime.worker_name,
+            verifier_bundle_paths=active_verifier_runtime.bundle_paths,
+            verifier_bundle_manifest_path=getattr(
+                active_verifier_runtime, "bundle_manifest_path", None
+            ),
+            worker_cwd=getattr(worker_runtime, "runtime_root", None),
+            verifier_cwd=getattr(active_verifier_runtime, "runtime_root", None),
+            runtime_capability_contract=provisional_package.runtime_capability_contract,
+            benchmark_metadata=benchmark_metadata,
+        )
+        if bool(enable_custom_runtime)
+        else tuple()
     )
     authored_package = package_author(
         request_envelope=intake.request_envelope,
@@ -185,10 +240,13 @@ def run_request_native_stage1_pipeline(
         problem_formulation=intake.problem_formulation,
         evaluation_contract=intake.evaluation_contract,
         skeleton_contract=skeleton_contract,
+        baseline_kpis=resolved_baseline_kpis,
         custom_components=tuple(custom_components),
         requirements={
             "request_native": True,
             "agent_mode": "required",
+            "agentic_authoring_mode": resolved_agentic_authoring_mode,
+            "enable_custom_runtime": bool(enable_custom_runtime),
             "orchestrator_worker": worker_runtime.worker_name,
             "verifier_worker": active_verifier_runtime.worker_name,
             **dict(requirements or {}),
@@ -225,7 +283,17 @@ def run_structured_stage1_pipeline(
     stage1_runner: Callable[..., Any] = run_stage1_setup,
     package_author: Callable[..., SkeletonPackage] = authored_package_from_stage1,
     compiler: Callable[[SkeletonPackage], CompileArtifacts] = compile_skeleton_package,
+    _emit_deprecation_warning: bool = True,
 ) -> StructuredStage1PipelineResult:
+    if _emit_deprecation_warning:
+        warnings.warn(
+            (
+                "legacy_structured_stage1_pipeline_deprecated:"
+                "use_run_stage1_package_pipeline_for_migration_work"
+            ),
+            DeprecationWarning,
+            stacklevel=2,
+        )
     if worker_runtime is not None:
         stage1 = stage1_runner(bundle, worker_client=worker_runtime.client)
     else:
@@ -243,6 +311,74 @@ def run_structured_stage1_pipeline(
         orchestrator_worker=(
             str(worker_runtime.worker_name) if worker_runtime is not None else None
         ),
+    )
+
+
+def run_stage1_package_pipeline(
+    *,
+    bundle: InputBundle | None = None,
+    request_text: str | None = None,
+    attachments: Sequence[str] | None = None,
+    manifest_path: str | None = None,
+    worker_runtime: Any | None = None,
+    verifier_runtime: Any | None = None,
+    requirements: Mapping[str, Any] | None = None,
+    baseline_kpis: Mapping[str, Any] | None = None,
+    benchmark_metadata: Mapping[str, Any] | None = None,
+    stage1_runner: Callable[..., Any] = run_stage1_setup,
+    package_author: Callable[..., SkeletonPackage] = authored_package_from_stage1,
+    compiler: Callable[[SkeletonPackage], CompileArtifacts] = compile_skeleton_package,
+    intake_runner: Callable[..., IntakeArtifacts] = run_request_intake,
+    component_synthesizer: Callable[
+        ..., tuple[Any, ...]
+    ] = synthesize_custom_components,
+    request_native_package_author: Callable[
+        ..., SkeletonPackage
+    ] = authored_package_from_request_intake,
+) -> RequestNativeStage1PipelineResult | StructuredStage1PipelineResult:
+    """Canonical Stage-1 migration facade.
+
+    The request-native path is canonical. Structured bundle inputs remain
+    available here only as a compatibility lane so callers can migrate behind
+    one stable boundary without depending on the legacy helper names directly.
+    """
+    if bundle is not None:
+        structured_package_author = package_author
+        if package_author is authored_package_from_stage1:
+
+            def structured_package_author(**kwargs):
+                return authored_package_from_stage1(
+                    _emit_deprecation_warning=False, **kwargs
+                )
+
+        return run_structured_stage1_pipeline(
+            bundle=bundle,
+            manifest_path=manifest_path,
+            worker_runtime=worker_runtime,
+            stage1_runner=stage1_runner,
+            package_author=structured_package_author,
+            compiler=compiler,
+            _emit_deprecation_warning=False,
+        )
+
+    if request_text is None or attachments is None or worker_runtime is None:
+        raise TypeError(
+            "run_stage1_package_pipeline requires either bundle=... or request_text + attachments + worker_runtime"
+        )
+
+    return run_request_native_stage1_pipeline(
+        request_text=request_text,
+        attachments=attachments,
+        manifest_path=manifest_path,
+        worker_runtime=worker_runtime,
+        verifier_runtime=verifier_runtime,
+        requirements=requirements,
+        baseline_kpis=baseline_kpis,
+        benchmark_metadata=benchmark_metadata,
+        intake_runner=intake_runner,
+        component_synthesizer=component_synthesizer,
+        package_author=request_native_package_author,
+        compiler=compiler,
     )
 
 
@@ -312,5 +448,6 @@ __all__ = [
     "RequestNativeStage1PipelineResult",
     "Stage2PackagePipelineResult",
     "run_request_native_stage1_pipeline",
+    "run_stage1_package_pipeline",
     "run_stage2_package_pipeline",
 ]

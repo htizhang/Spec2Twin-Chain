@@ -1,0 +1,84 @@
+{
+  "table_id": "Table 4: MEV/PBS reward vs MEV-Boost (synthetic + archive-shaped + gated live)",
+  "experiment_id": "part2_mev_2.2a",
+  "columns_synthetic": [
+    "row_kind",
+    "slot",
+    "policy_family",
+    "reward_eth",
+    "selected_bundle_count",
+    "valid_block"
+  ],
+  "columns_archive_shaped": [
+    "row_kind",
+    "slot",
+    "synthetic_reward_eth",
+    "archive_reward_eth",
+    "reward_delta_eth",
+    "relay_name",
+    "builder_pubkey"
+  ],
+  "rows": [
+    {
+      "row_kind": "synthetic",
+      "slot": 7654321,
+      "policy_family": "conflict_aware_greedy",
+      "reward_eth": 0.0975,
+      "selected_bundle_count": 2,
+      "valid_block": true
+    },
+    {
+      "row_kind": "synthetic",
+      "slot": 7654322,
+      "policy_family": "conflict_aware_greedy",
+      "reward_eth": 0.1125,
+      "selected_bundle_count": 3,
+      "valid_block": true
+    },
+    {
+      "row_kind": "synthetic",
+      "slot": 7654323,
+      "policy_family": "conflict_aware_greedy",
+      "reward_eth": 0.0825,
+      "selected_bundle_count": 2,
+      "valid_block": true
+    },
+    {
+      "row_kind": "archive_shaped",
+      "slot": 7654321,
+      "synthetic_reward_eth": 0.0975,
+      "archive_reward_eth": 0.095,
+      "reward_delta_eth": 0.0025000000000000022,
+      "relay_name": "flashbots",
+      "builder_pubkey": "0x81674d2309efc5ab81674d2309efc5ab81674d2309efc5ab81674d2309efc5ab81674d2309efc5ab81674d2309efc5ab"
+    },
+    {
+      "row_kind": "archive_shaped",
+      "slot": 7654322,
+      "synthetic_reward_eth": 0.1125,
+      "archive_reward_eth": 0.11,
+      "reward_delta_eth": 0.0025000000000000022,
+      "relay_name": "bloxroute_max_profit",
+      "builder_pubkey": "0x74d2309efc5ab81674d2309efc5ab81674d2309efc5ab81674d2309efc5ab81674d2309efc5ab81674d2309efc5ab816"
+    },
+    {
+      "row_kind": "archive_shaped",
+      "slot": 7654323,
+      "synthetic_reward_eth": 0.0825,
+      "archive_reward_eth": 0.08,
+      "reward_delta_eth": 0.0025000000000000022,
+      "relay_name": "flashbots",
+      "builder_pubkey": "0x81674d2309efc5ab81674d2309efc5ab81674d2309efc5ab81674d2309efc5ab81674d2309efc5ab81674d2309efc5ab"
+    }
+  ],
+  "metadata": {
+    "result_root": "paper_experiments/results/part2_mev/deterministic_smoke",
+    "deterministic_fallback": true,
+    "live_data_gate": "DT_ENGINE_RUN_HISTORICAL_MEV_BOOST",
+    "live_data_source": null,
+    "live_rows_note": "live historical rows absent: gate env 'DT_ENGINE_RUN_HISTORICAL_MEV_BOOST' not set",
+    "synthetic_row_count": 3,
+    "archive_row_count": 3,
+    "live_row_count": 0
+  }
+}

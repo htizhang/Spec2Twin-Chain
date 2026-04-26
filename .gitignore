@@ -15,3 +15,7 @@ runs/
 /progress.md
 /task_plan.md
 /Spec2DT-chain/
+
+# External experiment dependencies
+paper_experiments/_external/
+

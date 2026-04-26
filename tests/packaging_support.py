@@ -27,6 +27,8 @@ def build_python_executable() -> str:
 def build_wheel(tmp_path: Path) -> Path:
     wheel_dir = tmp_path / "wheel"
     wheel_dir.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(PROJECT_ROOT / "build", ignore_errors=True)
+    shutil.rmtree(PROJECT_ROOT / "src" / "dt_builder_research.egg-info", ignore_errors=True)
     subprocess.run(
         [build_python_executable(), "-m", "pip", "wheel", ".", "--no-deps", "-w", str(wheel_dir)],
         cwd=str(PROJECT_ROOT),

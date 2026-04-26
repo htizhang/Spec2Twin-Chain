@@ -11,6 +11,7 @@ from dt_builder_backend.app.commands._command_common import (
     build_output_dir,
     custom_component_summary as _custom_component_summary,
     request_native_failure as _request_native_failure,
+    resolve_agentic_authoring_mode,
     resolved_verifier_worker_name,
     runtime_summary as _runtime_summary,
 )
@@ -62,6 +63,29 @@ def build_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentPar
         default=None,
         help="Optional challenger/eval worker. Defaults to the primary --worker.",
     )
+    custom_runtime_group = parser.add_mutually_exclusive_group()
+    custom_runtime_group.add_argument(
+        "--enable-custom-runtime",
+        dest="enable_custom_runtime",
+        action="store_true",
+        default=True,
+        help="Allow bounded package-scoped custom runtime component synthesis (default).",
+    )
+    custom_runtime_group.add_argument(
+        "--disable-custom-runtime",
+        dest="enable_custom_runtime",
+        action="store_false",
+        help="Disable custom runtime synthesis and preserve the canonical-only rollback path.",
+    )
+    parser.add_argument(
+        "--agentic-authoring",
+        choices=("off", "audit", "admit"),
+        default=None,
+        help=(
+            "Phase 6 parameter admission mode for component-owned optimizer surfaces "
+            "(default: admit when custom runtime is enabled; off when disabled)."
+        ),
+    )
     parser.set_defaults(command_fn=run)
     return parser
 
@@ -104,7 +128,9 @@ def _request_native_setup_payload(
             "request_native": True,
             "agent_mode": "required",
         },
-        "baseline_kpis": {},
+        "baseline_kpis": dict(
+            getattr(authored_package, "metadata", {}).get("baseline_kpis", {}) or {}
+        ),
         "duration_ticks": int(skeleton_contract.metadata.get("duration_ticks", 100)),
         "calibration_summary": {},
         "execution_context": {
@@ -171,6 +197,13 @@ def _run_request_native(args: argparse.Namespace) -> int:
         raise RuntimeError("request_native_inputs_not_resolved")
     if str(getattr(args, "agent_mode", "required")) != "required":
         raise ValueError("request_native_mode_requires_agent_mode=required")
+    agentic_authoring_mode = resolve_agentic_authoring_mode(args)
+    if agentic_authoring_mode != "off" and not bool(
+        getattr(args, "enable_custom_runtime", False)
+    ):
+        raise ValueError(
+            "agentic_authoring_requires_enable_custom_runtime_in_cli_request_native_skeleton"
+        )
 
     verifier_worker_name = _resolved_verifier_worker_name(args)
     preflight = run_preflight(
@@ -224,6 +257,8 @@ def _run_request_native(args: argparse.Namespace) -> int:
                 "request_native": True,
                 "agent_mode": "required",
             },
+            agentic_authoring_mode=agentic_authoring_mode,
+            enable_custom_runtime=bool(getattr(args, "enable_custom_runtime", False)),
             benchmark_metadata=build_orchestration,
         )
     except Exception as exc:

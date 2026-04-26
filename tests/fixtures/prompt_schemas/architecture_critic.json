@@ -1,0 +1,27 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "enum": [
+        "accept",
+        "revise"
+      ],
+      "type": "string"
+    },
+    "proposed_changes": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "rationale": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "decision",
+    "rationale",
+    "proposed_changes"
+  ],
+  "type": "object"
+}

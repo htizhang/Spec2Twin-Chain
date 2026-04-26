@@ -1,0 +1,18 @@
+{
+  "labels": [
+    "baseline\nauthor",
+    "baseline\nreplay",
+    "long_interval\nauthor",
+    "long_interval\nreplay",
+    "low_latency\nauthor",
+    "low_latency\nreplay"
+  ],
+  "mean_blocksim_fit_error": [
+    0.6317958538524199,
+    0.611714980633489,
+    0.6488845923326657,
+    0.660284516412852,
+    0.7015349815752174,
+    0.6422719452709866
+  ]
+}

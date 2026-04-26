@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, replace
 import json
 import re
@@ -15,10 +16,6 @@ from dt_builder_backend.interfaces import (
     WorkerClient,
     WorkerRequest,
     verdict_from_mapping,
-)
-from dt_builder_backend.orchestration import (
-    build_orchestration_rules as _shared_orchestration_rules,
-    normalize_orchestration_metadata as _shared_orchestration_metadata,
 )
 from dt_builder_backend.packages.contracts import (
     CustomComponentArtifact,
@@ -57,6 +54,7 @@ _ALLOWED_STATE_FIELDS = frozenset(
 _OVERLAY_MODE = "overlay"
 _REPLACE_MODE = "replace"
 _CUSTOM_COMPONENT_REFINEMENT_ATTEMPTS = 3
+_MAX_COMPONENT_SYNTHESIS_WORKERS = 8
 _COMPONENT_GENERATION_OUTPUT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -85,6 +83,7 @@ _COMPONENT_VERDICT_OUTPUT_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
+
 def _normalize_component_name(name: str) -> str:
     lowered = str(name or "").strip().lower().replace("-", "_")
     normalized = re.sub(r"[^a-z0-9_]+", "_", lowered)
@@ -95,15 +94,18 @@ def _normalize_component_name(name: str) -> str:
         normalized = f"c_{normalized}"
     return normalized
 
+
 def _normalize_component_mode(value: Any) -> str:
     normalized = str(value or _OVERLAY_MODE).strip().lower()
     return _REPLACE_MODE if normalized == _REPLACE_MODE else _OVERLAY_MODE
+
 
 def _normalize_optional_component_name(value: Any) -> str | None:
     text = str(value or "").strip()
     if not text:
         return None
     return _normalize_component_name(text)
+
 
 def _normalize_runtime_contract_key(value: Any) -> str:
     text = str(value or "").strip()
@@ -113,10 +115,12 @@ def _normalize_runtime_contract_key(value: Any) -> str:
         return text.split(".", 1)[1]
     return text
 
+
 def _normalize_runtime_key_sequence(value: Any) -> tuple[str, ...]:
     return tuple(
         _normalize_runtime_contract_key(item) for item in _coerce_string_sequence(value)
     )
+
 
 def _runtime_key_literals(source_code: str) -> list[str]:
     import ast
@@ -154,12 +158,14 @@ def _runtime_key_literals(source_code: str) -> list[str]:
             keys.append(literal)
     return keys
 
+
 def _string_literal(node: ast.AST) -> str | None:
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return str(node.value)
     if isinstance(node, ast.Index):  # pragma: no cover - py<3.9 compatibility
         return _string_literal(node.value)
     return None
+
 
 class _OrchestratorStateSyntaxNormalizer(ast.NodeTransformer):
     def _state_field(self, node: ast.AST) -> str | None:
@@ -240,6 +246,7 @@ class _OrchestratorStateSyntaxNormalizer(ast.NodeTransformer):
                 return ast.copy_location(self._state_attr(field, ctx=node.ctx), node)
         return node
 
+
 def _normalize_orchestrator_state_source(source_code: str) -> str:
     if not any(
         token in source_code
@@ -260,6 +267,7 @@ def _normalize_orchestrator_state_source(source_code: str) -> str:
         return ast.unparse(normalized).strip() or source_code
     except Exception:
         return source_code
+
 
 def _coerce_string_sequence(
     value: Any,
@@ -289,8 +297,10 @@ def _coerce_string_sequence(
         return tuple(values)
     return tuple()
 
+
 def _coerce_mapping(value: Any) -> dict[str, Any]:
     return dict(value) if isinstance(value, Mapping) else {}
+
 
 def _filter_parameters_for_surface(
     parameters: Mapping[str, Any] | None,
@@ -306,6 +316,7 @@ def _filter_parameters_for_surface(
     return {
         str(key): value for key, value in payload.items() if str(key).strip() in allowed
     }
+
 
 def _component_contract_payload(
     authoring_contract: ComponentAuthoringContract,
@@ -325,7 +336,12 @@ def _component_contract_payload(
         "provided_runtime_keys": list(component_spec.provided_runtime_keys),
         "produced_block_schema": component_spec.produced_block_schema,
         "effective_parameter_keys": list(authoring_contract.effective_parameter_keys),
+        "component_parameter_contracts": [
+            item.to_dict() for item in authoring_contract.component_parameter_contracts
+        ],
+        "metadata": dict(component_spec.metadata),
     }
+
 
 def _authoritative_component_contract(intent: Mapping[str, Any]) -> dict[str, Any]:
     raw_name = (
@@ -361,6 +377,7 @@ def _authoritative_component_contract(intent: Mapping[str, Any]) -> dict[str, An
         "replaces": replaces,
         "produced_block_schema": produced_block_schema,
     }
+
 
 def _default_component_spec(
     *,
@@ -465,6 +482,7 @@ def _default_component_spec(
         replaces=replaces,
     )
 
+
 def _coerce_component_spec(
     *,
     intent: Mapping[str, Any],
@@ -551,13 +569,21 @@ def _coerce_component_spec(
         base_spec.reads
     )
     invariants = _coerce_string_sequence(advisory_payload.get("invariants", []))
-    metadata = _coerce_mapping(advisory_payload.get("metadata", {}))
+    metadata = {
+        **dict(base_spec.metadata),
+        **_coerce_mapping(advisory_payload.get("metadata", {})),
+    }
     calibration_targets = _coerce_mapping(
         advisory_payload.get("calibration_targets", {})
     )
-    parameters = _filter_parameters_for_surface(
-        _coerce_mapping(advisory_payload.get("parameters", {})),
-        effective_parameter_keys=authoring_contract.effective_parameter_keys,
+    contract_parameter_mapping = dict(base_spec.parameters)
+    parameters = (
+        contract_parameter_mapping
+        if contract_parameter_mapping
+        else _filter_parameters_for_surface(
+            _coerce_mapping(advisory_payload.get("parameters", {})),
+            effective_parameter_keys=authoring_contract.effective_parameter_keys,
+        )
     )
 
     if base_spec.mode == _REPLACE_MODE:
@@ -628,6 +654,7 @@ def _coerce_component_spec(
         metadata=metadata,
     )
 
+
 def compile_component_spec_from_source(
     *,
     intent: Mapping[str, Any],
@@ -647,6 +674,7 @@ def compile_component_spec_from_source(
         generation_payload=dict(generation_payload or {}),
         source_code=source_code,
     )
+
 
 def _generation_prompt(
     *,
@@ -906,6 +934,7 @@ def _generation_prompt(
         ]
     )
 
+
 def _verifier_prompt(
     *,
     intent: Mapping[str, Any],
@@ -1120,6 +1149,7 @@ def _verifier_prompt(
         ]
     )
 
+
 def _refinement_prompt(
     *,
     design_brief: DesignBrief,
@@ -1192,11 +1222,13 @@ def _refinement_prompt(
         ]
     )
 
+
 def _coerce_generation_payload(response_text: str) -> Dict[str, Any]:
     payload = extract_json(response_text)
     if not isinstance(payload, dict):
         raise RuntimeError("custom_component_generation_invalid_json")
     return dict(payload)
+
 
 def _worker_failure_detail(response: Any) -> str:
     metadata = dict(getattr(response, "metadata", {}) or {})
@@ -1207,11 +1239,13 @@ def _worker_failure_detail(response: Any) -> str:
     )
     return f"{transport_status}:{error_text}" if error_text else transport_status
 
+
 def _coerce_source_code(payload: Mapping[str, Any]) -> str:
     source_code = str(payload.get("source_code", "")).strip()
     if not source_code:
         raise RuntimeError("custom_component_generation_missing_source_code")
     return _normalize_orchestrator_state_source(source_code)
+
 
 def _report_to_dict(report: Any) -> Dict[str, Any]:
     return {
@@ -1223,6 +1257,22 @@ def _report_to_dict(report: Any) -> Dict[str, Any]:
         "static_checks": dict(report.static_checks),
         "dynamic_checks": dict(report.dynamic_checks),
     }
+
+
+def _resolve_component_synthesis_workers(
+    *,
+    max_workers: int | None,
+    intent_count: int,
+) -> int:
+    try:
+        requested_workers = int(1 if max_workers is None else max_workers)
+    except (TypeError, ValueError):
+        requested_workers = 1
+    requested_workers = max(1, requested_workers)
+    if intent_count <= 1:
+        return 1
+    return min(requested_workers, _MAX_COMPONENT_SYNTHESIS_WORKERS, intent_count)
+
 
 def synthesize_custom_components(
     *,
@@ -1242,11 +1292,13 @@ def synthesize_custom_components(
         RuntimeCapabilityContract | Mapping[str, Any] | None
     ) = None,
     benchmark_metadata: Mapping[str, Any] | None = None,
+    max_workers: int = 1,
 ) -> tuple[CustomComponentArtifact, ...]:
     """Author and verify package-scoped custom components from component intents."""
     artifacts: list[CustomComponentArtifact] = []
     active_revision = int(revision if revision is not None else design_brief.revision)
     compatibility_lane = bool(design_brief.metadata.get("compatibility_lane", False))
+    active_worker_bundle_paths = tuple(str(item) for item in bundle_paths)
     active_verifier_client = verifier_client or worker_client
     active_verifier_name = str(verifier_name or worker_name)
     active_verifier_bundle_paths = tuple(
@@ -1275,7 +1327,7 @@ def synthesize_custom_components(
     reuse_verifier_session = _should_reuse_component_session_for_verifier(
         worker_client=worker_client,
         worker_name=worker_name,
-        bundle_paths=tuple(str(item) for item in bundle_paths),
+        bundle_paths=active_worker_bundle_paths,
         bundle_manifest_path=bundle_manifest_path,
         resolved_worker_cwd=resolved_worker_cwd,
         verifier_client=active_verifier_client,
@@ -1284,49 +1336,49 @@ def synthesize_custom_components(
         verifier_bundle_manifest_path=active_verifier_bundle_manifest_path,
         resolved_verifier_cwd=resolved_verifier_cwd,
     )
+    effective_parameter_keys = list(parameter_surface.effective_parameter_keys)
 
-    for index, intent in enumerate(design_brief.component_intents):
-        if not isinstance(intent, Mapping):
-            continue
-        raw_name = (
-            intent.get("name")
-            or intent.get("component_name")
-            or f"component_{index + 1}"
-        )
-        component_name = _normalize_component_name(str(raw_name))
-        authoring_contract = resolve_component_authoring_contract(
-            intent=intent,
-            effective_parameter_keys=parameter_surface.effective_parameter_keys,
-        )
+    def _writer_request_metadata(component_name: str) -> dict[str, Any]:
+        return {
+            "role": "stage1_custom_component_writer",
+            "lineage_id": design_brief.lineage_id,
+            "component_name": component_name,
+            "effective_parameter_keys": list(effective_parameter_keys),
+            **orchestration_metadata,
+        }
+
+    def _verifier_request_metadata(component_name: str) -> dict[str, Any]:
+        return {
+            "role": "stage1_custom_component_verifier",
+            "lineage_id": design_brief.lineage_id,
+            "component_name": component_name,
+            "effective_parameter_keys": list(effective_parameter_keys),
+            **orchestration_metadata,
+        }
+
+    def _invoke_writer_request(
+        *,
+        component_name: str,
+        prompt: str,
+        task_id: str,
+        session_id: str | None = None,
+        resume_session: bool = False,
+    ) -> tuple[Dict[str, Any], str | None]:
         generation_response = worker_client.invoke(
             WorkerRequest(
                 worker=str(worker_name),
-                prompt=_generation_prompt(
-                    design_brief=design_brief,
-                    intent=intent,
-                    authoring_contract=authoring_contract,
-                    runtime_capability_contract=runtime_capability_contract,
-                    benchmark_metadata=orchestration_metadata,
-                ),
-                task_id=f"stage1-custom-component-generate-{component_name}",
+                prompt=prompt,
+                task_id=task_id,
                 cwd=resolved_worker_cwd,
-                bundle_paths=tuple(str(item) for item in bundle_paths),
+                bundle_paths=active_worker_bundle_paths,
                 bundle_manifest_path=bundle_manifest_path,
                 task_kind=writer_task_kind,
-                session_id=shared_writer_session_id or None,
-                resume_session=bool(shared_writer_session_id),
+                session_id=session_id,
+                resume_session=resume_session,
                 output_schema=_COMPONENT_GENERATION_OUTPUT_SCHEMA,
                 output_contract_name="request_build_orchestration_component",
                 require_session_id_on_success=True,
-                metadata={
-                    "role": "stage1_custom_component_writer",
-                    "lineage_id": design_brief.lineage_id,
-                    "component_name": component_name,
-                    "effective_parameter_keys": list(
-                        parameter_surface.effective_parameter_keys
-                    ),
-                    **orchestration_metadata,
-                },
+                metadata=_writer_request_metadata(component_name),
             )
         )
         if not generation_response.success:
@@ -1334,9 +1386,19 @@ def synthesize_custom_components(
                 f"custom_component_generation_failed:{component_name}:"
                 + _worker_failure_detail(generation_response)
             )
-        generation_payload = _coerce_generation_payload(generation_response.text)
-        writer_session_id = generation_response.session_id or shared_writer_session_id
+        return (
+            _coerce_generation_payload(generation_response.text),
+            generation_response.session_id or session_id,
+        )
 
+    def _finalize_component(
+        *,
+        intent: Mapping[str, Any],
+        component_name: str,
+        authoring_contract: ComponentAuthoringContract | None,
+        generation_payload: Dict[str, Any],
+        writer_session_id: str | None,
+    ) -> tuple[CustomComponentArtifact, str | None]:
         for attempt in range(_CUSTOM_COMPONENT_REFINEMENT_ATTEMPTS + 1):
             try:
                 source_code = _coerce_source_code(generation_payload)
@@ -1349,51 +1411,24 @@ def synthesize_custom_components(
             except RuntimeError as exc:
                 if attempt >= _CUSTOM_COMPONENT_REFINEMENT_ATTEMPTS:
                     raise
-                generation_response = worker_client.invoke(
-                    WorkerRequest(
-                        worker=str(worker_name),
-                        prompt="\n".join(
-                            [
-                                "The previous component response was invalid and must be corrected.",
-                                f"Required fix: {exc}",
-                                _generation_prompt(
-                                    design_brief=design_brief,
-                                    intent=intent,
-                                    authoring_contract=authoring_contract,
-                                    runtime_capability_contract=runtime_capability_contract,
-                                    benchmark_metadata=orchestration_metadata,
-                                ),
-                            ]
-                        ),
-                        task_id=f"stage1-custom-component-regenerate-{component_name}-{attempt + 1}",
-                        cwd=resolved_worker_cwd,
-                        bundle_paths=tuple(str(item) for item in bundle_paths),
-                        bundle_manifest_path=bundle_manifest_path,
-                        session_id=writer_session_id,
-                        resume_session=bool(writer_session_id),
-                        task_kind=writer_task_kind,
-                        output_schema=_COMPONENT_GENERATION_OUTPUT_SCHEMA,
-                        output_contract_name="request_build_orchestration_component",
-                        require_session_id_on_success=True,
-                        metadata={
-                            "role": "stage1_custom_component_writer",
-                            "lineage_id": design_brief.lineage_id,
-                            "component_name": component_name,
-                            "effective_parameter_keys": list(
-                                parameter_surface.effective_parameter_keys
+                generation_payload, writer_session_id = _invoke_writer_request(
+                    component_name=component_name,
+                    prompt="\n".join(
+                        [
+                            "The previous component response was invalid and must be corrected.",
+                            f"Required fix: {exc}",
+                            _generation_prompt(
+                                design_brief=design_brief,
+                                intent=intent,
+                                authoring_contract=authoring_contract,
+                                runtime_capability_contract=runtime_capability_contract,
+                                benchmark_metadata=orchestration_metadata,
                             ),
-                            **orchestration_metadata,
-                        },
-                    )
-                )
-                if not generation_response.success:
-                    raise RuntimeError(
-                        f"custom_component_generation_failed:{component_name}:"
-                        + _worker_failure_detail(generation_response)
-                    )
-                writer_session_id = generation_response.session_id or writer_session_id
-                generation_payload = _coerce_generation_payload(
-                    generation_response.text
+                        ]
+                    ),
+                    task_id=f"stage1-custom-component-regenerate-{component_name}-{attempt + 1}",
+                    session_id=writer_session_id,
+                    resume_session=bool(writer_session_id),
                 )
                 continue
             provisional_outcome = validate_component_handler_code(
@@ -1404,7 +1439,6 @@ def synthesize_custom_components(
                 component_spec=component_spec,
                 verifier_verdict={"verdict": "PASS"},
             )
-
             verifier_response = active_verifier_client.invoke(
                 WorkerRequest(
                     worker=active_verifier_name,
@@ -1427,15 +1461,7 @@ def synthesize_custom_components(
                     output_schema=_COMPONENT_VERDICT_OUTPUT_SCHEMA,
                     output_contract_name="request_build_orchestration_component_verdict",
                     require_session_id_on_success=bool(reuse_verifier_session),
-                    metadata={
-                        "role": "stage1_custom_component_verifier",
-                        "lineage_id": design_brief.lineage_id,
-                        "component_name": component_name,
-                        "effective_parameter_keys": list(
-                            parameter_surface.effective_parameter_keys
-                        ),
-                        **orchestration_metadata,
-                    },
+                    metadata=_verifier_request_metadata(component_name),
                 )
             )
             if not verifier_response.success:
@@ -1482,50 +1508,25 @@ def synthesize_custom_components(
                     ]
                 )
             )
-            generation_response = worker_client.invoke(
-                WorkerRequest(
-                    worker=str(worker_name),
-                    prompt=_refinement_prompt(
-                        design_brief=design_brief,
-                        intent=intent,
-                        authoring_contract=authoring_contract,
-                        candidate_payload=generation_payload,
-                        component_spec=component_spec,
-                        source_code=source_code,
-                        local_validation=_report_to_dict(provisional_outcome.report),
-                        required_fixes=refinement_fixes,
-                        runtime_capability_contract=runtime_capability_contract,
-                        benchmark_metadata=orchestration_metadata,
-                    ),
-                    task_id=f"stage1-custom-component-refine-{component_name}-{attempt + 1}",
-                    cwd=resolved_worker_cwd,
-                    bundle_paths=tuple(str(item) for item in bundle_paths),
-                    bundle_manifest_path=bundle_manifest_path,
-                    session_id=writer_session_id,
-                    resume_session=bool(writer_session_id),
-                    task_kind=writer_task_kind,
-                    output_schema=_COMPONENT_GENERATION_OUTPUT_SCHEMA,
-                    output_contract_name="request_build_orchestration_component",
-                    require_session_id_on_success=True,
-                    metadata={
-                        "role": "stage1_custom_component_writer",
-                        "lineage_id": design_brief.lineage_id,
-                        "component_name": component_name,
-                        "effective_parameter_keys": list(
-                            parameter_surface.effective_parameter_keys
-                        ),
-                        **orchestration_metadata,
-                    },
-                )
+            generation_payload, writer_session_id = _invoke_writer_request(
+                component_name=component_name,
+                prompt=_refinement_prompt(
+                    design_brief=design_brief,
+                    intent=intent,
+                    authoring_contract=authoring_contract,
+                    candidate_payload=generation_payload,
+                    component_spec=component_spec,
+                    source_code=source_code,
+                    local_validation=_report_to_dict(provisional_outcome.report),
+                    required_fixes=refinement_fixes,
+                    runtime_capability_contract=runtime_capability_contract,
+                    benchmark_metadata=orchestration_metadata,
+                ),
+                task_id=f"stage1-custom-component-refine-{component_name}-{attempt + 1}",
+                session_id=writer_session_id,
+                resume_session=bool(writer_session_id),
             )
-            if not generation_response.success:
-                raise RuntimeError(
-                    f"custom_component_generation_failed:{component_name}:"
-                    + _worker_failure_detail(generation_response)
-                )
-            writer_session_id = generation_response.session_id or writer_session_id
-            generation_payload = _coerce_generation_payload(generation_response.text)
-        artifacts.append(
+        return (
             CustomComponentArtifact(
                 artifact_kind="custom_component_artifact",
                 lineage_id=design_brief.lineage_id,
@@ -1545,10 +1546,12 @@ def synthesize_custom_components(
                 },
                 metadata={
                     "intent": dict(intent),
-                    "authoring_contract": authoring_contract.to_prompt_payload(),
-                    "effective_tunable_parameters": list(
-                        parameter_surface.effective_parameter_keys
+                    "authoring_contract": (
+                        authoring_contract.to_prompt_payload()
+                        if authoring_contract is not None
+                        else _authoritative_component_contract(intent)
                     ),
+                    "effective_tunable_parameters": list(effective_parameter_keys),
                     "parameter_surface_warnings": list(parameter_surface.warnings),
                     "fidelity_gate_status": str(
                         design_brief.metadata.get("fidelity_gate_status", "ok")
@@ -1566,10 +1569,110 @@ def synthesize_custom_components(
                     "request_native": True,
                     **orchestration_metadata,
                 },
+            ),
+            writer_session_id,
+        )
+
+    component_entries: list[
+        tuple[int, Mapping[str, Any], str, ComponentAuthoringContract | None]
+    ] = []
+    for index, intent in enumerate(design_brief.component_intents):
+        if not isinstance(intent, Mapping):
+            continue
+        raw_name = (
+            intent.get("name")
+            or intent.get("component_name")
+            or f"component_{index + 1}"
+        )
+        component_entries.append(
+            (
+                index,
+                intent,
+                _normalize_component_name(str(raw_name)),
+                resolve_component_authoring_contract(
+                    intent=intent,
+                    effective_parameter_keys=parameter_surface.effective_parameter_keys,
+                ),
             )
         )
-        if writer_session_id:
-            shared_writer_session_id = writer_session_id
+    if not component_entries:
+        return tuple()
+    authoring_workers = _resolve_component_synthesis_workers(
+        max_workers=max_workers,
+        intent_count=len(component_entries),
+    )
+    if authoring_workers <= 1:
+        for _, intent, component_name, authoring_contract in component_entries:
+            generation_payload, writer_session_id = _invoke_writer_request(
+                component_name=component_name,
+                prompt=_generation_prompt(
+                    design_brief=design_brief,
+                    intent=intent,
+                    authoring_contract=authoring_contract,
+                    runtime_capability_contract=runtime_capability_contract,
+                    benchmark_metadata=orchestration_metadata,
+                ),
+                task_id=f"stage1-custom-component-generate-{component_name}",
+                session_id=shared_writer_session_id or None,
+                resume_session=bool(shared_writer_session_id),
+            )
+            artifact, writer_session_id = _finalize_component(
+                intent=intent,
+                component_name=component_name,
+                authoring_contract=authoring_contract,
+                generation_payload=generation_payload,
+                writer_session_id=writer_session_id,
+            )
+            artifacts.append(artifact)
+            if writer_session_id:
+                shared_writer_session_id = writer_session_id
+        return tuple(artifacts)
+    with ThreadPoolExecutor(max_workers=authoring_workers) as executor:
+        pending_components = [
+            (
+                intent,
+                component_name,
+                authoring_contract,
+                executor.submit(
+                    _invoke_writer_request,
+                    component_name=component_name,
+                    prompt=_generation_prompt(
+                        design_brief=design_brief,
+                        intent=intent,
+                        authoring_contract=authoring_contract,
+                        runtime_capability_contract=runtime_capability_contract,
+                        benchmark_metadata=orchestration_metadata,
+                    ),
+                    task_id=f"stage1-custom-component-generate-{component_name}",
+                ),
+            )
+            for _, intent, component_name, authoring_contract in component_entries
+        ]
+        prepared_components = [
+            (
+                intent,
+                component_name,
+                authoring_contract,
+                *future.result(),
+            )
+            for intent, component_name, authoring_contract, future in pending_components
+        ]
+    for (
+        intent,
+        component_name,
+        authoring_contract,
+        generation_payload,
+        writer_session_id,
+    ) in prepared_components:
+        artifact, _ = _finalize_component(
+            intent=intent,
+            component_name=component_name,
+            authoring_contract=authoring_contract,
+            generation_payload=generation_payload,
+            writer_session_id=writer_session_id,
+        )
+        artifacts.append(artifact)
     return tuple(artifacts)
+
 
 __all__ = ["compile_component_spec_from_source", "synthesize_custom_components"]

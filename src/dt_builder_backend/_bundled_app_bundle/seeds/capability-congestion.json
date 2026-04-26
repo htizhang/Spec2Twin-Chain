@@ -1,0 +1,61 @@
+{
+  "name": "capability-congestion",
+  "kind": "capability",
+  "description": "Adds deterministic congestion-regime references for peak-load mempool stress and breakdown-curve modeling.",
+  "match": {
+    "tokens": [
+      "congestion",
+      "breakdown",
+      "backpressure"
+    ]
+  },
+  "recommended_skill_names": [
+    "congestion-regime-modeling",
+    "blockchain-mempool-modeling",
+    "evaluation-normalization"
+  ],
+  "catalog_refs": [
+    "component:mempool",
+    "component:network",
+    "component:execution"
+  ],
+  "draft_seed": {
+    "requested_capabilities": [
+      "congestion"
+    ],
+    "enabled_modules": [
+      "mempool",
+      "network",
+      "execution",
+      "telemetry"
+    ],
+    "parameter_bounds": {
+      "congestion_traffic_rate_multiplier": [
+        0.5,
+        2.0
+      ],
+      "congestion_queue_threshold": [
+        100.0,
+        5000.0
+      ],
+      "congestion_backpressure_coeff": [
+        0.0,
+        1.0
+      ],
+      "congestion_elasticity_exponent": [
+        0.5,
+        3.0
+      ],
+      "congestion_latency_sensitivity": [
+        0.1,
+        5.0
+      ]
+    }
+  },
+  "prompt_notes": [
+    "Use congestion-regime modeling only when the request asks for peak-load, breakdown, latency-explosion, queue-depth, or backpressure behavior.",
+    "Treat the output as a direct congestion-regime mempool DT rather than a validator or sender policy twin unless the caller explicitly asks for a policy application.",
+    "Make throughput, latency, queue-depth, and backpressure runtime keys explicit so J_fit, J_stab, and J_cost can be compiled."
+  ],
+  "priority": 4
+}

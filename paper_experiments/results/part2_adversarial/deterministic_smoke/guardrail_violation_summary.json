@@ -1,0 +1,16 @@
+{
+  "guardrails_satisfied": true,
+  "violation_count": 0,
+  "violations": [],
+  "guardrail_definitions": [
+    "no_impossible_adversarial_state",
+    "valid_attack_channel",
+    "covertness_threshold",
+    "detection_consistency",
+    "resource_budget"
+  ],
+  "guardrail_thresholds": {
+    "covertness_threshold": 0.47400000000000003,
+    "resource_budget": 0.0
+  }
+}

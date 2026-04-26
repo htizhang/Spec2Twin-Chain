@@ -1,0 +1,142 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "description",
+    "mempool_capacity_txs",
+    "load_profile",
+    "reference_curve",
+    "guardrails"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "scenario_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mempool_capacity_txs": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "load_profile": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tick",
+          "demand_tps",
+          "block_capacity_tps",
+          "base_latency_ms"
+        ],
+        "properties": {
+          "tick": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "demand_tps": {
+            "type": "number",
+            "minimum": 0
+          },
+          "block_capacity_tps": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "base_latency_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "gas_multiplier": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "reference_curve": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tick",
+          "throughput_tps",
+          "latency_ms",
+          "queue_depth_txs",
+          "backpressure_signal",
+          "eviction_rate"
+        ],
+        "properties": {
+          "tick": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "throughput_tps": {
+            "type": "number",
+            "minimum": 0
+          },
+          "latency_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "queue_depth_txs": {
+            "type": "number",
+            "minimum": 0
+          },
+          "backpressure_signal": {
+            "type": "number",
+            "minimum": 0
+          },
+          "eviction_rate": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "guardrails": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "boolean"
+        ]
+      },
+      "required": [
+        "throughput_floor_tps",
+        "max_queue_depth_txs",
+        "max_eviction_rate",
+        "no_simulation_divergence"
+      ],
+      "properties": {
+        "throughput_floor_tps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_queue_depth_txs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_eviction_rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "no_simulation_divergence": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

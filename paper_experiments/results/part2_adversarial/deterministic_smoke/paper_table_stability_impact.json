@@ -1,0 +1,54 @@
+{
+  "experiment_id": "2.1b_adversarial_joint_system_twin",
+  "description": "Per-scenario post-attack recovery metric (stability_impact). Lower values indicate easier defender recovery. Grouped by attack_class for cross-class comparison.",
+  "columns": [
+    "scenario_id",
+    "attack_class",
+    "attack_channel",
+    "stability_impact",
+    "disruption_magnitude",
+    "attack_cost"
+  ],
+  "rows": [
+    {
+      "scenario_id": "attack_mempool_spam",
+      "attack_class": "mempool_spam",
+      "attack_channel": "tx_pool",
+      "stability_impact": 0.431309,
+      "disruption_magnitude": 0.575078,
+      "attack_cost": 75.0
+    },
+    {
+      "scenario_id": "attack_frontrunning_injection",
+      "attack_class": "frontrunning_injection",
+      "attack_channel": "block_candidate",
+      "stability_impact": 0.266638,
+      "disruption_magnitude": 0.355517,
+      "attack_cost": 75.0
+    },
+    {
+      "scenario_id": "attack_eclipse_network_impairment",
+      "attack_class": "eclipse_network_impairment",
+      "attack_channel": "peer_network",
+      "stability_impact": 0.246583,
+      "disruption_magnitude": 0.328777,
+      "attack_cost": 75.0
+    },
+    {
+      "scenario_id": "attack_selfish_mining_timing",
+      "attack_class": "selfish_mining_timing",
+      "attack_channel": "validator_timing",
+      "stability_impact": 0.134527,
+      "disruption_magnitude": 0.179369,
+      "attack_cost": 75.0
+    },
+    {
+      "scenario_id": "attack_covert_replacement",
+      "attack_class": "covert_replacement",
+      "attack_channel": "replacement_stream",
+      "stability_impact": 0.04078,
+      "disruption_magnitude": 0.054374,
+      "attack_cost": 75.0
+    }
+  ]
+}

@@ -10,12 +10,16 @@ import logging
 import os
 from pathlib import Path
 import queue
+import re
 import shutil
 import subprocess
 import threading
+import tomllib
 from typing import Any, Literal, Mapping, Sequence
 
 from jsonschema import Draft202012Validator
+
+from dt_builder_backend._paths import app_bundle_layout
 
 from .contracts import PromptPack, StructuredTurnResult
 from .skills import SkillDefinition, SkillRegistry
@@ -55,14 +59,25 @@ Keep responses concise and schema-faithful.
 """
 _INVALID_JSON_SAMPLE_LIMIT = 20
 _INVALID_JSON_STARTUP_FAILURE_THRESHOLD = 5
+_DEFAULT_REQUIRED_MIN_CODEX_VERSION = "0.47.0"
+_DEFAULT_APP_SERVER_MODEL = "gpt-5.4"
+_DEFAULT_APP_SERVER_REASONING_EFFORT = "medium"
+_SKIP_VERSION_CHECK_ENV = "DT_SKIP_CODEX_VERSION_CHECK"
+_RUNTIME_CONFIG_ENV_OVERRIDES = {
+    "model_reasoning_effort": (
+        "DT_ENGINE_CODEX_EFFORT",
+        "DT_ENGINE_CODEX_REASONING_EFFORT",
+    ),
+}
+_VERSION_RE = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 _LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
 class AppServerConfig:
     executable: str = "codex"
-    model: str = "gpt-5.4"
-    reasoning_effort: str = "medium"
+    model: str = _DEFAULT_APP_SERVER_MODEL
+    reasoning_effort: str = _DEFAULT_APP_SERVER_REASONING_EFFORT
     approval_policy: str = "never"
     sandbox_mode: str = "workspace-write"
     personality: str = "pragmatic"
@@ -89,7 +104,9 @@ class CodexAppServerClient:
         self._notifications: "queue.Queue[dict[str, Any]]" = queue.Queue()
         self._stderr_lines: list[str] = []
         self._invalid_json_count = 0
-        self._invalid_json_samples: deque[str] = deque(maxlen=_INVALID_JSON_SAMPLE_LIMIT)
+        self._invalid_json_samples: deque[str] = deque(
+            maxlen=_INVALID_JSON_SAMPLE_LIMIT
+        )
         self._startup_invalid_json_failure: AppServerError | None = None
         self._process: subprocess.Popen[str] | None = None
         self._stdout_thread: threading.Thread | None = None
@@ -122,24 +139,129 @@ class CodexAppServerClient:
         )
         config_path = target / "config.toml"
         config_path.write_text(
-            "\n".join(
-                (
-                    f'model = "{self.config.model}"',
-                    f'model_reasoning_effort = "{self.config.reasoning_effort}"',
-                    "project_doc_max_bytes = 0",
-                    'web_search = "disabled"',
-                    f'model_instructions_file = "{instructions_path.as_posix()}"',
-                    "",
-                    "[features]",
-                    "apps = false",
-                    "multi_agent = false",
-                    "codex_hooks = false",
-                )
-            )
-            + "\n",
+            self._render_toml(self._runtime_config_payload(instructions_path)),
             encoding="utf-8",
         )
         return target
+
+    def _runtime_config_payload(self, instructions_path: Path) -> dict[str, Any]:
+        payload = self._shipped_codex_config_payload()
+        payload["model"] = self._resolved_model()
+        payload["model_reasoning_effort"] = self._resolved_reasoning_effort()
+        payload["project_doc_max_bytes"] = 0
+        payload["web_search"] = "disabled"
+        payload["model_instructions_file"] = instructions_path.as_posix()
+        features = payload.get("features")
+        if not isinstance(features, Mapping):
+            features = {}
+        forced_features = dict(features)
+        forced_features["apps"] = False
+        forced_features["multi_agent"] = False
+        forced_features["codex_hooks"] = False
+        payload["features"] = forced_features
+        return payload
+
+    def _shipped_codex_config_payload(self) -> dict[str, Any]:
+        config_path = self._shipped_codex_config_path()
+        payload = tomllib.loads(config_path.read_text(encoding="utf-8"))
+        return dict(payload)
+
+    def _runtime_config_env_override(self, *env_names: str) -> str | None:
+        configured_env = {
+            str(key): str(value) for key, value in dict(self.config.extra_env).items()
+        }
+        for env_name in env_names:
+            value = str(configured_env.get(env_name, os.getenv(env_name, ""))).strip()
+            if value:
+                return value
+        return None
+
+    @staticmethod
+    def _normalized_config_text(value: object) -> str | None:
+        text = str(value).strip() if value is not None else ""
+        return text or None
+
+    def _resolve_runtime_config_value(
+        self,
+        *,
+        field_name: str,
+        runtime_value: object,
+        fallback: str,
+    ) -> str:
+        runtime_text = self._normalized_config_text(runtime_value)
+        if runtime_text and runtime_text != str(fallback):
+            return runtime_text
+        env_text = self._runtime_config_env_override(
+            *_RUNTIME_CONFIG_ENV_OVERRIDES.get(field_name, ())
+        )
+        if env_text:
+            return env_text
+        shipped_text = self._normalized_config_text(
+            self._shipped_codex_config_payload().get(field_name)
+        )
+        if shipped_text:
+            return shipped_text
+        if runtime_text:
+            return runtime_text
+        return str(fallback)
+
+    def _resolved_model(self) -> str:
+        return self._resolve_runtime_config_value(
+            field_name="model",
+            runtime_value=self.config.model,
+            fallback=_DEFAULT_APP_SERVER_MODEL,
+        )
+
+    def _resolved_reasoning_effort(self) -> str:
+        return self._resolve_runtime_config_value(
+            field_name="model_reasoning_effort",
+            runtime_value=self.config.reasoning_effort,
+            fallback=_DEFAULT_APP_SERVER_REASONING_EFFORT,
+        )
+
+    @classmethod
+    def _render_toml(cls, payload: Mapping[str, Any]) -> str:
+        lines: list[str] = []
+        cls._append_toml_section(lines, payload, ())
+        while lines and not lines[-1]:
+            lines.pop()
+        return "\n".join(lines) + "\n"
+
+    @classmethod
+    def _append_toml_section(
+        cls,
+        lines: list[str],
+        payload: Mapping[str, Any],
+        section: tuple[str, ...],
+    ) -> None:
+        if section:
+            lines.append(f"[{'.'.join(section)}]")
+        tables: list[tuple[str, Mapping[str, Any]]] = []
+        for key, value in payload.items():
+            if isinstance(value, Mapping):
+                tables.append((str(key), dict(value)))
+                continue
+            lines.append(f"{key} = {cls._toml_value(value)}")
+        if section and tables:
+            lines.append("")
+        for index, (key, table_payload) in enumerate(tables):
+            cls._append_toml_section(lines, table_payload, (*section, key))
+            if index != len(tables) - 1:
+                lines.append("")
+
+    @classmethod
+    def _toml_value(cls, value: object) -> str:
+        if isinstance(value, bool):
+            return "true" if value else "false"
+        if isinstance(value, str):
+            return json.dumps(value)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return str(value)
+        if isinstance(value, Sequence) and not isinstance(
+            value, (str, bytes, bytearray)
+        ):
+            return "[" + ", ".join(cls._toml_value(item) for item in value) + "]"
+        raise TypeError(f"unsupported_toml_value:{type(value).__name__}")
 
     def _env(self) -> dict[str, str]:
         env: dict[str, str] = {}
@@ -183,11 +305,63 @@ class CodexAppServerClient:
         root.mkdir(parents=True, exist_ok=True)
         return root
 
+    def _shipped_codex_config_path(self) -> Path:
+        return app_bundle_layout(__file__)["codex"] / "config.toml"
+
+    def _required_min_version(self) -> str:
+        payload = self._shipped_codex_config_payload()
+        value = str(
+            dict(payload).get(
+                "required_min_version", _DEFAULT_REQUIRED_MIN_CODEX_VERSION
+            )
+        ).strip()
+        return value or _DEFAULT_REQUIRED_MIN_CODEX_VERSION
+
+    @staticmethod
+    def _parse_codex_version(raw_output: str) -> str:
+        match = _VERSION_RE.search(str(raw_output))
+        if match is None:
+            raise AppServerError("codex_version_parse_failed")
+        return ".".join(match.groups())
+
+    @staticmethod
+    def _version_meets_min(version: str, minimum: str) -> bool:
+        actual_tuple = tuple(int(part) for part in version.split("."))
+        minimum_tuple = tuple(int(part) for part in minimum.split("."))
+        return actual_tuple >= minimum_tuple
+
+    def _should_skip_version_check(self) -> bool:
+        raw = str(
+            dict(self.config.extra_env).get(
+                _SKIP_VERSION_CHECK_ENV, os.getenv(_SKIP_VERSION_CHECK_ENV, "")
+            )
+        ).strip()
+        return raw.lower() in {"1", "true", "yes", "on"}
+
+    def _verify_codex_version(self) -> None:
+        if self._should_skip_version_check():
+            return
+        minimum = self._required_min_version()
+        result = subprocess.run(
+            [self._resolved_executable(), "--version"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if result.returncode != 0:
+            detail = str(result.stderr or result.stdout or result.returncode).strip()
+            raise AppServerError(f"codex_version_check_failed:{detail}")
+        actual = self._parse_codex_version(result.stdout)
+        if not self._version_meets_min(actual, minimum):
+            raise AppServerError(f"codex_version_below_minimum:{actual}<{minimum}")
+
     def start(self) -> None:
         if self._process is not None:
             return
         self._reset_session_state()
         self._runtime_dir().mkdir(parents=True, exist_ok=True)
+        self._verify_codex_version()
         self._process = subprocess.Popen(
             [self._resolved_executable(), "app-server"],
             stdin=subprocess.PIPE,
@@ -435,7 +609,7 @@ class CodexAppServerClient:
                 "cwd": str(Path(cwd).resolve()),
                 "developerInstructions": str(developer_instructions),
                 "ephemeral": False,
-                "model": self.config.model,
+                "model": self._resolved_model(),
                 "personality": self.config.personality,
                 "sandbox": self.config.sandbox_mode,
             },
@@ -470,8 +644,8 @@ class CodexAppServerClient:
                 "threadId": str(thread_id),
                 "input": [dict(item) for item in input_items],
                 "cwd": str(Path(cwd).resolve()),
-                "effort": self.config.reasoning_effort,
-                "model": self.config.model,
+                "effort": self._resolved_reasoning_effort(),
+                "model": self._resolved_model(),
                 "outputSchema": dict(output_schema),
                 "personality": self.config.personality,
                 "sandboxPolicy": {

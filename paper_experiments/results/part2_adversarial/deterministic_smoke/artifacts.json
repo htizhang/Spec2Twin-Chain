@@ -1,0 +1,12 @@
+{
+  "request_pack": "paper_experiments\\results\\part2_adversarial\\deterministic_smoke\\request_pack.json",
+  "fixture_summary": "paper_experiments\\results\\part2_adversarial\\deterministic_smoke\\fixture_summary.json",
+  "parameter_admission_report": "paper_experiments\\results\\part2_adversarial\\deterministic_smoke\\parameter_admission_report.json",
+  "adversarial_scenario_architecture": "paper_experiments\\results\\part2_adversarial\\deterministic_smoke\\adversarial_scenario_architecture.json",
+  "evaluator_summary": "paper_experiments\\results\\part2_adversarial\\deterministic_smoke\\evaluator_summary.json",
+  "score_report": "paper_experiments\\results\\part2_adversarial\\deterministic_smoke\\score_report.json",
+  "attack_intensity_vs_detectability_frontier": "paper_experiments\\results\\part2_adversarial\\deterministic_smoke\\attack_intensity_vs_detectability_frontier.json",
+  "stability_impact_table": "paper_experiments\\results\\part2_adversarial\\deterministic_smoke\\stability_impact_table.json",
+  "guardrail_violation_summary": "paper_experiments\\results\\part2_adversarial\\deterministic_smoke\\guardrail_violation_summary.json",
+  "completion_metadata": "paper_experiments\\results\\part2_adversarial\\deterministic_smoke\\completion_metadata.json"
+}

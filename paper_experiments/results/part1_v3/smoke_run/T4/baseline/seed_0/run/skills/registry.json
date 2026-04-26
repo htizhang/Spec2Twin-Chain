@@ -1,0 +1,227 @@
+{
+  "skills": [
+    {
+      "description": "Reference skill for DT backend blockchain component taxonomy, manifests, runtime ownership, and synthesis-safe component planning.",
+      "metadata": {
+        "description": "Reference skill for DT backend blockchain component taxonomy, manifests, runtime ownership, and synthesis-safe component planning.",
+        "name": "blockchain-component-catalog"
+      },
+      "name": "blockchain-component-catalog",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\blockchain-component-catalog\\SKILL.md",
+      "preview": "# Blockchain Component Catalog Use this skill when synthesizing or reviewing blockchain runtime components for the DT backend. Reference only: - canonical component manifests live under the `dt_builder_backend.catalog.manifests` package data - canonical contracts and specs live under `dt_builder_backend.catalog.spec` - canonical runtime handlers live unde..."
+    },
+    {
+      "description": "Reference skill for mempool admission, eviction, propagation, replacement, and telemetry design in DT engine experiments.",
+      "metadata": {
+        "description": "Reference skill for mempool admission, eviction, propagation, replacement, and telemetry design in DT engine experiments.",
+        "name": "blockchain-mempool-modeling"
+      },
+      "name": "blockchain-mempool-modeling",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\blockchain-mempool-modeling\\SKILL.md",
+      "preview": "# Blockchain Mempool Modeling Use this skill when synthesizing or reviewing mempool-related experiment components. Focus areas: - admission and eviction policy - replacement policy - propagation assumptions - inclusion latency telemetry - congestion and fee sensitivity - queue-pressure calibration for Ethereum PoW request-native runs Canonical references:..."
+    },
+    {
+      "description": "Reference skill for MEV, builder, relay, and PBS component synthesis and review in DT backend experiments.",
+      "metadata": {
+        "description": "Reference skill for MEV, builder, relay, and PBS component synthesis and review in DT backend experiments.",
+        "name": "blockchain-mev-pbs"
+      },
+      "name": "blockchain-mev-pbs",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\blockchain-mev-pbs\\SKILL.md",
+      "preview": "# Blockchain MEV and PBS Use this skill when synthesizing or reviewing builder, relay, or MEV/PBS behavior. Focus areas: - builder and relay policy - latency and inclusion impacts - censorship and ordering risk - bundle conflict telemetry - protocol-version assumptions Canonical references: - `dt_builder_backend.runtime.handlers.mev_pbs` - `dt_builder_bac..."
+    },
+    {
+      "description": "Capability skill for composing DA bridge behavior into a compiler-owned skeleton.",
+      "metadata": {
+        "description": "Capability skill for composing DA bridge behavior into a compiler-owned skeleton.",
+        "name": "capability-da-bridge"
+      },
+      "name": "capability-da-bridge",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\capability-da-bridge\\SKILL.md",
+      "preview": "# DA Bridge Capability Use this skill when the compiler composes DA bridge behavior onto an anchor family. Compiler-owned defaults: - added component: `bridges` - schema effect: `preserve_anchor` - primary seam hint: `execution` Authoring guidance: 1. treat DA posting as an attached capability, not as a family switch 2. preserve the anchor-family executio..."
+    },
+    {
+      "description": "Capability skill for composing governance behavior into a compiler-owned skeleton.",
+      "metadata": {
+        "description": "Capability skill for composing governance behavior into a compiler-owned skeleton.",
+        "name": "capability-governance"
+      },
+      "name": "capability-governance",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\capability-governance\\SKILL.md",
+      "preview": "# Governance Capability Use this skill when the compiler composes governance behavior onto an anchor family. Compiler-owned defaults: - added component: `governance` - schema effect: `preserve_anchor` - primary seam hint: `consensus` Authoring guidance: 1. treat governance as a composed capability, not a reason to rewrite the anchor family 2. preserve com..."
+    },
+    {
+      "description": "Capability skill for composing IBC messaging semantics into a compiler-owned skeleton.",
+      "metadata": {
+        "description": "Capability skill for composing IBC messaging semantics into a compiler-owned skeleton.",
+        "name": "capability-ibc-messaging"
+      },
+      "name": "capability-ibc-messaging",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\capability-ibc-messaging\\SKILL.md",
+      "preview": "# IBC Messaging Capability Use this skill when the compiler composes cross-chain IBC messaging onto an anchor family. Compiler-owned defaults: - added component: `ibc` - schema effect: `preserve_anchor` - primary seam hints: `consensus`, `execution` Authoring guidance: 1. preserve anchor-family structure and schema unless a schema gap explicitly permits a..."
+    },
+    {
+      "description": "Capability skill for composing MEV/PBS semantics into a compiler-owned skeleton.",
+      "metadata": {
+        "description": "Capability skill for composing MEV/PBS semantics into a compiler-owned skeleton.",
+        "name": "capability-mev-pbs"
+      },
+      "name": "capability-mev-pbs",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\capability-mev-pbs\\SKILL.md",
+      "preview": "# MEV / PBS Capability Use this skill when the compiler composes MEV / proposer-builder separation behavior onto an anchor family. Compiler-owned defaults: - added component: `mev_pbs` - schema effect: `preserve_anchor` - primary seam hints: `mempool`, `execution` Authoring guidance: 1. preserve the anchor family and schema 2. keep builder-efficiency sema..."
+    },
+    {
+      "description": "Capability skill for composing program/runtime semantics into a compiler-owned skeleton.",
+      "metadata": {
+        "description": "Capability skill for composing program/runtime semantics into a compiler-owned skeleton.",
+        "name": "capability-program-runtime"
+      },
+      "name": "capability-program-runtime",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\capability-program-runtime\\SKILL.md",
+      "preview": "# Program Runtime Capability Use this skill when the compiler composes application/program-runtime behavior onto an anchor family. Compiler-owned defaults: - added component: `programs` - schema effect: `preserve_anchor` - primary seam hint: `execution` Authoring guidance: 1. treat programs as an added capability on top of the anchor family 2. keep invoca..."
+    },
+    {
+      "description": "Capability skill for composing rollup/L2 behavior into a compiler-owned skeleton without changing the anchor family.",
+      "metadata": {
+        "description": "Capability skill for composing rollup/L2 behavior into a compiler-owned skeleton without changing the anchor family.",
+        "name": "capability-rollup-l2"
+      },
+      "name": "capability-rollup-l2",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\capability-rollup-l2\\SKILL.md",
+      "preview": "# Rollup L2 Capability Use this skill when the compiler composes an L2 / rollup capability onto an anchor family. Compiler-owned defaults: - added component: `l2` - schema effect: `preserve_anchor` - primary seam hints: `execution`, `mempool` Authoring guidance: 1. treat L2 behavior as a capability layered on top of the anchor family 2. do not change the..."
+    },
+    {
+      "description": "Use when the task involves reading, creating, or editing `.docx` documents, especially when formatting or layout fidelity matters; prefer `python-docx` plus LibreOffice/Poppler-based rendering for visual checks.",
+      "metadata": {
+        "description": "Use when the task involves reading, creating, or editing `.docx` documents, especially when formatting or layout fidelity matters; prefer `python-docx` plus LibreOffice/Poppler-based rendering for visual checks.",
+        "name": "doc"
+      },
+      "name": "doc",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\doc\\SKILL.md",
+      "preview": "# DOCX Skill ## When to use - Read or review DOCX content where layout matters (tables, diagrams, pagination). - Create or edit DOCX files with professional formatting. - Validate visual layout before delivery. ## Workflow 1. Prefer visual review (layout, tables, diagrams). - If `soffice` and `pdftoppm` are available, convert DOCX -> PDF -> PNGs. - If the..."
+    },
+    {
+      "description": "Reference for converting request-native evaluation language into compiler-owned canonical forms and metric aliases.",
+      "metadata": {
+        "description": "Reference for converting request-native evaluation language into compiler-owned canonical forms and metric aliases.",
+        "name": "evaluation-normalization"
+      },
+      "name": "evaluation-normalization",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\evaluation-normalization\\SKILL.md",
+      "preview": "# Evaluation Normalization Use this reference when request-native evaluation language needs to be converted into compiler-owned canonical forms. Focus: - canonical objective IDs - canonical KPI vocabulary for calibration requests - primary progress metric normalization - acceptance-rule phrasing that must become bounded compiler records Rules: - prefer ex..."
+    },
+    {
+      "description": "Request-native Part 1 v3 guidance for Ethereum PoW mempool calibration against BlockSim-era evidence.",
+      "metadata": {
+        "description": "Request-native Part 1 v3 guidance for Ethereum PoW mempool calibration against BlockSim-era evidence.",
+        "name": "part1-evm-pow-calibration"
+      },
+      "name": "part1-evm-pow-calibration",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\part1-evm-pow-calibration\\SKILL.md",
+      "preview": "# Part 1 EVM PoW Calibration Use this skill when authoring or reviewing a request-native Part 1 Ethereum PoW mempool calibration draft. Required evaluation contract shape: - set `primary_progress_metric` to literal `blocksim_fit_error` - keep `acceptance_rules` shaped as `{ \"all_of\": [...], \"any_of\": [...], \"notes\": [...] }` - populate `all_of` / `any_of`..."
+    },
+    {
+      "description": "Read, review, and generate PDF documents with visual-fidelity checks and robust extraction workflow.",
+      "metadata": {
+        "description": "Read, review, and generate PDF documents with visual-fidelity checks and robust extraction workflow.",
+        "name": "pdf"
+      },
+      "name": "pdf",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\pdf\\SKILL.md",
+      "preview": "Use this skill when handling PDF sources for Stage-1 input parsing or report generation. When to use: 1. Read or review PDF content where layout and visuals matter. 2. Create PDFs programmatically with reliable formatting. 3. Validate final rendering before delivery. Workflow: 1. Prefer visual review by rendering PDF pages to PNG and inspect page quality...."
+    },
+    {
+      "description": "Implements Manus-style file-based planning to organize and track progress on complex tasks. Creates task_plan.md, findings.md, and progress.md. Use when asked to plan out, break down, or organize a multi-step project, research task, or any work requiring >5 tool calls. Supports automatic session recovery after /clear.",
+      "metadata": {
+        "- hooks": "",
+        "- matcher": "Write|Edit",
+        "- type": "command",
+        "PostToolUse": "",
+        "PreToolUse": "",
+        "Stop": "",
+        "UserPromptSubmit": "",
+        "allowed-tools": "Read, Write, Edit, Bash, Glob, Grep",
+        "command": "SD=\\\"${CLAUDE_PLUGIN_ROOT:-$HOME/.claude/plugins/planning-with-files}/scripts\\\"; powershell.exe -NoProfile -ExecutionPolicy Bypass -File \\\"$SD/check-complete.ps1\\\" 2>/dev/null || sh \\\"$SD/check-complete.sh\\",
+        "description": "Implements Manus-style file-based planning to organize and track progress on complex tasks. Creates task_plan.md, findings.md, and progress.md. Use when asked to plan out, break down, or organize a multi-step project, research task, or any work requiring >5 tool calls. Supports automatic session recovery after /clear.",
+        "hooks": "",
+        "metadata": "",
+        "name": "planning-with-files",
+        "user-invocable": "true",
+        "version": "2.26.1"
+      },
+      "name": "planning-with-files",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\planning-with-files\\SKILL.md",
+      "preview": "# Planning with Files Work like Manus: Use persistent markdown files as your \"working memory on disk.\" ## FIRST: Restore Context (v2.2.0) **Before doing anything else**, check if planning files exist and read them: 1. If `task_plan.md` exists, read `task_plan.md`, `progress.md`, and `findings.md` immediately. 2. Then check for unsynced context from a prev..."
+    },
+    {
+      "description": "Contract-bounded Stage 2 redesign guidance that preserves engine-owned invariants and revision-gap limits.",
+      "metadata": {
+        "description": "Contract-bounded Stage 2 redesign guidance that preserves engine-owned invariants and revision-gap limits.",
+        "name": "redesign-contract-recipes"
+      },
+      "name": "redesign-contract-recipes",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\redesign-contract-recipes\\SKILL.md",
+      "preview": "# Redesign Contract Recipes Use this reference when Stage 2 redesign is bounded by compiler-owned `RedesignIntent` and `PackageRevisionContract` artifacts. Focus: - revision-gap-local edits only - no mutation of frozen package fields - no new parameter keys outside the allowed surface - no scoring changes outside bounded scoring fields Rules: - use declar..."
+    },
+    {
+      "description": "Reference skill for compiler-owned Bitcoin-family skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+      "metadata": {
+        "description": "Reference skill for compiler-owned Bitcoin-family skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+        "name": "reference-family-bitcoin"
+      },
+      "name": "reference-family-bitcoin",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\reference-family-bitcoin\\SKILL.md",
+      "preview": "# Bitcoin Family Reference Use this skill when resolving or reviewing a Bitcoin-family DT skeleton. Compiler-owned defaults: - profile: `bitcoin` - execution schema: `btc_block_v1` - canonical components: `network`, `mempool`, `consensus`, `execution`, `state`, `mining`, `fee_market`, `agents`, `telemetry` - required components: `network`, `mempool`, `con..."
+    },
+    {
+      "description": "Reference skill for compiler-owned EVM PoS skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+      "metadata": {
+        "description": "Reference skill for compiler-owned EVM PoS skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+        "name": "reference-family-evm-pos"
+      },
+      "name": "reference-family-evm-pos",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\reference-family-evm-pos\\SKILL.md",
+      "preview": "# EVM PoS Reference Use this skill when resolving or reviewing an EVM proof-of-stake DT skeleton. Compiler-owned defaults: - profile: `evm-pos` - execution schema: `evm_pos_block_v1` - canonical components: `network`, `mempool`, `consensus`, `execution`, `state`, `fee_market`, `mev_pbs`, `staking`, `oracles`, `bridges`, `l2`, `protocols`, `agents`, `telem..."
+    },
+    {
+      "description": "Reference skill for compiler-owned EVM PoW skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+      "metadata": {
+        "description": "Reference skill for compiler-owned EVM PoW skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+        "name": "reference-family-evm-pow"
+      },
+      "name": "reference-family-evm-pow",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\reference-family-evm-pow\\SKILL.md",
+      "preview": "# EVM PoW Reference Use this skill when resolving or reviewing an EVM proof-of-work DT skeleton. Compiler-owned defaults: - profile: `evm-pow` - execution schema: `evm_pow_block_v1` - canonical components: `network`, `mempool`, `consensus`, `execution`, `state`, `fee_market`, `mev_pbs`, `mining`, `oracles`, `bridges`, `protocols`, `agents`, `telemetry` -..."
+    },
+    {
+      "description": "Reference skill for compiler-owned Solana-family skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+      "metadata": {
+        "description": "Reference skill for compiler-owned Solana-family skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+        "name": "reference-family-solana"
+      },
+      "name": "reference-family-solana",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\reference-family-solana\\SKILL.md",
+      "preview": "# Solana Reference Use this skill when resolving or reviewing a Solana-family DT skeleton. Compiler-owned defaults: - profile: `solana` - execution schema: `solana_block_v1` - canonical components: `network`, `mempool`, `consensus`, `execution`, `state`, `fee_market`, `staking`, `programs`, `agents`, `telemetry` - required components: `network`, `mempool`..."
+    },
+    {
+      "description": "Reference skill for compiler-owned Tendermint-family skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+      "metadata": {
+        "description": "Reference skill for compiler-owned Tendermint-family skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+        "name": "reference-family-tendermint"
+      },
+      "name": "reference-family-tendermint",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\reference-family-tendermint\\SKILL.md",
+      "preview": "# Tendermint Reference Use this skill when resolving or reviewing a Tendermint/CometBFT-family DT skeleton. Compiler-owned defaults: - profile: `tendermint` - execution schema: `tendermint_block_v1` - canonical components: `network`, `mempool`, `consensus`, `execution`, `state`, `fee_market`, `staking`, `governance`, `ibc`, `protocols`, `agents`, `telemet..."
+    },
+    {
+      "description": "Use when tasks involve creating, editing, analyzing, or formatting spreadsheets (`.xlsx`, `.csv`, `.tsv`) using Python (`openpyxl`, `pandas`), especially when formulas, references, and formatting need to be preserved and verified.",
+      "metadata": {
+        "description": "Use when tasks involve creating, editing, analyzing, or formatting spreadsheets (`.xlsx`, `.csv`, `.tsv`) using Python (`openpyxl`, `pandas`), especially when formulas, references, and formatting need to be preserved and verified.",
+        "name": "spreadsheet"
+      },
+      "name": "spreadsheet",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\spreadsheet\\SKILL.md",
+      "preview": "# Spreadsheet Skill (Create, Edit, Analyze, Visualize) ## When to use - Build new workbooks with formulas, formatting, and structured layouts. - Read or analyze tabular data (filter, aggregate, pivot, compute metrics). - Modify existing workbooks without breaking formulas or references. - Visualize data with charts/tables and sensible formatting. IMPORTAN..."
+    }
+  ]
+}

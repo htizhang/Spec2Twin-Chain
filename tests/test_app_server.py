@@ -3,11 +3,21 @@ from __future__ import annotations
 import io
 import logging
 from pathlib import Path
+import tomllib
 
 import pytest
 
 from dt_builder_research import app_server as app_server_module
 from dt_builder_research.app_server import AppServerConfig, CodexAppServerClient
+
+
+def _read_toml(path: Path) -> dict[str, object]:
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def _write_shipped_config(path: Path, text: str) -> Path:
+    path.write_text(text, encoding="utf-8")
+    return path
 
 
 def test_extract_final_text_prefers_final_answer_item() -> None:
@@ -63,27 +73,172 @@ def test_env_uses_isolated_codex_home_and_seeds_auth(tmp_path, monkeypatch) -> N
     source_home = tmp_path / "source_codex_home"
     source_home.mkdir(parents=True, exist_ok=True)
     (source_home / "auth.json").write_text('{"auth":"ok"}', encoding="utf-8")
+    shipped_config = _write_shipped_config(
+        tmp_path / "shipped_config.toml",
+        "\n".join(
+            (
+                'model = "shipped-model"',
+                'model_reasoning_effort = "high"',
+                'required_min_version = "0.47.0"',
+                'marker = "from_shipped"',
+                "",
+                "[agents]",
+                "max_threads = 6",
+                "",
+                "[features]",
+                "apps = true",
+                "multi_agent = true",
+                "codex_hooks = true",
+            )
+        )
+        + "\n",
+    )
 
     client = CodexAppServerClient(
         AppServerConfig(auth_mode="chatgpt", runtime_root=str(tmp_path / "runtime"))
     )
     monkeypatch.setattr(client, "_source_codex_home", lambda: source_home)
+    monkeypatch.setattr(client, "_shipped_codex_config_path", lambda: shipped_config)
 
     env = client._env()
     codex_home = Path(env["CODEX_HOME"])
 
     assert codex_home.is_dir()
     assert (codex_home / "auth.json").read_text(encoding="utf-8") == '{"auth":"ok"}'
-    config_text = (codex_home / "config.toml").read_text(encoding="utf-8")
-    assert 'project_doc_max_bytes = 0' in config_text
-    assert 'web_search = "disabled"' in config_text
-    assert 'model_instructions_file = "' in config_text
-    assert "\\tmp\\" not in config_text
-    assert 'apps = false' in config_text
-    assert 'multi_agent = false' in config_text
-    assert '[agents]' not in config_text
-    assert 'multi_agent = true' not in config_text
+    config = _read_toml(codex_home / "config.toml")
+    assert config["model"] == "shipped-model"
+    assert config["model_reasoning_effort"] == "high"
+    assert config["required_min_version"] == "0.47.0"
+    assert config["marker"] == "from_shipped"
+    assert config["project_doc_max_bytes"] == 0
+    assert config["web_search"] == "disabled"
+    assert str(config["model_instructions_file"]).endswith("builder_instructions.md")
+    assert "\\" not in str(config["model_instructions_file"])
+    assert config["agents"] == {"max_threads": 6}
+    assert config["features"] == {
+        "apps": False,
+        "multi_agent": False,
+        "codex_hooks": False,
+    }
     assert (codex_home / "builder_instructions.md").is_file()
+
+
+def test_generated_config_uses_env_override_before_shipped_defaults(
+    tmp_path, monkeypatch
+) -> None:
+    shipped_config = _write_shipped_config(
+        tmp_path / "shipped_config.toml",
+        "\n".join(
+            (
+                'model = "shipped-model"',
+                'model_reasoning_effort = "low"',
+                'required_min_version = "0.47.0"',
+            )
+        )
+        + "\n",
+    )
+    monkeypatch.setenv("DT_ENGINE_CODEX_EFFORT", "high")
+
+    client = CodexAppServerClient(
+        AppServerConfig(auth_mode="chatgpt", runtime_root=str(tmp_path / "runtime"))
+    )
+    monkeypatch.setattr(client, "_shipped_codex_config_path", lambda: shipped_config)
+
+    env = client._env()
+    config = _read_toml(Path(env["CODEX_HOME"]) / "config.toml")
+
+    assert config["model"] == "shipped-model"
+    assert config["model_reasoning_effort"] == "high"
+
+
+def test_generated_config_runtime_overrides_win_over_env_and_shipped_values(
+    tmp_path, monkeypatch
+) -> None:
+    shipped_config = _write_shipped_config(
+        tmp_path / "shipped_config.toml",
+        "\n".join(
+            (
+                'model = "shipped-model"',
+                'model_reasoning_effort = "low"',
+                'required_min_version = "0.47.0"',
+            )
+        )
+        + "\n",
+    )
+    monkeypatch.setenv("DT_ENGINE_CODEX_EFFORT", "medium")
+
+    client = CodexAppServerClient(
+        AppServerConfig(
+            auth_mode="chatgpt",
+            model="runtime-model",
+            reasoning_effort="high",
+            runtime_root=str(tmp_path / "runtime"),
+        )
+    )
+    monkeypatch.setattr(client, "_shipped_codex_config_path", lambda: shipped_config)
+
+    env = client._env()
+    config = _read_toml(Path(env["CODEX_HOME"]) / "config.toml")
+
+    assert config["model"] == "runtime-model"
+    assert config["model_reasoning_effort"] == "high"
+
+
+def test_required_min_version_reads_from_shipped_config(tmp_path, monkeypatch) -> None:
+    config_path = tmp_path / "config.toml"
+    config_path.write_text(
+        'model = "gpt-5.4"\nrequired_min_version = "0.47.0"\n',
+        encoding="utf-8",
+    )
+    client = CodexAppServerClient()
+    monkeypatch.setattr(client, "_shipped_codex_config_path", lambda: config_path)
+    assert client._required_min_version() == "0.47.0"
+
+
+def test_verify_codex_version_accepts_supported_version(monkeypatch) -> None:
+    client = CodexAppServerClient()
+    monkeypatch.setattr(client, "_required_min_version", lambda: "0.47.0")
+    monkeypatch.setattr(client, "_resolved_executable", lambda: "codex")
+    monkeypatch.setattr(
+        app_server_module.subprocess,
+        "run",
+        lambda *args, **kwargs: type(
+            "Result",
+            (),
+            {"returncode": 0, "stdout": "codex 0.47.3\n", "stderr": ""},
+        )(),
+    )
+    client._verify_codex_version()
+
+
+def test_verify_codex_version_rejects_older_version(monkeypatch) -> None:
+    client = CodexAppServerClient()
+    monkeypatch.setattr(client, "_required_min_version", lambda: "0.47.0")
+    monkeypatch.setattr(client, "_resolved_executable", lambda: "codex")
+    monkeypatch.setattr(
+        app_server_module.subprocess,
+        "run",
+        lambda *args, **kwargs: type(
+            "Result",
+            (),
+            {"returncode": 0, "stdout": "codex 0.46.9\n", "stderr": ""},
+        )(),
+    )
+    with pytest.raises(
+        app_server_module.AppServerError, match="codex_version_below_minimum"
+    ):
+        client._verify_codex_version()
+
+
+def test_verify_codex_version_skips_with_env_override(monkeypatch) -> None:
+    client = CodexAppServerClient()
+    monkeypatch.setenv("DT_SKIP_CODEX_VERSION_CHECK", "1")
+    monkeypatch.setattr(
+        app_server_module.subprocess,
+        "run",
+        lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("should not run")),
+    )
+    client._verify_codex_version()
 
 
 def test_stdout_loop_routes_server_requests_to_notifications() -> None:
@@ -108,10 +263,7 @@ def test_stdout_loop_records_bounded_invalid_json_diagnostics(
     client = CodexAppServerClient()
     client._initialized = True
     sample_limit = app_server_module._INVALID_JSON_SAMPLE_LIMIT
-    invalid_lines = [
-        f'{{"broken": {index}'
-        for index in range(sample_limit + 3)
-    ]
+    invalid_lines = [f'{{"broken": {index}' for index in range(sample_limit + 3)]
 
     class _Process:
         stdout = io.StringIO(
@@ -184,7 +336,9 @@ def test_request_fails_fast_when_startup_invalid_json_threshold_is_exceeded() ->
         "count": app_server_module._INVALID_JSON_STARTUP_FAILURE_THRESHOLD,
         "recent_lines": [
             f'{{"broken": {index}'
-            for index in range(app_server_module._INVALID_JSON_STARTUP_FAILURE_THRESHOLD)
+            for index in range(
+                app_server_module._INVALID_JSON_STARTUP_FAILURE_THRESHOLD
+            )
         ],
         "sample_limit": app_server_module._INVALID_JSON_SAMPLE_LIMIT,
         "truncated": False,
@@ -228,9 +382,10 @@ def test_handle_server_request_declines_mcp_elicitation() -> None:
 def test_server_request_response_declines_known_approval_requests(
     method: str, expected: dict[str, object]
 ) -> None:
-    assert CodexAppServerClient._server_request_response(
-        {"method": method, "params": {}}
-    ) == expected
+    assert (
+        CodexAppServerClient._server_request_response({"method": method, "params": {}})
+        == expected
+    )
 
 
 def test_server_request_response_handles_request_user_input() -> None:

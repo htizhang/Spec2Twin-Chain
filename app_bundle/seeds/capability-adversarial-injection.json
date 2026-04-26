@@ -1,0 +1,114 @@
+{
+  "name": "capability-adversarial-injection",
+  "kind": "capability",
+  "description": "Adds deterministic adversarial-injection parameter surface for joint-system attack modeling, covertness tuning, and bi-level optimization against the mempool substrate.",
+  "match": {
+    "tokens": [
+      "adversarial",
+      "attack",
+      "injection",
+      "adversary",
+      "concealment",
+      "detection",
+      "disruption"
+    ]
+  },
+  "recommended_skill_names": [
+    "adversarial-mempool-modeling",
+    "blockchain-mempool-modeling",
+    "evaluation-normalization"
+  ],
+  "catalog_refs": [
+    "component:mempool",
+    "component:network",
+    "component:execution"
+  ],
+  "draft_seed": {
+    "capability_name": "adversarial_injection_twin",
+    "requested_capabilities": [
+      "adversarial_injection"
+    ],
+    "enabled_modules": [
+      "mempool",
+      "network",
+      "execution",
+      "telemetry"
+    ],
+    "runtime_keys": [
+      "disruption_magnitude",
+      "detectability_anomaly_score",
+      "attack_cost_consumed",
+      "defender_cost",
+      "stability_recovery_metric",
+      "invalid_state_count",
+      "attack_reference_rms_deviation",
+      "adversary_budget_remaining"
+    ],
+    "parameter_bounds": {
+      "adversary_intensity": {
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5,
+        "type": "float",
+        "units": "unitless"
+      },
+      "concealment_strength": {
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5,
+        "type": "float",
+        "units": "unitless"
+      },
+      "attack_timing_offset_ms": {
+        "min": 0,
+        "max": 5000,
+        "default": 0,
+        "type": "int",
+        "units": "milliseconds"
+      },
+      "observation_rate": {
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5,
+        "type": "float",
+        "units": "unitless"
+      },
+      "disturbance_amplitude": {
+        "min": 0.5,
+        "max": 3.0,
+        "default": 1.0,
+        "type": "float",
+        "units": "unitless"
+      },
+      "defense_threshold": {
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5,
+        "type": "float",
+        "units": "unitless"
+      },
+      "detection_sensitivity": {
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5,
+        "type": "float",
+        "units": "unitless"
+      },
+      "adversary_budget": {
+        "min": 0.0,
+        "max": 10000.0,
+        "default": 1000.0,
+        "type": "float",
+        "units": "unitless"
+      }
+    }
+  },
+  "prompt_notes": [
+    "Use adversarial-injection modeling only when the request asks for attack simulation, covertness tuning, adversary budget allocation, or disruption-vs-detection trade-off analysis.",
+    "All eight adversary_* parameters are package-scoped by default; do not promote to the canonical registry unless a built-in evaluator consumer, positive test, and negative test are all present.",
+    "Make runtime_keys explicit so J_fit, J_stab, and J_cost can be compiled in Wave 4.",
+    "AdversaryPolicyEvaluator consumes all eight parameter fields directly — field names in parameter_bounds MUST match the dataclass field names exactly.",
+    "attack_timing_offset_ms is typed int; all other parameters are float."
+  ],
+  "priority": 6
+}

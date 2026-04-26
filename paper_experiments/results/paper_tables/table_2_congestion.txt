@@ -1,0 +1,7 @@
+Table 2: Congestion breakdown thresholds + guardrails
+
+scenario_id | breakdown_threshold_tps | guardrails_satisfied
+------------+-------------------------+---------------------
+peak_load_tps_spike | 92.0 | True
+gas_spike_trace | 76.0 | True
+throughput_collapse | 88.0 | True

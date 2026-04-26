@@ -22,11 +22,28 @@ Codex-specific delivery truth:
   - `component_author.toml`
   - `evaluation_reviewer.toml`
   - `redesign_reviewer.toml`
+  - `architecture_critic.toml`
+  - `redesign_diagnostician.toml`
+  - `parameter_surface_designer.toml`
+  - `component_contract_author.toml`
+  - `guardrail_formulator.toml`
+  - `scoring_plan_reviewer.toml`
+  - `mev_policy_architect.toml`
+  - `congestion_regime_architect.toml`
 - isolated Codex runtimes receive `app_bundle/codex/` as `.codex/`
 - the `dt_builder_research` app-server runtime does **not** use the shipped
   `config.toml` as its exact execution config; it writes a minimal generated
   isolated `CODEX_HOME` config in `src/dt_builder_research/app_server.py`, and
   that generated config is authoritative for research-builder turns
+- Phase 6 MEV/PBS bundle skills include:
+  - `capability-mev-pbs`
+  - `blockchain-mev-pbs`
+  - `blockchain-mempool-modeling`
+  - `mev-policy-twin`
+- Congestion/scaling bundle assets include:
+  - `congestion-regime-modeling`
+  - `capability-congestion`
+  - `evaluation-congestion-breakdown`
 
 Manifest truth:
 

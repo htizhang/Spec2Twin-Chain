@@ -1,0 +1,243 @@
+[
+  {
+    "cwd": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research",
+    "errors": [],
+    "skills": [
+      {
+        "description": "Reference skill for DT backend blockchain component taxonomy, manifests, runtime ownership, and synthesis-safe component planning.",
+        "enabled": true,
+        "name": "blockchain-component-catalog",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\blockchain-component-catalog\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Reference skill for mempool admission, eviction, propagation, replacement, and telemetry design in DT engine experiments.",
+        "enabled": true,
+        "name": "blockchain-mempool-modeling",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\blockchain-mempool-modeling\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Reference skill for MEV, builder, relay, and PBS component synthesis and review in DT backend experiments.",
+        "enabled": true,
+        "name": "blockchain-mev-pbs",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\blockchain-mev-pbs\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Capability skill for composing DA bridge behavior into a compiler-owned skeleton.",
+        "enabled": true,
+        "name": "capability-da-bridge",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\capability-da-bridge\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Capability skill for composing governance behavior into a compiler-owned skeleton.",
+        "enabled": true,
+        "name": "capability-governance",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\capability-governance\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Capability skill for composing IBC messaging semantics into a compiler-owned skeleton.",
+        "enabled": true,
+        "name": "capability-ibc-messaging",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\capability-ibc-messaging\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Capability skill for composing MEV/PBS semantics into a compiler-owned skeleton.",
+        "enabled": true,
+        "name": "capability-mev-pbs",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\capability-mev-pbs\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Capability skill for composing program/runtime semantics into a compiler-owned skeleton.",
+        "enabled": true,
+        "name": "capability-program-runtime",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\capability-program-runtime\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Capability skill for composing rollup/L2 behavior into a compiler-owned skeleton without changing the anchor family.",
+        "enabled": true,
+        "name": "capability-rollup-l2",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\capability-rollup-l2\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Use when the task involves reading, creating, or editing `.docx` documents, especially when formatting or layout fidelity matters; prefer `python-docx` plus LibreOffice/Poppler-based rendering for visual checks.",
+        "enabled": true,
+        "name": "doc",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\doc\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Reference for converting request-native evaluation language into compiler-owned canonical forms and metric aliases.",
+        "enabled": true,
+        "name": "evaluation-normalization",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\evaluation-normalization\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Read, review, and generate PDF documents with visual-fidelity checks and robust extraction workflow.",
+        "enabled": true,
+        "name": "pdf",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\pdf\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Implements Manus-style file-based planning to organize and track progress on complex tasks. Creates task_plan.md, findings.md, and progress.md. Use when asked to plan out, break down, or organize a multi-step project, research task, or any work requiring 5+ tool calls. Supports automatic session recovery after /clear.",
+        "enabled": true,
+        "name": "planning-with-files",
+        "path": "C:\\Users\\jack9\\.agents\\skills\\planning-with-files\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Implements Manus-style file-based planning to organize and track progress on complex tasks. Creates task_plan.md, findings.md, and progress.md. Use when asked to plan out, break down, or organize a multi-step project, research task, or any work requiring >5 tool calls. Supports automatic session recovery after /clear.",
+        "enabled": true,
+        "name": "planning-with-files",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\planning-with-files\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Contract-bounded Stage 2 redesign guidance that preserves engine-owned invariants and revision-gap limits.",
+        "enabled": true,
+        "name": "redesign-contract-recipes",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\redesign-contract-recipes\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Reference skill for compiler-owned Bitcoin-family skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+        "enabled": true,
+        "name": "reference-family-bitcoin",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\reference-family-bitcoin\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Reference skill for compiler-owned EVM PoS skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+        "enabled": true,
+        "name": "reference-family-evm-pos",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\reference-family-evm-pos\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Reference skill for compiler-owned EVM PoW skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+        "enabled": true,
+        "name": "reference-family-evm-pow",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\reference-family-evm-pow\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Reference skill for compiler-owned Solana-family skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+        "enabled": true,
+        "name": "reference-family-solana",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\reference-family-solana\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Reference skill for compiler-owned Tendermint-family skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+        "enabled": true,
+        "name": "reference-family-tendermint",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\reference-family-tendermint\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Use when tasks involve creating, editing, analyzing, or formatting spreadsheets (`.xlsx`, `.csv`, `.tsv`) using Python (`openpyxl`, `pandas`), especially when formulas, references, and formatting need to be preserved and verified.",
+        "enabled": true,
+        "name": "spreadsheet",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\spreadsheet\\SKILL.md",
+        "scope": "user"
+      },
+      {
+        "description": "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas.",
+        "enabled": true,
+        "interface": {
+          "brandColor": null,
+          "defaultPrompt": "Generate or edit the visual assets for this task with the built-in `image_gen` tool by default. First confirm that the task actually calls for a raster image; if the project already has SVG/vector/code-native assets and the user wants to extend or match those, do not use this skill. If the task includes reference images, treat them as references unless the user clearly wants an existing image modified. For multi-asset requests, loop built-in calls rather than treating batch as a separate top-level mode. Only use the fallback CLI if the user explicitly asks for it, and keep CLI-only controls such as `generate-batch`, `quality`, `input_fidelity`, masks, and output paths on that fallback path.",
+          "displayName": "Image Gen",
+          "iconLarge": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\imagegen\\assets\\imagegen.png",
+          "iconSmall": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\imagegen\\assets\\imagegen-small.svg",
+          "shortDescription": "Generate or edit images for websites, games, and more"
+        },
+        "name": "imagegen",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\imagegen\\SKILL.md",
+        "scope": "system"
+      },
+      {
+        "dependencies": {
+          "tools": [
+            {
+              "description": "OpenAI Developer Docs MCP server",
+              "transport": "streamable_http",
+              "type": "mcp",
+              "url": "https://developers.openai.com/mcp",
+              "value": "openaiDeveloperDocs"
+            }
+          ]
+        },
+        "description": "Use when the user asks how to build with OpenAI products or APIs and needs up-to-date official documentation with citations, help choosing the latest model for a use case, or explicit GPT-5.4 upgrade and prompt-upgrade guidance; prioritize OpenAI docs MCP tools, use bundled references only as helper context, and restrict any fallback browsing to official OpenAI domains.",
+        "enabled": true,
+        "interface": {
+          "brandColor": null,
+          "defaultPrompt": "Look up official OpenAI docs, load relevant GPT-5.4 upgrade references when applicable, and answer with concise, cited guidance.",
+          "displayName": "OpenAI Docs",
+          "iconLarge": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\openai-docs\\assets\\openai.png",
+          "iconSmall": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\openai-docs\\assets\\openai-small.svg",
+          "shortDescription": "Reference official OpenAI docs, including upgrade guidance"
+        },
+        "name": "openai-docs",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\openai-docs\\SKILL.md",
+        "scope": "system"
+      },
+      {
+        "description": "Create and scaffold plugin directories for Codex with a required `.codex-plugin/plugin.json`, optional plugin folders/files, and baseline placeholders you can edit before publishing or testing. Use when Codex needs to create a new local plugin, add optional plugin structure, or generate or update repo-root `.agents/plugins/marketplace.json` entries for plugin ordering and availability metadata.",
+        "enabled": true,
+        "interface": {
+          "brandColor": null,
+          "defaultPrompt": "Use $plugin-creator to scaffold a plugin with placeholder plugin.json, optional structure, and a marketplace.json entry.",
+          "displayName": "Plugin Creator",
+          "iconLarge": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\plugin-creator\\assets\\plugin-creator.png",
+          "iconSmall": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\plugin-creator\\assets\\plugin-creator-small.svg",
+          "shortDescription": "Scaffold plugins and marketplace entries"
+        },
+        "name": "plugin-creator",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\plugin-creator\\SKILL.md",
+        "scope": "system"
+      },
+      {
+        "description": "Guide for creating effective skills. This skill should be used when users want to create a new skill (or update an existing skill) that extends Codex's capabilities with specialized knowledge, workflows, or tool integrations.",
+        "enabled": true,
+        "interface": {
+          "brandColor": null,
+          "defaultPrompt": null,
+          "displayName": "Skill Creator",
+          "iconLarge": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\skill-creator\\assets\\skill-creator.png",
+          "iconSmall": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\skill-creator\\assets\\skill-creator-small.svg",
+          "shortDescription": "Create or update a skill"
+        },
+        "name": "skill-creator",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\skill-creator\\SKILL.md",
+        "scope": "system",
+        "shortDescription": "Create or update a skill"
+      },
+      {
+        "description": "Install Codex skills into $CODEX_HOME/skills from a curated list or a GitHub repo path. Use when a user asks to list installable skills, install a curated skill, or install a skill from another repo (including private repos).",
+        "enabled": true,
+        "interface": {
+          "brandColor": null,
+          "defaultPrompt": null,
+          "displayName": "Skill Installer",
+          "iconLarge": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\skill-installer\\assets\\skill-installer.png",
+          "iconSmall": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\skill-installer\\assets\\skill-installer-small.svg",
+          "shortDescription": "Install curated skills from openai/skills or other repos"
+        },
+        "name": "skill-installer",
+        "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\.runtime\\codex-home\\skills\\.system\\skill-installer\\SKILL.md",
+        "scope": "system",
+        "shortDescription": "Install curated skills from openai/skills or other repos"
+      }
+    ]
+  }
+]

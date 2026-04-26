@@ -1,0 +1,45 @@
+{
+  "best_candidate_dir": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01",
+  "best_candidate_index": 1,
+  "candidate_summaries": [
+    {
+      "acceptance_passed": true,
+      "candidate_dir": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01",
+      "candidate_index": 1,
+      "compile_attempt_count": 3,
+      "constraint_ratio": null,
+      "custom_component_count": 0,
+      "custom_component_names": [],
+      "primary_progress_direction": "min",
+      "primary_progress_metric": "blocksim_fit_error",
+      "primary_progress_value": 0.0,
+      "seed_names": [
+        "family-evm-pow",
+        "capability-mev-pbs",
+        "evaluation-calibration"
+      ],
+      "selected": true,
+      "skill_names": [
+        "blockchain-component-catalog",
+        "evaluation-normalization",
+        "blockchain-mempool-modeling",
+        "capability-program-runtime",
+        "reference-family-evm-pow",
+        "capability-mev-pbs",
+        "blockchain-mev-pbs"
+      ],
+      "stage2_redesign_attempt_count": 0,
+      "stage2_redesign_enabled": false,
+      "stage2_redesign_event_count": 0,
+      "stage2_redesign_safety_worker": "codex_app_server",
+      "stage2_redesign_worker": "codex_app_server",
+      "stage2_seed": 0,
+      "status": "evaluated"
+    }
+  ],
+  "enable_custom_runtime": false,
+  "request_pack_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\request\\request_pack.json",
+  "run_dir": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run",
+  "seed": 0,
+  "thread_id": "019da497-2695-79d1-9aa9-0a1cc1c23c64"
+}

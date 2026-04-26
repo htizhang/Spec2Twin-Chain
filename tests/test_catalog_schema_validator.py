@@ -65,3 +65,12 @@ def test_dt_contract_validate_config_allows_extra_component_parameters_under_com
 
     contract.validate_config(config)
 
+
+def test_dt_contract_validate_config_accepts_part1_network_latency_range() -> None:
+    contract = DTContract()
+    config = contract.create_config("evm-pow")
+
+    config["components"]["network"]["network_latency_ms"] = 7095.44310780877
+
+    contract.validate_config(config)
+

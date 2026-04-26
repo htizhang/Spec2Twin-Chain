@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "base_config_path": "paper_experiments/config/part1/adapter_config.json",
+  "modes": [],
+  "author_max_attempts": 3,
+  "replay_max_attempts": 1,
+  "seeds": [],
+  "parallel_replay_workers": 3,
+  "configs": [
+    {
+      "config_id": "baseline",
+      "base_config_path": "paper_experiments/config/part1/adapter_config.json",
+      "config_overrides": {},
+      "modes": [
+        "replay"
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "notes": "Locked replay baseline over five seeds."
+    },
+    {
+      "config_id": "baseline",
+      "base_config_path": "paper_experiments/config/part1/adapter_config.json",
+      "config_overrides": {},
+      "modes": [
+        "author"
+      ],
+      "seeds": [
+        0
+      ],
+      "notes": "Locked author sample run for baseline config."
+    },
+    {
+      "config_id": "low_latency",
+      "base_config_path": "paper_experiments/config/part1/adapter_config.json",
+      "config_overrides": {
+        "simulation": {
+          "block_propagation_delay_sec": 3.0,
+          "tx_propagation_delay_sec": 1.5,
+          "tx_rate_tps": 16.0,
+          "seed": 0
+        },
+        "stage2": {
+          "seed": 0
+        }
+      },
+      "modes": [
+        "replay"
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "notes": "Lower-latency replay config over five seeds."
+    },
+    {
+      "config_id": "low_latency",
+      "base_config_path": "paper_experiments/config/part1/adapter_config.json",
+      "config_overrides": {
+        "simulation": {
+          "block_propagation_delay_sec": 3.0,
+          "tx_propagation_delay_sec": 1.5,
+          "tx_rate_tps": 16.0,
+          "seed": 0
+        },
+        "stage2": {
+          "seed": 0
+        }
+      },
+      "modes": [
+        "author"
+      ],
+      "seeds": [
+        0
+      ],
+      "notes": "Locked author sample run for lower-latency config."
+    },
+    {
+      "config_id": "long_interval",
+      "base_config_path": "paper_experiments/config/part1/adapter_config.json",
+      "config_overrides": {
+        "simulation": {
+          "block_interval_sec": 14.0,
+          "seed": 0
+        },
+        "stage2": {
+          "seed": 0
+        }
+      },
+      "modes": [
+        "replay"
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "notes": "Longer-block-interval replay config over five seeds."
+    },
+    {
+      "config_id": "long_interval",
+      "base_config_path": "paper_experiments/config/part1/adapter_config.json",
+      "config_overrides": {
+        "simulation": {
+          "block_interval_sec": 14.0,
+          "seed": 0
+        },
+        "stage2": {
+          "seed": 0
+        }
+      },
+      "modes": [
+        "author"
+      ],
+      "seeds": [
+        0
+      ],
+      "notes": "Locked author sample run for longer-interval config."
+    }
+  ]
+}

@@ -43,7 +43,8 @@
       "discovery_protocol": "discv4",
       "sync_protocol": "eth66",
       "chain_id": 61,
-      "network_id": 1
+      "network_id": 1,
+      "latency_ms": 6000
     },
     "mempool": {
       "max_pool_size": 4096,

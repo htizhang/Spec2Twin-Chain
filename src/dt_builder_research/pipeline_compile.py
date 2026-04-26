@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Sequence
 
 from .contracts import RequestPack, SkeletonDraft
 from dt_builder_backend.interfaces.contracts import WorkerClient
@@ -15,11 +15,16 @@ from dt_builder_backend.packages.compiler import (
     skeleton_contract_from_design_brief,
 )
 from dt_builder_backend.packages.components import synthesize_custom_components
-from dt_builder_backend.packages.contracts import DesignBrief, EvidencePack, RequestEnvelope
+from dt_builder_backend.packages.contracts import (
+    DesignBrief,
+    EvidencePack,
+    RequestEnvelope,
+)
 from dt_builder_backend.packages.evaluation import (
     evaluation_contract_from_design_brief,
     problem_formulation_from_design_brief,
 )
+from dt_builder_backend.packages.pipeline import load_baseline_kpis_from_attachments
 
 
 def _lineage_id(request_text: str, attachments: Sequence[str]) -> str:
@@ -194,7 +199,9 @@ def _compile_package_from_skeleton_draft(
     skeleton_draft: SkeletonDraft,
     selected_skills: Sequence[str],
     selected_seeds: Sequence[str] = (),
-    enable_custom_runtime: bool = False,
+    agentic_authoring_mode: str | None = None,
+    enable_custom_runtime: bool = True,
+    component_synthesis_workers: int = 1,
     worker_client: WorkerClient | None = None,
     worker_name: str = "codex_app_server",
     verifier_client: WorkerClient | None = None,
@@ -202,6 +209,12 @@ def _compile_package_from_skeleton_draft(
     cwd: str | None = None,
 ) -> dict[str, Any]:
     lineage_id = _lineage_id(request_text, attachments)
+    resolved_agentic_authoring_mode = (
+        str(agentic_authoring_mode).strip()
+        if agentic_authoring_mode is not None and str(agentic_authoring_mode).strip()
+        else ("admit" if bool(enable_custom_runtime) else "off")
+    )
+    baseline_kpis = load_baseline_kpis_from_attachments(attachments)
     request_envelope = _request_envelope(
         lineage_id=lineage_id,
         request_text=request_text,
@@ -239,6 +252,8 @@ def _compile_package_from_skeleton_draft(
         "runtime_codegen": (
             "package_scoped" if bool(enable_custom_runtime) else "disabled"
         ),
+        "agentic_authoring_mode": resolved_agentic_authoring_mode,
+        "enable_custom_runtime": bool(enable_custom_runtime),
         "selected_skills": list(selected_skills),
     }
     provisional_package = authored_package_from_request_intake(
@@ -248,6 +263,7 @@ def _compile_package_from_skeleton_draft(
         problem_formulation=problem_formulation,
         evaluation_contract=evaluation_contract,
         skeleton_contract=skeleton_contract,
+        baseline_kpis=baseline_kpis,
         custom_components=tuple(),
         requirements=package_requirements,
     )
@@ -275,6 +291,7 @@ def _compile_package_from_skeleton_draft(
                 "selected_skills": list(selected_skills),
                 "selected_seeds": list(selected_seeds),
             },
+            max_workers=int(component_synthesis_workers),
         )
     authored_package = (
         authored_package_from_request_intake(
@@ -284,6 +301,7 @@ def _compile_package_from_skeleton_draft(
             problem_formulation=problem_formulation,
             evaluation_contract=evaluation_contract,
             skeleton_contract=skeleton_contract,
+            baseline_kpis=baseline_kpis,
             custom_components=tuple(custom_components),
             requirements=package_requirements,
         )
@@ -304,6 +322,7 @@ def _compile_package_from_skeleton_draft(
         "problem_formulation": problem_formulation,
         "evaluation_contract": evaluation_contract,
         "skeleton_contract": skeleton_contract,
+        "baseline_kpis": dict(baseline_kpis),
         "authored_package": authored_package,
         "custom_components": tuple(custom_components),
         "compiled_artifacts": compiled_artifacts,

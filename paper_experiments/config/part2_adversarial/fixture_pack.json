@@ -1,0 +1,23 @@
+{
+  "pack_id": "phase9_part2_adversarial",
+  "schema_version": "1.0.0",
+  "schemas": {
+    "fixture_pack": "schemas/fixture_pack.schema.json",
+    "adversary_module": "schemas/adversary_module.schema.json",
+    "detection_oracle": "schemas/detection_oracle.schema.json"
+  },
+  "fixtures": [
+    "fixtures/attack_scenario_mempool_spam.json",
+    "fixtures/attack_scenario_frontrunning_injection.json",
+    "fixtures/attack_scenario_eclipse_network_impairment.json",
+    "fixtures/attack_scenario_selfish_mining_timing.json",
+    "fixtures/attack_scenario_covert_replacement.json"
+  ],
+  "scenario_ids": [
+    "attack_mempool_spam",
+    "attack_frontrunning_injection",
+    "attack_eclipse_network_impairment",
+    "attack_selfish_mining_timing",
+    "attack_covert_replacement"
+  ]
+}

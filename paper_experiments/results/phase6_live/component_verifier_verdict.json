@@ -1,0 +1,12 @@
+{
+  "confidence": 0.99,
+  "metadata": {},
+  "required_fixes": [],
+  "strengths": [
+    "Defines exactly one run function.",
+    "Writes only the key 'mev_probe_signal'.",
+    "Returns state.",
+    "Uses no imports, filesystem, subprocess, or network access."
+  ],
+  "verdict": "PASS"
+}

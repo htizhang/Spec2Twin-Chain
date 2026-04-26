@@ -1,0 +1,373 @@
+{
+  "acceptance_rules": {
+    "all_of": [
+      "{\"name\":\"enough_blocks_sampled\",\"metric\":\"blocks\",\"op\":\">=\",\"value\":25}",
+      "{\"name\":\"block_time_avg_lower_band\",\"metric\":\"block_time_avg\",\"op\":\">=\",\"value\":12.176909767121504}",
+      "{\"name\":\"block_time_avg_upper_band\",\"metric\":\"block_time_avg\",\"op\":\"<=\",\"value\":18.265364650682255}",
+      "{\"name\":\"tps_lower_band\",\"metric\":\"tps\",\"op\":\">=\",\"value\":7.446881165601002}",
+      "{\"name\":\"tps_upper_band\",\"metric\":\"tps\",\"op\":\"<=\",\"value\":11.170321748401502}"
+    ],
+    "any_of": [
+      "{\"name\":\"tx_avg_per_block_lower_band\",\"metric\":\"tx_avg_per_block\",\"op\":\">=\",\"value\":109.91515151515152}",
+      "{\"name\":\"uncle_rate_upper_band\",\"metric\":\"uncle_rate\",\"op\":\"<=\",\"value\":0.40909090909090906}"
+    ],
+    "notes": [
+      "Acceptance rules are emitted in structured rule-object form serialized per field entry for backend normalization.",
+      "Numeric bands are derived from attached baseline KPI evidence.",
+      "primary_progress_metric remains the literal backend metric blocksim_fit_error."
+    ]
+  },
+  "assumptions": [
+    "The attached BlockSim artifacts are authoritative for candidate 1.",
+    "The canonical evm_pow profile is the correct family match.",
+    "PoW mining, mempool behavior, fee market, gas usage, and uncle behavior should remain coupled during tuning.",
+    "No custom runtime component is required for this candidate.",
+    "MEV/PBS references are intentionally not enabled because the request and protocol context exclude them from the first runnable lane."
+  ],
+  "chain_family_hypothesis": "Ethereum-like EVM proof-of-work mempool twin calibrated to BlockSim-era baseline evidence with uncle/stale behavior preserved.",
+  "chain_profile": "evm_pow",
+  "component_intents": [],
+  "component_selections": [
+    {
+      "component": "network",
+      "mode": "builtin_template",
+      "notes": "Anchor propagation behavior to BlockSim Bdelay 6.0 sec mapped to network_latency_ms 6000.",
+      "selection": "canonical_evm_pow_network"
+    },
+    {
+      "component": "mempool",
+      "mode": "builtin_template",
+      "notes": "Keep admission and backlog behavior coupled to fee, gas, and propagation inputs.",
+      "selection": "canonical_evm_mempool"
+    },
+    {
+      "component": "fee_market",
+      "mode": "builtin_template",
+      "notes": "Use simple non-PBS fee behavior for Part 1.",
+      "selection": "canonical_legacy_fee_market"
+    },
+    {
+      "component": "consensus",
+      "mode": "builtin_template",
+      "notes": "PoW only; preserve uncle-capable behavior.",
+      "selection": "canonical_pow_consensus"
+    },
+    {
+      "component": "mining",
+      "mode": "builtin_template",
+      "notes": "Model miner competition under the 3-node baseline.",
+      "selection": "canonical_pow_mining"
+    },
+    {
+      "component": "execution",
+      "mode": "builtin_template",
+      "notes": "Gas-limited EVM-style transaction execution.",
+      "selection": "canonical_evm_execution"
+    },
+    {
+      "component": "state",
+      "mode": "builtin_template",
+      "notes": "Track committed chain state and block accounting.",
+      "selection": "canonical_chain_state"
+    },
+    {
+      "component": "telemetry",
+      "mode": "builtin_template",
+      "notes": "Emit canonical KPIs and backend-computed blocksim_fit_error.",
+      "selection": "canonical_kpi_telemetry"
+    }
+  ],
+  "constraints": [
+    {
+      "expression": null,
+      "metric": "blocks",
+      "name": "enough_blocks_sampled",
+      "operator": ">=",
+      "rationale": "Require a minimally useful sample size relative to the 33-block baseline.",
+      "severity": "hard",
+      "skip_on_error": false,
+      "threshold": 25.0
+    },
+    {
+      "expression": null,
+      "metric": "tps",
+      "name": "positive_throughput",
+      "operator": ">=",
+      "rationale": "Reject degenerate near-zero-throughput runs.",
+      "severity": "hard",
+      "skip_on_error": false,
+      "threshold": 1.0
+    },
+    {
+      "expression": "dt_kpis.total_gas_used / dt_kpis.blocks",
+      "metric": null,
+      "name": "avg_gas_per_block_within_limit",
+      "operator": "<=",
+      "rationale": "Average gas packed per block must not exceed the attached gas-limit anchor.",
+      "severity": "hard",
+      "skip_on_error": false,
+      "threshold": 8000000.0
+    },
+    {
+      "expression": null,
+      "metric": "block_time_avg",
+      "name": "block_time_avg_lower_band",
+      "operator": ">=",
+      "rationale": "Lower 80% band from attached baseline block_time_avg.",
+      "severity": "soft",
+      "skip_on_error": false,
+      "threshold": 12.176909767121504
+    },
+    {
+      "expression": null,
+      "metric": "block_time_avg",
+      "name": "block_time_avg_upper_band",
+      "operator": "<=",
+      "rationale": "Upper 120% band from attached baseline block_time_avg.",
+      "severity": "soft",
+      "skip_on_error": false,
+      "threshold": 18.265364650682255
+    },
+    {
+      "expression": null,
+      "metric": "tps",
+      "name": "tps_lower_band",
+      "operator": ">=",
+      "rationale": "Lower 80% band from attached baseline tps.",
+      "severity": "soft",
+      "skip_on_error": false,
+      "threshold": 7.446881165601002
+    },
+    {
+      "expression": null,
+      "metric": "tps",
+      "name": "tps_upper_band",
+      "operator": "<=",
+      "rationale": "Upper 120% band from attached baseline tps.",
+      "severity": "soft",
+      "skip_on_error": false,
+      "threshold": 11.170321748401502
+    },
+    {
+      "expression": null,
+      "metric": "tx_avg_per_block",
+      "name": "tx_avg_per_block_lower_band",
+      "operator": ">=",
+      "rationale": "Lower 80% band from attached baseline tx_avg_per_block.",
+      "severity": "soft",
+      "skip_on_error": false,
+      "threshold": 109.91515151515152
+    },
+    {
+      "expression": null,
+      "metric": "tx_avg_per_block",
+      "name": "tx_avg_per_block_upper_band",
+      "operator": "<=",
+      "rationale": "Upper 120% band from attached baseline tx_avg_per_block.",
+      "severity": "soft",
+      "skip_on_error": false,
+      "threshold": 164.87272727272727
+    },
+    {
+      "expression": null,
+      "metric": "uncle_rate",
+      "name": "uncle_rate_upper_band",
+      "operator": "<=",
+      "rationale": "Upper 150% band from attached baseline uncle_rate.",
+      "severity": "soft",
+      "skip_on_error": false,
+      "threshold": 0.40909090909090906
+    }
+  ],
+  "derived_metrics": [
+    {
+      "expression": "dt_kpis.total_gas_used / dt_kpis.blocks",
+      "name": "avg_gas_per_block"
+    },
+    {
+      "expression": "abs(dt_kpis.block_time_avg - 15.22113720890188) / 15.22113720890188",
+      "name": "block_time_avg_rel_error"
+    },
+    {
+      "expression": "abs(dt_kpis.tps - 9.308601457001252) / 9.308601457001252",
+      "name": "tps_rel_error"
+    },
+    {
+      "expression": "abs(dt_kpis.tx_avg_per_block - 137.3939393939394) / 137.3939393939394",
+      "name": "tx_avg_per_block_rel_error"
+    },
+    {
+      "expression": "abs(dt_kpis.uncle_rate - 0.2727272727272727) / 0.2727272727272727",
+      "name": "uncle_rate_rel_error"
+    }
+  ],
+  "discrete_choices": [],
+  "enabled_modules": [
+    "network",
+    "mempool",
+    "fee_market",
+    "consensus",
+    "mining",
+    "execution",
+    "state",
+    "telemetry"
+  ],
+  "evidence_confidence": 0.96,
+  "metadata": {
+    "notes": [
+      "Revised acceptance rules away from named-only references and back to explicit structured rule content.",
+      "Only supplied attachments were used; unrelated repository files were not inspected.",
+      "Bdelay 6.0 seconds was mapped to network_latency_ms 6000 exactly as required."
+    ],
+    "selected_references": [
+      "family-evm-pow",
+      "evaluation-part1-evm-pow-calibration",
+      "blocksim_spec.json",
+      "baseline_kpis.json",
+      "protocol_context.md",
+      "trace_summary.json"
+    ]
+  },
+  "objective_specs": [
+    {
+      "direction": "min",
+      "expression": null,
+      "fallback_value": 1000000000.0,
+      "metric": "blocksim_fit_error",
+      "name": "blocksim_fit_error",
+      "rationale": "Required literal primary optimization objective for Part 1; backend-computed from canonical KPI overlap.",
+      "target": null,
+      "weight": 1.0
+    },
+    {
+      "direction": "max",
+      "expression": null,
+      "fallback_value": null,
+      "metric": "tps",
+      "name": "tps",
+      "rationale": "Fallback throughput objective.",
+      "target": null,
+      "weight": 0.35
+    },
+    {
+      "direction": "min",
+      "expression": null,
+      "fallback_value": null,
+      "metric": "block_time_avg",
+      "name": "block_time_avg",
+      "rationale": "Fallback latency/block-time objective.",
+      "target": null,
+      "weight": 0.25
+    },
+    {
+      "direction": "max",
+      "expression": null,
+      "fallback_value": null,
+      "metric": "avg_gas_used_per_block",
+      "name": "avg_gas_used_per_block",
+      "rationale": "Fallback gas-throughput objective.",
+      "target": null,
+      "weight": 0.25
+    }
+  ],
+  "parameter_intents": [
+    {
+      "default_value": 12.42,
+      "lower_bound": 10.0,
+      "parameter_key": "block_interval_sec",
+      "rationale": "Centered on the attached BlockSim interval anchor 12.42 seconds.",
+      "units": "seconds",
+      "upper_bound": 16.0
+    },
+    {
+      "default_value": 100.0,
+      "lower_bound": 1.0,
+      "parameter_key": "pow_hash_rate",
+      "rationale": "Canonical PoW throughput driver; absolute backend scale remains unresolved.",
+      "units": "relative_hash_rate",
+      "upper_bound": 1e+18
+    },
+    {
+      "default_value": null,
+      "lower_bound": 1.0,
+      "parameter_key": "pow_difficulty",
+      "rationale": "Retain canonical PoW difficulty control for timing calibration.",
+      "units": "difficulty_units",
+      "upper_bound": 1e+18
+    },
+    {
+      "default_value": 8000000.0,
+      "lower_bound": 7600000.0,
+      "parameter_key": "block_gas_limit",
+      "rationale": "Tightly centered on the exact BlockSim gas-limit anchor 8000000.",
+      "units": "gas",
+      "upper_bound": 8400000.0
+    },
+    {
+      "default_value": 137.3939393939394,
+      "lower_bound": 100.0,
+      "parameter_key": "base_tx_per_tick",
+      "rationale": "Anchored by tx_avg_per_block 137.3939393939394 and sampled per-block counts.",
+      "units": "transactions_per_tick",
+      "upper_bound": 220.0
+    },
+    {
+      "default_value": 4096.0,
+      "lower_bound": 2048.0,
+      "parameter_key": "mempool_max_size",
+      "rationale": "Bounded Part 1 mempool capacity surface from the EVM PoW family seed.",
+      "units": "transactions",
+      "upper_bound": 8192.0
+    },
+    {
+      "default_value": 6000.0,
+      "lower_bound": 5000.0,
+      "parameter_key": "network_latency_ms",
+      "rationale": "Mapped exactly from BlockSim Bdelay 6.0 seconds to milliseconds.",
+      "units": "milliseconds",
+      "upper_bound": 7000.0
+    },
+    {
+      "default_value": 1000.0,
+      "lower_bound": 1000.0,
+      "parameter_key": "fee_per_tx",
+      "rationale": "Canonical bounded fee surface; trace sample shows zero realized fees so start low.",
+      "units": "fee_units_per_transaction",
+      "upper_bound": 1000000.0
+    },
+    {
+      "default_value": 43914.2,
+      "lower_bound": 21000.0,
+      "parameter_key": "gas_per_tx",
+      "rationale": "Anchored by baseline total_gas_used divided by tx_total, about 43.9k gas per transaction.",
+      "units": "gas_per_transaction",
+      "upper_bound": 80000.0
+    }
+  ],
+  "parameter_priors": {},
+  "primary_progress_metric": "blocksim_fit_error",
+  "rationale": "The attachments explicitly define an Ethereum proof-of-work baseline with uncle-capable behavior, 12.42 second target interval, 6.0 second block propagation delay, 3.0 second transaction propagation delay, 8,000,000 block gas limit, and 3 miners. That matches the canonical evm_pow profile and supports a bounded calibration skeleton centered on network, mempool, fee_market, consensus, mining, execution, state, and telemetry.",
+  "redesign_policy": {
+    "allow_repair": true,
+    "allow_structural_redesign": true,
+    "notes": [
+      "Stage 2 may use bounded helper redesign.",
+      "Outer-loop ownership of structural changes remains primary.",
+      "Do not introduce PBS or builder-relay structure in this Part 1 lane."
+    ]
+  },
+  "requested_capabilities": [
+    "blocksim_baseline_calibration",
+    "ethereum_pow_mempool_modeling",
+    "uncle_aware_pow_mining",
+    "gas_limit_constrained_execution",
+    "part1_kpi_telemetry"
+  ],
+  "summary": "Revised SkeletonDraft for Part 1 Ethereum PoW BlockSim calibration with structured acceptance-rule objects.",
+  "unresolved_gaps": [
+    "No numeric acceptance threshold is provided for blocksim_fit_error itself.",
+    "The canonical search surface exposes no dedicated tx-propagation-delay parameter matching BlockSim Tdelay directly.",
+    "Absolute miner-level hash-rate calibration remains underidentified beyond the 50/20/30 relative split.",
+    "Trace evidence is sampled rather than full transaction-level history."
+  ]
+}

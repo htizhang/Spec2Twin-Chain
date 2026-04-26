@@ -444,6 +444,54 @@ class Stage2ScoreSummary:
 
 
 @dataclass(frozen=True)
+class CompileCacheSummary:
+    enabled: bool
+    hit: bool
+    cache_key: str
+    scope: str = "per_run"
+    cache_dir: str = ""
+    cache_entry_path: str = ""
+    cleared: bool = False
+
+    def to_dict(self) -> dict[str, Any]:
+        return _jsonable(self)
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, Any]) -> "CompileCacheSummary":
+        return cls(
+            enabled=bool(payload.get("enabled", False)),
+            hit=bool(payload.get("hit", False)),
+            cache_key=str(payload.get("cache_key", "")),
+            scope=str(payload.get("scope", "per_run") or "per_run"),
+            cache_dir=str(payload.get("cache_dir", "")),
+            cache_entry_path=str(payload.get("cache_entry_path", "")),
+            cleared=bool(payload.get("cleared", False)),
+        )
+
+
+@dataclass(frozen=True)
+class WarmStartSummary:
+    fraction: float
+    requested_seed_count: int
+    applied_seed_count: int
+    source: str
+    available_seed_count: int = 0
+
+    def to_dict(self) -> dict[str, Any]:
+        return _jsonable(self)
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, Any]) -> "WarmStartSummary":
+        return cls(
+            fraction=float(payload.get("fraction", 0.0) or 0.0),
+            requested_seed_count=int(payload.get("requested_seed_count", 0) or 0),
+            applied_seed_count=int(payload.get("applied_seed_count", 0) or 0),
+            source=str(payload.get("source", "cold_start") or "cold_start"),
+            available_seed_count=int(payload.get("available_seed_count", 0) or 0),
+        )
+
+
+@dataclass(frozen=True)
 class SkeletonCandidateRecord:
     candidate_index: int
     candidate_dir: str
@@ -495,6 +543,12 @@ class SkeletonCandidateRecord:
             "stage2_redesign_safety_worker",
             "stage2_redesign_event_count",
             "stage2_redesign_attempt_count",
+            "archive_bucket_key",
+            "local_frontier_path",
+            "prompt_exemplars_path",
+            "exemplar_bucket_key",
+            "exemplar_fallback_reason",
+            "archive_member_count",
         ):
             value = self.metadata.get(key)
             if value is None:

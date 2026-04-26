@@ -1,0 +1,1026 @@
+{
+  "authored_package_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\package\\authored_package.json",
+  "best_configuration_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\optimize\\best_configuration.json",
+  "best_simulation_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\optimize\\best_simulation.json",
+  "candidate_dir": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01",
+  "candidate_index": 1,
+  "compile_attempts": [
+    {
+      "attempt_index": 1,
+      "compile_error": "acceptance_rule_not_normalizable:{\"name\":\"enough_blocks_sampled\",\"metric\":\"blocks\",\"op\":\">=\",\"value\":25}",
+      "compile_report_path": null,
+      "compiled_skeleton_path": null,
+      "design_brief_path": null,
+      "metadata": {
+        "compile_traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_research\\pipeline.py\", line 350, in _build_candidate_v2\n    final_compile = _compile_package_from_skeleton_draft(\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_research\\pipeline_compile.py\", line 226, in _compile_package_from_skeleton_draft\n    evaluation_contract = evaluation_contract_from_design_brief(\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 1245, in evaluation_contract_from_design_brief\n    return compile_evaluation_contract(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 943, in compile_evaluation_contract\n    acceptance_rules = _normalize_acceptance_rules(\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 651, in _normalize_acceptance_rules\n    raise ValueError(f\"acceptance_rule_not_normalizable:{item}\")\nValueError: acceptance_rule_not_normalizable:{\"name\":\"enough_blocks_sampled\",\"metric\":\"blocks\",\"op\":\">=\",\"value\":25}\n",
+        "turn_id": "019da497-e492-7793-b9d2-865f07e438b0"
+      },
+      "request_pack_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\request\\request_pack.json",
+      "skeleton_draft_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\attempts\\attempt_01\\skeleton_draft.json",
+      "status": "compile_failed"
+    },
+    {
+      "attempt_index": 2,
+      "compile_error": "acceptance_rule_not_normalizable:blocks >= 25",
+      "compile_report_path": null,
+      "compiled_skeleton_path": null,
+      "design_brief_path": null,
+      "metadata": {
+        "compile_traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_research\\pipeline.py\", line 350, in _build_candidate_v2\n    final_compile = _compile_package_from_skeleton_draft(\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_research\\pipeline_compile.py\", line 226, in _compile_package_from_skeleton_draft\n    evaluation_contract = evaluation_contract_from_design_brief(\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 1245, in evaluation_contract_from_design_brief\n    return compile_evaluation_contract(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 943, in compile_evaluation_contract\n    acceptance_rules = _normalize_acceptance_rules(\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\src\\dt_builder_backend\\packages\\evaluation.py\", line 651, in _normalize_acceptance_rules\n    raise ValueError(f\"acceptance_rule_not_normalizable:{item}\")\nValueError: acceptance_rule_not_normalizable:blocks >= 25\n",
+        "turn_id": "019da498-b762-7eb2-a86e-a872ac21c2f4"
+      },
+      "request_pack_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\request\\request_pack.json",
+      "skeleton_draft_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\attempts\\attempt_02\\skeleton_draft.json",
+      "status": "compile_failed"
+    },
+    {
+      "attempt_index": 3,
+      "compile_error": null,
+      "compile_report_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\package\\compile_report.json",
+      "compiled_skeleton_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\package\\compiled_skeleton.json",
+      "design_brief_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\package\\design_brief.json",
+      "metadata": {
+        "turn_id": "019da499-599a-7663-b0cd-f6358d9a3408"
+      },
+      "request_pack_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\request\\request_pack.json",
+      "skeleton_draft_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\attempts\\attempt_03\\skeleton_draft.json",
+      "status": "ok"
+    }
+  ],
+  "compile_report_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\package\\compile_report.json",
+  "compiled_package_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\package\\compiled_package.json",
+  "compiled_skeleton": {
+    "chain_profile": "evm_pow",
+    "compiled_package_hash": "59be35644949843e642d3d53f9a25a53aac368fadbfd5851917a21475026c050",
+    "discrete_choice_keys": [
+      "consensus_technique"
+    ],
+    "parameter_keys": [
+      "base_tx_per_tick",
+      "block_gas_limit",
+      "block_interval_sec",
+      "fee_per_tx",
+      "gas_per_tx",
+      "mempool_max_size",
+      "network_latency_ms",
+      "pow_difficulty",
+      "pow_hash_rate"
+    ],
+    "payload": {
+      "chain_profile": "evm_pow",
+      "compile_report": {
+        "anchor_family": "evm_pow",
+        "applied_capability_skills": [],
+        "artifact_kind": "compile_report",
+        "capability_blockers": [],
+        "capability_warnings": [
+          "backend_registry:core_only",
+          "partial_component_coverage:consensus",
+          "partial_component_coverage:execution",
+          "partial_component_coverage:mempool",
+          "partial_component_coverage:mining",
+          "partial_component_coverage:network",
+          "partial_component_coverage:state",
+          "partial_component_coverage:telemetry",
+          "runtime_fidelity:coarse_heuristic"
+        ],
+        "compatibility_lane": false,
+        "compiled_at_utc": "2026-04-19T07:17:18.973169+00:00",
+        "compiled_from_hash": "b0352be670ecef6ed6fff0bb2fabba03e1155f5882c40ff32e3121eaa5d0c6c3",
+        "compiler_version": "1.0",
+        "component_count": 0,
+        "content_hash": "f9f3c59bc59f0abab19157e22a0cd1a16914b066a76545fd2560f2acbc57ade7",
+        "created_at_utc": "2026-04-19T07:17:18.973169+00:00",
+        "effective_block_schema": "evm_pow_block_v1",
+        "effective_tunable_parameters": [
+          "base_tx_per_tick",
+          "block_gas_limit",
+          "block_interval_sec",
+          "consensus_technique",
+          "fee_per_tx",
+          "gas_per_tx",
+          "mempool_max_size",
+          "network_latency_ms",
+          "pow_difficulty",
+          "pow_hash_rate"
+        ],
+        "evaluation_contract_hash": "5d20532bd319aa9cfe0de6a4a5a0e936bb80671b5090d202076d81b963b31da2",
+        "evaluation_gate_report_hash": "b16eea84085f45efc567506e2953c483a3213b778bdd4cf6912a6068761cf617",
+        "evaluation_gate_warnings": [],
+        "evaluation_normalization_warnings": [],
+        "fidelity_gate_status": "warning",
+        "fit_metric_requested": true,
+        "lineage_id": "aa7cf4da-03cd-5fca-876c-859b72c6170f",
+        "novel_components_required": [],
+        "objective_count": 5,
+        "orchestrator_worker": "",
+        "package_revision_contract_hash": "",
+        "primary_progress_metric": "blocksim_fit_error",
+        "problem_formulation_hash": "1271fd65eebf7612c3754ad23fa30a0113c70522a91abc54e188746e1b46a596",
+        "redesign_intent_hash": "",
+        "reference_family": "evm_pow",
+        "replacement_component_count": 0,
+        "replacement_nodes": [],
+        "resolved_skill_set": [
+          "blockchain-component-catalog",
+          "reference-family-evm-pow"
+        ],
+        "revision": 1,
+        "revision_orchestrator_worker": "",
+        "revision_verifier_worker": "",
+        "runtime_capability_contract": {
+          "artifact_kind": "runtime_capability_contract",
+          "backend_resolution": "default_core",
+          "capability_blockers": [],
+          "capability_warnings": [
+            "backend_registry:core_only",
+            "partial_component_coverage:consensus",
+            "partial_component_coverage:execution",
+            "partial_component_coverage:mempool",
+            "partial_component_coverage:mining",
+            "partial_component_coverage:network",
+            "partial_component_coverage:state",
+            "partial_component_coverage:telemetry",
+            "runtime_fidelity:coarse_heuristic"
+          ],
+          "component_runtime_coverage": [
+            {
+              "component": "consensus",
+              "coverage_level": "partial",
+              "executable": true,
+              "handler_nodes": [
+                "consensus"
+              ],
+              "maturity": "core",
+              "non_executable_reason": null
+            },
+            {
+              "component": "execution",
+              "coverage_level": "partial",
+              "executable": true,
+              "handler_nodes": [
+                "execution"
+              ],
+              "maturity": "core",
+              "non_executable_reason": null
+            },
+            {
+              "component": "mempool",
+              "coverage_level": "partial",
+              "executable": true,
+              "handler_nodes": [
+                "mempool"
+              ],
+              "maturity": "core",
+              "non_executable_reason": null
+            },
+            {
+              "component": "mining",
+              "coverage_level": "partial",
+              "executable": true,
+              "handler_nodes": [
+                "mining"
+              ],
+              "maturity": "core",
+              "non_executable_reason": null
+            },
+            {
+              "component": "network",
+              "coverage_level": "partial",
+              "executable": true,
+              "handler_nodes": [
+                "network"
+              ],
+              "maturity": "core",
+              "non_executable_reason": null
+            },
+            {
+              "component": "state",
+              "coverage_level": "partial",
+              "executable": true,
+              "handler_nodes": [
+                "state_commit"
+              ],
+              "maturity": "core",
+              "non_executable_reason": null
+            },
+            {
+              "component": "telemetry",
+              "coverage_level": "partial",
+              "executable": true,
+              "handler_nodes": [
+                "telemetry"
+              ],
+              "maturity": "core",
+              "non_executable_reason": null
+            }
+          ],
+          "content_hash": "c2af28389a35bb96f7931ad6f1991501732124a90073344d7ae29381bac0b80d",
+          "created_at_utc": "2026-04-19T07:17:18.953333+00:00",
+          "effective_backend": "core",
+          "effective_block_schema": "evm_pow_block_v1",
+          "enabled_modules": [
+            "mempool",
+            "consensus",
+            "execution",
+            "mining",
+            "network",
+            "state",
+            "telemetry"
+          ],
+          "fidelity_gate_status": "warning",
+          "fidelity_notes": [
+            "Built-in runtime handlers are deterministic aggregate approximations, not full protocol simulators.",
+            "Backend selection is gated through the runtime registry; Tier 11 registers only the core backend.",
+            "Component execution coverage is derived from the shipped binding registry and package-scoped compiled components."
+          ],
+          "kernel_owned_nodes": [
+            "decide",
+            "invariants",
+            "telemetry"
+          ],
+          "lineage_id": "aa7cf4da-03cd-5fca-876c-859b72c6170f",
+          "metadata": {
+            "handler_nodes": [
+              "consensus",
+              "da_bridges",
+              "decide",
+              "execution",
+              "governance",
+              "ibc",
+              "invariants",
+              "l2",
+              "market_participants",
+              "mempool",
+              "mev_pbs",
+              "mining",
+              "network",
+              "oracles",
+              "programs",
+              "protocols",
+              "staking",
+              "state_commit",
+              "telemetry"
+            ],
+            "request_native": true,
+            "requested_kpis": [
+              "avg_fees_per_block",
+              "avg_gas_used_per_block",
+              "block_time_avg",
+              "blocks",
+              "blocksim_fit_error",
+              "total_gas_used",
+              "tps",
+              "tx_total",
+              "uncle_rate"
+            ],
+            "supported_reference_families": [
+              "bitcoin",
+              "evm_pos",
+              "evm_pow",
+              "solana",
+              "tendermint"
+            ]
+          },
+          "package_scoped_components": [],
+          "partial_kpis": [],
+          "reference_family": "evm_pow",
+          "registered_backends": [
+            "core"
+          ],
+          "replaceable_nodes": [
+            "consensus",
+            "execution",
+            "mempool",
+            "mining"
+          ],
+          "requested_backend": null,
+          "revision": 1,
+          "runtime_family": "heuristic_core",
+          "runtime_fidelity": "coarse_heuristic",
+          "schema_version": "1.0",
+          "supported_kpis": [
+            "avg_fees_per_block",
+            "avg_gas_used_per_block",
+            "block_time_avg",
+            "blocks",
+            "total_gas_used",
+            "tps",
+            "tx_total",
+            "uncle_rate"
+          ],
+          "unsupported_kpis": []
+        },
+        "runtime_capability_contract_hash": "c2af28389a35bb96f7931ad6f1991501732124a90073344d7ae29381bac0b80d",
+        "schema_version": "1.0",
+        "skeleton_resolution_mode": "request_native_compiler_gap_fill",
+        "verification_outcome": "not_run",
+        "verifier_worker": "",
+        "warnings": [
+          "backend_registry:core_only",
+          "partial_component_coverage:consensus",
+          "partial_component_coverage:execution",
+          "partial_component_coverage:mempool",
+          "partial_component_coverage:mining",
+          "partial_component_coverage:network",
+          "partial_component_coverage:state",
+          "partial_component_coverage:telemetry",
+          "runtime_fidelity:coarse_heuristic"
+        ]
+      },
+      "compiled_package_hash": "59be35644949843e642d3d53f9a25a53aac368fadbfd5851917a21475026c050",
+      "constraints": [
+        {
+          "metric": "blocks",
+          "name": "minimum_blocks_sampled",
+          "operator": ">=",
+          "rationale": "Too few blocks weakens calibration stability.",
+          "severity": "hard",
+          "skip_on_error": false,
+          "threshold": 25.0
+        },
+        {
+          "metric": "tps",
+          "name": "positive_throughput",
+          "operator": ">",
+          "rationale": "Reject non-processing regimes.",
+          "severity": "hard",
+          "skip_on_error": false,
+          "threshold": 0.1
+        },
+        {
+          "metric": "block_time_avg",
+          "name": "bounded_mean_block_time",
+          "operator": "<=",
+          "rationale": "Keeps outcomes within plausible PoW timing bounds.",
+          "severity": "hard",
+          "skip_on_error": false,
+          "threshold": 60.0
+        },
+        {
+          "metric": "uncle_rate",
+          "name": "bounded_uncle_rate",
+          "operator": "<=",
+          "rationale": "Avoids degenerate fork-heavy regimes.",
+          "severity": "soft",
+          "skip_on_error": false,
+          "threshold": 0.6
+        }
+      ],
+      "discrete_choices": [
+        {
+          "component": "consensus",
+          "config_key": "consensus_technique",
+          "default": "proof_of_work",
+          "key": "consensus_technique",
+          "options": [
+            "proof_of_work"
+          ],
+          "parameter": "consensus_technique",
+          "rationale": "Consensus family is fixed by request."
+        }
+      ],
+      "enabled_modules": [
+        "consensus",
+        "execution",
+        "mempool",
+        "mining",
+        "network",
+        "state",
+        "telemetry"
+      ],
+      "evaluation_contract": {
+        "acceptance_rules": {
+          "all_of": [],
+          "any_of": [],
+          "require_constraints_satisfied": true
+        },
+        "artifact_kind": "evaluation_contract",
+        "constraints": [
+          {
+            "expression": "dt_kpis.blocks",
+            "name": "minimum_blocks_sampled",
+            "operator": ">=",
+            "severity": "hard",
+            "skip_on_error": false,
+            "threshold": 25.0
+          },
+          {
+            "expression": "dt_kpis.tps",
+            "name": "positive_throughput",
+            "operator": ">",
+            "severity": "hard",
+            "skip_on_error": false,
+            "threshold": 0.1
+          },
+          {
+            "expression": "dt_kpis.block_time_avg",
+            "name": "bounded_mean_block_time",
+            "operator": "<=",
+            "severity": "hard",
+            "skip_on_error": false,
+            "threshold": 60.0
+          },
+          {
+            "expression": "dt_kpis.uncle_rate",
+            "name": "bounded_uncle_rate",
+            "operator": "<=",
+            "severity": "soft",
+            "skip_on_error": false,
+            "threshold": 0.6
+          }
+        ],
+        "content_hash": "d464a062288ff8a87666ba840fb6a62c9e6e9031431d639d341e7b7c34952ff3",
+        "created_at_utc": "2026-04-19T07:17:18.943156+00:00",
+        "derived_metrics": [
+          {
+            "expression": "dt_kpis.tx_total / dt_kpis.blocks",
+            "name": "tx_total_per_block"
+          },
+          {
+            "expression": "dt_kpis.total_gas_used / dt_kpis.blocks",
+            "name": "gas_used_per_block"
+          },
+          {
+            "expression": "dt_kpis.total_gas_used / dt_kpis.tx_total",
+            "name": "gas_used_per_tx"
+          }
+        ],
+        "kpi_references": [
+          "blocks",
+          "blocksim_fit_error",
+          "tps",
+          "avg_gas_used_per_block",
+          "avg_fees_per_block",
+          "tx_total",
+          "total_gas_used",
+          "block_time_avg",
+          "uncle_rate"
+        ],
+        "lineage_id": "aa7cf4da-03cd-5fca-876c-859b72c6170f",
+        "metadata": {
+          "builder": "dt_builder_research",
+          "narrative_constraints": [],
+          "normalization_asset_hits": [
+            {
+              "asset_id": "evaluation.blocks",
+              "asset_type": "evaluation",
+              "canonical_value": "blocks",
+              "notes": "",
+              "observed_value": "blocks",
+              "provenance": [
+                "tier4_eval_normalization"
+              ]
+            },
+            {
+              "asset_id": "evaluation.blocksim_fit_error",
+              "asset_type": "evaluation",
+              "canonical_value": "blocksim_fit_error",
+              "notes": "Canonical fit objective used across request-native calibration cases.",
+              "observed_value": "blocksim_fit_error",
+              "provenance": [
+                "tier6_seeded_drift",
+                "tier7_live_quality_corpus"
+              ]
+            },
+            {
+              "asset_id": "evaluation.tps",
+              "asset_type": "evaluation",
+              "canonical_value": "tps",
+              "notes": "Live Codex/Claude drift often phrases throughput tracking as TPS tracking.",
+              "observed_value": "tps",
+              "provenance": [
+                "tier4_eval_normalization",
+                "tier5_live_cli_drift",
+                "tier7_live_quality_corpus"
+              ]
+            },
+            {
+              "asset_id": "evaluation.block_time_avg",
+              "asset_type": "evaluation",
+              "canonical_value": "block_time_avg",
+              "notes": "",
+              "observed_value": "block_time_avg",
+              "provenance": [
+                "tier4_eval_normalization",
+                "tier7_live_quality_corpus"
+              ]
+            }
+          ],
+          "policy_only_requirements": [],
+          "request_pack": {
+            "assumptions": [
+              "The intended digital twin is bounded to Ethereum-like PoW behavior rather than post-Merge Ethereum PoS.",
+              "The baseline artifacts are the authoritative source of calibration truth for this intake stage.",
+              "The search should remain near the supplied BlockSim parameters rather than exploring broad cross-family behavior.",
+              "The 3-node miner set and 50/20/30 hash split are treated as the baseline topology to preserve unless the downstream optimizer explicitly allows narrow perturbation.",
+              "Uncles should remain enabled during calibration because the baseline includes uncle outcomes and max_uncles=2.",
+              "State and execution should be enabled even if the primary fit is driven by mempool/consensus/mining/network signals, because total_gas_used and tx inclusion metrics depend on transaction execution."
+            ],
+            "attachment_inventory": [
+              {
+                "exists": true,
+                "kind": "baseline_kpis",
+                "notes": "Read successfully; contains the 10 canonical KPI values used for calibration comparison.",
+                "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1\\runs\\baseline\\replay\\seed_0\\adapter\\baseline_kpis.json"
+              },
+              {
+                "exists": true,
+                "kind": "blocksim_spec",
+                "notes": "Read successfully; contains Ethereum PoW model, consensus timing, tx model, gas limit, uncle configuration, and node hash-power split.",
+                "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1\\runs\\baseline\\replay\\seed_0\\adapter\\blocksim_spec.json"
+              },
+              {
+                "exists": true,
+                "kind": "adapter_metadata",
+                "notes": "Read successfully; confirms canonical KPI keys, captured input config, delay mapping, and simulation metadata.",
+                "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1\\runs\\baseline\\replay\\seed_0\\adapter\\adapter_metadata.json"
+              }
+            ],
+            "chain_family_candidates": [
+              "evm_pow",
+              "ethereum-like proof_of_work",
+              "reference-family-evm-pow"
+            ],
+            "evaluation_signals": [
+              "Primary progress metric: blocksim_fit_error.",
+              "Canonical KPI comparison set: blocks, block_time_avg, block_time_p95, block_time_p99, tps, tx_total, tx_avg_per_block, total_gas_used, uncle_count_total, uncle_rate.",
+              "Observed baseline provides enough sampled blocks for calibration reference: blocks=33.",
+              "Uncle behavior is material to fit because uncles are enabled and baseline uncle_count_total=9, uncle_rate=0.2727272727272727.",
+              "Throughput and execution-load signals are material: tps=9.308601457001252, tx_total=4534, total_gas_used=199106942, tx_avg_per_block=137.3939393939394.",
+              "Timing distribution fit is material: block_time_avg=15.22113720890188, block_time_p95=33.94031932053466, block_time_p99=35.376974168307385.",
+              "Compilation/evaluation validity depends on using only canonical KPI names and structured acceptance rules."
+            ],
+            "evidence_summary": [
+              "User explicitly targets Ethereum proof-of-work and names evm_pow as the canonical chain profile.",
+              "Calibration target is the attached BlockSim baseline; primary optimization goal is to minimize blocksim_fit_error.",
+              "Ground-truth simulation inputs from attachments: Binterval=12.42s, Bdelay=6.0s, Tn=20 tx/s, 3 nodes, hash split 50/20/30, Blimit=8,000,000, uncles enabled, max_uncles=2, tx_delay=3.0s, sim_time_sec=500.",
+              "Baseline KPIs from baseline_kpis.json: blocks=33, block_time_avg=15.22113720890188, block_time_p95=33.94031932053466, block_time_p99=35.376974168307385, tps=9.308601457001252, tx_total=4534, tx_avg_per_block=137.3939393939394, total_gas_used=199106942, uncle_count_total=9, uncle_rate=0.2727272727272727.",
+              "Canonical KPI vocabulary is fixed to exactly 10 names; no alternate KPI names are allowed in objectives, derived metrics, or acceptance rules.",
+              "Hard rule: primary_progress_metric must be the literal string blocksim_fit_error and is backend-computed from the 10 canonical KPIs.",
+              "Acceptance rules must be structured with all_of and any_of arrays of condition objects using metric/op/value fields.",
+              "Reference summary identifies built-in components as canonical anchors and marks mempool, consensus, execution, and mining as replaceable runtime nodes.",
+              "Canonical component catalog supports the requested minimum modules: mempool, consensus, execution, mining, network, state, telemetry."
+            ],
+            "metadata": {
+              "dataset_kinds": [
+                "json",
+                "baseline_kpi_snapshot",
+                "simulation_spec",
+                "adapter_metadata"
+              ],
+              "ingest_notes": [
+                "Inspected only the three user-supplied attachment files in workspace.",
+                "Did not inspect repository source files or project memory.",
+                "User-named skills were treated as references, but those specific skills were not available in the visible session skill registry."
+              ]
+            },
+            "normalized_problem": "Create a bounded RequestPack for calibrating an Ethereum proof-of-work mempool digital twin to BlockSim baseline artifacts, using canonical chain profile evm_pow, core modules at minimum (mempool, consensus, execution, mining, network, state, telemetry), NSGA-II search bounds centered on the supplied BlockSim ground truth, and evaluation centered on backend-computed blocksim_fit_error over the 10 canonical KPIs.",
+            "requested_outcomes": [
+              "Select chain profile evm_pow.",
+              "Enable at minimum the modules mempool, consensus, execution, mining, network, state, and telemetry; optional fee_market may be considered if needed for transaction pricing realism.",
+              "Define bounded NSGA-II parameter search ranges informed by the BlockSim baseline, likely around block interval, propagation delay, tx arrival rate, tx propagation delay, block gas limit, uncle settings, and miner hash-power distribution while preserving a 3-node PoW topology.",
+              "Set objective design with blocksim_fit_error as the primary progress metric and KPI-level objective specs referencing only the 10 canonical KPI names.",
+              "Specify PoW mempool calibration constraints consistent with Ethereum-like PoW operation, including valid hash-power normalization, positive timing/delay parameters, fixed 3-node topology unless explicitly relaxed, uncle settings consistent with hasUncles=true, and acceptance rules in the required structured format."
+            ],
+            "unresolved_gaps": [
+              "Exact NSGA-II bounds are requested but no preferred percent-width, fixed-vs-searchable parameter list, or discrete/continuous encoding policy is provided.",
+              "No explicit weighting scheme across the 10 canonical KPIs is given beyond backend-computed blocksim_fit_error.",
+              "No acceptance threshold for blocksim_fit_error is supplied.",
+              "No explicit rule states whether miner hash-power shares must stay fixed at 50/20/30 or can vary within narrow bounds while summing to 100.",
+              "No explicit mempool policy details are supplied for admission, eviction, ordering, or fee selection behavior.",
+              "No baseline seed variability or multi-run aggregation policy is provided beyond a single captured run with seed 0.",
+              "The named reference skills are not available in the visible skill list for direct inspection in this session."
+            ]
+          }
+        },
+        "normalization_errors": [],
+        "normalization_warnings": [],
+        "objective_ids": [
+          "blocks",
+          "blocksim_fit_error",
+          "tps",
+          "avg_gas_used_per_block",
+          "avg_fees_per_block"
+        ],
+        "objectives": {
+          "avg_fees_per_block": {
+            "direction": "min",
+            "expression": "dt_kpis.avg_fees_per_block",
+            "metric": "avg_fees_per_block",
+            "name": "avg_fees_per_block",
+            "target": "avg_fees_per_block",
+            "weight": 0.15
+          },
+          "avg_gas_used_per_block": {
+            "direction": "max",
+            "expression": "dt_kpis.avg_gas_used_per_block",
+            "metric": "avg_gas_used_per_block",
+            "name": "avg_gas_used_per_block",
+            "target": "avg_gas_used_per_block",
+            "weight": 0.25
+          },
+          "blocks": {
+            "direction": "max",
+            "expression": "dt_kpis.blocks",
+            "metric": "blocks",
+            "name": "blocks",
+            "target": "33",
+            "weight": 0.1
+          },
+          "blocksim_fit_error": {
+            "direction": "min",
+            "expression": "raw.blocksim_fit_error",
+            "metric": "blocksim_fit_error",
+            "name": "blocksim_fit_error",
+            "target": "blocksim_fit_error",
+            "weight": 1.0
+          },
+          "tps": {
+            "direction": "max",
+            "expression": "dt_kpis.tps",
+            "metric": "tps",
+            "name": "tps",
+            "target": "tps",
+            "weight": 0.35
+          }
+        },
+        "parameter_priors": {},
+        "primary_progress_metric": "blocksim_fit_error",
+        "redesign_policy": {
+          "enabled": false,
+          "notes": "disabled_in_dt_builder_research"
+        },
+        "revision": 1,
+        "schema_version": "1.0",
+        "targets": {
+          "evaluation_signals": [
+            "Primary progress metric: blocksim_fit_error.",
+            "Canonical KPI comparison set: blocks, block_time_avg, block_time_p95, block_time_p99, tps, tx_total, tx_avg_per_block, total_gas_used, uncle_count_total, uncle_rate.",
+            "Observed baseline provides enough sampled blocks for calibration reference: blocks=33.",
+            "Uncle behavior is material to fit because uncles are enabled and baseline uncle_count_total=9, uncle_rate=0.2727272727272727.",
+            "Throughput and execution-load signals are material: tps=9.308601457001252, tx_total=4534, total_gas_used=199106942, tx_avg_per_block=137.3939393939394.",
+            "Timing distribution fit is material: block_time_avg=15.22113720890188, block_time_p95=33.94031932053466, block_time_p99=35.376974168307385.",
+            "Compilation/evaluation validity depends on using only canonical KPI names and structured acceptance rules."
+          ],
+          "requested_outcomes": [
+            "Select chain profile evm_pow.",
+            "Enable at minimum the modules mempool, consensus, execution, mining, network, state, and telemetry; optional fee_market may be considered if needed for transaction pricing realism.",
+            "Define bounded NSGA-II parameter search ranges informed by the BlockSim baseline, likely around block interval, propagation delay, tx arrival rate, tx propagation delay, block gas limit, uncle settings, and miner hash-power distribution while preserving a 3-node PoW topology.",
+            "Set objective design with blocksim_fit_error as the primary progress metric and KPI-level objective specs referencing only the 10 canonical KPI names.",
+            "Specify PoW mempool calibration constraints consistent with Ethereum-like PoW operation, including valid hash-power normalization, positive timing/delay parameters, fixed 3-node topology unless explicitly relaxed, uncle settings consistent with hasUncles=true, and acceptance rules in the required structured format."
+          ]
+        }
+      },
+      "objectives": {
+        "avg_fees_per_block": 0.15,
+        "avg_gas_used_per_block": 0.25,
+        "blocks": 0.1,
+        "blocksim_fit_error": 1.0,
+        "tps": 0.35
+      },
+      "parameter_bounds": {
+        "base_tx_per_tick": [
+          10.0,
+          30.0
+        ],
+        "block_gas_limit": [
+          6000000.0,
+          10000000.0
+        ],
+        "block_interval_sec": [
+          8.0,
+          18.0
+        ],
+        "fee_per_tx": [
+          1000.0,
+          50000.0
+        ],
+        "gas_per_tx": [
+          21000.0,
+          120000.0
+        ],
+        "mempool_max_size": [
+          5000.0,
+          50000.0
+        ],
+        "network_latency_ms": [
+          3000.0,
+          9000.0
+        ],
+        "pow_difficulty": [
+          1000000000000.0,
+          1000000000000000.0
+        ],
+        "pow_hash_rate": [
+          1000000000000.0,
+          1e+16
+        ]
+      },
+      "runtime_capability_contract": {
+        "artifact_kind": "runtime_capability_contract",
+        "backend_resolution": "default_core",
+        "capability_blockers": [],
+        "capability_warnings": [
+          "backend_registry:core_only",
+          "partial_component_coverage:consensus",
+          "partial_component_coverage:execution",
+          "partial_component_coverage:mempool",
+          "partial_component_coverage:mining",
+          "partial_component_coverage:network",
+          "partial_component_coverage:state",
+          "partial_component_coverage:telemetry",
+          "runtime_fidelity:coarse_heuristic"
+        ],
+        "component_runtime_coverage": [
+          {
+            "component": "consensus",
+            "coverage_level": "partial",
+            "executable": true,
+            "handler_nodes": [
+              "consensus"
+            ],
+            "maturity": "core",
+            "non_executable_reason": null
+          },
+          {
+            "component": "execution",
+            "coverage_level": "partial",
+            "executable": true,
+            "handler_nodes": [
+              "execution"
+            ],
+            "maturity": "core",
+            "non_executable_reason": null
+          },
+          {
+            "component": "mempool",
+            "coverage_level": "partial",
+            "executable": true,
+            "handler_nodes": [
+              "mempool"
+            ],
+            "maturity": "core",
+            "non_executable_reason": null
+          },
+          {
+            "component": "mining",
+            "coverage_level": "partial",
+            "executable": true,
+            "handler_nodes": [
+              "mining"
+            ],
+            "maturity": "core",
+            "non_executable_reason": null
+          },
+          {
+            "component": "network",
+            "coverage_level": "partial",
+            "executable": true,
+            "handler_nodes": [
+              "network"
+            ],
+            "maturity": "core",
+            "non_executable_reason": null
+          },
+          {
+            "component": "state",
+            "coverage_level": "partial",
+            "executable": true,
+            "handler_nodes": [
+              "state_commit"
+            ],
+            "maturity": "core",
+            "non_executable_reason": null
+          },
+          {
+            "component": "telemetry",
+            "coverage_level": "partial",
+            "executable": true,
+            "handler_nodes": [
+              "telemetry"
+            ],
+            "maturity": "core",
+            "non_executable_reason": null
+          }
+        ],
+        "content_hash": "c2af28389a35bb96f7931ad6f1991501732124a90073344d7ae29381bac0b80d",
+        "created_at_utc": "2026-04-19T07:17:18.953333+00:00",
+        "effective_backend": "core",
+        "effective_block_schema": "evm_pow_block_v1",
+        "enabled_modules": [
+          "mempool",
+          "consensus",
+          "execution",
+          "mining",
+          "network",
+          "state",
+          "telemetry"
+        ],
+        "fidelity_gate_status": "warning",
+        "fidelity_notes": [
+          "Built-in runtime handlers are deterministic aggregate approximations, not full protocol simulators.",
+          "Backend selection is gated through the runtime registry; Tier 11 registers only the core backend.",
+          "Component execution coverage is derived from the shipped binding registry and package-scoped compiled components."
+        ],
+        "kernel_owned_nodes": [
+          "decide",
+          "invariants",
+          "telemetry"
+        ],
+        "lineage_id": "aa7cf4da-03cd-5fca-876c-859b72c6170f",
+        "metadata": {
+          "handler_nodes": [
+            "consensus",
+            "da_bridges",
+            "decide",
+            "execution",
+            "governance",
+            "ibc",
+            "invariants",
+            "l2",
+            "market_participants",
+            "mempool",
+            "mev_pbs",
+            "mining",
+            "network",
+            "oracles",
+            "programs",
+            "protocols",
+            "staking",
+            "state_commit",
+            "telemetry"
+          ],
+          "request_native": true,
+          "requested_kpis": [
+            "avg_fees_per_block",
+            "avg_gas_used_per_block",
+            "block_time_avg",
+            "blocks",
+            "blocksim_fit_error",
+            "total_gas_used",
+            "tps",
+            "tx_total",
+            "uncle_rate"
+          ],
+          "supported_reference_families": [
+            "bitcoin",
+            "evm_pos",
+            "evm_pow",
+            "solana",
+            "tendermint"
+          ]
+        },
+        "package_scoped_components": [],
+        "partial_kpis": [],
+        "reference_family": "evm_pow",
+        "registered_backends": [
+          "core"
+        ],
+        "replaceable_nodes": [
+          "consensus",
+          "execution",
+          "mempool",
+          "mining"
+        ],
+        "requested_backend": null,
+        "revision": 1,
+        "runtime_family": "heuristic_core",
+        "runtime_fidelity": "coarse_heuristic",
+        "schema_version": "1.0",
+        "supported_kpis": [
+          "avg_fees_per_block",
+          "avg_gas_used_per_block",
+          "block_time_avg",
+          "blocks",
+          "total_gas_used",
+          "tps",
+          "tx_total",
+          "uncle_rate"
+        ],
+        "unsupported_kpis": []
+      },
+      "skeleton_id": "skeleton_88fe5983e188a68b",
+      "warnings": [
+        "Exact NSGA-II bounds are requested but no preferred percent-width, fixed-vs-searchable parameter list, or discrete/continuous encoding policy is provided.",
+        "No explicit weighting scheme across the 10 canonical KPIs is given beyond backend-computed blocksim_fit_error.",
+        "No acceptance threshold for blocksim_fit_error is supplied.",
+        "No explicit rule states whether miner hash-power shares must stay fixed at 50/20/30 or can vary within narrow bounds while summing to 100.",
+        "No explicit mempool policy details are supplied for admission, eviction, ordering, or fee selection behavior.",
+        "No baseline seed variability or multi-run aggregation policy is provided beyond a single captured run with seed 0.",
+        "The named reference skills are not available in the visible skill list for direct inspection in this session.",
+        "No explicit numeric acceptance threshold for blocksim_fit_error was provided.",
+        "Canonical parameter surface does not expose per-miner hash-share tuning.",
+        "Fee behavior may be low-impact relative to timing and gas parameters.",
+        "Backend acceptance-rule normalizer rejected prior encodings, so acceptance_rules were intentionally left empty in this candidate."
+      ]
+    },
+    "primary_progress_metric": "blocksim_fit_error",
+    "skeleton_id": "skeleton_88fe5983e188a68b"
+  },
+  "compiled_skeleton_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\package\\compiled_skeleton.json",
+  "design_brief_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\package\\design_brief.json",
+  "feedback_summary": {
+    "acceptance_passed": true,
+    "candidate_index": 1,
+    "compile_error": null,
+    "compile_status": "ok",
+    "constraint_ratio": null,
+    "metric_snapshot": {
+      "avg_fees_per_block": 38460.85835836536,
+      "avg_gas_used_per_block": 879840.0,
+      "blocks": 100.0,
+      "blocksim_fit_error": 0.0,
+      "constraint_satisfaction_ratio": 1.0,
+      "tps": 0.5498438026076662
+    },
+    "notes": [
+      "This candidate passed acceptance; preserve the strong structural choices."
+    ],
+    "outcome": "stage2_evaluated",
+    "primary_progress_direction": "min",
+    "primary_progress_metric": "blocksim_fit_error",
+    "primary_progress_value": 0.0,
+    "seed_names": [
+      "family-evm-pow",
+      "capability-mev-pbs",
+      "evaluation-calibration"
+    ],
+    "skill_names": [
+      "blockchain-component-catalog",
+      "evaluation-normalization",
+      "blockchain-mempool-modeling",
+      "capability-program-runtime",
+      "reference-family-evm-pow",
+      "capability-mev-pbs",
+      "blockchain-mev-pbs"
+    ]
+  },
+  "metadata": {
+    "custom_component_count": 0,
+    "custom_component_names": [],
+    "enable_custom_runtime": false,
+    "selected_seed_names": [
+      "family-evm-pow",
+      "capability-mev-pbs",
+      "evaluation-calibration"
+    ],
+    "selected_skill_names": [
+      "blockchain-component-catalog",
+      "evaluation-normalization",
+      "blockchain-mempool-modeling",
+      "capability-program-runtime",
+      "reference-family-evm-pow",
+      "capability-mev-pbs",
+      "blockchain-mev-pbs"
+    ],
+    "stage2_feedback_payload_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\optimize\\stage2_feedback_payload.json",
+    "stage2_package_journal_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\optimize\\stage2_package_journal.json",
+    "stage2_redesign_attempt_count": 0,
+    "stage2_redesign_enabled": false,
+    "stage2_redesign_event_count": 0,
+    "stage2_redesign_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\optimize\\stage2_redesign.json",
+    "stage2_redesign_safety_worker": "codex_app_server",
+    "stage2_redesign_worker": "codex_app_server",
+    "stage2_skeleton_journal_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\optimize\\stage2_skeleton_journal.json"
+  },
+  "optimization_summary_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\optimize\\stage2_summary.json",
+  "request_pack_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\request\\request_pack.json",
+  "score_report_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\optimize\\score_report.json",
+  "score_summary": {
+    "acceptance_details": {},
+    "acceptance_passed": true,
+    "best_iteration_index": 1,
+    "constraint_ratio": null,
+    "derived_metrics": {},
+    "metric_values": {
+      "avg_fees_per_block": 38460.85835836536,
+      "avg_gas_used_per_block": 879840.0,
+      "blocks": 100.0,
+      "blocksim_fit_error": 0.0,
+      "constraint_satisfaction_ratio": 1.0,
+      "tps": 0.5498438026076662
+    },
+    "primary_progress_direction": "min",
+    "primary_progress_metric": "blocksim_fit_error",
+    "primary_progress_value": 0.0
+  },
+  "seed_names": [
+    "family-evm-pow",
+    "capability-mev-pbs",
+    "evaluation-calibration"
+  ],
+  "selected": false,
+  "skeleton_draft_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v2\\smoke_run\\run\\candidates\\candidate_01\\attempts\\attempt_03\\skeleton_draft.json",
+  "skill_names": [
+    "blockchain-component-catalog",
+    "evaluation-normalization",
+    "blockchain-mempool-modeling",
+    "capability-program-runtime",
+    "reference-family-evm-pow",
+    "capability-mev-pbs",
+    "blockchain-mev-pbs"
+  ],
+  "stage2_seed": 0,
+  "status": "evaluated"
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "detection_oracle.schema.json",
+  "title": "DetectionOracleResult",
+  "description": "Schema for the output produced by the detection oracle evaluating an adversarial attack scenario.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "anomaly_score",
+    "fingerprint_match",
+    "covertness_estimate",
+    "detection_latency_blocks",
+    "detection_consistent"
+  ],
+  "properties": {
+    "anomaly_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Aggregate anomaly score in [0, 1]. Higher values indicate more detectable attacks."
+    },
+    "fingerprint_match": {
+      "type": "boolean",
+      "description": "True if the observed attack pattern matches a known fingerprint in the reference library."
+    },
+    "covertness_estimate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Estimated covertness of the attack in [0, 1]. Complement of anomaly_score weighted by fingerprint confidence."
+    },
+    "detection_latency_blocks": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of blocks elapsed before the attack was first detectable. Zero means immediate detection."
+    },
+    "detection_consistent": {
+      "type": "boolean",
+      "description": "True if repeated oracle calls over the same scenario produce identical classification results."
+    }
+  }
+}

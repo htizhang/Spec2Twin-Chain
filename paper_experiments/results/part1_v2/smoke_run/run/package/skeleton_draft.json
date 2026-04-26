@@ -1,0 +1,305 @@
+{
+  "acceptance_rules": {
+    "all_of": [],
+    "any_of": [],
+    "notes": [
+      "Left empty to avoid backend acceptance-rule normalization failures observed in prior compile attempts.",
+      "Executable gating is carried by explicit constraints.",
+      "Primary ranking remains blocksim_fit_error."
+    ]
+  },
+  "assumptions": [
+    "Baseline attachments are authoritative for calibration evidence.",
+    "Canonical evm_pow templates are sufficient for candidate 1; no custom runtime behavior is required.",
+    "The 3-node topology and 50/20/30 hash split are fixed scenario context, not tunable keys.",
+    "Transaction arrival is approximated through base_tx_per_tick within the canonical parameter surface."
+  ],
+  "chain_family_hypothesis": "Ethereum-like proof-of-work with EVM execution, uncle-aware mining, and latency-sensitive mempool propagation.",
+  "chain_profile": "evm_pow",
+  "component_intents": [],
+  "component_selections": [
+    {
+      "component": "network",
+      "mode": "template",
+      "notes": "Canonical latency-driven network propagation.",
+      "selection": "canonical"
+    },
+    {
+      "component": "mempool",
+      "mode": "template",
+      "notes": "Canonical mempool admission, queueing, and ordering.",
+      "selection": "canonical"
+    },
+    {
+      "component": "consensus",
+      "mode": "template",
+      "notes": "Canonical PoW consensus aligned to evm_pow.",
+      "selection": "canonical"
+    },
+    {
+      "component": "mining",
+      "mode": "template",
+      "notes": "Canonical PoW mining with uncle-capable behavior.",
+      "selection": "canonical"
+    },
+    {
+      "component": "execution",
+      "mode": "template",
+      "notes": "Canonical EVM execution for gas-accounted inclusion.",
+      "selection": "canonical"
+    },
+    {
+      "component": "state",
+      "mode": "template",
+      "notes": "Canonical committed-state progression.",
+      "selection": "canonical"
+    },
+    {
+      "component": "telemetry",
+      "mode": "template",
+      "notes": "Emit the 10 canonical KPIs used by backend scoring.",
+      "selection": "canonical"
+    }
+  ],
+  "constraints": [
+    {
+      "expression": null,
+      "metric": "blocks",
+      "name": "minimum_blocks_sampled",
+      "operator": ">=",
+      "rationale": "Too few blocks weakens calibration stability.",
+      "severity": "hard",
+      "skip_on_error": false,
+      "threshold": 25.0
+    },
+    {
+      "expression": null,
+      "metric": "tps",
+      "name": "positive_throughput",
+      "operator": ">",
+      "rationale": "Reject non-processing regimes.",
+      "severity": "hard",
+      "skip_on_error": false,
+      "threshold": 0.1
+    },
+    {
+      "expression": null,
+      "metric": "block_time_avg",
+      "name": "bounded_mean_block_time",
+      "operator": "<=",
+      "rationale": "Keeps outcomes within plausible PoW timing bounds.",
+      "severity": "hard",
+      "skip_on_error": false,
+      "threshold": 60.0
+    },
+    {
+      "expression": null,
+      "metric": "uncle_rate",
+      "name": "bounded_uncle_rate",
+      "operator": "<=",
+      "rationale": "Avoids degenerate fork-heavy regimes.",
+      "severity": "soft",
+      "skip_on_error": false,
+      "threshold": 0.6
+    }
+  ],
+  "derived_metrics": [
+    {
+      "expression": "dt_kpis.tx_total / dt_kpis.blocks",
+      "name": "tx_total_per_block"
+    },
+    {
+      "expression": "dt_kpis.total_gas_used / dt_kpis.blocks",
+      "name": "gas_used_per_block"
+    },
+    {
+      "expression": "dt_kpis.total_gas_used / dt_kpis.tx_total",
+      "name": "gas_used_per_tx"
+    }
+  ],
+  "discrete_choices": [
+    {
+      "default": "proof_of_work",
+      "key": "consensus_technique",
+      "options": [
+        "proof_of_work"
+      ],
+      "rationale": "Consensus family is fixed by request."
+    }
+  ],
+  "enabled_modules": [
+    "mempool",
+    "consensus",
+    "execution",
+    "mining",
+    "network",
+    "state",
+    "telemetry"
+  ],
+  "evidence_confidence": 0.94,
+  "metadata": {
+    "notes": [
+      "Removed non-canonical objective metrics from prior drafts.",
+      "Derived metrics use only simple arithmetic over canonical KPIs.",
+      "MEV/PBS remains disabled because the request does not require builder-relay or auction dynamics."
+    ],
+    "selected_references": [
+      "family-evm-pow",
+      "evaluation-calibration"
+    ]
+  },
+  "objective_specs": [
+    {
+      "direction": "max",
+      "expression": null,
+      "fallback_value": 0.0,
+      "metric": "blocks",
+      "name": "blocks",
+      "rationale": "Prefer runs with sample size close to the baseline evidence.",
+      "target": "33",
+      "weight": 0.1
+    },
+    {
+      "direction": "min",
+      "expression": null,
+      "fallback_value": null,
+      "metric": "blocksim_fit_error",
+      "name": "blocksim_fit_error",
+      "rationale": "Default fit objective preserved by the prototype.",
+      "target": null,
+      "weight": 1.0
+    },
+    {
+      "direction": "max",
+      "expression": null,
+      "fallback_value": null,
+      "metric": "tps",
+      "name": "tps",
+      "rationale": "Fallback throughput objective.",
+      "target": null,
+      "weight": 0.35
+    },
+    {
+      "direction": "max",
+      "expression": null,
+      "fallback_value": null,
+      "metric": "avg_gas_used_per_block",
+      "name": "avg_gas_used_per_block",
+      "rationale": "Fallback gas-throughput objective.",
+      "target": null,
+      "weight": 0.25
+    },
+    {
+      "direction": "min",
+      "expression": null,
+      "fallback_value": null,
+      "metric": "avg_fees_per_block",
+      "name": "avg_fees_per_block",
+      "rationale": "Fallback fee-cost objective.",
+      "target": null,
+      "weight": 0.15
+    }
+  ],
+  "parameter_intents": [
+    {
+      "default_value": 12.42,
+      "lower_bound": 8.0,
+      "parameter_key": "block_interval_sec",
+      "rationale": "Centered on BlockSim Binterval=12.42 with moderate slack.",
+      "units": "seconds",
+      "upper_bound": 18.0
+    },
+    {
+      "default_value": 6000.0,
+      "lower_bound": 3000.0,
+      "parameter_key": "network_latency_ms",
+      "rationale": "Centered on BlockSim propagation delay of 6000 ms.",
+      "units": "ms",
+      "upper_bound": 9000.0
+    },
+    {
+      "default_value": 20.0,
+      "lower_bound": 10.0,
+      "parameter_key": "base_tx_per_tick",
+      "rationale": "Bounded around BlockSim Tn=20.",
+      "units": "tx_per_tick",
+      "upper_bound": 30.0
+    },
+    {
+      "default_value": 8000000.0,
+      "lower_bound": 6000000.0,
+      "parameter_key": "block_gas_limit",
+      "rationale": "Near BlockSim Blimit=8000000.",
+      "units": "gas",
+      "upper_bound": 10000000.0
+    },
+    {
+      "default_value": null,
+      "lower_bound": 1000000000000.0,
+      "parameter_key": "pow_difficulty",
+      "rationale": "Allows PoW timing calibration jointly with hash rate.",
+      "units": "difficulty",
+      "upper_bound": 1000000000000000.0
+    },
+    {
+      "default_value": null,
+      "lower_bound": 1000000000000.0,
+      "parameter_key": "pow_hash_rate",
+      "rationale": "Allows aggregate mining-intensity calibration.",
+      "units": "hash_rate",
+      "upper_bound": 1e+16
+    },
+    {
+      "default_value": 20000.0,
+      "lower_bound": 5000.0,
+      "parameter_key": "mempool_max_size",
+      "rationale": "Allows queue-pressure tuning without trivial clipping.",
+      "units": "tx",
+      "upper_bound": 50000.0
+    },
+    {
+      "default_value": 1000.0,
+      "lower_bound": 1000.0,
+      "parameter_key": "fee_per_tx",
+      "rationale": "Keeps fee sensitivity bounded and canonical.",
+      "units": "wei_like",
+      "upper_bound": 50000.0
+    },
+    {
+      "default_value": 44000.0,
+      "lower_bound": 21000.0,
+      "parameter_key": "gas_per_tx",
+      "rationale": "Supports fitting total_gas_used and tx_avg_per_block.",
+      "units": "gas",
+      "upper_bound": 120000.0
+    }
+  ],
+  "parameter_priors": {},
+  "primary_progress_metric": "blocksim_fit_error",
+  "rationale": "The request explicitly targets Ethereum proof-of-work mempool calibration against BlockSim baseline artifacts, making evm_pow the canonical fit.",
+  "redesign_policy": {
+    "allow_repair": true,
+    "allow_structural_redesign": true,
+    "notes": [
+      "Prefer parameter retuning first.",
+      "Limit redesign to allowed seams: mempool, consensus, mining, execution.",
+      "Do not add MEV/PBS unless later evidence requires it."
+    ]
+  },
+  "requested_capabilities": [
+    "PoW mempool calibration",
+    "BlockSim baseline matching",
+    "EVM execution",
+    "Uncle-aware mining",
+    "Network latency modeling",
+    "Canonical KPI telemetry",
+    "NSGA-II search"
+  ],
+  "summary": "Compiler-safe SkeletonDraft for Ethereum PoW BlockSim calibration using canonical templates and bounded search parameters; acceptance rules cleared to avoid prior normalization failures while constraints carry executable gating.",
+  "unresolved_gaps": [
+    "No explicit numeric acceptance threshold for blocksim_fit_error was provided.",
+    "Canonical parameter surface does not expose per-miner hash-share tuning.",
+    "Fee behavior may be low-impact relative to timing and gas parameters.",
+    "Backend acceptance-rule normalizer rejected prior encodings, so acceptance_rules were intentionally left empty in this candidate."
+  ]
+}

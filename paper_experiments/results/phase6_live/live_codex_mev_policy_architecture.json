@@ -1,0 +1,18 @@
+{
+  "worker": "codex",
+  "success": true,
+  "session_id": "019dbc37-e261-7343-947d-dc1e1ecb4335",
+  "payload": {
+    "parameter_keys": [
+      "mev_search_budget_ms",
+      "mev_candidate_bundle_limit",
+      "mev_surrogate_fee_weight",
+      "mev_latency_penalty_weight",
+      "mev_conflict_penalty",
+      "mev_pruning_threshold",
+      "mev_timeout_reserve_ms"
+    ],
+    "policy_family": "deterministic_validator_side_mev_pbs_greedy_conflict_aware",
+    "summary": "Operate on deterministic fixture `slot_2_2a_reference_0001` as the calibrated mempool substrate (`time_budget_ms=5000` upstream slot context); the twin is a compiler-friendly validator-side `mempool -> mev_pbs -> execution` policy that preserves the `candidate_txs` handoff and uses deterministic greedy, conflict-aware bundle selection over the fixture bundle set. The effective search budget is bounded as `min(mev_search_budget_ms, fixture.time_budget_ms) - mev_timeout_reserve_ms`, while the evaluation layer makes the explicit outer wall-clock guardrail `mev_wall_clock_ms <= 12000` hard and visible alongside `mev_valid_block == 1` and `mev_invalid_conflict_count == 0`. Objectives are `J_fit = abs(raw.mev_reward_delta - targets.reference_reward_delta)`, `J_stab = raw.mev_invalid_conflict_count + ((1 - raw.mev_valid_block) * 1000)`, and `J_cost = raw.mev_wall_clock_ms + (raw.mev_timeout_used * 1000)`. On this fixture, the bounded default policy selects `bundle_alpha` and `bundle_beta`, reaches reward delta `+1.6575 ETH`, `mev_wall_clock_ms=4200`, and stays valid with zero invalid conflicts. Optimizer-visible tuning should use only the canonical keys below; if a custom overlay is introduced, it must stay owner-scoped and bounded (for example `mev_policy.*`) and emit summary telemetry only, never raw transaction or raw bundle payloads. Evaluation-ready artifacts are `request_pack.json`, `fixture_summary.json`, `parameter_admission_report.json`, `component_contract_report.json`, `mev_policy_architecture.json`, `optimizer_summary.json`, `score_report.json`, and `completion_metadata.json`. This is a deterministic validator-policy twin only, not live relay or MEV-Boost integration."
+  }
+}

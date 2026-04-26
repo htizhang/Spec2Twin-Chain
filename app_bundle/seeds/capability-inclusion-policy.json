@@ -1,0 +1,98 @@
+{
+  "name": "capability-inclusion-policy",
+  "kind": "capability",
+  "description": "Adds sender-side fee-and-timing policy references for inclusion probability optimization, replacement/resubmission logic, and target-horizon scheduling over a calibrated mempool substrate.",
+  "match": {
+    "tokens": [
+      "inclusion",
+      "sender",
+      "fee",
+      "replacement",
+      "resubmission",
+      "horizon"
+    ]
+  },
+  "recommended_skill_names": [
+    "inclusion-policy-twin",
+    "blockchain-mempool-modeling",
+    "evaluation-normalization"
+  ],
+  "catalog_refs": [
+    "component:mempool",
+    "component:network",
+    "component:execution"
+  ],
+  "draft_seed": {
+    "capability_name": "inclusion_policy_twin",
+    "requested_capabilities": [
+      "inclusion_policy"
+    ],
+    "enabled_modules": [
+      "mempool",
+      "network",
+      "execution",
+      "telemetry"
+    ],
+    "runtime_keys": [
+      "inclusion_prob_final",
+      "inclusion_prob_at_horizon",
+      "fee_paid_gwei",
+      "overpayment_gwei",
+      "replacement_attempts",
+      "replacement_invalid_count",
+      "target_horizon_blocks",
+      "inclusion_reference_ks_distance"
+    ],
+    "parameter_bounds": {
+      "inclusion_base_fee_multiplier": {
+        "min": 1.0,
+        "max": 10.0,
+        "default": 2.0,
+        "type": "float",
+        "units": "dimensionless"
+      },
+      "inclusion_urgency_threshold": {
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5,
+        "type": "float",
+        "units": "probability"
+      },
+      "inclusion_retry_interval_ms": {
+        "min": 1000,
+        "max": 60000,
+        "default": 12000,
+        "type": "int",
+        "units": "ms"
+      },
+      "inclusion_replacement_bump_pct": {
+        "min": 10.0,
+        "max": 100.0,
+        "default": 15.0,
+        "type": "float",
+        "units": "percent"
+      },
+      "inclusion_target_horizon_blocks": {
+        "min": 1,
+        "max": 32,
+        "default": 6,
+        "type": "int",
+        "units": "blocks"
+      },
+      "inclusion_fee_cap_eth": {
+        "min": 0.001,
+        "max": 1.0,
+        "default": 0.05,
+        "type": "float",
+        "units": "eth"
+      }
+    }
+  },
+  "prompt_notes": [
+    "Use inclusion-policy modeling only when the request asks for sender-side fee bidding, replacement strategy, urgency-tier scheduling, or target-horizon inclusion behavior.",
+    "Treat the calibrated mempool DT as the substrate; the inclusion policy twin operates over it, not directly over a live chain.",
+    "Make inclusion_prob_final, fee_paid_gwei, overpayment_gwei, replacement_invalid_count, and target_horizon_blocks runtime keys explicit so J_fit, J_stab, and J_cost can be compiled.",
+    "All six inclusion_* parameters are package-scoped by default; do not promote to the canonical registry unless a built-in evaluator consumer, positive test, and negative test are all present."
+  ],
+  "priority": 6
+}

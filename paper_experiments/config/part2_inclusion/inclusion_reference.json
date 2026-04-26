@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0.0",
+  "reference_policy": "deterministic_inclusion_probability_baseline",
+  "description": "Aggregated baseline fee-vs-inclusion-probability reference curve used by the J_fit scorer. Hand-crafted deterministic values covering five congestion regimes, including a dedicated target-horizon scenario.",
+  "scenarios": [
+    {
+      "scenario_id": "inclusion_low_congestion",
+      "reference_inclusion_curve": [
+        {"fee_gwei": 10.0, "inclusion_probability": 0.45},
+        {"fee_gwei": 11.0, "inclusion_probability": 0.65},
+        {"fee_gwei": 12.0, "inclusion_probability": 0.82},
+        {"fee_gwei": 14.0, "inclusion_probability": 0.93},
+        {"fee_gwei": 16.0, "inclusion_probability": 0.98},
+        {"fee_gwei": 20.0, "inclusion_probability": 1.0}
+      ]
+    },
+    {
+      "scenario_id": "inclusion_high_congestion",
+      "reference_inclusion_curve": [
+        {"fee_gwei": 45.0, "inclusion_probability": 0.12},
+        {"fee_gwei": 55.0, "inclusion_probability": 0.30},
+        {"fee_gwei": 65.0, "inclusion_probability": 0.55},
+        {"fee_gwei": 75.0, "inclusion_probability": 0.74},
+        {"fee_gwei": 90.0, "inclusion_probability": 0.88},
+        {"fee_gwei": 110.0, "inclusion_probability": 0.97},
+        {"fee_gwei": 130.0, "inclusion_probability": 1.0}
+      ]
+    },
+    {
+      "scenario_id": "inclusion_fee_spike",
+      "reference_inclusion_curve": [
+        {"fee_gwei": 12.0, "inclusion_probability": 0.50},
+        {"fee_gwei": 30.0, "inclusion_probability": 0.55},
+        {"fee_gwei": 60.0, "inclusion_probability": 0.62},
+        {"fee_gwei": 95.0, "inclusion_probability": 0.30},
+        {"fee_gwei": 115.0, "inclusion_probability": 0.78},
+        {"fee_gwei": 140.0, "inclusion_probability": 0.92},
+        {"fee_gwei": 180.0, "inclusion_probability": 1.0}
+      ]
+    },
+    {
+      "scenario_id": "inclusion_replacement",
+      "reference_inclusion_curve": [
+        {"fee_gwei": 18.0, "inclusion_probability": 0.20},
+        {"fee_gwei": 22.0, "inclusion_probability": 0.38},
+        {"fee_gwei": 27.0, "inclusion_probability": 0.60},
+        {"fee_gwei": 33.0, "inclusion_probability": 0.78},
+        {"fee_gwei": 40.0, "inclusion_probability": 0.91},
+        {"fee_gwei": 50.0, "inclusion_probability": 0.98},
+        {"fee_gwei": 60.0, "inclusion_probability": 1.0}
+      ]
+    },
+    {
+      "scenario_id": "inclusion_target_horizon",
+      "reference_inclusion_curve": [
+        {"fee_gwei": 18.0, "inclusion_probability": 0.18},
+        {"fee_gwei": 24.0, "inclusion_probability": 0.33},
+        {"fee_gwei": 30.0, "inclusion_probability": 0.52},
+        {"fee_gwei": 36.0, "inclusion_probability": 0.68},
+        {"fee_gwei": 42.0, "inclusion_probability": 0.79},
+        {"fee_gwei": 50.0, "inclusion_probability": 0.89},
+        {"fee_gwei": 60.0, "inclusion_probability": 0.96},
+        {"fee_gwei": 72.0, "inclusion_probability": 1.0}
+      ]
+    }
+  ]
+}

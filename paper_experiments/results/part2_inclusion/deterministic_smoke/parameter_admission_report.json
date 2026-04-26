@@ -1,0 +1,139 @@
+{
+  "parameter_bounds": {
+    "inclusion_policy.inclusion_base_fee_multiplier": [
+      1.0,
+      10.0
+    ],
+    "inclusion_policy.inclusion_urgency_threshold": [
+      0.0,
+      1.0
+    ],
+    "inclusion_policy.inclusion_retry_interval_ms": [
+      1000.0,
+      60000.0
+    ],
+    "inclusion_policy.inclusion_replacement_bump_pct": [
+      10.0,
+      100.0
+    ],
+    "inclusion_policy.inclusion_target_horizon_blocks": [
+      1.0,
+      32.0
+    ],
+    "inclusion_policy.inclusion_fee_cap_eth": [
+      0.001,
+      1.0
+    ]
+  },
+  "records": [
+    {
+      "raw_key": "inclusion_policy.inclusion_base_fee_multiplier",
+      "classification": "component_parameter",
+      "effective_key": "inclusion_policy.inclusion_base_fee_multiplier",
+      "owner_component": "inclusion_policy",
+      "expected_type": "float",
+      "runtime_config_key": "inclusion_base_fee_multiplier",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "component_parameter_admitted",
+      "units": "dimensionless",
+      "default_value": 2.0,
+      "guardrail_relationship": null,
+      "bounds": [
+        1.0,
+        10.0
+      ]
+    },
+    {
+      "raw_key": "inclusion_policy.inclusion_urgency_threshold",
+      "classification": "component_parameter",
+      "effective_key": "inclusion_policy.inclusion_urgency_threshold",
+      "owner_component": "inclusion_policy",
+      "expected_type": "float",
+      "runtime_config_key": "inclusion_urgency_threshold",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "component_parameter_admitted",
+      "units": "probability",
+      "default_value": 0.5,
+      "guardrail_relationship": null,
+      "bounds": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "raw_key": "inclusion_policy.inclusion_retry_interval_ms",
+      "classification": "component_parameter",
+      "effective_key": "inclusion_policy.inclusion_retry_interval_ms",
+      "owner_component": "inclusion_policy",
+      "expected_type": "int",
+      "runtime_config_key": "inclusion_retry_interval_ms",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "component_parameter_admitted",
+      "units": "ms",
+      "default_value": 12000.0,
+      "guardrail_relationship": null,
+      "bounds": [
+        1000.0,
+        60000.0
+      ]
+    },
+    {
+      "raw_key": "inclusion_policy.inclusion_replacement_bump_pct",
+      "classification": "component_parameter",
+      "effective_key": "inclusion_policy.inclusion_replacement_bump_pct",
+      "owner_component": "inclusion_policy",
+      "expected_type": "float",
+      "runtime_config_key": "inclusion_replacement_bump_pct",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "component_parameter_admitted",
+      "units": "percent",
+      "default_value": 15.0,
+      "guardrail_relationship": null,
+      "bounds": [
+        10.0,
+        100.0
+      ]
+    },
+    {
+      "raw_key": "inclusion_policy.inclusion_target_horizon_blocks",
+      "classification": "component_parameter",
+      "effective_key": "inclusion_policy.inclusion_target_horizon_blocks",
+      "owner_component": "inclusion_policy",
+      "expected_type": "int",
+      "runtime_config_key": "inclusion_target_horizon_blocks",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "component_parameter_admitted",
+      "units": "blocks",
+      "default_value": 6.0,
+      "guardrail_relationship": null,
+      "bounds": [
+        1.0,
+        32.0
+      ]
+    },
+    {
+      "raw_key": "inclusion_policy.inclusion_fee_cap_eth",
+      "classification": "component_parameter",
+      "effective_key": "inclusion_policy.inclusion_fee_cap_eth",
+      "owner_component": "inclusion_policy",
+      "expected_type": "float",
+      "runtime_config_key": "inclusion_fee_cap_eth",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "component_parameter_admitted",
+      "units": "eth",
+      "default_value": 0.05,
+      "guardrail_relationship": null,
+      "bounds": [
+        0.001,
+        1.0
+      ]
+    }
+  ],
+  "warnings": []
+}

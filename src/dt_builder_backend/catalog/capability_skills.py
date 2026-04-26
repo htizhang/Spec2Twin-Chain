@@ -288,8 +288,47 @@ _REGISTRY: Dict[str, CapabilitySkill] = {
         required_components=("mev_pbs",),
         parameter_bounds={
             "builder_efficiency": (0.4, 1.0),
+            "mev_search_budget_ms": (100.0, 12_000.0),
+            "mev_candidate_bundle_limit": (1.0, 16.0),
+            "mev_pruning_threshold": (-5.0, 5.0),
+            "mev_conflict_penalty": (0.0, 5.0),
+            "mev_surrogate_fee_weight": (0.25, 2.0),
+            "mev_latency_penalty_weight": (0.0, 2.0),
+            "mev_timeout_reserve_ms": (0.0, 3_000.0),
+            "mev_risk_cap": (0.0, 5_000.0),
         },
         safety_invariants=("Builder efficiency must remain within declared bounds",),
+        replacement_seam_hints=("mempool", "execution"),
+    ),
+    "congestion": _capability_skill(
+        skill_name="congestion",
+        skill_slug="congestion-regime-modeling",
+        added_components=("mempool", "network", "execution"),
+        required_components=("mempool", "network", "execution"),
+        parameter_bounds={
+            "congestion_traffic_rate_multiplier": (0.5, 2.0),
+            "congestion_queue_threshold": (100.0, 5_000.0),
+            "congestion_backpressure_coeff": (0.0, 1.0),
+            "congestion_elasticity_exponent": (0.5, 3.0),
+            "congestion_latency_sensitivity": (0.1, 5.0),
+        },
+        scoring_delta=_build_scoring_delta(
+            constraints=(
+                {
+                    "rule_id": "throughput_floor",
+                    "metric": "congestion_throughput_tps",
+                    "op": ">=",
+                    "value": 1.0,
+                },
+                {
+                    "rule_id": "queue_depth_budget",
+                    "metric": "congestion_queue_depth_txs",
+                    "op": "<=",
+                    "value": 5_000.0,
+                },
+            ),
+        ),
+        safety_invariants=("Congestion queue depth must remain finite",),
         replacement_seam_hints=("mempool", "execution"),
     ),
     "program_runtime": _capability_skill(

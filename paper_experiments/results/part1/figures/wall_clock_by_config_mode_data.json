@@ -1,0 +1,18 @@
+{
+  "labels": [
+    "baseline\nauthor",
+    "baseline\nreplay",
+    "long_interval\nauthor",
+    "long_interval\nreplay",
+    "low_latency\nauthor",
+    "low_latency\nreplay"
+  ],
+  "mean_wall_clock_sec": [
+    430.0428493000072,
+    198.5017781600007,
+    515.4850030999951,
+    205.2463476999983,
+    388.9047963000048,
+    234.49124857999269
+  ]
+}

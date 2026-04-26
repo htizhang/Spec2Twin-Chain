@@ -3,6 +3,9 @@ from __future__ import annotations
 import ast
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
 
 from dt_builder_backend.app.cli import create_parser
 from dt_builder_backend.app.commands import build as build_command
@@ -11,6 +14,7 @@ from dt_builder_backend.app.commands import skeleton as skeleton_command
 from dt_builder_backend.app.commands._command_common import (
     build_output_dir,
     fit_report_for_package,
+    resolve_agentic_authoring_mode,
     resolved_verifier_worker_name,
 )
 from tests.conftest import make_minimal_skeleton_package
@@ -26,6 +30,48 @@ def test_backend_cli_parser_exposes_expected_commands() -> None:
     }
 
     assert {"build", "skeleton", "optimize", "preflight", "validate"} <= subcommands
+
+
+@pytest.mark.parametrize("command", ["build", "skeleton"])
+def test_backend_request_native_defaults_agentic_authoring_enabled(command: str) -> None:
+    parser = create_parser()
+    args = parser.parse_args([command, "--request", "Design a twin"])
+
+    assert args.enable_custom_runtime is True
+    assert resolve_agentic_authoring_mode(args) == "admit"
+
+
+@pytest.mark.parametrize("command", ["build", "skeleton"])
+def test_backend_request_native_supports_custom_runtime_rollback_flag(
+    command: str,
+) -> None:
+    parser = create_parser()
+    args = parser.parse_args(
+        [
+            command,
+            "--request",
+            "Design a twin",
+            "--disable-custom-runtime",
+            "--agentic-authoring",
+            "off",
+        ]
+    )
+
+    assert args.enable_custom_runtime is False
+    assert resolve_agentic_authoring_mode(args) == "off"
+
+
+@pytest.mark.parametrize("command", ["build", "skeleton"])
+def test_backend_request_native_disable_custom_runtime_defaults_agentic_authoring_off(
+    command: str,
+) -> None:
+    parser = create_parser()
+    args = parser.parse_args(
+        [command, "--request", "Design a twin", "--disable-custom-runtime"]
+    )
+
+    assert args.enable_custom_runtime is False
+    assert resolve_agentic_authoring_mode(args) == "off"
 
 
 def test_resolved_verifier_worker_name_prefers_explicit_value() -> None:
@@ -163,6 +209,58 @@ def test_command_modules_use_shared_helper_sources() -> None:
     assert optimize_command._write_package_revisions.__module__ == (
         "dt_builder_backend.app.commands._command_common"
     )
+
+
+def test_backend_build_rejects_agentic_authoring_without_custom_runtime(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        build_command,
+        "resolve_request_mode_inputs",
+        lambda args: SimpleNamespace(
+            enabled=True,
+            attachments=(),
+            manifest_path=None,
+            manifest_payload={},
+            request_text="request",
+        ),
+    )
+    args = SimpleNamespace(
+        agent_mode="required",
+        agentic_authoring="admit",
+        enable_custom_runtime=False,
+    )
+
+    with pytest.raises(
+        ValueError, match="agentic_authoring_requires_enable_custom_runtime"
+    ):
+        build_command._run_request_native(args)
+
+
+def test_backend_skeleton_rejects_agentic_authoring_without_custom_runtime(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        skeleton_command,
+        "resolve_request_mode_inputs",
+        lambda args: SimpleNamespace(
+            enabled=True,
+            attachments=(),
+            manifest_path=None,
+            manifest_payload={},
+            request_text="request",
+        ),
+    )
+    args = SimpleNamespace(
+        agent_mode="required",
+        agentic_authoring="audit",
+        enable_custom_runtime=False,
+    )
+
+    with pytest.raises(
+        ValueError, match="agentic_authoring_requires_enable_custom_runtime"
+    ):
+        skeleton_command._run_request_native(args)
 
 
 def test_command_modules_no_longer_define_removed_duplicate_helpers() -> None:

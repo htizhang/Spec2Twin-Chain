@@ -1,0 +1,125 @@
+{
+  "attachment_paths": [
+    "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\adapter\\blocksim_spec.json",
+    "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\adapter\\baseline_kpis.json",
+    "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\attachments\\protocol_context.md",
+    "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\attachments\\trace_summary.json"
+  ],
+  "metadata": {
+    "stage": "request_pack"
+  },
+  "prompt_text": "Stage: Request Intake\n\nUse these skills as references when useful: $reference-family-evm-pow, $blockchain-mempool-modeling, $blockchain-component-catalog, $evaluation-normalization.\n\nConvert the raw user request and available attachments into a RequestPack.\n\nGoals:\n\n- normalize the problem statement\n\n- extract evidence and evaluation signals from the request and attachments\n\n- identify likely chain family candidates\n\n- make assumptions and unresolved gaps explicit\n\n- keep the output bounded and compiler-friendly\n\nThe agent may inspect attachment paths in the workspace when needed.\n\nDo not inspect repository files or project memory unless an attachment must be read.\n\nPart 1 calibration intake rules:\n- Treat attached BlockSim artifacts as primary evidence, not optional decoration.\n- Preserve Ethereum PoW framing when the evidence points to `evm_pow`.\n- Extract the canonical KPI vocabulary exactly from the evidence when available: blocks, block_time_avg, block_time_p95, block_time_p99, tps, tx_total, tx_avg_per_block, total_gas_used, uncle_count_total, uncle_rate.\n- Record quantitative anchors explicitly when present, including BlockSim timing and gas limits.\n- When BlockSim propagation delay is given in seconds (`Bdelay`), note that the runtime latency knob is `network_latency_ms` in milliseconds.\n\nUser request:\nCalibrate an Ethereum proof-of-work mempool digital twin against the attached BlockSim baseline artifacts for config `baseline`.\nUse the full request-native research-builder path and keep the result compiler-friendly.\nUse the baseline Ethereum PoW BlockSim anchors exactly as attached.\nGround-truth anchors from the attached BlockSim spec:\n- block interval ~= 12.42 seconds\n- block propagation delay ~= 6.0 seconds\n- tx propagation delay ~= 3.0 seconds\n- block gas limit = 8000000\n- node count = 3\n\nCanonical KPI vocabulary (use these exact names):\nblocks, block_time_avg, block_time_p95, block_time_p99, tps, tx_total, tx_avg_per_block, total_gas_used, uncle_count_total, uncle_rate\nAttached baseline KPI values:\n{\n  \"block_time_avg\": 15.22113720890188,\n  \"block_time_p95\": 33.94031932053466,\n  \"block_time_p99\": 35.376974168307385,\n  \"blocks\": 33,\n  \"total_gas_used\": 199106942.0,\n  \"tps\": 9.308601457001252,\n  \"tx_avg_per_block\": 137.3939393939394,\n  \"tx_total\": 4534.0,\n  \"uncle_count_total\": 9.0,\n  \"uncle_rate\": 0.2727272727272727\n}\n\nHard rules:\n- `primary_progress_metric` must be the literal string `blocksim_fit_error`.\n- Acceptance rules must use structured object form with `name`, `metric`, `op`, and `value`.\n- When mapping BlockSim delay to the runtime search surface, convert `Bdelay` seconds to `network_latency_ms` by multiplying by 1000.\n\nProtocol context excerpt:\n# Protocol context for Part 1\n\nThis configuration is for the **Part 1 calibration experiment** only.\n\nKey grounding points from the paper materials:\n- The target is a digital twin of the **Ethereum mempool** calibrated against **BlockSim**.\n- The builder process is split into:\n  - an **LLM architect** for structural choices and protocol-aware design framing\n  - an **NSGA-II calibrator** for parameter tuning\n- The important evidence dimensions are transaction-lifecycle behavior, propagation timing, miner/hash-power distribution, gas usage, and economic competition.\n\nImportant scope guard:\n- Do not claim this slice already implements PBS/searcher/builder/MEV-boost comparison logic.\n- Those are downstream applications discussed later in the email thread, not the first runnable calibration lane.\n\nTrace summary excerpt:\n{\n  \"record_count\": 33,\n  \"records\": [\n    {\n      \"block_id\": 16591019970,\n      \"block_number\": 24,\n      \"block_timestamp\": 348.3747661552506,\n      \"hash_rate\": 100.0,\n      \"miner_id\": 0,\n      \"previous_block\": 84398088010,\n      \"size_bytes\": 1048576,\n      \"tick\": 24,\n      \"total_fees\": 0.0,\n      \"total_gas_used\": 6123062.0,\n      \"transaction_count\": 133,\n      \"tx_count\": 133,\n      \"uncle_count\": 0\n    },\n    {\n      \"block_id\": 72360317874,\n      \"block_number\": 25,\n      \"block_timestamp\": 357.4542239366182,\n      \"hash_rate\": 100.0,\n      \"miner_id\": 2,\n      \"previous_block\": 16591019970,\n      \"size_bytes\": 1048576,\n      \"tick\": 25,\n      \"total_fees\": 0.0,\n      \"total_gas_used\": 5583832.0,\n      \"transaction_count\": 160,\n      \"tx_count\": 160,\n      \"uncle_count\": 1\n    },\n    {\n      \"block_id\": 41164009527,\n      \"block_number\": 26,\n      \"block_timestamp\": 384.4431954348285,\n      \"hash_rate\": 100.0,\n      \"miner_id\": 0,\n      \"previous_block\": 72360317874,\n      \"size_bytes\": 1048576,\n      \"tick\": 26,\n      \"total_fees\": 0.0,\n      \"total_gas_used\": 5654492.0,\n      \"transaction_count\": 151,\n      \"tx_count\": 151,\n      \"uncle_count\": 2\n    },\n    {\n      \"block_id\": 18622479358,\n      \"block_number\": 27,\n      \"block_timestamp\": 396.89063825594457,\n      \"hash_rate\": 100.0,\n      \"miner_id\": 0,\n      \"previous_block\": 41164009527,\n      \"size_bytes\": 1048576,\n      \"tick\": 27,\n      \"total_fees\": 0.0,\n      \"total_gas_used\": 6026547.0,\n      \"transaction_count\": 133,\n      \"tx_count\": 133,\n      \"uncle_count\": 1\n    },\n    {\n      \"block_id\": 4617189084,\n      \"block_number\": 28,\n      \"block_timestamp\": 402.0254502814534,\n      \"hash_rate\": 100.0,\n      \"miner_id\": 1,\n      \"previous_block\": 18622479358,\n      \"size_bytes\": 1048576,\n      \"tick\": 28,\n      \"total_fees\": 0.0,\n      \"total_gas_used\": 6652436.0,\n      \"transaction_count\": 147,\n      \"tx_count\": 147,\n      \"uncle_count\": 0\n    },\n    {\n      \"block_id\": 69835415471,\n      \"block_number\": 29,\n      \"block_timestamp\": 416.1063249307593,\n      \"hash_rate\": 100.0,\n      \"miner_id\": 1,\n      \"previous_block\": 4617189084,\n      \"size_bytes\": 1048576,\n      \"tick\": 29,\n      \"total_fees\": 0.0,\n      \"total_gas_used\": 6561815.0,\n      \"transaction_count\": 95,\n      \"tx_count\": 95,\n      \"uncle_count\": 0\n    },\n    {\n      \"block_id\": 75138875626,\n      \"block_number\": 30,\n      \"block_timestamp\": 431.1369968814183,\n      \"hash_rate\": 100.0,\n      \"miner_id\": 2,\n      \"previous_block\": 69835415471,\n      \"size_bytes\": 1048576,\n      \"tick\": 30,\n      \"total_fees\": 0.0,\n      \"total_gas_used\": 5624847.0,\n      \"transaction_count\": 132,\n      \"tx_count\": 132,\n      \"uncle_count\": 1\n    },\n    {\n      \"block_id\": 71524499579,\n      \"block_number\": 31,\n      \"block_timestamp\": 442.81029972799865,\n      \"hash_rate\": 100.0,\n      \"miner_id\": 1,\n      \"previous_block\": 75138875626,\n      \"size_bytes\": 1048576,\n      \"tick\": 31,\n      \"total_fees\": 0.0,\n      \"total_gas_used\": 7032344.0,\n      \"transaction_count\": 95,\n      \"tx_count\": 95,\n      \"uncle_count\": 1\n    },\n    {\n      \"block_id\": 62866936961,\n      \"block_number\": 32,\n      \"block_timestamp\": 478.7854939449286,\n      \"hash_rate\": 100.0,\n      \"miner_id\": 0,\n      \"previous_block\": 71524499579,\n      \"size_bytes\": 1048576,\n      \"tick\": 32,\n      \"total_fees\": 0.0,\n      \"total_gas_used\": 5307753.0,\n      \"transaction_count\": 145,\n      \"tx_count\": 145,\n      \"uncle_count\": 0\n    },\n    {\n      \"block_id\": 70218917763,\n      \"block_number\": 33,\n      \"block_timestamp\": 494.060836792164,\n      \"hash_rate\": 100.0,\n      \"miner_id\": 0,\n      \"previous_block\": 62866936961,\n      \"size_bytes\": 1048576,\n      \"tick\": 33,\n      \"total_fees\": 0.0,\n      \"total_gas_used\": 6780972.0,\n      \"transaction_count\": 138,\n      \"tx_count\": 138,\n      \"uncle_count\": 0\n    }\n  ],\n  \"sample_count\": 10\n}\n\nSeed / parameter-surface guidance:\n- Use the EVM PoW family seed as an explicit authoring reference.\n- Seed notes: Prefer mining and base-fee tuning over staking-specific behavior. | Use canonical parameter keys for Part 1-style calibration: block_interval_sec, pow_hash_rate, pow_difficulty, block_gas_limit, base_tx_per_tick, mempool_max_size, network_latency_ms, fee_per_tx, and gas_per_tx. | When calibrating against BlockSim-era evidence, keep mempool, fee-market, mining, and uncle/stale behavior coupled while leaving blocksim_fit_error as the literal primary progress metric.\n- Family seed default bounds: {\"base_tx_per_tick\": [150.0, 320.0], \"block_gas_limit\": [6000000.0, 12000000.0], \"block_interval_sec\": [10.0, 16.0], \"fee_per_tx\": [1000.0, 1000000.0], \"gas_per_tx\": [21000.0, 500000.0], \"mempool_max_size\": [2048.0, 8192.0], \"network_latency_ms\": [3000.0, 9000.0], \"pow_difficulty\": [1.0, 1e+18], \"pow_hash_rate\": [1.0, 1e+18]}\nCanonical parameter surface:\n- Prefer these canonical tunable parameter keys: block_interval_sec, pow_hash_rate, pow_difficulty, block_gas_limit, base_tx_per_tick, mempool_max_size, network_latency_ms, fee_per_tx, gas_per_tx\nCanonical parameter bounds:\n- block_interval_sec: [1.0, 60.0]\n- pow_hash_rate: [1.0, 1e+18]\n- pow_difficulty: [1.0, 1e+18]\n- block_gas_limit: [1000000.0, 100000000.0]\n- base_tx_per_tick: [1.0, 10000.0]\n- mempool_max_size: [100.0, 100000.0]\n- network_latency_ms: [1.0, 20000.0]\n- fee_per_tx: [1000.0, 1000000.0]\n- gas_per_tx: [21000.0, 500000.0]\nCanonical discrete choices:\n- Supported discrete choice keys: consensus_technique\n- If a discrete choice is not necessary, leave it empty rather than inventing profile or policy selector keys.\n- Default objective ids: blocksim_fit_error\n- Allowed replacement seams: mempool, consensus, mining, execution\n- Do not invent additional parameter keys unless the backend catalog explicitly supports them.\n\nAttachment paths:\n- C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\adapter\\blocksim_spec.json\n- C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\adapter\\baseline_kpis.json\n- C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\attachments\\protocol_context.md\n- C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1_v3\\smoke_run\\T4\\baseline\\seed_0\\attachments\\trace_summary.json\n\nReference catalog summary:\nBuilt-in components remain canonical execution templates and compiler anchors.\nThey are references/templates during authoring, not the only valid authoring path.\nReplaceable runtime nodes: mempool, consensus, execution, mining\n\nShipped chain profiles:\n- bitcoin: Bitcoin-like UTXO model with proof-of-work consensus\n- bitcoin-reference: Bitcoin reference model profile with configurable arrival and mining distributions\n- evm_pos: Ethereum-like EVM with Proof-of-Stake consensus\n- evm_pow: Ethereum-like EVM with Proof-of-Work consensus\n- solana: Solana Sealevel runtime with parallel execution and proof-of-history\n- tendermint: Tendermint/CometBFT consensus with application-specific execution\n\nCanonical component references:\n- agents (behavior; deps: network, oracles): Market participant behaviors and decision policies.\n- bridges (infrastructure; deps: state): Cross-domain message and asset transport logic.\n- consensus (core; deps: network): Block production and finality semantics across consensus families.\n- da (infrastructure; deps: execution): Data availability posting and settlement surfaces.\n- execution (core; deps: mempool, consensus): State transition execution engine and transaction application.\n- fee_market (economics; deps: mempool, execution): Fee mechanism and transaction pricing dynamics.\n- governance (protocol; deps: state): On-chain/off-chain governance process and proposal lifecycle.\n- ibc (protocol; deps: bridges): Inter-chain communication channels and packet validity.\n- l2 (scaling; deps: da, bridges): Layer-2 batch submission and settlement integration.\n- mempool (core; deps: network): Transaction pool admission, eviction, and ordering policies.\n- mev_pbs (economics; deps: mempool): Builder/proposer interaction and MEV capture surface.\n- mining (security; deps: consensus): Proof-of-work mining policy and block proposal economics.\n- network (core; deps: none): P2P connectivity and propagation dynamics.\n- oracles (infrastructure; deps: network): External data feed ingestion and liveness/freshness controls.\n- programs (application; deps: execution): Program/runtime specific application surfaces (for example Solana programs).\n- protocols (application; deps: execution, oracles): Higher-level protocol modules (for example DeFi) on top of execution.\n- staking (security; deps: consensus): Validator stake lifecycle and slashing surface.\n- state (core; deps: execution): Committed chain state and state root progression.\n- telemetry (observability; deps: none): Tick-level and aggregate metric emission for evaluation.\n\nSelected skills:\n\nreference-family-evm-pow, blockchain-mempool-modeling, blockchain-component-catalog, evaluation-normalization",
+  "schema": {
+    "additionalProperties": false,
+    "properties": {
+      "assumptions": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "attachment_inventory": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "exists": {
+              "type": "boolean"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "kind",
+            "exists",
+            "notes"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "chain_family_candidates": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "evaluation_signals": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "evidence_summary": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "metadata": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_kinds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ingest_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ingest_notes",
+          "dataset_kinds"
+        ],
+        "type": "object"
+      },
+      "normalized_problem": {
+        "type": "string"
+      },
+      "requested_outcomes": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "unresolved_gaps": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "normalized_problem",
+      "evidence_summary",
+      "chain_family_candidates",
+      "requested_outcomes",
+      "evaluation_signals",
+      "assumptions",
+      "unresolved_gaps",
+      "attachment_inventory",
+      "metadata"
+    ],
+    "type": "object"
+  },
+  "schema_name": "RequestPack",
+  "skill_names": [
+    "reference-family-evm-pow",
+    "blockchain-mempool-modeling",
+    "blockchain-component-catalog",
+    "evaluation-normalization"
+  ],
+  "stage": "request_pack"
+}

@@ -1,0 +1,15 @@
+{
+  "pack_id": "phase8_part2_inclusion",
+  "schema_version": "1.0.0",
+  "schemas": {
+    "fixture_pack": "schemas/fixture_pack.schema.json",
+    "inclusion_fixture": "schemas/inclusion_fixture.schema.json"
+  },
+  "fixtures": [
+    "fixtures/inclusion_scenario_low_congestion.json",
+    "fixtures/inclusion_scenario_high_congestion.json",
+    "fixtures/inclusion_scenario_fee_spike.json",
+    "fixtures/inclusion_scenario_replacement.json",
+    "fixtures/inclusion_scenario_target_horizon.json"
+  ]
+}

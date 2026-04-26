@@ -1,0 +1,12 @@
+{
+  "policy_name": "conflict_aware_greedy",
+  "selection_strategy": "value-first greedy with conflict/budget checks",
+  "target_system": "validator_side_mev_policy_twin",
+  "allow_conflicting_bundles": false,
+  "policy_family": "conflict_aware_greedy",
+  "policy_family_numeric_knobs_package_scoped": [
+    "mev_beam_search_width",
+    "mev_beam_search_depth",
+    "mev_exact_subset_max_n"
+  ]
+}

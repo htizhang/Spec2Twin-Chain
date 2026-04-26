@@ -1,0 +1,13 @@
+{
+  "slot_id": "slot_2_2a_reference_0001",
+  "parent_block_id": "0x1111111111111111111111111111111111111111",
+  "time_budget_ms": 5000,
+  "candidate_bundle_count": 4,
+  "baseline_selected_bundle_ids": [
+    "bundle_alpha"
+  ],
+  "reference_selected_bundle_ids": [
+    "bundle_alpha",
+    "bundle_beta"
+  ]
+}

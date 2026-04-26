@@ -5,6 +5,9 @@ from __future__ import annotations
 import copy
 from typing import Any, Dict, List, Mapping, Sequence, Tuple
 
+from dt_builder_backend.contracts.skeleton_contract import SkeletonContract
+from dt_builder_backend.optimization._types import DiscreteChoice
+
 
 def _to_float(value: Any) -> float | None:
     if isinstance(value, bool):

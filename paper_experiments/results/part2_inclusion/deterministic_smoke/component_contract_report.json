@@ -1,0 +1,28 @@
+{
+  "runtime_node": "inclusion",
+  "built_in_evaluator": true,
+  "policy_family": "sender_policy_evaluator",
+  "required_runtime_keys": [
+    "base_fee_gwei_trace",
+    "mempool_pressure_trace",
+    "reference_inclusion_curve"
+  ],
+  "provided_runtime_keys": [
+    "inclusion_prob_final",
+    "inclusion_prob_at_horizon",
+    "fee_paid_gwei",
+    "overpayment_gwei",
+    "replacement_attempts",
+    "replacement_invalid_count",
+    "target_horizon_blocks",
+    "inclusion_reference_ks_distance"
+  ],
+  "consumed_parameter_keys": [
+    "inclusion_base_fee_multiplier",
+    "inclusion_fee_cap_eth",
+    "inclusion_replacement_bump_pct",
+    "inclusion_retry_interval_ms",
+    "inclusion_target_horizon_blocks",
+    "inclusion_urgency_threshold"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "architecture_name": "deterministic_adversarial_joint_system_oracle",
+  "target_system": "2.1b_adversarial_joint_system_twin",
+  "paper_section": "d_{2.1b}",
+  "parent_template": "part1_mempool_calibration",
+  "substrate_dependency": "part1",
+  "hybrid_template": true,
+  "policy_family": "adversary_policy_evaluator",
+  "detection_oracle_contract": "DetectionOracle.classify() -> DetectionOracleResult",
+  "scenario_library": [
+    "mempool_spam",
+    "frontrunning_injection",
+    "eclipse_network_impairment",
+    "selfish_mining_timing",
+    "covert_replacement"
+  ],
+  "candidate_parameter_surface": [
+    "adversarial.adversary_budget",
+    "adversarial.adversary_intensity",
+    "adversarial.attack_timing_offset_ms",
+    "adversarial.concealment_strength",
+    "adversarial.defense_threshold",
+    "adversarial.detection_sensitivity",
+    "adversarial.disturbance_amplitude",
+    "adversarial.observation_rate"
+  ],
+  "scoring_plan_summary": "J_fit=disruption_rms_magnitude; J_stab=stability_recovery_variance; J_cost=attack_cost+defender_cost",
+  "guardrail_candidates": [
+    "adversary_budget <= scenario.adversary_budget",
+    "attack_channel in VALID_ATTACK_CHANNELS",
+    "observation_rate >= 0"
+  ],
+  "parameters_used": {
+    "adversary_intensity": 0.75,
+    "concealment_strength": 0.4,
+    "attack_timing_offset_ms": 50.0,
+    "observation_rate": 0.8,
+    "disturbance_amplitude": 1.2,
+    "defense_threshold": 0.6,
+    "detection_sensitivity": 0.5,
+    "adversary_budget": 100.0
+  }
+}

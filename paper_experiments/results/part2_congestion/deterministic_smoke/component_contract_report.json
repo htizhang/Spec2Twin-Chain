@@ -1,0 +1,28 @@
+{
+  "runtime_node": "congestion",
+  "built_in_evaluator": true,
+  "required_runtime_keys": [
+    "mempool_capacity_txs",
+    "demand_tps",
+    "block_capacity_tps"
+  ],
+  "provided_runtime_keys": [
+    "congestion_throughput_tps",
+    "congestion_latency_ms",
+    "congestion_queue_depth_txs",
+    "congestion_backpressure_signal",
+    "congestion_eviction_rate",
+    "congestion_breakdown_threshold_tps",
+    "congestion_rms_throughput_error",
+    "congestion_latency_oscillation_variance",
+    "congestion_cost_ms",
+    "congestion_diverged"
+  ],
+  "consumed_parameter_keys": [
+    "congestion_backpressure_coeff",
+    "congestion_elasticity_exponent",
+    "congestion_latency_sensitivity",
+    "congestion_queue_threshold",
+    "congestion_traffic_rate_multiplier"
+  ]
+}

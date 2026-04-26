@@ -15,6 +15,7 @@ import inspect
 import math
 import random
 import re
+import time
 import typing
 from typing import Any, Dict, Mapping
 
@@ -25,6 +26,7 @@ from dt_builder_backend.interfaces import (
     VerifierVerdict,
     verdict_from_mapping,
 )
+from dt_builder_backend.packages.parameter_admission import parameter_defaults_from_mapping
 from dt_builder_backend.runtime.engine.state import OrchestratorState
 
 from .contracts import (
@@ -248,8 +250,26 @@ def _check_ast_safety(
     calls_ok = True
     globals_ok = True
     state_contract_ok = True
+    ast_node_count_ok = True
+    function_count_ok = True
+    loop_policy_ok = True
+
+    node_count = sum(1 for _ in ast.walk(tree))
+    if node_count > int(policy.max_ast_nodes):
+        ast_node_count_ok = False
+        report.errors.append(f"ast_node_count_exceeded:{node_count}")
+
+    function_defs = sum(
+        1 for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    )
+    if function_defs > int(policy.max_function_defs):
+        function_count_ok = False
+        report.errors.append(f"function_definition_count_exceeded:{function_defs}")
 
     for node in ast.walk(tree):
+        if policy.forbid_while_loops and isinstance(node, ast.While):
+            loop_policy_ok = False
+            report.errors.append("while_loops_are_not_allowed")
         if isinstance(node, (ast.Global, ast.Nonlocal)):
             globals_ok = False
             report.errors.append("global_or_nonlocal_statements_are_not_allowed")
@@ -311,6 +331,9 @@ def _check_ast_safety(
     report.static_checks["forbidden_calls"] = calls_ok
     report.static_checks["global_nonlocal"] = globals_ok
     report.static_checks["state_contract"] = state_contract_ok
+    report.static_checks["ast_node_count"] = ast_node_count_ok
+    report.static_checks["function_count"] = function_count_ok
+    report.static_checks["loop_policy"] = loop_policy_ok
 
 
 def _compile_handler(
@@ -421,6 +444,12 @@ def _check_runtime_value(
     if value is None or isinstance(value, str):
         return
     if isinstance(value, (list, tuple, set)):
+        if any(token in lowered_path for token in policy.forbidden_collection_tokens):
+            report.errors.append(f"raw_collection_telemetry_not_allowed:{path}")
+            return
+        if path.startswith("runtime.") and len(value) > int(policy.max_telemetry_collection_size):
+            report.errors.append(f"telemetry_payload_too_large:{path.split('.', 1)[1]}")
+            return
         if len(value) > policy.max_collection_size:
             report.errors.append(f"collection_too_large:{path}")
             return
@@ -433,6 +462,12 @@ def _check_runtime_value(
             )
         return
     if isinstance(value, dict):
+        if any(token in lowered_path for token in policy.forbidden_collection_tokens):
+            report.errors.append(f"raw_collection_telemetry_not_allowed:{path}")
+            return
+        if path.startswith("runtime.") and len(value) > int(policy.max_telemetry_collection_size):
+            report.errors.append(f"telemetry_payload_too_large:{path.split('.', 1)[1]}")
+            return
         if len(value) > policy.max_collection_size:
             report.errors.append(f"mapping_too_large:{path}")
             return
@@ -550,6 +585,8 @@ def _run_handler_sequence(
         "dry_run": True,
         "runtime_scope": True,
         "runtime_invariants": True,
+        "elapsed_budget": True,
+        "call_budget": True,
     }
 
     # Resolve replacement contract for dry-run seeding and block_history rules.
@@ -587,8 +624,14 @@ def _run_handler_sequence(
     )
 
     runtime_snapshots: list[Dict[str, Any]] = []
+    call_count = 0
 
     for tick in range(1, max(1, int(dry_run_ticks)) + 1):
+        call_count += 1
+        if call_count > int(policy.max_dry_run_call_count):
+            checks["call_budget"] = False
+            errors.append(f"dry_run_call_count_exceeded:{call_count}")
+            break
         state.tick = tick
         state.runtime = _TrackingRuntimeDict(state.runtime)
         before_runtime = copy.deepcopy(dict(state.runtime))
@@ -597,11 +640,17 @@ def _run_handler_sequence(
         before_block_history_snapshot = (
             copy.deepcopy(state.block_history) if may_write_block_history else None
         )
+        started_at = time.perf_counter()
         try:
             result = run_fn(state, rng=rng, profile=None)
         except Exception as exc:
             checks["dry_run"] = False
             errors.append(f"dry_run_exception_tick_{tick}:{exc}")
+            break
+        elapsed_ms = (time.perf_counter() - started_at) * 1000.0
+        if elapsed_ms > float(policy.max_dry_run_elapsed_ms):
+            checks["elapsed_budget"] = False
+            errors.append(f"dry_run_elapsed_budget_exceeded_tick_{tick}:{elapsed_ms:.3f}")
             break
         if not isinstance(result, OrchestratorState):
             checks["dry_run"] = False
@@ -711,6 +760,10 @@ def _run_handler_sequence(
             if report.errors:
                 checks["runtime_invariants"] = False
                 errors.extend(report.errors)
+
+        if len(result.runtime) > int(policy.max_runtime_keys):
+            checks["runtime_invariants"] = False
+            errors.append(f"runtime_key_count_exceeded:{len(result.runtime)}")
 
         runtime_snapshots.append(copy.deepcopy(dict(result.runtime)))
         if errors:
@@ -850,6 +903,7 @@ def _check_component_observability(
     runtime_prefix: str,
     component_spec: ComponentSpec,
     summary: Mapping[str, Any],
+    policy: ComponentSafetyPolicy,
     report: ComponentValidationReport,
 ) -> None:
     observed_runtime = {
@@ -885,6 +939,20 @@ def _check_component_observability(
             f"missing_required_telemetry:{name}" for name in missing_telemetry
         )
     report.dynamic_checks["telemetry_coverage"] = not missing_telemetry
+    telemetry_budget_ok = True
+    for raw in component_spec.telemetry:
+        normalized = _normalize_declared_runtime_key(
+            str(raw),
+            runtime_prefix,
+            component_spec=component_spec,
+        )
+        value = dict(summary.get("final_runtime") or {}).get(normalized)
+        if isinstance(value, (list, tuple, set, dict)):
+            size = len(value)
+            if size > int(policy.max_telemetry_collection_size):
+                telemetry_budget_ok = False
+                report.errors.append(f"telemetry_payload_too_large:{normalized}")
+    report.dynamic_checks["telemetry_payload_budget"] = telemetry_budget_ok
 
     relevant_violations = {
         str(item)
@@ -1022,6 +1090,12 @@ def validate_component_handler_code(
         runtime_prefix=normalized_prefix,
         valid=False,
     )
+    source_size = len(source_code.encode("utf-8"))
+    if source_size > int(active_policy.max_source_bytes):
+        report.static_checks["source_bytes"] = False
+        report.errors.append(f"source_bytes_exceeded:{source_size}")
+        return ComponentValidationOutcome(report=report, handler=None)
+    report.static_checks["source_bytes"] = True
 
     try:
         tree = ast.parse(source_code, filename=f"{normalized_name}.py", mode="exec")
@@ -1065,7 +1139,9 @@ def validate_component_handler_code(
         else max(1, int(active_policy.dry_run_ticks))
     )
     initial_config = (
-        dict(component_spec.parameters) if component_spec is not None else {}
+        parameter_defaults_from_mapping(component_spec.parameters)
+        if component_spec is not None
+        else {}
     )
     summary, errors, checks = _run_handler_sequence(
         run_fn,
@@ -1083,6 +1159,7 @@ def validate_component_handler_code(
             runtime_prefix=normalized_prefix,
             component_spec=component_spec,
             summary=summary,
+            policy=active_policy,
             report=report,
         )
         _check_benchmark_fit(

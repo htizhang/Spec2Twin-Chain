@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import hashlib
 import json
+import os
 from pathlib import Path
+import shutil
+import tempfile
 import uuid
 from typing import Any, Dict, Mapping
+import warnings
 
 from dt_builder_backend.catalog.templates import DEFAULT_INTERACTION_TEMPLATE
 from dt_builder_backend.contracts.skeleton_contract import SkeletonContract
@@ -16,6 +19,7 @@ from .authoring_contracts import (
     compile_parameter_surface,
     compile_skeleton_authoring_contract,
 )
+from .parameter_admission import build_parameter_admission_result
 from .contracts import (
     AttachmentRecord,
     CompiledPackage,
@@ -46,8 +50,6 @@ from dt_builder_backend.catalog.node_contracts import is_replaceable
 
 from dt_builder_backend.packages._compiler_helpers import (
     _artifact_with_metadata,
-    _coerce_policy_mapping,
-    _coerce_rule_mapping,
     file_sha256,
 )
 
@@ -55,12 +57,28 @@ PACKAGE_NAMESPACE = uuid.UUID("8c24ab20-7582-4e0e-b47e-ecae4e6bb7be")
 _OVERLAY_MODE = "overlay"
 _REPLACE_MODE = "replace"
 
+
 @dataclass(frozen=True)
 class CompileArtifacts:
     compiled_package: CompiledPackage
     compile_report: Dict[str, Any]
     scoring_plan: Dict[str, Any]
     component_manifests: list[Dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class _CompileCacheOptions:
+    enabled: bool
+    clear: bool
+    cache_root: Path
+    scope: str
+
+
+_COMPILE_CACHE_ENABLE_ENV = "DT_BUILDER_ENABLE_COMPILE_CACHE"
+_COMPILE_CACHE_CLEAR_ENV = "DT_BUILDER_CLEAR_COMPILE_CACHE"
+_COMPILE_CACHE_DIR_ENV = "DT_BUILDER_COMPILE_CACHE_DIR"
+_WARM_START_FRACTION_ENV = "DT_BUILDER_WARM_START_FRACTION"
+
 
 def _capability_gate_metadata(
     contract: RuntimeCapabilityContract,
@@ -73,6 +91,7 @@ def _capability_gate_metadata(
         "runtime_capability_contract_hash": contract_hash,
         "runtime_capability_contract": contract.to_dict(),
     }
+
 
 def _apply_runtime_capability_contract(
     package: SkeletonPackage,
@@ -151,17 +170,188 @@ def _apply_runtime_capability_contract(
         )
     return updated_package
 
+
 def deterministic_lineage_id(*parts: Any) -> str:
     text = json.dumps(parts, sort_keys=True, ensure_ascii=True, default=str)
     return str(uuid.uuid5(PACKAGE_NAMESPACE, text))
+
+
+def _is_truthy(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return False
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _coerce_fraction(value: Any) -> float | None:
+    if value is None or value == "":
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _compile_cache_options(package: SkeletonPackage) -> _CompileCacheOptions:
+    requirements = dict(package.metadata.get("stage1_requirements", {}) or {})
+    enabled = _is_truthy(
+        requirements.get("enable_compile_cache")
+        or os.environ.get(_COMPILE_CACHE_ENABLE_ENV)
+    )
+    clear = _is_truthy(
+        requirements.get("clear_compile_cache")
+        or os.environ.get(_COMPILE_CACHE_CLEAR_ENV)
+    )
+    explicit_root = str(
+        requirements.get("compile_cache_dir")
+        or os.environ.get(_COMPILE_CACHE_DIR_ENV)
+        or ""
+    ).strip()
+    if explicit_root:
+        cache_root = Path(explicit_root).expanduser().resolve()
+        scope = "cross_run"
+    else:
+        session_scope = str(
+            package.metadata.get("build_session_id")
+            or package.lineage_id
+            or package.metadata.get("problem_formulation_hash", "")
+            or "default"
+        ).strip()
+        token = stable_content_hash({"session_scope": session_scope})[:16]
+        cache_root = (
+            Path(tempfile.gettempdir()).resolve() / "dt_builder_compile_cache" / token
+        )
+        scope = "per_run"
+    return _CompileCacheOptions(
+        enabled=bool(enabled),
+        clear=bool(clear),
+        cache_root=cache_root,
+        scope=scope,
+    )
+
+
+def _compile_cache_key(
+    package: SkeletonPackage,
+    *,
+    package_payload: Mapping[str, Any],
+    capability_contract_hash: str,
+) -> str:
+    component_hashes = [
+        str(component.to_dict().get("content_hash", ""))
+        for component in package.custom_components
+    ]
+    payload = {
+        "compiled_from_hash": str(package_payload.get("content_hash", "")),
+        "compiler_version": "1.0",
+        "capability_contract_hash": str(capability_contract_hash),
+        "catalog_version": str(package.metadata.get("catalog_version", "")).strip(),
+        "custom_component_hashes": component_hashes,
+    }
+    return stable_content_hash(payload)
+
+
+def _compile_cache_entry_path(cache_root: Path, cache_key: str) -> Path:
+    return cache_root / f"{cache_key}.json"
+
+
+def _compile_cache_event(
+    *,
+    options: _CompileCacheOptions,
+    cache_key: str,
+    hit: bool,
+    entry_path: Path,
+) -> dict[str, Any]:
+    return {
+        "enabled": True,
+        "hit": bool(hit),
+        "cache_key": str(cache_key),
+        "scope": str(options.scope),
+        "cache_dir": str(options.cache_root),
+        "cache_entry_path": str(entry_path),
+        "cleared": bool(options.clear),
+    }
+
+
+def _compile_cache_payload(artifacts: CompileArtifacts) -> dict[str, Any]:
+    compiled_package = artifacts.compiled_package.to_dict()
+    compiled_package_metadata = dict(compiled_package.get("metadata", {}) or {})
+    compiled_package_metadata.pop("compile_cache", None)
+    compiled_package["metadata"] = compiled_package_metadata
+
+    compile_report = dict(artifacts.compile_report)
+    compile_report.pop("compile_cache", None)
+    compile_report["content_hash"] = stable_content_hash(compile_report)
+    return {
+        "compiled_package": compiled_package,
+        "compile_report": compile_report,
+        "scoring_plan": dict(artifacts.scoring_plan),
+        "component_manifests": [dict(item) for item in artifacts.component_manifests],
+    }
+
+
+def _compile_cache_artifacts(payload: Mapping[str, Any]) -> CompileArtifacts:
+    return CompileArtifacts(
+        compiled_package=CompiledPackage.from_dict(
+            dict(payload.get("compiled_package", {}) or {})
+        ),
+        compile_report=dict(payload.get("compile_report", {}) or {}),
+        scoring_plan=dict(payload.get("scoring_plan", {}) or {}),
+        component_manifests=[
+            dict(item)
+            for item in payload.get("component_manifests", []) or []
+            if isinstance(item, Mapping)
+        ],
+    )
+
+
+def _annotate_compile_cache(
+    artifacts: CompileArtifacts,
+    *,
+    cache_event: Mapping[str, Any],
+) -> CompileArtifacts:
+    cache_payload = dict(cache_event)
+    artifacts.compiled_package.metadata["compile_cache"] = cache_payload
+    artifacts.compile_report["compile_cache"] = cache_payload
+    artifacts.compile_report["content_hash"] = stable_content_hash(
+        artifacts.compile_report
+    )
+    return artifacts
+
+
+def _warm_start_fraction(package: SkeletonPackage) -> float:
+    requirements = dict(package.metadata.get("stage1_requirements", {}) or {})
+    raw_value = requirements.get("warm_start_fraction")
+    if raw_value is None:
+        raw_value = os.environ.get(_WARM_START_FRACTION_ENV)
+    fraction = _coerce_fraction(raw_value)
+    if fraction is None:
+        return 0.0
+    return min(1.0, max(0.0, float(fraction)))
+
+
+def _warm_start_config(package: SkeletonPackage) -> dict[str, Any] | None:
+    fraction = _warm_start_fraction(package)
+    if fraction <= 0.0:
+        return None
+    return {
+        "fraction": float(fraction),
+        "requested_seed_count": 0,
+        "applied_seed_count": 0,
+        "source": "previous_frontier",
+        "available_seed_count": 0,
+    }
+
 
 def _normalize_component_mode(value: Any) -> str:
     normalized = str(value or _OVERLAY_MODE).strip().lower()
     return _REPLACE_MODE if normalized == _REPLACE_MODE else _OVERLAY_MODE
 
+
 def _normalize_optional_component_name(value: Any) -> str | None:
     text = str(value or "").strip()
     return text.lower().replace("-", "_") if text else None
+
 
 def _validate_compiled_component_contract(component: CustomComponentArtifact) -> None:
     component_spec = dict(component.component_spec)
@@ -179,6 +369,7 @@ def _validate_compiled_component_contract(component: CustomComponentArtifact) ->
         raise ValueError(f"replacement_mode_not_supported_for_node:{name}")
     if replaces != name:
         raise ValueError(f"replacement_mode_requires_replaces_self:{name}")
+
 
 def build_attachment_record(path: str | Path, *, parser: str) -> AttachmentRecord:
     target = Path(path).resolve()
@@ -200,6 +391,7 @@ def build_attachment_record(path: str | Path, *, parser: str) -> AttachmentRecor
         sha256=file_sha256(target),
     )
 
+
 def authored_package_from_stage1(
     *,
     stage1: Any,
@@ -207,7 +399,17 @@ def authored_package_from_stage1(
     manifest_path: str | None = None,
     lineage_id: str | None = None,
     revision: int = 1,
+    _emit_deprecation_warning: bool = True,
 ) -> SkeletonPackage:
+    if _emit_deprecation_warning:
+        warnings.warn(
+            (
+                "legacy_structured_stage1_authoring_deprecated:"
+                "use_run_stage1_package_pipeline_for_migration_work"
+            ),
+            DeprecationWarning,
+            stacklevel=2,
+        )
     skeleton = stage1.skeleton_contract
     if skeleton is None:
         raise RuntimeError("stage1_requires_skeleton_contract_for_packaging")
@@ -378,6 +580,7 @@ def authored_package_from_stage1(
     )
     return _apply_runtime_capability_contract(package)
 
+
 def authored_package_from_skeleton_payload(
     *,
     skeleton_payload: Mapping[str, Any],
@@ -385,7 +588,17 @@ def authored_package_from_skeleton_payload(
     requirements: Mapping[str, Any] | None = None,
     lineage_id: str | None = None,
     revision: int = 1,
+    _emit_deprecation_warning: bool = True,
 ) -> SkeletonPackage:
+    if _emit_deprecation_warning:
+        warnings.warn(
+            (
+                "legacy_optimize_skeleton_authoring_deprecated:"
+                "use_run_stage1_package_pipeline_or_request_native_authoring_for_migration_work"
+            ),
+            DeprecationWarning,
+            stacklevel=2,
+        )
     skeleton_dict = dict(skeleton_payload)
     lineage = lineage_id or deterministic_lineage_id(
         "optimize_compat",
@@ -542,6 +755,207 @@ def authored_package_from_skeleton_payload(
     )
     return _apply_runtime_capability_contract(package)
 
+
+def _design_brief_from_skeleton_contract(
+    *,
+    skeleton_contract: SkeletonContract,
+    lineage_id: str,
+    revision: int,
+    baseline_kpis: Mapping[str, Any] | None = None,
+) -> DesignBrief:
+    metadata = dict(skeleton_contract.metadata or {})
+    primary_progress_metric = (
+        str(
+            dict(metadata.get("scoring_intent", {}) or {}).get(
+                "primary_progress_metric",
+                (
+                    "blocksim_fit_error"
+                    if "blocksim_fit_error" in skeleton_contract.objectives
+                    else next(
+                        iter(skeleton_contract.objectives.keys()), "blocksim_fit_error"
+                    )
+                ),
+            )
+        ).strip()
+        or "blocksim_fit_error"
+    )
+    scoring_intent = dict(metadata.get("scoring_intent", {}) or {})
+    if not scoring_intent:
+        scoring_intent = {
+            "origin": "skeleton_contract_rehydration",
+            "primary_progress_metric": primary_progress_metric,
+        }
+    if baseline_kpis:
+        scoring_intent = {
+            **scoring_intent,
+            "targets": dict(baseline_kpis),
+        }
+
+    return DesignBrief(
+        artifact_kind="design_brief",
+        lineage_id=lineage_id,
+        revision=revision,
+        summary=(
+            str(metadata.get("summary", "")).strip()
+            or "Request-native design brief derived from an existing skeleton contract."
+        ),
+        chain_profile=str(skeleton_contract.chain_profile),
+        requested_capabilities=tuple(
+            str(item) for item in skeleton_contract.enabled_modules
+        ),
+        enabled_modules=tuple(str(item) for item in skeleton_contract.enabled_modules),
+        component_overrides=dict(metadata.get("component_overrides", {}) or {}),
+        parameter_bounds={
+            str(key): tuple(bounds)
+            for key, bounds in skeleton_contract.parameter_bounds.items()
+        },
+        discrete_choices=tuple(
+            dict(item) for item in skeleton_contract.discrete_choices or []
+        ),
+        objectives={
+            str(key): float(value)
+            for key, value in skeleton_contract.objectives.items()
+        },
+        constraints=tuple(dict(item) for item in skeleton_contract.constraints or []),
+        interaction_template=(
+            str(skeleton_contract.interaction_template).strip()
+            if str(skeleton_contract.interaction_template or "").strip()
+            else None
+        ),
+        assumptions=tuple(str(item) for item in skeleton_contract.assumptions or []),
+        unresolved_gaps=tuple(str(item) for item in skeleton_contract.warnings or []),
+        evidence_confidence=float(metadata.get("evidence_confidence", 1.0) or 1.0),
+        component_intents=tuple(
+            dict(item) for item in metadata.get("component_intents", []) or []
+        ),
+        scoring_intent=scoring_intent,
+        metadata={
+            **metadata,
+            "request_native": True,
+            "rehydrated_from_skeleton_contract": True,
+            "skeleton_contract_hash": skeleton_contract.to_dict().get(
+                "content_hash", ""
+            ),
+        },
+    )
+
+
+def authored_package_from_skeleton_contract(
+    *,
+    skeleton_contract: SkeletonContract | Mapping[str, Any],
+    baseline_kpis: Mapping[str, Any] | None = None,
+    requirements: Mapping[str, Any] | None = None,
+    lineage_id: str | None = None,
+    revision: int = 1,
+) -> SkeletonPackage:
+    """Rehydrate an authored package from an existing skeleton contract.
+
+    This is the canonical replacement for direct optimize/benchmark callers that
+    previously reached into the deprecated compatibility-lane helper. When a
+    payload is explicitly marked as compatibility-lane, or request-native
+    projection proves invalid for an older skeleton shape, the legacy helper is
+    still used internally as a fallback so callers can migrate off the retired
+    symbol name first.
+    """
+
+    skeleton_dict = (
+        skeleton_contract.to_dict()
+        if isinstance(skeleton_contract, SkeletonContract)
+        else dict(skeleton_contract)
+    )
+    metadata = dict(skeleton_dict.get("metadata", {}) or {})
+    if bool(metadata.get("compatibility_lane", False)):
+        return authored_package_from_skeleton_payload(
+            skeleton_payload=skeleton_dict,
+            baseline_kpis=baseline_kpis,
+            requirements=requirements,
+            lineage_id=lineage_id,
+            revision=revision,
+            _emit_deprecation_warning=False,
+        )
+
+    try:
+        normalized_contract = SkeletonContract.from_dict(skeleton_dict)
+        lineage = lineage_id or deterministic_lineage_id(
+            "request_native_skeleton",
+            normalized_contract.skeleton_id,
+            normalized_contract.to_dict(),
+        )
+        request_envelope = RequestEnvelope(
+            artifact_kind="request_envelope",
+            lineage_id=lineage,
+            revision=revision,
+            request_text=(
+                "Request-native package rehydrated from an existing skeleton contract."
+            ),
+            input_mode="request_native_skeleton",
+            attachments=tuple(),
+            metadata={
+                "request_native": True,
+                "rehydrated_from_skeleton_contract": True,
+                "targets": dict(baseline_kpis or {}),
+            },
+        )
+        evidence_pack = EvidencePack(
+            artifact_kind="evidence_pack",
+            lineage_id=lineage,
+            revision=revision,
+            extracted_items=tuple(),
+            warnings=tuple(),
+            unresolved_gaps=tuple(
+                str(item) for item in normalized_contract.warnings or []
+            ),
+            metadata={
+                "request_native": True,
+                "rehydrated_from_skeleton_contract": True,
+            },
+        )
+        design_brief = _design_brief_from_skeleton_contract(
+            skeleton_contract=normalized_contract,
+            lineage_id=lineage,
+            revision=revision,
+            baseline_kpis=baseline_kpis,
+        )
+        problem_formulation = problem_formulation_from_design_brief(
+            design_brief,
+            metadata={
+                "request_native": True,
+                "source": "skeleton_contract_rehydration",
+                "verification_outcome": "not_run",
+            },
+        )
+        evaluation_contract = evaluation_contract_from_design_brief(
+            design_brief,
+            compatibility_lane=False,
+            metadata={
+                "request_native": True,
+                "source": "skeleton_contract_rehydration",
+            },
+        )
+        return authored_package_from_request_intake(
+            request_envelope=request_envelope,
+            evidence_pack=evidence_pack,
+            design_brief=design_brief,
+            problem_formulation=problem_formulation,
+            evaluation_contract=evaluation_contract,
+            skeleton_contract=normalized_contract,
+            baseline_kpis=baseline_kpis,
+            requirements=requirements,
+            revision=revision,
+        )
+    except Exception:
+        if bool(metadata.get("request_native", False)):
+            raise
+        return authored_package_from_skeleton_payload(
+            skeleton_payload=skeleton_dict,
+            baseline_kpis=baseline_kpis,
+            requirements=requirements,
+            lineage_id=lineage_id,
+            revision=revision,
+            _emit_deprecation_warning=False,
+        )
+
+
 def skeleton_contract_from_design_brief(
     design_brief: DesignBrief,
     *,
@@ -664,6 +1078,7 @@ def skeleton_contract_from_design_brief(
     skeleton.validate()
     return skeleton
 
+
 def authored_package_from_request_intake(
     *,
     request_envelope: RequestEnvelope,
@@ -773,6 +1188,12 @@ def authored_package_from_request_intake(
                 "package_scoped_runtime": True,
                 **dict(requirements or {}),
             },
+            "agentic_authoring_mode": str(
+                dict(requirements or {}).get("agentic_authoring_mode", "off")
+            ),
+            "enable_custom_runtime": bool(
+                dict(requirements or {}).get("enable_custom_runtime", False)
+            ),
             "reference_family": str(
                 skeleton_contract.metadata.get("reference_family", "")
             ).strip(),
@@ -810,6 +1231,7 @@ def authored_package_from_request_intake(
     )
     return _apply_runtime_capability_contract(package)
 
+
 def _compiled_component_manifests(
     components: tuple[CustomComponentArtifact, ...],
 ) -> list[Dict[str, Any]]:
@@ -845,7 +1267,8 @@ def _compiled_component_manifests(
         )
     return manifests
 
-def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
+
+def _compile_skeleton_package_uncached(package: SkeletonPackage) -> CompileArtifacts:
     capability_contract = (
         package.runtime_capability_contract
         if package.runtime_capability_contract is not None
@@ -869,6 +1292,35 @@ def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
     ]
 
     component_manifests = _compiled_component_manifests(package.custom_components)
+    agentic_authoring_mode = str(
+        package.metadata.get(
+            "agentic_authoring_mode",
+            dict(package.metadata.get("stage1_requirements", {}) or {}).get(
+                "agentic_authoring_mode", "off"
+            ),
+        )
+        or "off"
+    ).strip()
+    enable_custom_runtime = bool(
+        package.metadata.get(
+            "enable_custom_runtime",
+            dict(package.metadata.get("stage1_requirements", {}) or {}).get(
+                "enable_custom_runtime", False
+            ),
+        )
+    )
+    parameter_admission = build_parameter_admission_result(
+        raw_requested_parameter_bounds=skeleton_contract.get("parameter_bounds", {}),
+        canonical_parameter_bounds=parameter_surface.parameter_bounds,
+        component_manifests=component_manifests,
+        mode=agentic_authoring_mode,
+        enable_custom_runtime=enable_custom_runtime,
+    )
+    effective_parameter_keys = tuple(sorted(parameter_admission.parameter_bounds.keys()))
+    skeleton_contract["parameter_bounds"] = {
+        str(key): [float(bounds[0]), float(bounds[1])]
+        for key, bounds in parameter_admission.parameter_bounds.items()
+    }
     replacement_nodes = sorted(
         {
             str(manifest.get("replaces", "")).strip()
@@ -923,9 +1375,7 @@ def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
             "compatibility_lane": compatibility_lane,
             "request_native": bool(package.metadata.get("request_native", False)),
             "effective_block_schema": effective_block_schema,
-            "effective_tunable_parameters": list(
-                parameter_surface.effective_parameter_keys
-            ),
+            "effective_tunable_parameters": list(effective_parameter_keys),
         },
     )
     objective_weights = {
@@ -976,6 +1426,7 @@ def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
         package.metadata.get("revision_verifier_worker", "")
         or package.metadata.get("verifier_worker", "")
     ).strip()
+    warm_start_config = _warm_start_config(package)
     compile_report = {
         "artifact_kind": "compile_report",
         "schema_version": "1.0",
@@ -987,6 +1438,7 @@ def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
         "compiled_at_utc": utc_now_iso(),
         "warnings": [
             *list(parameter_surface.warnings),
+            *list(parameter_admission.warnings),
             *list(scoring_plan.get("schema_compatibility_warnings", []) or []),
             *list(capability_contract.capability_warnings),
         ],
@@ -994,9 +1446,10 @@ def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
         "replacement_component_count": len(replacement_nodes),
         "replacement_nodes": replacement_nodes,
         "effective_block_schema": effective_block_schema,
-        "effective_tunable_parameters": list(
-            parameter_surface.effective_parameter_keys
-        ),
+        "effective_tunable_parameters": list(effective_parameter_keys),
+        "parameter_admission_report": parameter_admission.to_dict(),
+        "agentic_authoring_mode": agentic_authoring_mode,
+        "enable_custom_runtime": bool(enable_custom_runtime),
         "reference_family": str(package.metadata.get("reference_family", "")).strip(),
         "anchor_family": str(package.metadata.get("anchor_family", "")).strip(),
         "resolved_skill_set": list(
@@ -1033,7 +1486,112 @@ def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
         "revision_verifier_worker": revision_verifier_worker,
         **capability_gate_metadata,
     }
+    if warm_start_config is not None:
+        compile_report["warm_start"] = dict(warm_start_config)
     compile_report["content_hash"] = stable_content_hash(compile_report)
+    runtime_requirements = {
+        "package_scoped_runtime": True,
+        **dict(package.metadata.get("stage1_requirements", {}) or {}),
+        "effective_execution_schema": effective_block_schema,
+        "effective_tunable_parameters": list(effective_parameter_keys),
+        "agentic_authoring_mode": agentic_authoring_mode,
+        "enable_custom_runtime": bool(enable_custom_runtime),
+        "reference_family": str(package.metadata.get("reference_family", "")).strip(),
+        "anchor_family": str(package.metadata.get("anchor_family", "")).strip(),
+        "resolved_skill_set": list(
+            package.metadata.get("resolved_skill_set", []) or []
+        ),
+        "applied_capability_skills": list(
+            package.metadata.get("applied_capability_skills", []) or []
+        ),
+        "skeleton_resolution_mode": str(
+            package.metadata.get("skeleton_resolution_mode", "")
+        ).strip(),
+        "problem_formulation_hash": problem_formulation_hash,
+        "evaluation_contract_hash": evaluation_contract_hash,
+        "evaluation_normalization_warnings": evaluation_normalization_warnings,
+        "evaluation_gate_report_hash": evaluation_gate_report_hash,
+        "evaluation_gate_warnings": evaluation_gate_warnings,
+        "orchestrator_worker": str(
+            package.metadata.get("orchestrator_worker", "")
+        ).strip(),
+        "verifier_worker": str(package.metadata.get("verifier_worker", "")).strip(),
+        "verification_outcome": str(
+            package.metadata.get("verification_outcome", "not_run")
+        ),
+        "redesign_intent_hash": redesign_intent_hash,
+        "package_revision_contract_hash": package_revision_contract_hash,
+        "revision_orchestrator_worker": revision_orchestrator_worker,
+        "revision_verifier_worker": revision_verifier_worker,
+        **capability_gate_metadata,
+    }
+    if warm_start_config is not None:
+        runtime_requirements["warm_start_fraction"] = float(
+            warm_start_config["fraction"]
+        )
+        runtime_requirements.setdefault(
+            "warm_start_state",
+            {
+                "source": "previous_frontier",
+                "frontier": [],
+            },
+        )
+    compiled_metadata = {
+        "compile_report_hash": compile_report["content_hash"],
+        "scoring_plan_hash": scoring_plan["content_hash"],
+        "compatibility_lane": compatibility_lane,
+        "effective_block_schema": effective_block_schema,
+        "effective_tunable_parameters": list(effective_parameter_keys),
+        "parameter_surface_warnings": list(parameter_surface.warnings),
+        "parameter_admission_report": parameter_admission.to_dict(),
+        "parameter_admission_warnings": list(parameter_admission.warnings),
+        "agentic_authoring_mode": agentic_authoring_mode,
+        "enable_custom_runtime": bool(enable_custom_runtime),
+        "replacement_component_count": len(replacement_nodes),
+        "replacement_nodes": replacement_nodes,
+        "reference_family": str(package.metadata.get("reference_family", "")).strip(),
+        "anchor_family": str(package.metadata.get("anchor_family", "")).strip(),
+        "resolved_skill_set": list(
+            package.metadata.get("resolved_skill_set", []) or []
+        ),
+        "applied_capability_skills": list(
+            package.metadata.get("applied_capability_skills", []) or []
+        ),
+        "skeleton_resolution_mode": str(
+            package.metadata.get("skeleton_resolution_mode", "")
+        ).strip(),
+        "novel_components_required": list(
+            package.metadata.get("novel_components_required", []) or []
+        ),
+        "effective_execution_schema": effective_block_schema,
+        "problem_formulation_hash": problem_formulation_hash,
+        "evaluation_contract_hash": evaluation_contract_hash,
+        "evaluation_normalization_warnings": evaluation_normalization_warnings,
+        "evaluation_gate_report_hash": evaluation_gate_report_hash,
+        "evaluation_gate_warnings": evaluation_gate_warnings,
+        "orchestrator_worker": str(
+            package.metadata.get("orchestrator_worker", "")
+        ).strip(),
+        "verifier_worker": str(package.metadata.get("verifier_worker", "")).strip(),
+        "verification_outcome": str(
+            package.metadata.get("verification_outcome", "not_run")
+        ),
+        "redesign_intent_hash": redesign_intent_hash,
+        "package_revision_contract_hash": package_revision_contract_hash,
+        "revision_orchestrator_worker": revision_orchestrator_worker,
+        "revision_verifier_worker": revision_verifier_worker,
+        "effective_parameter_surface": list(
+            package.metadata.get("effective_parameter_surface", []) or []
+        )
+        or list(effective_parameter_keys),
+        **capability_gate_metadata,
+        "runtime_capability_contract_hash": capability_contract.to_dict().get(
+            "content_hash",
+            "",
+        ),
+    }
+    if warm_start_config is not None:
+        compiled_metadata["warm_start"] = dict(warm_start_config)
     compiled_package = CompiledPackage(
         artifact_kind="compiled_package",
         lineage_id=package.lineage_id,
@@ -1041,41 +1599,7 @@ def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
         compiled_from_hash=package_payload.get("content_hash", ""),
         skeleton_contract=skeleton_contract,
         baseline_kpis=dict(package.metadata.get("baseline_kpis", {}) or {}),
-        runtime_requirements={
-            "package_scoped_runtime": True,
-            **dict(package.metadata.get("stage1_requirements", {}) or {}),
-            "effective_execution_schema": effective_block_schema,
-            "reference_family": str(
-                package.metadata.get("reference_family", "")
-            ).strip(),
-            "anchor_family": str(package.metadata.get("anchor_family", "")).strip(),
-            "resolved_skill_set": list(
-                package.metadata.get("resolved_skill_set", []) or []
-            ),
-            "applied_capability_skills": list(
-                package.metadata.get("applied_capability_skills", []) or []
-            ),
-            "skeleton_resolution_mode": str(
-                package.metadata.get("skeleton_resolution_mode", "")
-            ).strip(),
-            "problem_formulation_hash": problem_formulation_hash,
-            "evaluation_contract_hash": evaluation_contract_hash,
-            "evaluation_normalization_warnings": evaluation_normalization_warnings,
-            "evaluation_gate_report_hash": evaluation_gate_report_hash,
-            "evaluation_gate_warnings": evaluation_gate_warnings,
-            "orchestrator_worker": str(
-                package.metadata.get("orchestrator_worker", "")
-            ).strip(),
-            "verifier_worker": str(package.metadata.get("verifier_worker", "")).strip(),
-            "verification_outcome": str(
-                package.metadata.get("verification_outcome", "not_run")
-            ),
-            "redesign_intent_hash": redesign_intent_hash,
-            "package_revision_contract_hash": package_revision_contract_hash,
-            "revision_orchestrator_worker": revision_orchestrator_worker,
-            "revision_verifier_worker": revision_verifier_worker,
-            **capability_gate_metadata,
-        },
+        runtime_requirements=runtime_requirements,
         scoring_plan={
             key: value
             for key, value in scoring_plan.items()
@@ -1093,60 +1617,7 @@ def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
             }
         },
         custom_components=tuple(component_manifests),
-        metadata={
-            "compile_report_hash": compile_report["content_hash"],
-            "scoring_plan_hash": scoring_plan["content_hash"],
-            "compatibility_lane": compatibility_lane,
-            "effective_block_schema": effective_block_schema,
-            "effective_tunable_parameters": list(
-                parameter_surface.effective_parameter_keys
-            ),
-            "parameter_surface_warnings": list(parameter_surface.warnings),
-            "replacement_component_count": len(replacement_nodes),
-            "replacement_nodes": replacement_nodes,
-            "reference_family": str(
-                package.metadata.get("reference_family", "")
-            ).strip(),
-            "anchor_family": str(package.metadata.get("anchor_family", "")).strip(),
-            "resolved_skill_set": list(
-                package.metadata.get("resolved_skill_set", []) or []
-            ),
-            "applied_capability_skills": list(
-                package.metadata.get("applied_capability_skills", []) or []
-            ),
-            "skeleton_resolution_mode": str(
-                package.metadata.get("skeleton_resolution_mode", "")
-            ).strip(),
-            "novel_components_required": list(
-                package.metadata.get("novel_components_required", []) or []
-            ),
-            "effective_execution_schema": effective_block_schema,
-            "problem_formulation_hash": problem_formulation_hash,
-            "evaluation_contract_hash": evaluation_contract_hash,
-            "evaluation_normalization_warnings": evaluation_normalization_warnings,
-            "evaluation_gate_report_hash": evaluation_gate_report_hash,
-            "evaluation_gate_warnings": evaluation_gate_warnings,
-            "orchestrator_worker": str(
-                package.metadata.get("orchestrator_worker", "")
-            ).strip(),
-            "verifier_worker": str(package.metadata.get("verifier_worker", "")).strip(),
-            "verification_outcome": str(
-                package.metadata.get("verification_outcome", "not_run")
-            ),
-            "redesign_intent_hash": redesign_intent_hash,
-            "package_revision_contract_hash": package_revision_contract_hash,
-            "revision_orchestrator_worker": revision_orchestrator_worker,
-            "revision_verifier_worker": revision_verifier_worker,
-            "effective_parameter_surface": list(
-                package.metadata.get("effective_parameter_surface", []) or []
-            )
-            or list(parameter_surface.effective_parameter_keys),
-            **capability_gate_metadata,
-            "runtime_capability_contract_hash": capability_contract.to_dict().get(
-                "content_hash",
-                "",
-            ),
-        },
+        metadata=compiled_metadata,
     )
     return CompileArtifacts(
         compiled_package=compiled_package,
@@ -1154,6 +1625,58 @@ def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
         scoring_plan=scoring_plan,
         component_manifests=component_manifests,
     )
+
+
+def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
+    options = _compile_cache_options(package)
+    capability_contract = (
+        package.runtime_capability_contract
+        if package.runtime_capability_contract is not None
+        else build_runtime_capability_contract(authored_package=package)
+    )
+    package_payload = package.to_dict()
+    cache_key = _compile_cache_key(
+        package,
+        package_payload=package_payload,
+        capability_contract_hash=capability_contract.to_dict().get("content_hash", ""),
+    )
+    entry_path = _compile_cache_entry_path(options.cache_root, cache_key)
+
+    if options.clear and options.cache_root.exists():
+        shutil.rmtree(options.cache_root, ignore_errors=True)
+    if options.enabled:
+        options.cache_root.mkdir(parents=True, exist_ok=True)
+        if entry_path.is_file():
+            payload = json.loads(entry_path.read_text(encoding="utf-8"))
+            return _annotate_compile_cache(
+                _compile_cache_artifacts(payload),
+                cache_event=_compile_cache_event(
+                    options=options,
+                    cache_key=cache_key,
+                    hit=True,
+                    entry_path=entry_path,
+                ),
+            )
+
+    artifacts = _compile_skeleton_package_uncached(package)
+    if not options.enabled:
+        return artifacts
+
+    payload = _compile_cache_payload(artifacts)
+    entry_path.parent.mkdir(parents=True, exist_ok=True)
+    entry_path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8"
+    )
+    return _annotate_compile_cache(
+        artifacts,
+        cache_event=_compile_cache_event(
+            options=options,
+            cache_key=cache_key,
+            hit=False,
+            entry_path=entry_path,
+        ),
+    )
+
 
 def build_score_report(
     *,
@@ -1167,6 +1690,7 @@ def build_score_report(
     derived_metrics = {}
     acceptance_details: Dict[str, Any] = {}
     constraint_ratio = None
+    warm_start_summary: Dict[str, Any] | None = None
     if best_record is not None:
         objective_values = dict(getattr(best_record, "best_objectives", {}) or {})
         accepted = bool(
@@ -1188,6 +1712,20 @@ def build_score_report(
         ratio = score_evaluation.get("constraint_ratio")
         if isinstance(ratio, (int, float)):
             constraint_ratio = float(ratio)
+        optimization_result = dict(
+            dict(getattr(best_record, "artifacts", {}) or {}).get(
+                "optimization_output", {}
+            )
+            or {}
+        )
+        warm_start_candidate = dict(
+            dict(optimization_result.get("optimization_result", {}) or {}).get(
+                "summary", {}
+            )
+            or {}
+        ).get("warm_start")
+        if isinstance(warm_start_candidate, Mapping) and warm_start_candidate:
+            warm_start_summary = dict(warm_start_candidate)
         primary_metric = str(
             compiled_package.scoring_plan.get(
                 "primary_progress_metric", "blocksim_fit_error"
@@ -1221,8 +1759,22 @@ def build_score_report(
             compiled_package.scoring_plan.get("fit_metric_requested", False)
         ),
     }
+    compile_cache_summary = dict(
+        compiled_package.metadata.get("compile_cache", {}) or {}
+    )
+    if compile_cache_summary:
+        report["compile_cache"] = compile_cache_summary
+    if warm_start_summary is None:
+        configured_warm_start = dict(
+            compiled_package.metadata.get("warm_start", {}) or {}
+        )
+        if configured_warm_start:
+            warm_start_summary = configured_warm_start
+    if warm_start_summary:
+        report["warm_start"] = warm_start_summary
     report["content_hash"] = stable_content_hash(report)
     return report
+
 
 def revise_skeleton_package(
     package: SkeletonPackage,
@@ -1374,7 +1926,9 @@ def revise_skeleton_package(
                     "revision": next_revision,
                     "created_at_utc": utc_now_iso(),
                     "objectives": dict(skeleton_contract.objectives),
-                    "constraints": [dict(item) for item in skeleton_contract.constraints],
+                    "constraints": [
+                        dict(item) for item in skeleton_contract.constraints
+                    ],
                     "primary_progress_metric": str(
                         package.scoring_spec.to_dict().get("primary_progress_metric")
                         or (
@@ -1496,9 +2050,11 @@ def revise_skeleton_package(
     )
     return _apply_runtime_capability_contract(package)
 
+
 __all__ = [
     "CompileArtifacts",
     "authored_package_from_request_intake",
+    "authored_package_from_skeleton_contract",
     "authored_package_from_skeleton_payload",
     "authored_package_from_stage1",
     "build_attachment_record",

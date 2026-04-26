@@ -1,0 +1,37 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "confidence": {
+      "type": "number"
+    },
+    "estimated_effort": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "type": "string"
+    },
+    "recommended_action": {
+      "type": "string"
+    },
+    "revised_parameters": {
+      "type": "object"
+    },
+    "root_cause": {
+      "type": "string"
+    },
+    "should_trigger_legacy_compatible": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "root_cause",
+    "should_trigger_legacy_compatible",
+    "confidence",
+    "recommended_action",
+    "estimated_effort",
+    "revised_parameters"
+  ],
+  "type": "object"
+}

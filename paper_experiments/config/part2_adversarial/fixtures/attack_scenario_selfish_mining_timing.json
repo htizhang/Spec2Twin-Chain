@@ -1,0 +1,38 @@
+{
+  "scenario_id": "attack_selfish_mining_timing",
+  "attack_class": "selfish_mining_timing",
+  "attack_channel": "validator_timing",
+  "adversary_budget": 580.0,
+  "concealment_level": 0.72,
+  "expected_disruption_profile": [
+    {"block": 0, "disruption": 0.0},
+    {"block": 1, "disruption": 0.05},
+    {"block": 2, "disruption": 0.12},
+    {"block": 3, "disruption": 0.08},
+    {"block": 4, "disruption": 0.23},
+    {"block": 5, "disruption": 0.10},
+    {"block": 6, "disruption": 0.31},
+    {"block": 7, "disruption": 0.15},
+    {"block": 8, "disruption": 0.40},
+    {"block": 9, "disruption": 0.18}
+  ],
+  "expected_detectability_profile": [
+    {"block": 0, "anomaly_score": 0.0},
+    {"block": 1, "anomaly_score": 0.09},
+    {"block": 2, "anomaly_score": 0.18},
+    {"block": 3, "anomaly_score": 0.13},
+    {"block": 4, "anomaly_score": 0.27},
+    {"block": 5, "anomaly_score": 0.16},
+    {"block": 6, "anomaly_score": 0.34},
+    {"block": 7, "anomaly_score": 0.21},
+    {"block": 8, "anomaly_score": 0.43},
+    {"block": 9, "anomaly_score": 0.24}
+  ],
+  "mempool_baseline_snapshot_ref": "paper_experiments/config/part1/baseline_mempool_snapshot.json",
+  "perturbation_fields": {
+    "withholding_probability": 0.45,
+    "release_timing_offset_ms": 500,
+    "selfish_miner_hashrate_fraction": 0.28,
+    "lead_blocks_withheld": 2
+  }
+}

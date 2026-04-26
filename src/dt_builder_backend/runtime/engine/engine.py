@@ -10,6 +10,9 @@ from dt_builder_backend.catalog.block_schemas import validate_block_against_sche
 from dt_builder_backend.catalog.execution_profiles import (
     DEFAULT_EXECUTION_PROFILE,
 )
+from dt_builder_backend.packages.parameter_admission import (
+    parameter_default_value,
+)
 from dt_builder_backend.catalog.node_contracts import get_node_contract
 from dt_builder_backend.runtime.execution_profiles import (
     resolve_execution_profile,
@@ -100,7 +103,7 @@ def _merged_contract_config(request: SimulationRequest) -> Dict[str, Any]:
         if not isinstance(parameters, Mapping):
             continue
         for key, value in parameters.items():
-            merged.setdefault(str(key), value)
+            merged.setdefault(str(key), parameter_default_value(value))
     return canonicalize_contract_config(merged)
 
 

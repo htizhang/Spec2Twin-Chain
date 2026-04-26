@@ -1,0 +1,206 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Synthetic Part 2.2a MEV/PBS slot fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "slot_id",
+    "parent_block_id",
+    "time_budget_ms",
+    "mempool_summary",
+    "candidate_bundles",
+    "baseline_outcome",
+    "reference_outcome"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "slot_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "minLength": 1
+    },
+    "parent_block_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "time_budget_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "mempool_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pending_tx_count",
+        "private_tx_count",
+        "total_gas_estimate",
+        "total_expected_value_eth",
+        "top_of_block_value_eth"
+      ],
+      "properties": {
+        "pending_tx_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "private_tx_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_gas_estimate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_expected_value_eth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "top_of_block_value_eth": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "candidate_bundles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bundle_id",
+          "tx_count",
+          "gas_used",
+          "gross_value_eth",
+          "latency_ms",
+          "conflict_keys"
+        ],
+        "properties": {
+          "bundle_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "builder_id": {
+            "type": "string"
+          },
+          "tx_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "gas_used": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "gross_value_eth": {
+            "type": "number",
+            "minimum": 0
+          },
+          "latency_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "conflict_keys": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "baseline_outcome": {
+      "$ref": "#/definitions/outcome"
+    },
+    "reference_outcome": {
+      "$ref": "#/definitions/outcome"
+    },
+    "perturbations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "latency_ms_by_bundle": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additional_conflict_keys_by_bundle": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "risk_discount_bps_by_bundle": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "selected_bundle_ids",
+        "total_value_eth",
+        "total_gas_used",
+        "total_latency_ms"
+      ],
+      "properties": {
+        "policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selected_bundle_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "total_value_eth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total_gas_used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_latency_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

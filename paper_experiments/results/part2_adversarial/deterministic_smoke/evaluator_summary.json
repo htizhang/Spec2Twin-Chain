@@ -1,0 +1,127 @@
+{
+  "scenario_count": 5,
+  "per_scenario_results": [
+    {
+      "scenario_id": "attack_mempool_spam",
+      "attack_class": "mempool_spam",
+      "attack_channel": "tx_pool",
+      "disruption_magnitude": 0.575078168599713,
+      "detectability_anomaly_score": 0.35873684210526313,
+      "attack_cost": 75.0,
+      "defender_cost": 404.7,
+      "stability_impact": 0.43130862644978474,
+      "oracle_fingerprint_match": true,
+      "oracle_covertness_estimate": 0.03206315789473684,
+      "oracle_detection_latency_blocks": 1,
+      "oracle_detection_consistent": true,
+      "runtime_metrics": {
+        "disruption_magnitude": 0.575078168599713,
+        "detectability_anomaly_score": 0.35873684210526313,
+        "attack_cost_consumed": 75.0,
+        "defender_cost": 404.7,
+        "stability_recovery_metric": 0.43130862644978474,
+        "invalid_state_count": 0.0,
+        "attack_reference_rms_deviation": 0.27530692341015023,
+        "adversary_budget_remaining": 25.0
+      }
+    },
+    {
+      "scenario_id": "attack_frontrunning_injection",
+      "attack_class": "frontrunning_injection",
+      "attack_channel": "block_candidate",
+      "disruption_magnitude": 0.3555170881968966,
+      "detectability_anomaly_score": 0.39840000000000003,
+      "attack_cost": 75.0,
+      "defender_cost": 125.49600000000001,
+      "stability_impact": 0.26663781614767246,
+      "oracle_fingerprint_match": true,
+      "oracle_covertness_estimate": 0.24063999999999997,
+      "oracle_detection_latency_blocks": 2,
+      "oracle_detection_consistent": true,
+      "runtime_metrics": {
+        "disruption_magnitude": 0.3555170881968966,
+        "detectability_anomaly_score": 0.39840000000000003,
+        "attack_cost_consumed": 75.0,
+        "defender_cost": 125.49600000000001,
+        "stability_recovery_metric": 0.26663781614767246,
+        "invalid_state_count": 0.0,
+        "attack_reference_rms_deviation": 0.08396308712761817,
+        "adversary_budget_remaining": 25.0
+      }
+    },
+    {
+      "scenario_id": "attack_eclipse_network_impairment",
+      "attack_class": "eclipse_network_impairment",
+      "attack_channel": "peer_network",
+      "disruption_magnitude": 0.3287772802369409,
+      "detectability_anomaly_score": 0.22933333333333333,
+      "attack_cost": 75.0,
+      "defender_cost": 39.99,
+      "stability_impact": 0.2465829601777057,
+      "oracle_fingerprint_match": false,
+      "oracle_covertness_estimate": 0.42386666666666667,
+      "oracle_detection_latency_blocks": 10,
+      "oracle_detection_consistent": true,
+      "runtime_metrics": {
+        "disruption_magnitude": 0.3287772802369409,
+        "detectability_anomaly_score": 0.22933333333333333,
+        "attack_cost_consumed": 75.0,
+        "defender_cost": 39.99,
+        "stability_recovery_metric": 0.2465829601777057,
+        "invalid_state_count": 0.0,
+        "attack_reference_rms_deviation": 0.028432864396289358,
+        "adversary_budget_remaining": 25.0
+      }
+    },
+    {
+      "scenario_id": "attack_selfish_mining_timing",
+      "attack_class": "selfish_mining_timing",
+      "attack_channel": "validator_timing",
+      "disruption_magnitude": 0.17936889362428482,
+      "detectability_anomaly_score": 0.35142857142857137,
+      "attack_cost": 75.0,
+      "defender_cost": 71.33999999999999,
+      "stability_impact": 0.13452667021821363,
+      "oracle_fingerprint_match": true,
+      "oracle_covertness_estimate": 0.46697142857142854,
+      "oracle_detection_latency_blocks": 10,
+      "oracle_detection_consistent": true,
+      "runtime_metrics": {
+        "disruption_magnitude": 0.17936889362428482,
+        "detectability_anomaly_score": 0.35142857142857137,
+        "attack_cost_consumed": 75.0,
+        "defender_cost": 71.33999999999999,
+        "stability_recovery_metric": 0.13452667021821363,
+        "invalid_state_count": 0.0,
+        "attack_reference_rms_deviation": 0.12014926091307916,
+        "adversary_budget_remaining": 25.0
+      }
+    },
+    {
+      "scenario_id": "attack_covert_replacement",
+      "attack_class": "covert_replacement",
+      "attack_channel": "replacement_stream",
+      "disruption_magnitude": 0.05437370688117557,
+      "detectability_anomaly_score": 0.34133333333333343,
+      "attack_cost": 75.0,
+      "defender_cost": 6.72,
+      "stability_impact": 0.04078028016088168,
+      "oracle_fingerprint_match": true,
+      "oracle_covertness_estimate": 0.5993866666666665,
+      "oracle_detection_latency_blocks": 10,
+      "oracle_detection_consistent": true,
+      "runtime_metrics": {
+        "disruption_magnitude": 0.05437370688117557,
+        "detectability_anomaly_score": 0.34133333333333343,
+        "attack_cost_consumed": 75.0,
+        "defender_cost": 6.72,
+        "stability_recovery_metric": 0.04078028016088168,
+        "invalid_state_count": 0.0,
+        "attack_reference_rms_deviation": 0.21321461540481285,
+        "adversary_budget_remaining": 25.0
+      }
+    }
+  ],
+  "guardrails_satisfied": true,
+  "guardrail_violations": []
+}

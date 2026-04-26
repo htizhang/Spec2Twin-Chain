@@ -1,0 +1,27 @@
+{
+  "pack_id": "phase9_part2_adversarial",
+  "schema_version": "1.0.0",
+  "scenario_count": 5,
+  "scenario_ids": [
+    "attack_mempool_spam",
+    "attack_frontrunning_injection",
+    "attack_eclipse_network_impairment",
+    "attack_selfish_mining_timing",
+    "attack_covert_replacement"
+  ],
+  "attack_classes": [
+    "mempool_spam",
+    "frontrunning_injection",
+    "eclipse_network_impairment",
+    "selfish_mining_timing",
+    "covert_replacement"
+  ],
+  "attack_channels": [
+    "tx_pool",
+    "block_candidate",
+    "peer_network",
+    "validator_timing",
+    "replacement_stream"
+  ],
+  "source_root": "paper_experiments/config/part2_adversarial"
+}

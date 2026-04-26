@@ -1,0 +1,36 @@
+{
+  "config_id": "low_latency",
+  "label": "Low-latency Ethereum PoW calibration",
+  "source_run_root": "paper_experiments/results/part1/runs/low_latency/replay/seed_0",
+  "protocol_context_path": "paper_experiments/config/part1/protocol_context.md",
+  "chain_profile": "evm_pow",
+  "required_modules": [
+    "network",
+    "mempool",
+    "consensus",
+    "execution",
+    "mining",
+    "state",
+    "telemetry"
+  ],
+  "domain_skills": [
+    "part1-evm-pow-calibration",
+    "blockchain-component-catalog",
+    "evaluation-normalization",
+    "blockchain-mempool-modeling",
+    "reference-family-evm-pow"
+  ],
+  "suggested_seed_names": [
+    "family-evm-pow",
+    "evaluation-calibration"
+  ],
+  "parameter_targets": [
+    "block_interval_sec",
+    "network_latency_ms",
+    "base_tx_per_tick",
+    "block_gas_limit",
+    "pow_hash_rate",
+    "pow_difficulty"
+  ],
+  "model": "gpt-5.4"
+}

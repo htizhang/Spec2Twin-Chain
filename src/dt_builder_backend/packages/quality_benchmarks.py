@@ -7,13 +7,13 @@ import importlib
 import json
 from pathlib import Path
 import tempfile
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping
 
 from dt_builder_backend.builder.stage0.intake import author_problem_formulation
 from dt_builder_backend.contracts.skeleton_contract import SkeletonContract
 from dt_builder_backend.interfaces import WorkerRequest, WorkerResponse
 
-from .compiler import authored_package_from_skeleton_payload, revise_skeleton_package
+from .compiler import authored_package_from_skeleton_contract, revise_skeleton_package
 from .contracts import EvidencePack, stable_content_hash
 from .evaluation import build_evaluation_gate_report, compile_evaluation_contract
 from .redesign import compile_package_revision_contract, compile_redesign_intent
@@ -417,8 +417,8 @@ def run_evaluation_benchmarks(*, output_dir: str | Path) -> dict[str, Any]:
 
 
 def _package_and_skeleton() -> tuple[Any, SkeletonContract]:
-    package = authored_package_from_skeleton_payload(
-        skeleton_payload={
+    package = authored_package_from_skeleton_contract(
+        skeleton_contract={
             "skeleton_id": "tier6_redesign_case",
             "chain_profile": "evm-pos",
             "enabled_modules": ["network", "mempool", "consensus", "execution"],

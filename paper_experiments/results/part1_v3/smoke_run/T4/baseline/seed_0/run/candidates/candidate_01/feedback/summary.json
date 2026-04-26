@@ -1,0 +1,29 @@
+{
+  "acceptance_passed": null,
+  "candidate_index": 1,
+  "compile_error": "acceptance_rule_not_normalizable:{\"name\":\"enough_blocks_sampled\",\"metric\":\"blocks\",\"op\":\">=\",\"value\":25}",
+  "compile_status": "compile_failed",
+  "constraint_ratio": null,
+  "metric_snapshot": {},
+  "notes": [
+    "Use the compile error and prior feedback to propose a structurally different skeleton."
+  ],
+  "outcome": "compile_failed",
+  "primary_progress_direction": null,
+  "primary_progress_metric": null,
+  "primary_progress_value": null,
+  "seed_names": [
+    "family-evm-pow",
+    "capability-mev-pbs",
+    "evaluation-part1-evm-pow-calibration"
+  ],
+  "skill_names": [
+    "reference-family-evm-pow",
+    "blockchain-mempool-modeling",
+    "blockchain-component-catalog",
+    "evaluation-normalization",
+    "capability-mev-pbs",
+    "blockchain-mev-pbs",
+    "part1-evm-pow-calibration"
+  ]
+}

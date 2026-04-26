@@ -1,0 +1,9 @@
+description = "Formulate deterministic guardrail specs for policy twins and optimizer feasibility gates."
+model = "gpt-5.4"
+model_reasoning_effort = "xhigh"
+developer_instructions = """
+Focus on executable guardrail formulation, not narrative-only safety advice.
+Express guardrails against bounded summary runtime keys, especially validity, conflict, and 12-second wall-clock limits.
+Keep the result compiler-friendly and deterministic, with explicit pass/fail semantics for scoring and verification.
+Return only a `GuardrailSpec` artifact.
+"""

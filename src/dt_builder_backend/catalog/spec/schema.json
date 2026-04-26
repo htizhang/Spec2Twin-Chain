@@ -163,7 +163,7 @@
                                                                                                 "network_latency_ms":  {
                                                                                                                            "type":  "number",
                                                                                                                            "minimum":  1,
-                                                                                                                           "maximum":  5000,
+                                                                                                                           "maximum":  20000,
                                                                                                                            "default":  120
                                                                                                                        },
                                                                                                 "network_partition_prob":  {
@@ -378,7 +378,7 @@
                                                                                                 "bundle_simulation_timeout_ms":  {
                                                                                                                                      "type":  "integer",
                                                                                                                                      "minimum":  100,
-                                                                                                                                     "maximum":  5000,
+                                                                                                                                     "maximum":  20000,
                                                                                                                                      "default":  1000
                                                                                                                                  },
                                                                                                 "min_builder_balance":  {

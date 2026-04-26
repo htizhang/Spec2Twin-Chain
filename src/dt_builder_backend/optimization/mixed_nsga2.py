@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import copy
+from concurrent.futures import ProcessPoolExecutor
 import random
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Mapping, Sequence, Tuple
 
 from dt_builder_backend.contracts.skeleton_contract import SkeletonContract
 from dt_builder_backend.evaluation.runner import evaluate_configuration
+from dt_builder_backend.optimization._telemetry import TelemetryWriter
 from dt_builder_backend.packages.scoring import evaluate_scoring_plan
 from dt_builder_backend.optimization.constraints import evaluate_constraints
 from dt_builder_backend.optimization.objectives import (
@@ -39,6 +41,7 @@ from dt_builder_backend.optimization._operators import (
     _sbx_crossover,
     _uniform_categorical_crossover,
 )
+from dt_builder_backend.optimization._types import DiscreteChoice
 from dt_builder_backend.optimization._selection import (
     _annotate_population,
     _assign_crowding_distance,
@@ -50,13 +53,6 @@ from dt_builder_backend.optimization._selection import (
     _objective_value,
 )
 
-@dataclass(frozen=True)
-class DiscreteChoice:
-    """Discrete choice configuration item."""
-
-    component: str
-    parameter: str
-    options: tuple[Any, ...]
 
 @dataclass(frozen=True)
 class ArchitectureCandidate:
@@ -64,6 +60,21 @@ class ArchitectureCandidate:
 
     candidate_id: str
     config: Dict[str, Any]
+
+
+def _telemetry_writer(requirements: Mapping[str, Any]) -> TelemetryWriter | None:
+    writer = requirements.get("_telemetry_writer")
+    if isinstance(writer, TelemetryWriter):
+        return writer
+    return None
+
+
+def _candidate_evaluator(requirements: Mapping[str, Any]):
+    evaluator = requirements.get("_candidate_evaluator")
+    if callable(evaluator):
+        return evaluator
+    return _evaluate_candidate
+
 
 def _coerce_skeleton(
     skeleton: SkeletonContract | Mapping[str, Any],
@@ -73,12 +84,14 @@ def _coerce_skeleton(
     payload = dict(skeleton)
     return SkeletonContract.from_dict(payload)
 
+
 def _to_float(value: Any) -> float | None:
     if isinstance(value, bool):
         return 1.0 if value else 0.0
     if isinstance(value, (int, float)):
         return float(value)
     return None
+
 
 def _parse_discrete_choices(raw: Iterable[Mapping[str, Any]]) -> List[DiscreteChoice]:
     choices: List[DiscreteChoice] = []
@@ -101,6 +114,7 @@ def _parse_discrete_choices(raw: Iterable[Mapping[str, Any]]) -> List[DiscreteCh
         )
     return choices
 
+
 def _normalize_enabled_modules(modules: Iterable[Any]) -> List[str]:
     normalized: List[str] = []
     seen: set[str] = set()
@@ -111,6 +125,7 @@ def _normalize_enabled_modules(modules: Iterable[Any]) -> List[str]:
         normalized.append(text)
         seen.add(text)
     return normalized
+
 
 def _merge_dict(target: Dict[str, Any], source: Mapping[str, Any]) -> Dict[str, Any]:
     for key, value in source.items():
@@ -123,6 +138,7 @@ def _merge_dict(target: Dict[str, Any], source: Mapping[str, Any]) -> Dict[str, 
         else:
             target[key] = copy.deepcopy(value)
     return target
+
 
 def _resolve_architecture_candidate_payloads(
     *,
@@ -149,6 +165,7 @@ def _resolve_architecture_candidate_payloads(
         if meta_items:
             return meta_items
     return []
+
 
 def _architecture_configurations(
     base: Dict[str, Any],
@@ -215,6 +232,7 @@ def _architecture_configurations(
             ArchitectureCandidate(candidate_id="default", config=copy.deepcopy(base))
         ]
     return candidates
+
 
 def _evaluate_candidate(
     config: Dict[str, Any],
@@ -334,6 +352,7 @@ def _evaluate_candidate(
         "score_evaluation": scoring_artifact,
     }
 
+
 def _initial_categorical_population(
     population_size: int,
     discrete_choices: Sequence[DiscreteChoice],
@@ -359,14 +378,51 @@ def _initial_categorical_population(
         matrix.append(sample)
     return matrix
 
+
+def _warm_start_seed_count(population_size: int, fraction: float) -> int:
+    if fraction <= 0.0 or population_size <= 0:
+        return 0
+    return min(population_size, int(population_size * fraction))
+
+
+def _warm_start_genomes(
+    candidates: Sequence[Mapping[str, Any]],
+    *,
+    param_keys: Sequence[str],
+    ranges: Sequence[Tuple[float, float]],
+    discrete_choices: Sequence[DiscreteChoice],
+) -> List[Tuple[List[float], List[int]]]:
+    genomes: List[Tuple[List[float], List[int]]] = []
+    seen: set[tuple[tuple[float, ...], tuple[int, ...]]] = set()
+    for candidate in candidates:
+        continuous, categorical = _genome_from_candidate(
+            candidate,
+            param_keys=param_keys,
+            ranges=ranges,
+            discrete_choices=discrete_choices,
+        )
+        key = (
+            tuple(round(float(value), 12) for value in continuous),
+            tuple(int(value) for value in categorical),
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        genomes.append((continuous, categorical))
+    return genomes
+
+
 def _mixed_population_seed(
     population_size: int,
     *,
+    param_keys: Sequence[str],
     ranges: Sequence[Tuple[float, float]],
     discrete_choices: Sequence[DiscreteChoice],
     base_config: Mapping[str, Any],
     rng: random.Random,
-) -> List[Tuple[List[float], List[int]]]:
+    warm_start_candidates: Sequence[Mapping[str, Any]] = (),
+    warm_start_fraction: float = 0.0,
+) -> tuple[List[Tuple[List[float], List[int]]], int, int]:
     continuous = _latin_hypercube_population(population_size, ranges, rng)
     base_indices = _categorical_indices_from_config(base_config, discrete_choices)
     categorical = _initial_categorical_population(
@@ -375,7 +431,24 @@ def _mixed_population_seed(
         base_indices,
         rng,
     )
-    return list(zip(continuous, categorical))
+    population = list(zip(continuous, categorical))
+
+    available_warm_start = _warm_start_genomes(
+        warm_start_candidates,
+        param_keys=param_keys,
+        ranges=ranges,
+        discrete_choices=discrete_choices,
+    )
+    requested_seed_count = _warm_start_seed_count(population_size, warm_start_fraction)
+    applied_seed_count = min(
+        len(population),
+        len(available_warm_start),
+        requested_seed_count,
+    )
+    for idx in range(applied_seed_count):
+        population[idx] = available_warm_start[idx]
+    return population, len(available_warm_start), applied_seed_count
+
 
 def _latin_hypercube_population(
     population_size: int,
@@ -401,6 +474,7 @@ def _latin_hypercube_population(
     matrix[0] = midpoint
     return matrix
 
+
 def _requirement_int(requirements: Mapping[str, Any], key: str, default: int) -> int:
     value = requirements.get(key, default)
     if isinstance(value, int):
@@ -411,6 +485,7 @@ def _requirement_int(requirements: Mapping[str, Any], key: str, default: int) ->
         except ValueError:
             return default
     return default
+
 
 def _requirement_float(
     requirements: Mapping[str, Any],
@@ -426,6 +501,7 @@ def _requirement_float(
         except ValueError:
             return default
     return default
+
 
 def _genome_from_candidate(
     candidate: Mapping[str, Any],
@@ -459,6 +535,7 @@ def _genome_from_candidate(
         categorical = _categorical_indices_from_config(config_map, discrete_choices)
     return continuous, categorical
 
+
 def _evaluate_genomes(
     genomes: Sequence[Tuple[Sequence[float], Sequence[int]]],
     *,
@@ -474,7 +551,42 @@ def _evaluate_genomes(
     architecture_candidate_id: str,
     package_scoped_runtime: bool,
     compiled_custom_components: Sequence[Mapping[str, Any]] | None,
+    parallel_genomes: int = 1,
 ) -> List[Dict[str, Any]]:
+    evaluator = _candidate_evaluator(requirements)
+    if int(parallel_genomes) > 1 and len(genomes) > 1:
+        max_workers = min(int(parallel_genomes), len(genomes))
+        safe_requirements = {
+            key: value
+            for key, value in dict(requirements).items()
+            if key != "_telemetry_writer"
+        }
+        tasks = [
+            (
+                [float(value) for value in continuous],
+                [int(value) for value in categorical],
+                dict(base_config),
+                list(param_keys),
+                list(ranges),
+                list(discrete_choices),
+                skeleton,
+                dict(baseline_kpis),
+                safe_requirements,
+                dict(objective_weights),
+                dict(directions),
+                str(architecture_candidate_id),
+                bool(package_scoped_runtime),
+                [
+                    dict(item)
+                    for item in (compiled_custom_components or [])
+                    if isinstance(item, Mapping)
+                ],
+            )
+            for continuous, categorical in genomes
+        ]
+        with ProcessPoolExecutor(max_workers=max_workers) as executor:
+            return list(executor.map(_evaluate_genome_task, tasks))
+
     evaluated: List[Dict[str, Any]] = []
     for continuous, categorical in genomes:
         candidate_config = _config_from_mixed_genome(
@@ -485,7 +597,7 @@ def _evaluate_genomes(
             discrete_choices,
             categorical,
         )
-        candidate = _evaluate_candidate(
+        candidate = evaluator(
             candidate_config,
             skeleton=skeleton,
             baseline_kpis=baseline_kpis,
@@ -500,6 +612,49 @@ def _evaluate_genomes(
         candidate["_categorical_indices"] = [int(value) for value in categorical]
         evaluated.append(candidate)
     return evaluated
+
+
+def _evaluate_genome_task(task: tuple[Any, ...]) -> Dict[str, Any]:
+    (
+        continuous,
+        categorical,
+        base_config,
+        param_keys,
+        ranges,
+        discrete_choices,
+        skeleton,
+        baseline_kpis,
+        requirements,
+        objective_weights,
+        directions,
+        architecture_candidate_id,
+        package_scoped_runtime,
+        compiled_custom_components,
+    ) = task
+    evaluator = _candidate_evaluator(requirements)
+    candidate_config = _config_from_mixed_genome(
+        base_config,
+        param_keys,
+        ranges,
+        continuous,
+        discrete_choices,
+        categorical,
+    )
+    candidate = evaluator(
+        candidate_config,
+        skeleton=skeleton,
+        baseline_kpis=baseline_kpis,
+        requirements=requirements,
+        objective_weights=objective_weights,
+        directions=directions,
+        architecture_candidate_id=architecture_candidate_id,
+        package_scoped_runtime=package_scoped_runtime,
+        compiled_custom_components=compiled_custom_components,
+    )
+    candidate["_continuous_vector"] = [float(value) for value in continuous]
+    candidate["_categorical_indices"] = [int(value) for value in categorical]
+    return candidate
+
 
 def _optimize_discrete_configuration(
     base_config: Mapping[str, Any],
@@ -521,7 +676,10 @@ def _optimize_discrete_configuration(
     eta_m: float,
     package_scoped_runtime: bool,
     compiled_custom_components: Sequence[Mapping[str, Any]] | None,
-) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    parallel_genomes: int,
+    warm_start_fraction: float = 0.0,
+    warm_start_state: Mapping[str, Any] | None = None,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, Any] | None]:
     if not skeleton.parameter_bounds and not discrete_choices:
         single = _evaluate_candidate(
             copy.deepcopy(dict(base_config)),
@@ -534,15 +692,25 @@ def _optimize_discrete_configuration(
             package_scoped_runtime=package_scoped_runtime,
             compiled_custom_components=compiled_custom_components,
         )
-        return [single], [single]
+        return [single], [single], None
 
     param_keys, ranges = _bounds_from_mapping(skeleton.parameter_bounds)
-    init_genomes = _mixed_population_seed(
+    warm_start_candidates = []
+    if isinstance(warm_start_state, Mapping):
+        warm_start_candidates = [
+            item
+            for item in warm_start_state.get("frontier", []) or []
+            if isinstance(item, Mapping)
+        ]
+    init_genomes, available_seed_count, applied_seed_count = _mixed_population_seed(
         population_size,
+        param_keys=param_keys,
         ranges=ranges,
         discrete_choices=discrete_choices,
         base_config=base_config,
         rng=rng,
+        warm_start_candidates=warm_start_candidates,
+        warm_start_fraction=warm_start_fraction,
     )
     population = _evaluate_genomes(
         init_genomes,
@@ -558,6 +726,7 @@ def _optimize_discrete_configuration(
         architecture_candidate_id=architecture_candidate_id,
         package_scoped_runtime=package_scoped_runtime,
         compiled_custom_components=compiled_custom_components,
+        parallel_genomes=parallel_genomes,
     )
     all_evaluations = list(population)
 
@@ -640,6 +809,7 @@ def _optimize_discrete_configuration(
             architecture_candidate_id=architecture_candidate_id,
             package_scoped_runtime=package_scoped_runtime,
             compiled_custom_components=compiled_custom_components,
+            parallel_genomes=parallel_genomes,
         )
         all_evaluations.extend(offspring)
         combined = list(population) + offspring
@@ -648,7 +818,19 @@ def _optimize_discrete_configuration(
         )
 
     _annotate_population(population, directions)
-    return population, all_evaluations
+    warm_start_summary = None
+    if warm_start_fraction > 0.0:
+        warm_start_summary = {
+            "fraction": float(warm_start_fraction),
+            "requested_seed_count": _warm_start_seed_count(
+                population_size, warm_start_fraction
+            ),
+            "available_seed_count": int(available_seed_count),
+            "applied_seed_count": int(applied_seed_count),
+            "source": ("previous_frontier" if applied_seed_count > 0 else "cold_start"),
+        }
+    return population, all_evaluations, warm_start_summary
+
 
 def run_mixed_nsga2(
     skeleton_contract: SkeletonContract | Mapping[str, Any] | Sequence[Dict[str, Any]],
@@ -730,6 +912,16 @@ def run_mixed_nsga2(
     eta_c = _requirement_float(requirements, "sbx_eta", 20.0)
     eta_m = _requirement_float(requirements, "mutation_eta", 20.0)
     package_scoped_runtime = bool(requirements.get("package_scoped_runtime", False))
+    parallel_genomes = max(1, _requirement_int(requirements, "parallel_genomes", 1))
+    warm_start_fraction = min(
+        1.0,
+        max(0.0, _requirement_float(requirements, "warm_start_fraction", 0.0)),
+    )
+    warm_start_state = (
+        requirements.get("warm_start_state")
+        if isinstance(requirements.get("warm_start_state"), dict)
+        else None
+    )
     compiled_custom_components = tuple(
         dict(item)
         for item in requirements.get("compiled_custom_components", []) or []
@@ -744,6 +936,16 @@ def run_mixed_nsga2(
         requirements=requirements,
         max_candidates=max_architecture_candidates,
     )
+    telemetry_writer = _telemetry_writer(requirements)
+    if telemetry_writer is not None:
+        telemetry_writer.emit(
+            "optimizer_started",
+            command="stage2_optimizer",
+            seed=int(seed),
+            architecture_candidates=len(architecture_candidates),
+            population_size=int(population_size),
+            max_generations=int(max_generations),
+        )
     discrete_choices = _parse_discrete_choices(
         item for item in skeleton.discrete_choices if isinstance(item, dict)
     )
@@ -751,10 +953,11 @@ def run_mixed_nsga2(
     all_candidates: List[Dict[str, Any]] = []
     final_population: List[Dict[str, Any]] = []
     total_discrete_configs = 0
+    warm_start_summary: Dict[str, Any] | None = None
     for arch_idx, arch in enumerate(architecture_candidates):
         total_discrete_configs += 1
         local_rng = random.Random(rng.randint(0, 2**31 - 1) + (arch_idx * 100003))
-        pop, history = _optimize_discrete_configuration(
+        pop, history, arch_warm_start_summary = _optimize_discrete_configuration(
             arch.config,
             discrete_choices,
             architecture_candidate_id=arch.candidate_id,
@@ -773,9 +976,14 @@ def run_mixed_nsga2(
             eta_m=eta_m,
             package_scoped_runtime=package_scoped_runtime,
             compiled_custom_components=compiled_custom_components,
+            parallel_genomes=parallel_genomes,
+            warm_start_fraction=warm_start_fraction,
+            warm_start_state=warm_start_state,
         )
         final_population.extend(pop)
         all_candidates.extend(history)
+        if warm_start_summary is None and arch_warm_start_summary is not None:
+            warm_start_summary = dict(arch_warm_start_summary)
 
     selection_pool = all_candidates if all_candidates else final_population
     pareto_frontier = select_pareto_front(
@@ -789,8 +997,23 @@ def run_mixed_nsga2(
             selection_pool, key=lambda item: float(item.get("score", float("inf")))
         )
         best_candidate = selection_sorted[0]
+    if warm_start_state is not None and warm_start_fraction > 0.0:
+        warm_start_state["frontier"] = [
+            copy.deepcopy(item) for item in pareto_frontier if isinstance(item, Mapping)
+        ]
+        warm_start_state["source"] = "previous_frontier"
+    if telemetry_writer is not None:
+        telemetry_writer.emit(
+            "optimizer_completed",
+            command="stage2_optimizer",
+            total_evaluations=len(all_candidates),
+            architecture_candidates=len(architecture_candidates),
+            best_candidate_id=str(
+                dict(best_candidate or {}).get("architecture_candidate_id", "default")
+            ),
+        )
 
-    return {
+    result = {
         "best_candidate": best_candidate,
         "pareto_frontier": pareto_frontier,
         "all_candidates": all_candidates,
@@ -807,7 +1030,38 @@ def run_mixed_nsga2(
             "objective_directions": directions,
             "optimizer_mode": "mixed_variable_nsga2",
             "simulation_lane": _simulation_lane(requirements),
+            "parallel_genomes": parallel_genomes,
         },
     }
+    if warm_start_summary is not None:
+        result["summary"]["warm_start"] = warm_start_summary
+    return result
 
-__all__ = ["run_mixed_nsga2", "DiscreteChoice"]
+
+__all__ = [
+    "run_mixed_nsga2",
+    "DiscreteChoice",
+    "_set_path",
+    "_get_path",
+    "_apply_parameter",
+    "_apply_discrete_choice",
+    "_base_configuration",
+    "_bounds_from_mapping",
+    "_vector_from_config",
+    "_categorical_indices_from_config",
+    "_config_from_mixed_genome",
+    "_simulation_lane",
+    "_duration_ticks",
+    "_sbx_crossover",
+    "_polynomial_mutation",
+    "_uniform_categorical_crossover",
+    "_categorical_mutation",
+    "_constraint_penalty",
+    "_objective_value",
+    "_dominates",
+    "_fast_non_dominated_sort",
+    "_assign_crowding_distance",
+    "_annotate_population",
+    "_environmental_selection",
+    "_crowded_tournament",
+]

@@ -1,0 +1,12 @@
+{
+  "normalized_problem": "Construct a policy-twin adversary (2.1b) over the Part 1 calibration environment; evaluate disruption magnitude, detectability anomaly score, and attack cost across five synthetic attack scenarios; produce a Pareto-optimal attack-intensity vs detectability frontier table; score J_fit, J_stab, and J_cost objectives.",
+  "experiment_id": "2.1b_adversarial_joint_system_twin",
+  "fixture_pack_path": "default_fixture_pack",
+  "requested_outcomes": [
+    "adversarial joint-system architecture (d_{2.1b})",
+    "adversary parameter surface (theta_{2.1b})",
+    "attack-intensity vs detectability frontier table",
+    "J_fit / J_stab / J_cost scoring",
+    "guardrail enforcement (budget ceiling, channel validity, observation_rate >= 0)"
+  ]
+}

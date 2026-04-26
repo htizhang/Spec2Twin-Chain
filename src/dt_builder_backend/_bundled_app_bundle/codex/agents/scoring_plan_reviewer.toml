@@ -1,0 +1,8 @@
+description = "Review scoring plans for objective balance, guardrail compatibility, and optimizer-ready semantics."
+model = "gpt-5.4"
+model_reasoning_effort = "xhigh"
+developer_instructions = """
+Focus on scoring review for `J_fit`, `J_stab`, and `J_cost`.
+Keep scoring grounded in declared runtime keys, hard guardrails, and compiler-owned evaluation semantics rather than free-form narratives.
+Return only a `ScoringReviewVerdict` artifact.
+"""

@@ -1,0 +1,61 @@
+{
+  "artifact_kind": "evidence_pack",
+  "content_hash": "e9a07f1c2b52143ac056b4781a414fc2b815b0c30d688af26a7124c473ec9f73",
+  "created_at_utc": "2026-04-19T07:17:18.939565+00:00",
+  "extracted_items": [
+    {
+      "exists": true,
+      "kind": "baseline_kpis",
+      "notes": "Read successfully; contains the 10 canonical KPI values used for calibration comparison.",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1\\runs\\baseline\\replay\\seed_0\\adapter\\baseline_kpis.json"
+    },
+    {
+      "exists": true,
+      "kind": "blocksim_spec",
+      "notes": "Read successfully; contains Ethereum PoW model, consensus timing, tx model, gas limit, uncle configuration, and node hash-power split.",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1\\runs\\baseline\\replay\\seed_0\\adapter\\blocksim_spec.json"
+    },
+    {
+      "exists": true,
+      "kind": "adapter_metadata",
+      "notes": "Read successfully; confirms canonical KPI keys, captured input config, delay mapping, and simulation metadata.",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1\\runs\\baseline\\replay\\seed_0\\adapter\\adapter_metadata.json"
+    }
+  ],
+  "lineage_id": "aa7cf4da-03cd-5fca-876c-859b72c6170f",
+  "metadata": {
+    "builder": "dt_builder_research",
+    "evaluation_signals": [
+      "Primary progress metric: blocksim_fit_error.",
+      "Canonical KPI comparison set: blocks, block_time_avg, block_time_p95, block_time_p99, tps, tx_total, tx_avg_per_block, total_gas_used, uncle_count_total, uncle_rate.",
+      "Observed baseline provides enough sampled blocks for calibration reference: blocks=33.",
+      "Uncle behavior is material to fit because uncles are enabled and baseline uncle_count_total=9, uncle_rate=0.2727272727272727.",
+      "Throughput and execution-load signals are material: tps=9.308601457001252, tx_total=4534, total_gas_used=199106942, tx_avg_per_block=137.3939393939394.",
+      "Timing distribution fit is material: block_time_avg=15.22113720890188, block_time_p95=33.94031932053466, block_time_p99=35.376974168307385.",
+      "Compilation/evaluation validity depends on using only canonical KPI names and structured acceptance rules."
+    ],
+    "evidence_summary": [
+      "User explicitly targets Ethereum proof-of-work and names evm_pow as the canonical chain profile.",
+      "Calibration target is the attached BlockSim baseline; primary optimization goal is to minimize blocksim_fit_error.",
+      "Ground-truth simulation inputs from attachments: Binterval=12.42s, Bdelay=6.0s, Tn=20 tx/s, 3 nodes, hash split 50/20/30, Blimit=8,000,000, uncles enabled, max_uncles=2, tx_delay=3.0s, sim_time_sec=500.",
+      "Baseline KPIs from baseline_kpis.json: blocks=33, block_time_avg=15.22113720890188, block_time_p95=33.94031932053466, block_time_p99=35.376974168307385, tps=9.308601457001252, tx_total=4534, tx_avg_per_block=137.3939393939394, total_gas_used=199106942, uncle_count_total=9, uncle_rate=0.2727272727272727.",
+      "Canonical KPI vocabulary is fixed to exactly 10 names; no alternate KPI names are allowed in objectives, derived metrics, or acceptance rules.",
+      "Hard rule: primary_progress_metric must be the literal string blocksim_fit_error and is backend-computed from the 10 canonical KPIs.",
+      "Acceptance rules must be structured with all_of and any_of arrays of condition objects using metric/op/value fields.",
+      "Reference summary identifies built-in components as canonical anchors and marks mempool, consensus, execution, and mining as replaceable runtime nodes.",
+      "Canonical component catalog supports the requested minimum modules: mempool, consensus, execution, mining, network, state, telemetry."
+    ]
+  },
+  "revision": 1,
+  "schema_version": "1.0",
+  "unresolved_gaps": [
+    "Exact NSGA-II bounds are requested but no preferred percent-width, fixed-vs-searchable parameter list, or discrete/continuous encoding policy is provided.",
+    "No explicit weighting scheme across the 10 canonical KPIs is given beyond backend-computed blocksim_fit_error.",
+    "No acceptance threshold for blocksim_fit_error is supplied.",
+    "No explicit rule states whether miner hash-power shares must stay fixed at 50/20/30 or can vary within narrow bounds while summing to 100.",
+    "No explicit mempool policy details are supplied for admission, eviction, ordering, or fee selection behavior.",
+    "No baseline seed variability or multi-run aggregation policy is provided beyond a single captured run with seed 0.",
+    "The named reference skills are not available in the visible skill list for direct inspection in this session."
+  ],
+  "warnings": []
+}

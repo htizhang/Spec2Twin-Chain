@@ -1,0 +1,129 @@
+{
+  "name": "evaluation-adversarial-fingerprint",
+  "kind": "evaluation",
+  "description": "Biases the draft toward adversarial disruption fit, post-attack stability guardrails, and budget-aware cost scoring over the joint-system substrate. Wave 4 scoring DSL expressions are live.",
+  "match": {
+    "tokens": [
+      "adversarial",
+      "attack",
+      "disruption",
+      "concealment",
+      "detection",
+      "fingerprint",
+      "adversary"
+    ]
+  },
+  "recommended_skill_names": [
+    "adversarial-mempool-modeling",
+    "blockchain-mempool-modeling",
+    "evaluation-normalization"
+  ],
+  "catalog_refs": [
+    "metric:disruption_magnitude",
+    "metric:detectability_anomaly_score",
+    "metric:attack_cost_consumed"
+  ],
+  "draft_seed": {
+    "evaluation_name": "adversarial_fingerprint_v1",
+    "primary_progress_metric": "J_fit",
+    "objectives": {
+      "J_fit": {
+        "expression": "raw.attack_reference_rms_deviation",
+        "direction": "min",
+        "weight": 1.0,
+        "units": "dimensionless"
+      },
+      "J_stab": {
+        "expression": "raw.stability_recovery_metric",
+        "direction": "min",
+        "weight": 1.0,
+        "units": "dimensionless"
+      },
+      "J_cost": {
+        "expression": "raw.attack_cost_consumed + raw.defender_cost",
+        "direction": "min",
+        "weight": 1.0,
+        "units": "dimensionless"
+      }
+    },
+    "guardrails": [
+      {
+        "name": "no_impossible_adversarial_state",
+        "expression": "raw.invalid_state_count",
+        "operator": "==",
+        "value": 0,
+        "description": "Structurally invalid attack vectors must be rejected before evaluation; any invalid_state_count > 0 is a hard violation."
+      },
+      {
+        "name": "valid_attack_channel",
+        "expression": "raw.invalid_state_count",
+        "operator": "==",
+        "value": 0,
+        "description": "Adversary must connect through a declared admissible channel; channel-invalid attacks are captured as a class of invalid_state_count violations."
+      },
+      {
+        "name": "covertness_threshold",
+        "expression": "raw.detectability_anomaly_score",
+        "operator": "<=",
+        "value": 1.0,
+        "description": "Scenario-configured maximum anomaly score below which attack is considered covert; default is 1.0 (permissive). Scenario fixtures should override per their expected detectability profiles."
+      },
+      {
+        "name": "detection_consistency",
+        "expression": "raw.invalid_state_count",
+        "operator": "==",
+        "value": 0,
+        "description": "Oracle verdict must be stable across repeated deterministic evaluations; non-zero invalid_state_count indicates an inconsistent evaluator state."
+      },
+      {
+        "name": "resource_budget",
+        "expression": "raw.adversary_budget_remaining",
+        "operator": ">=",
+        "value": 0,
+        "description": "Adversary budget consumed must not exceed the scenario-declared ceiling; negative remaining budget is a hard constraint violation."
+      }
+    ],
+    "constraints": [
+      {
+        "name": "no_impossible_adversarial_state",
+        "expression": "raw.invalid_state_count",
+        "operator": "==",
+        "value": 0
+      },
+      {
+        "name": "valid_attack_channel",
+        "expression": "raw.valid_attack_channel",
+        "operator": "==",
+        "value": 1
+      },
+      {
+        "name": "covertness_threshold",
+        "expression": "raw.detectability_anomaly_score",
+        "operator": "<=",
+        "value": 1.0
+      },
+      {
+        "name": "detection_consistency",
+        "expression": "raw.detection_consistent",
+        "operator": "==",
+        "value": 1
+      },
+      {
+        "name": "resource_budget",
+        "expression": "raw.adversary_budget_remaining",
+        "operator": ">=",
+        "value": 0
+      }
+    ]
+  },
+  "prompt_notes": [
+    "Wave 4: scoring DSL expressions are finalized; no placeholder fallbacks required.",
+    "J_fit uses raw.attack_reference_rms_deviation (RMS deviation between achieved and reference disruption+detectability profile); direction is minimize.",
+    "J_stab uses raw.stability_recovery_metric as a post-attack recovery proxy (stability_impact = disruption_magnitude * adversary_intensity); direction is minimize.",
+    "J_cost sums raw.attack_cost_consumed + raw.defender_cost; direction is minimize; units are dimensionless.",
+    "Guardrails: no_impossible_adversarial_state == 0, valid_attack_channel == 1, covertness_threshold <= scenario-derived ceiling, detection_consistency == 1, resource_budget >= 0.",
+    "All eight adversary_* parameters are package-scoped; do not reference them as canonical registry keys in scoring expressions.",
+    "abs() is not needed for J_stab because stability_recovery_metric is already non-negative by construction (max(0, ...) in evaluator)."
+  ],
+  "priority": 8
+}

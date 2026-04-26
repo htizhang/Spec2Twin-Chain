@@ -1,0 +1,64 @@
+{
+  "table_id": "Table 5: Fee-vs-inclusion probability curve",
+  "experiment_id": "part2_inclusion_2.2b",
+  "columns": [
+    "scenario_id",
+    "target_horizon_blocks",
+    "min_fee_gwei",
+    "achieved_inclusion_probability",
+    "reference_inclusion_probability",
+    "ks_delta",
+    "guardrail_pass"
+  ],
+  "rows": [
+    {
+      "scenario_id": "inclusion_low_congestion",
+      "target_horizon_blocks": 5,
+      "min_fee_gwei": 20.0,
+      "achieved_inclusion_probability": 0.999999,
+      "reference_inclusion_probability": 1.0,
+      "ks_delta": 0.549999,
+      "guardrail_pass": true
+    },
+    {
+      "scenario_id": "inclusion_high_congestion",
+      "target_horizon_blocks": 5,
+      "min_fee_gwei": 90.0,
+      "achieved_inclusion_probability": 0.971538,
+      "reference_inclusion_probability": 1.0,
+      "ks_delta": 0.851538,
+      "guardrail_pass": true
+    },
+    {
+      "scenario_id": "inclusion_fee_spike",
+      "target_horizon_blocks": 6,
+      "min_fee_gwei": 31.74,
+      "achieved_inclusion_probability": 0.963559,
+      "reference_inclusion_probability": 1.0,
+      "ks_delta": 0.663559,
+      "guardrail_pass": true
+    },
+    {
+      "scenario_id": "inclusion_replacement",
+      "target_horizon_blocks": 4,
+      "min_fee_gwei": 36.0,
+      "achieved_inclusion_probability": 0.983335,
+      "reference_inclusion_probability": 1.0,
+      "ks_delta": 0.783335,
+      "guardrail_pass": true
+    },
+    {
+      "scenario_id": "inclusion_target_horizon",
+      "target_horizon_blocks": 8,
+      "min_fee_gwei": 36.8,
+      "achieved_inclusion_probability": 0.991988,
+      "reference_inclusion_probability": 1.0,
+      "ks_delta": 0.811988,
+      "guardrail_pass": true
+    }
+  ],
+  "metadata": {
+    "result_root": "paper_experiments/results/part2_inclusion/deterministic_smoke",
+    "deterministic_fallback": true
+  }
+}

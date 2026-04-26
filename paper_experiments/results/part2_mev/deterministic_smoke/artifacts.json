@@ -1,0 +1,11 @@
+{
+  "request_pack": "paper_experiments\\results\\part2_mev\\deterministic_smoke\\request_pack.json",
+  "fixture_summary": "paper_experiments\\results\\part2_mev\\deterministic_smoke\\fixture_summary.json",
+  "parameter_admission_report": "paper_experiments\\results\\part2_mev\\deterministic_smoke\\parameter_admission_report.json",
+  "component_contract_report": "paper_experiments\\results\\part2_mev\\deterministic_smoke\\component_contract_report.json",
+  "mev_policy_architecture": "paper_experiments\\results\\part2_mev\\deterministic_smoke\\mev_policy_architecture.json",
+  "optimizer_summary": "paper_experiments\\results\\part2_mev\\deterministic_smoke\\optimizer_summary.json",
+  "score_report": "paper_experiments\\results\\part2_mev\\deterministic_smoke\\score_report.json",
+  "completion_metadata": "paper_experiments\\results\\part2_mev\\deterministic_smoke\\completion_metadata.json",
+  "historical_comparison_report": "paper_experiments\\results\\part2_mev\\deterministic_smoke\\historical_comparison_report.json"
+}

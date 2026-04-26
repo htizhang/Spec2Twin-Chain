@@ -123,6 +123,14 @@ def write_compiled_package(
     compiled_root = target / "compiled"
     _write_json(compiled_root / "compile_report.json", dict(artifacts.compile_report))
     _write_json(compiled_root / "scoring_plan.json", dict(artifacts.scoring_plan))
+    parameter_admission_report = dict(
+        artifacts.compile_report.get("parameter_admission_report", {}) or {}
+    )
+    if parameter_admission_report:
+        _write_json(
+            compiled_root / "parameter_admission_report.json",
+            parameter_admission_report,
+        )
     component_root = compiled_root / "components"
     component_root.mkdir(parents=True, exist_ok=True)
     for manifest in artifacts.component_manifests:

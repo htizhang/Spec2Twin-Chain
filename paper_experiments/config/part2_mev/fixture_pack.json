@@ -1,0 +1,11 @@
+{
+  "pack_id": "phase6_wave1_part2_mev",
+  "schema_version": "1.0.0",
+  "schemas": {
+    "fixture_pack": "schemas/fixture_pack.schema.json",
+    "slot_fixture": "schemas/slot_fixture.schema.json"
+  },
+  "fixtures": [
+    "fixtures/slot_2_2a_reference_0001.json"
+  ]
+}

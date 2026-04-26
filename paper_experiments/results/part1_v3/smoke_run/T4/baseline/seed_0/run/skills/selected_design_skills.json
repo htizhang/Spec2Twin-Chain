@@ -1,0 +1,44 @@
+{
+  "skills": [
+    {
+      "description": "Reference skill for compiler-owned EVM PoW skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+      "metadata": {
+        "description": "Reference skill for compiler-owned EVM PoW skeleton resolution, schemas, parameter semantics, and bounded replacement seams.",
+        "name": "reference-family-evm-pow"
+      },
+      "name": "reference-family-evm-pow",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\reference-family-evm-pow\\SKILL.md",
+      "preview": "# EVM PoW Reference Use this skill when resolving or reviewing an EVM proof-of-work DT skeleton. Compiler-owned defaults: - profile: `evm-pow` - execution schema: `evm_pow_block_v1` - canonical components: `network`, `mempool`, `consensus`, `execution`, `state`, `fee_market`, `mev_pbs`, `mining`, `oracles`, `bridges`, `protocols`, `agents`, `telemetry` -..."
+    },
+    {
+      "description": "Reference skill for mempool admission, eviction, propagation, replacement, and telemetry design in DT engine experiments.",
+      "metadata": {
+        "description": "Reference skill for mempool admission, eviction, propagation, replacement, and telemetry design in DT engine experiments.",
+        "name": "blockchain-mempool-modeling"
+      },
+      "name": "blockchain-mempool-modeling",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\blockchain-mempool-modeling\\SKILL.md",
+      "preview": "# Blockchain Mempool Modeling Use this skill when synthesizing or reviewing mempool-related experiment components. Focus areas: - admission and eviction policy - replacement policy - propagation assumptions - inclusion latency telemetry - congestion and fee sensitivity - queue-pressure calibration for Ethereum PoW request-native runs Canonical references:..."
+    },
+    {
+      "description": "Reference skill for DT backend blockchain component taxonomy, manifests, runtime ownership, and synthesis-safe component planning.",
+      "metadata": {
+        "description": "Reference skill for DT backend blockchain component taxonomy, manifests, runtime ownership, and synthesis-safe component planning.",
+        "name": "blockchain-component-catalog"
+      },
+      "name": "blockchain-component-catalog",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\blockchain-component-catalog\\SKILL.md",
+      "preview": "# Blockchain Component Catalog Use this skill when synthesizing or reviewing blockchain runtime components for the DT backend. Reference only: - canonical component manifests live under the `dt_builder_backend.catalog.manifests` package data - canonical contracts and specs live under `dt_builder_backend.catalog.spec` - canonical runtime handlers live unde..."
+    },
+    {
+      "description": "Reference for converting request-native evaluation language into compiler-owned canonical forms and metric aliases.",
+      "metadata": {
+        "description": "Reference for converting request-native evaluation language into compiler-owned canonical forms and metric aliases.",
+        "name": "evaluation-normalization"
+      },
+      "name": "evaluation-normalization",
+      "path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\app_bundle\\skills\\evaluation-normalization\\SKILL.md",
+      "preview": "# Evaluation Normalization Use this reference when request-native evaluation language needs to be converted into compiler-owned canonical forms. Focus: - canonical objective IDs - canonical KPI vocabulary for calibration requests - primary progress metric normalization - acceptance-rule phrasing that must become bounded compiler records Rules: - prefer ex..."
+    }
+  ]
+}

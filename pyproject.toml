@@ -16,11 +16,22 @@ dependencies = [
 
 [project.scripts]
 dt-builder-research = "dt_builder_research.cli:main"
+dt-engine = "dt_builder_backend.app.cli:main"
 
 [project.optional-dependencies]
 dev = [
     "black>=25,<26",
     "pytest>=8,<9",
+    "ruff>=0.11,<1",
+]
+
+[tool.pytest.ini_options]
+addopts = "-p no:asyncio"
+markers = [
+    "asset_exec: Deterministic executable bundle-asset smoke coverage.",
+    "phase1_telemetry_flag_on: Wave 7 opt-in telemetry coverage.",
+    "phase1_parallel_genomes: Wave 8a parallel genome coverage.",
+    "dt_live_concurrency: Wave 8b live-gated concurrency coverage.",
 ]
 
 [tool.setuptools]

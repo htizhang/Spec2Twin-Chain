@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Mapping, Sequence
@@ -10,6 +11,8 @@ from dt_builder_backend._paths import app_bundle_layout
 from dt_builder_backend.catalog.aliases import canonicalize_chain_profile
 from dt_builder_backend.catalog.parameter_registry import get_parameter_entries
 from dt_builder_backend.runtime.component_bindings import handler_nodes_for_component
+
+_PARENTHETICAL_ANNOTATION_RE = re.compile(r"\s*\([^)]*\)")
 
 _FAMILY_ALIASES = {
     "bitcoin": "bitcoin",
@@ -174,479 +177,319 @@ def _raw_profile_payload(profile_name: str) -> Mapping[str, Any]:
     return dict(payload)
 
 
+def _reference_skill(
+    *,
+    family_name: str,
+    profile_name: str,
+    skill_slug: str,
+    canonical_components: Sequence[str],
+    required_components: Sequence[str],
+    optional_components: Sequence[str],
+    allowed_replacement_seams: Sequence[str],
+    default_execution_schema: str,
+    default_parameter_keys: Sequence[str],
+    default_constraints: Sequence[Mapping[str, Any]],
+    raw_profile: Mapping[str, Any],
+) -> ReferenceSkill:
+    required = _ordered_unique(required_components)
+    optional = _ordered_unique(optional_components)
+    parameter_keys = _ordered_unique(default_parameter_keys)
+    return ReferenceSkill(
+        family_name=family_name,
+        profile_name=profile_name,
+        skill_slug=skill_slug,
+        resolved_skill_set=("blockchain-component-catalog", skill_slug),
+        canonical_components=_ordered_unique(canonical_components),
+        required_components=required,
+        optional_components=optional,
+        required_nodes=_component_nodes(required),
+        optional_nodes=_component_nodes(optional),
+        allowed_replacement_seams=_ordered_unique(allowed_replacement_seams),
+        default_execution_schema=default_execution_schema,
+        default_parameter_keys=parameter_keys,
+        default_parameter_bounds=_parameter_bounds(parameter_keys),
+        default_objectives={"blocksim_fit_error": 1.0},
+        default_constraints=tuple(dict(item) for item in default_constraints),
+        safety_invariants=_profile_invariants(raw_profile),
+        scoring_defaults={"primary_progress_metric": "blocksim_fit_error"},
+        profile_kpi_targets=_profile_targets(raw_profile),
+        metadata=_skill_metadata(family_name, profile_name, skill_slug, raw_profile),
+    )
+
+
+def _build_bitcoin_reference_skill(raw_profile: Mapping[str, Any]) -> ReferenceSkill:
+    return _reference_skill(
+        family_name="bitcoin",
+        profile_name="bitcoin",
+        skill_slug="reference-family-bitcoin",
+        canonical_components=(
+            "network",
+            "mempool",
+            "consensus",
+            "execution",
+            "state",
+            "mining",
+            "fee_market",
+            "agents",
+            "telemetry",
+        ),
+        required_components=(
+            "network",
+            "mempool",
+            "consensus",
+            "execution",
+            "state",
+            "mining",
+            "telemetry",
+        ),
+        optional_components=("fee_market", "agents"),
+        allowed_replacement_seams=("mempool", "consensus", "mining", "execution"),
+        default_execution_schema="btc_block_v1",
+        default_parameter_keys=(
+            "block_interval_sec",
+            "pow_hash_rate",
+            "pow_difficulty",
+            "mempool_max_size",
+            "block_size_bytes",
+            "bytes_per_tx",
+        ),
+        default_constraints=({"metric": "block_time_avg", "op": "<=", "value": 720.0},),
+        raw_profile=raw_profile,
+    )
+
+
+def _build_evm_pos_reference_skill(raw_profile: Mapping[str, Any]) -> ReferenceSkill:
+    return _reference_skill(
+        family_name="evm_pos",
+        profile_name="evm-pos",
+        skill_slug="reference-family-evm-pos",
+        canonical_components=(
+            "network",
+            "mempool",
+            "consensus",
+            "execution",
+            "state",
+            "fee_market",
+            "mev_pbs",
+            "staking",
+            "oracles",
+            "bridges",
+            "l2",
+            "protocols",
+            "agents",
+            "telemetry",
+        ),
+        required_components=(
+            "network",
+            "mempool",
+            "consensus",
+            "execution",
+            "state",
+            "staking",
+            "telemetry",
+        ),
+        optional_components=(
+            "fee_market",
+            "mev_pbs",
+            "oracles",
+            "bridges",
+            "l2",
+            "protocols",
+            "agents",
+        ),
+        allowed_replacement_seams=("mempool", "consensus", "execution"),
+        default_execution_schema="evm_pos_block_v1",
+        default_parameter_keys=(
+            "block_interval_sec",
+            "block_gas_limit",
+            "base_tx_per_tick",
+            "mempool_max_size",
+            "validator_count",
+            "builder_efficiency",
+        ),
+        default_constraints=({"metric": "finality_time", "op": "<=", "value": 768.0},),
+        raw_profile=raw_profile,
+    )
+
+
+def _build_evm_pow_reference_skill(raw_profile: Mapping[str, Any]) -> ReferenceSkill:
+    return _reference_skill(
+        family_name="evm_pow",
+        profile_name="evm-pow",
+        skill_slug="reference-family-evm-pow",
+        canonical_components=(
+            "network",
+            "mempool",
+            "consensus",
+            "execution",
+            "state",
+            "fee_market",
+            "mev_pbs",
+            "mining",
+            "oracles",
+            "bridges",
+            "protocols",
+            "agents",
+            "telemetry",
+        ),
+        required_components=(
+            "network",
+            "mempool",
+            "consensus",
+            "execution",
+            "state",
+            "mining",
+            "telemetry",
+        ),
+        optional_components=(
+            "fee_market",
+            "mev_pbs",
+            "oracles",
+            "bridges",
+            "protocols",
+            "agents",
+        ),
+        allowed_replacement_seams=("mempool", "consensus", "mining", "execution"),
+        default_execution_schema="evm_pow_block_v1",
+        default_parameter_keys=(
+            "block_interval_sec",
+            "pow_hash_rate",
+            "pow_difficulty",
+            "block_gas_limit",
+            "base_tx_per_tick",
+            "mempool_max_size",
+            "network_latency_ms",
+            "fee_per_tx",
+            "gas_per_tx",
+        ),
+        default_constraints=({"metric": "block_time_avg", "op": "<=", "value": 20.0},),
+        raw_profile=raw_profile,
+    )
+
+
+def _build_solana_reference_skill(raw_profile: Mapping[str, Any]) -> ReferenceSkill:
+    return _reference_skill(
+        family_name="solana",
+        profile_name="solana",
+        skill_slug="reference-family-solana",
+        canonical_components=(
+            "network",
+            "mempool",
+            "consensus",
+            "execution",
+            "state",
+            "fee_market",
+            "staking",
+            "programs",
+            "agents",
+            "telemetry",
+        ),
+        required_components=(
+            "network",
+            "mempool",
+            "consensus",
+            "execution",
+            "state",
+            "staking",
+            "programs",
+            "telemetry",
+        ),
+        optional_components=("fee_market", "agents"),
+        allowed_replacement_seams=("mempool", "consensus", "execution"),
+        default_execution_schema="solana_block_v1",
+        default_parameter_keys=(
+            "block_interval_sec",
+            "base_tx_per_tick",
+            "mempool_max_size",
+            "validator_count",
+            "program_invocation_ratio",
+            "program_failure_rate",
+        ),
+        default_constraints=({"metric": "tps", "op": ">=", "value": 1.0},),
+        raw_profile=raw_profile,
+    )
+
+
+def _build_tendermint_reference_skill(
+    raw_profile: Mapping[str, Any],
+) -> ReferenceSkill:
+    return _reference_skill(
+        family_name="tendermint",
+        profile_name="tendermint",
+        skill_slug="reference-family-tendermint",
+        canonical_components=(
+            "network",
+            "mempool",
+            "consensus",
+            "execution",
+            "state",
+            "fee_market",
+            "staking",
+            "governance",
+            "ibc",
+            "protocols",
+            "agents",
+            "telemetry",
+        ),
+        required_components=(
+            "network",
+            "mempool",
+            "consensus",
+            "execution",
+            "state",
+            "staking",
+            "governance",
+            "ibc",
+            "telemetry",
+        ),
+        optional_components=("fee_market", "protocols", "agents"),
+        allowed_replacement_seams=("mempool", "consensus", "execution"),
+        default_execution_schema="tendermint_block_v1",
+        default_parameter_keys=(
+            "block_interval_sec",
+            "base_tx_per_tick",
+            "mempool_max_size",
+            "validator_count",
+            "governance_participation_rate",
+            "ibc_message_ratio",
+        ),
+        default_constraints=({"metric": "finality_time", "op": "<=", "value": 12.0},),
+        raw_profile=raw_profile,
+    )
+
+
+_REFERENCE_SKILL_BUILDERS = {
+    "bitcoin": _build_bitcoin_reference_skill,
+    "evm_pos": _build_evm_pos_reference_skill,
+    "evm_pow": _build_evm_pow_reference_skill,
+    "solana": _build_solana_reference_skill,
+    "tendermint": _build_tendermint_reference_skill,
+}
+
+
 def _build_registry() -> Dict[str, ReferenceSkill]:
     raw_profiles = {
         family: _raw_profile_payload(_PROFILE_BY_FAMILY[family])
         for family in _SHIPPED_FAMILIES
     }
-
-    skills: Dict[str, ReferenceSkill] = {
-        "bitcoin": ReferenceSkill(
-            family_name="bitcoin",
-            profile_name="bitcoin",
-            skill_slug="reference-family-bitcoin",
-            resolved_skill_set=(
-                "blockchain-component-catalog",
-                "reference-family-bitcoin",
-            ),
-            canonical_components=_ordered_unique(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "mining",
-                    "fee_market",
-                    "agents",
-                    "telemetry",
-                )
-            ),
-            required_components=_ordered_unique(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "mining",
-                    "telemetry",
-                )
-            ),
-            optional_components=_ordered_unique(("fee_market", "agents")),
-            required_nodes=_component_nodes(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "mining",
-                    "telemetry",
-                )
-            ),
-            optional_nodes=_component_nodes(("fee_market", "agents")),
-            allowed_replacement_seams=_ordered_unique(
-                ("mempool", "consensus", "mining", "execution")
-            ),
-            default_execution_schema="btc_block_v1",
-            default_parameter_keys=_ordered_unique(
-                (
-                    "block_interval_sec",
-                    "pow_hash_rate",
-                    "pow_difficulty",
-                    "mempool_max_size",
-                    "block_size_bytes",
-                    "bytes_per_tx",
-                )
-            ),
-            default_parameter_bounds=_parameter_bounds(
-                (
-                    "block_interval_sec",
-                    "pow_hash_rate",
-                    "pow_difficulty",
-                    "mempool_max_size",
-                    "block_size_bytes",
-                    "bytes_per_tx",
-                )
-            ),
-            default_objectives={"blocksim_fit_error": 1.0},
-            default_constraints=(
-                {"metric": "block_time_avg", "op": "<=", "value": 720.0},
-            ),
-            safety_invariants=_profile_invariants(raw_profiles["bitcoin"]),
-            scoring_defaults={"primary_progress_metric": "blocksim_fit_error"},
-            profile_kpi_targets=_profile_targets(raw_profiles["bitcoin"]),
-            metadata=_skill_metadata(
-                "bitcoin",
-                "bitcoin",
-                "reference-family-bitcoin",
-                raw_profiles["bitcoin"],
-            ),
-        ),
-        "evm_pos": ReferenceSkill(
-            family_name="evm_pos",
-            profile_name="evm-pos",
-            skill_slug="reference-family-evm-pos",
-            resolved_skill_set=(
-                "blockchain-component-catalog",
-                "reference-family-evm-pos",
-            ),
-            canonical_components=_ordered_unique(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "fee_market",
-                    "mev_pbs",
-                    "staking",
-                    "oracles",
-                    "bridges",
-                    "l2",
-                    "protocols",
-                    "agents",
-                    "telemetry",
-                )
-            ),
-            required_components=_ordered_unique(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "staking",
-                    "telemetry",
-                )
-            ),
-            optional_components=_ordered_unique(
-                (
-                    "fee_market",
-                    "mev_pbs",
-                    "oracles",
-                    "bridges",
-                    "l2",
-                    "protocols",
-                    "agents",
-                )
-            ),
-            required_nodes=_component_nodes(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "staking",
-                    "telemetry",
-                )
-            ),
-            optional_nodes=_component_nodes(
-                (
-                    "fee_market",
-                    "mev_pbs",
-                    "oracles",
-                    "bridges",
-                    "l2",
-                    "protocols",
-                    "agents",
-                )
-            ),
-            allowed_replacement_seams=_ordered_unique(
-                ("mempool", "consensus", "execution")
-            ),
-            default_execution_schema="evm_pos_block_v1",
-            default_parameter_keys=_ordered_unique(
-                (
-                    "block_interval_sec",
-                    "block_gas_limit",
-                    "base_tx_per_tick",
-                    "mempool_max_size",
-                    "validator_count",
-                    "builder_efficiency",
-                )
-            ),
-            default_parameter_bounds=_parameter_bounds(
-                (
-                    "block_interval_sec",
-                    "block_gas_limit",
-                    "base_tx_per_tick",
-                    "mempool_max_size",
-                    "validator_count",
-                    "builder_efficiency",
-                )
-            ),
-            default_objectives={"blocksim_fit_error": 1.0},
-            default_constraints=(
-                {"metric": "finality_time", "op": "<=", "value": 768.0},
-            ),
-            safety_invariants=_profile_invariants(raw_profiles["evm_pos"]),
-            scoring_defaults={"primary_progress_metric": "blocksim_fit_error"},
-            profile_kpi_targets=_profile_targets(raw_profiles["evm_pos"]),
-            metadata=_skill_metadata(
-                "evm_pos",
-                "evm-pos",
-                "reference-family-evm-pos",
-                raw_profiles["evm_pos"],
-            ),
-        ),
-        "evm_pow": ReferenceSkill(
-            family_name="evm_pow",
-            profile_name="evm-pow",
-            skill_slug="reference-family-evm-pow",
-            resolved_skill_set=(
-                "blockchain-component-catalog",
-                "reference-family-evm-pow",
-            ),
-            canonical_components=_ordered_unique(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "fee_market",
-                    "mev_pbs",
-                    "mining",
-                    "oracles",
-                    "bridges",
-                    "protocols",
-                    "agents",
-                    "telemetry",
-                )
-            ),
-            required_components=_ordered_unique(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "mining",
-                    "telemetry",
-                )
-            ),
-            optional_components=_ordered_unique(
-                ("fee_market", "mev_pbs", "oracles", "bridges", "protocols", "agents")
-            ),
-            required_nodes=_component_nodes(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "mining",
-                    "telemetry",
-                )
-            ),
-            optional_nodes=_component_nodes(
-                ("fee_market", "mev_pbs", "oracles", "bridges", "protocols", "agents")
-            ),
-            allowed_replacement_seams=_ordered_unique(
-                ("mempool", "consensus", "mining", "execution")
-            ),
-            default_execution_schema="evm_pow_block_v1",
-            default_parameter_keys=_ordered_unique(
-                (
-                    "block_interval_sec",
-                    "pow_hash_rate",
-                    "pow_difficulty",
-                    "block_gas_limit",
-                    "base_tx_per_tick",
-                    "mempool_max_size",
-                )
-            ),
-            default_parameter_bounds=_parameter_bounds(
-                (
-                    "block_interval_sec",
-                    "pow_hash_rate",
-                    "pow_difficulty",
-                    "block_gas_limit",
-                    "base_tx_per_tick",
-                    "mempool_max_size",
-                )
-            ),
-            default_objectives={"blocksim_fit_error": 1.0},
-            default_constraints=(
-                {"metric": "block_time_avg", "op": "<=", "value": 20.0},
-            ),
-            safety_invariants=_profile_invariants(raw_profiles["evm_pow"]),
-            scoring_defaults={"primary_progress_metric": "blocksim_fit_error"},
-            profile_kpi_targets=_profile_targets(raw_profiles["evm_pow"]),
-            metadata=_skill_metadata(
-                "evm_pow",
-                "evm-pow",
-                "reference-family-evm-pow",
-                raw_profiles["evm_pow"],
-            ),
-        ),
-        "solana": ReferenceSkill(
-            family_name="solana",
-            profile_name="solana",
-            skill_slug="reference-family-solana",
-            resolved_skill_set=(
-                "blockchain-component-catalog",
-                "reference-family-solana",
-            ),
-            canonical_components=_ordered_unique(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "fee_market",
-                    "staking",
-                    "programs",
-                    "agents",
-                    "telemetry",
-                )
-            ),
-            required_components=_ordered_unique(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "staking",
-                    "programs",
-                    "telemetry",
-                )
-            ),
-            optional_components=_ordered_unique(("fee_market", "agents")),
-            required_nodes=_component_nodes(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "staking",
-                    "programs",
-                    "telemetry",
-                )
-            ),
-            optional_nodes=_component_nodes(("fee_market", "agents")),
-            allowed_replacement_seams=_ordered_unique(
-                ("mempool", "consensus", "execution")
-            ),
-            default_execution_schema="solana_block_v1",
-            default_parameter_keys=_ordered_unique(
-                (
-                    "block_interval_sec",
-                    "base_tx_per_tick",
-                    "mempool_max_size",
-                    "validator_count",
-                    "program_invocation_ratio",
-                    "program_failure_rate",
-                )
-            ),
-            default_parameter_bounds=_parameter_bounds(
-                (
-                    "block_interval_sec",
-                    "base_tx_per_tick",
-                    "mempool_max_size",
-                    "validator_count",
-                    "program_invocation_ratio",
-                    "program_failure_rate",
-                )
-            ),
-            default_objectives={"blocksim_fit_error": 1.0},
-            default_constraints=({"metric": "tps", "op": ">=", "value": 1.0},),
-            safety_invariants=_profile_invariants(raw_profiles["solana"]),
-            scoring_defaults={"primary_progress_metric": "blocksim_fit_error"},
-            profile_kpi_targets=_profile_targets(raw_profiles["solana"]),
-            metadata=_skill_metadata(
-                "solana",
-                "solana",
-                "reference-family-solana",
-                raw_profiles["solana"],
-            ),
-        ),
-        "tendermint": ReferenceSkill(
-            family_name="tendermint",
-            profile_name="tendermint",
-            skill_slug="reference-family-tendermint",
-            resolved_skill_set=(
-                "blockchain-component-catalog",
-                "reference-family-tendermint",
-            ),
-            canonical_components=_ordered_unique(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "fee_market",
-                    "staking",
-                    "governance",
-                    "ibc",
-                    "protocols",
-                    "agents",
-                    "telemetry",
-                )
-            ),
-            required_components=_ordered_unique(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "staking",
-                    "governance",
-                    "ibc",
-                    "telemetry",
-                )
-            ),
-            optional_components=_ordered_unique(("fee_market", "protocols", "agents")),
-            required_nodes=_component_nodes(
-                (
-                    "network",
-                    "mempool",
-                    "consensus",
-                    "execution",
-                    "state",
-                    "staking",
-                    "governance",
-                    "ibc",
-                    "telemetry",
-                )
-            ),
-            optional_nodes=_component_nodes(("fee_market", "protocols", "agents")),
-            allowed_replacement_seams=_ordered_unique(
-                ("mempool", "consensus", "execution")
-            ),
-            default_execution_schema="tendermint_block_v1",
-            default_parameter_keys=_ordered_unique(
-                (
-                    "block_interval_sec",
-                    "base_tx_per_tick",
-                    "mempool_max_size",
-                    "validator_count",
-                    "governance_participation_rate",
-                    "ibc_message_ratio",
-                )
-            ),
-            default_parameter_bounds=_parameter_bounds(
-                (
-                    "block_interval_sec",
-                    "base_tx_per_tick",
-                    "mempool_max_size",
-                    "validator_count",
-                    "governance_participation_rate",
-                    "ibc_message_ratio",
-                )
-            ),
-            default_objectives={"blocksim_fit_error": 1.0},
-            default_constraints=(
-                {"metric": "finality_time", "op": "<=", "value": 12.0},
-            ),
-            safety_invariants=_profile_invariants(raw_profiles["tendermint"]),
-            scoring_defaults={"primary_progress_metric": "blocksim_fit_error"},
-            profile_kpi_targets=_profile_targets(raw_profiles["tendermint"]),
-            metadata=_skill_metadata(
-                "tendermint",
-                "tendermint",
-                "reference-family-tendermint",
-                raw_profiles["tendermint"],
-            ),
-        ),
+    return {
+        family: _REFERENCE_SKILL_BUILDERS[family](raw_profiles[family])
+        for family in _SHIPPED_FAMILIES
     }
-    return skills
 
 
 _REGISTRY = _build_registry()
 
 
 def canonical_reference_family(profile_or_family: str) -> str:
-    """Map a profile name or family alias to the canonical reference family."""
-    normalized = canonicalize_chain_profile(profile_or_family)
+    """Map a profile name or family alias to the canonical reference family.
+
+    Strips parenthetical annotations (e.g. "evm_pow (primary canonical target)")
+    before normalizing, so LLM-authored chain-family candidates with inline
+    commentary resolve correctly.
+    """
+    raw = _PARENTHETICAL_ANNOTATION_RE.sub("", str(profile_or_family or "")).strip()
+    normalized = canonicalize_chain_profile(raw)
     return _FAMILY_ALIASES.get(normalized, normalized.replace("-", "_"))
 
 

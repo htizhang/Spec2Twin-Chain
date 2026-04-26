@@ -1,0 +1,11 @@
+{
+  "normalized_problem": "Construct a congestion-regime mempool digital twin for 2.1a, calibrate the breakdown curve against deterministic peak-load fixtures, and score throughput, stability, and computational cost.",
+  "experiment_id": "2.1a_congestion_scaling",
+  "fixture_pack_path": "default_fixture_pack",
+  "requested_outcomes": [
+    "congestion-regime architecture",
+    "optimizer-visible congestion parameter surface",
+    "breakdown curve table",
+    "throughput/stability/cost scoring"
+  ]
+}

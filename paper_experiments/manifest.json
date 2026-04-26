@@ -1,0 +1,290 @@
+{
+  "manifest_version": "1.1.0",
+  "schema_version": "1.1.0",
+  "schema_evolution_notes": "v1.1.0 (Phase 10, 2026-04-25): additive fields live_data_source, license_notes, historical_fixture_path, deterministic_fallback, result_root, paper_table_slot, table_source_artifacts. Backward-compatible: legacy v1.0.0 entries still validate when accompanied by the additive fields. live_data_gate remains the canonical gate-env field; ingestion_gate_env is reserved as a future alias and, if introduced, must equal live_data_gate.",
+  "classification_whitelist": [
+    "construction",
+    "application",
+    "hybrid_calibration_policy_twin"
+  ],
+  "classification_whitelist_note": "hybrid_calibration_policy_twin is reserved for Phase 9 adversarial joint-system pack; validator accepts additive extensions to this whitelist without schema version bump",
+  "entries": [
+    {
+      "experiment_id": "part1",
+      "schema_version": "1.1.0",
+      "classification": "construction",
+      "substrate_dependency": null,
+      "input_config_files": [
+        "paper_experiments/config/part1/adapter_config.json",
+        "paper_experiments/config/part1/requirements.json",
+        "paper_experiments/config/part1/protocol_context.md"
+      ],
+      "runner_command": "python paper_experiments/scripts/run_part1_calibration.py",
+      "extraction_command": "python paper_experiments/scripts/extract_part1_results.py {result_root}",
+      "expected_artifacts": [
+        "run_manifest.json",
+        "sweep_entry.json",
+        "skeleton_contract.json",
+        "baseline_kpis.json",
+        "dt_kpis.json"
+      ],
+      "objective_definitions": {
+        "J_fit": "Root-mean-square sMAPE between BlockSim baseline KPIs and DT-reproduced KPIs over the Part 1 calibration fixture set; lower is better.",
+        "J_stab": "Variance of sMAPE across repeated Stage 2 seeds; measures DT parameter stability under re-sampling.",
+        "J_cost": "Wall-clock cost of one full Stage 1 + Stage 2 calibration run, normalised to a reference budget."
+      },
+      "guardrails": [
+        "blocksim_fit_error must be finite and non-negative",
+        "skeleton_contract must declare at least one parameter bound",
+        "stage2 package must pass preflight validation"
+      ],
+      "acceptance_thresholds": {
+        "J_fit": "sMAPE mean decreases vs un-calibrated baseline across the committed fixture set",
+        "J_stab": "sMAPE variance does not increase vs Phase 5 baseline run",
+        "J_cost": "Stage 2 run completes within configured wall-clock budget"
+      },
+      "paper_table_outputs": [
+        "Table 1: Part 1 calibration KPI comparison (baseline vs DT)",
+        "Table S1: Parameter sweep convergence summary"
+      ],
+      "reproducibility_status": "deterministic_synthetic",
+      "live_data_gate": null,
+      "live_data_source": null,
+      "license_notes": "Part 1 calibration uses the committed BlockSim baseline fixtures. License: repository default (MIT-style, see top-level LICENSE).",
+      "historical_fixture_path": null,
+      "deterministic_fallback": true,
+      "result_root": "paper_experiments/results/part1",
+      "paper_table_slot": 1,
+      "table_source_artifacts": [
+        "sweep_results.json",
+        "tables/summary.csv"
+      ]
+    },
+    {
+      "experiment_id": "part2_congestion_2.1a",
+      "schema_version": "1.1.0",
+      "classification": "construction",
+      "substrate_dependency": null,
+      "input_config_files": [
+        "paper_experiments/config/part2_congestion/fixture_pack.json",
+        "paper_experiments/config/part2_congestion/congestion_reference.json",
+        "paper_experiments/config/part2_congestion/request_congestion.md"
+      ],
+      "runner_command": "python paper_experiments/scripts/run_part2_congestion.py",
+      "extraction_command": "python paper_experiments/scripts/extract_part2_congestion_results.py {result_root}",
+      "expected_artifacts": [
+        "request_pack.json",
+        "fixture_summary.json",
+        "parameter_admission_report.json",
+        "component_contract_report.json",
+        "congestion_architecture.json",
+        "optimizer_summary.json",
+        "score_report.json",
+        "breakdown_curve_table.json",
+        "completion_metadata.json"
+      ],
+      "objective_definitions": {
+        "J_fit": "RMS distance between DT-predicted breakdown threshold and reference congestion curve across peak-load, gas-spike, and throughput-collapse fixtures; lower is better.",
+        "J_stab": "Variance of throughput prediction across repeated evaluations of the same fixture under identical parameters; lower is better.",
+        "J_cost": "Wall-clock evaluation time plus computational overhead of the breakdown-curve sweep, normalised to a reference budget."
+      },
+      "guardrails": [
+        "min_throughput_tps must be non-negative across all scenarios",
+        "max_queue_depth_txs must not exceed fixture-defined ceiling",
+        "breakdown_threshold_tps must be strictly positive"
+      ],
+      "acceptance_thresholds": {
+        "J_fit": "breakdown_curve_table rows produced for all committed fixture scenarios",
+        "J_stab": "guardrails_satisfied flag is True in optimizer_summary",
+        "J_cost": "deterministic smoke run completes without timeout"
+      },
+      "paper_table_outputs": [
+        "Table 2: Congestion breakdown curve (TPS vs queue depth per scenario)",
+        "Table S2: Congestion parameter admission summary"
+      ],
+      "reproducibility_status": "deterministic_synthetic",
+      "live_data_gate": null,
+      "live_data_source": null,
+      "license_notes": "Phase 7 deterministic synthetic fixtures; license: repository default (MIT-style).",
+      "historical_fixture_path": null,
+      "deterministic_fallback": true,
+      "result_root": "paper_experiments/results/part2_congestion/deterministic_smoke",
+      "paper_table_slot": 2,
+      "table_source_artifacts": [
+        "breakdown_curve_table.json",
+        "score_report.json",
+        "optimizer_summary.json"
+      ]
+    },
+    {
+      "experiment_id": "part2_adversarial",
+      "schema_version": "1.1.0",
+      "classification": "hybrid_calibration_policy_twin",
+      "substrate_dependency": "part1",
+      "input_config_files": [
+        "paper_experiments/config/part2_adversarial/fixtures/attack_scenario_mempool_spam.json",
+        "paper_experiments/config/part2_adversarial/fixtures/attack_scenario_frontrunning_injection.json",
+        "paper_experiments/config/part2_adversarial/fixtures/attack_scenario_eclipse_network_impairment.json",
+        "paper_experiments/config/part2_adversarial/fixtures/attack_scenario_selfish_mining_timing.json",
+        "paper_experiments/config/part2_adversarial/fixtures/attack_scenario_covert_replacement.json",
+        "paper_experiments/config/part2_adversarial/fixture_pack.json"
+      ],
+      "runner_command": "python paper_experiments/scripts/run_part2_adversarial.py",
+      "extraction_command": "python paper_experiments/scripts/extract_part2_adversarial_results.py {result_root}",
+      "expected_artifacts": [
+        "request_pack.json",
+        "fixture_summary.json",
+        "parameter_admission_report.json",
+        "adversarial_scenario_architecture.json",
+        "evaluator_summary.json",
+        "score_report.json",
+        "attack_intensity_vs_detectability_frontier.json",
+        "stability_impact_table.json",
+        "guardrail_violation_summary.json",
+        "completion_metadata.json"
+      ],
+      "objective_definitions": {
+        "J_fit": "RMS deviation from reference disruption/detectability profile",
+        "J_stab": "post-attack system stability and recovery",
+        "J_cost": "adversary budget consumed + defender mitigation cost"
+      },
+      "guardrails": [
+        "no_impossible_adversarial_state",
+        "valid_attack_channel",
+        "covertness_threshold",
+        "detection_consistency",
+        "resource_budget"
+      ],
+      "acceptance_thresholds": {
+        "deterministic_slice": "tests/test_adversarial_*.py + tests/test_part2_adversarial_*.py + tests/test_phase9_agent_bundle.py + tests/test_impossible_state_rejection.py"
+      },
+      "paper_table_outputs": [
+        "paper_table_attack_frontier.json",
+        "paper_table_stability_impact.json"
+      ],
+      "reproducibility_status": "deterministic_synthetic",
+      "live_data_gate": null,
+      "live_data_source": null,
+      "license_notes": "Phase 9 deterministic synthetic adversarial scenarios; license: repository default (MIT-style). No live attack data is committed.",
+      "historical_fixture_path": null,
+      "deterministic_fallback": true,
+      "result_root": "paper_experiments/results/part2_adversarial/deterministic_smoke",
+      "paper_table_slot": 3,
+      "table_source_artifacts": [
+        "attack_intensity_vs_detectability_frontier.json",
+        "stability_impact_table.json",
+        "score_report.json"
+      ]
+    },
+    {
+      "experiment_id": "part2_mev_2.2a",
+      "schema_version": "1.1.0",
+      "classification": "application",
+      "substrate_dependency": "part1",
+      "input_config_files": [
+        "paper_experiments/config/part2_mev/fixture_pack.json",
+        "paper_experiments/config/part2_mev/mev_boost_reference.json",
+        "paper_experiments/config/part2_mev/request_mev_12s.md"
+      ],
+      "runner_command": "python paper_experiments/scripts/run_part2_mev_12s.py",
+      "extraction_command": "python paper_experiments/scripts/extract_part2_mev_results.py {result_root}",
+      "expected_artifacts": [
+        "request_pack.json",
+        "fixture_summary.json",
+        "parameter_admission_report.json",
+        "component_contract_report.json",
+        "mev_policy_architecture.json",
+        "optimizer_summary.json",
+        "score_report.json",
+        "completion_metadata.json"
+      ],
+      "objective_definitions": {
+        "J_fit": "Reward delta (ETH) between greedy policy selection and reference MEV-Boost outcome across committed slot fixtures; higher reward delta is better fit.",
+        "J_stab": "Variance of selected_bundle_ids across repeated evaluations of the same slot fixture under the same policy parameters; lower is better.",
+        "J_cost": "Wall-clock search time plus latency overhead relative to the 12-second slot budget."
+      },
+      "guardrails": [
+        "time_budget_ms constraint: policy must complete bundle selection within 12000 ms",
+        "valid_block flag must be True in optimizer_summary",
+        "no conflicting bundles in the selected set unless allow_conflicting_bundles is explicitly enabled"
+      ],
+      "acceptance_thresholds": {
+        "J_fit": "reward_delta_eth is non-negative in optimizer_summary",
+        "J_stab": "constraints_satisfied flag is True in score_report",
+        "J_cost": "policy search completes within the 12-second slot budget on committed fixtures"
+      },
+      "paper_table_outputs": [
+        "Table 4: MEV/PBS reward delta vs MEV-Boost (synthetic + archive-shaped + gated live rows)",
+        "Table S3: MEV parameter surface admission summary"
+      ],
+      "reproducibility_status": "deterministic_synthetic",
+      "live_data_gate": "DT_ENGINE_RUN_HISTORICAL_MEV_BOOST",
+      "live_data_source": null,
+      "license_notes": "Phase 6 deterministic synthetic fixtures + Phase 10 license-safe deterministic archive-shaped fixtures (no real relay data redistributed). License: repository default (MIT-style). Wave 0 data-source decision recorded in docs/maintenance/phase_10_completion_log.md: defer (no licensed openly-redistributable archive identified within ceiling).",
+      "historical_fixture_path": "paper_experiments/config/part2_mev/historical/default",
+      "deterministic_fallback": true,
+      "result_root": "paper_experiments/results/part2_mev/deterministic_smoke",
+      "paper_table_slot": 4,
+      "table_source_artifacts": [
+        "optimizer_summary.json",
+        "score_report.json",
+        "historical_synthetic_per_slot.json"
+      ]
+    },
+    {
+      "experiment_id": "part2_inclusion_2.2b",
+      "schema_version": "1.1.0",
+      "classification": "application",
+      "substrate_dependency": "part1",
+      "input_config_files": [
+        "paper_experiments/config/part2_inclusion/fixture_pack.json",
+        "paper_experiments/config/part2_inclusion/inclusion_reference.json",
+        "paper_experiments/config/part2_inclusion/request_inclusion.md"
+      ],
+      "runner_command": "python paper_experiments/scripts/run_part2_inclusion.py",
+      "extraction_command": "python paper_experiments/scripts/extract_part2_inclusion_results.py {result_root}",
+      "expected_artifacts": [
+        "request_pack.json",
+        "fixture_summary.json",
+        "parameter_admission_report.json",
+        "component_contract_report.json",
+        "sender_policy_architecture.json",
+        "optimizer_summary.json",
+        "score_report.json",
+        "completion_metadata.json",
+        "paper_table_inclusion_curve.json"
+      ],
+      "objective_definitions": {
+        "J_fit": "RMS KS distance between DT-predicted inclusion probability curve and reference inclusion curve across all committed scenarios; lower is better.",
+        "J_stab": "Variance of achieved_inclusion_probability across repeated evaluations of the same scenario under identical policy parameters; lower is better.",
+        "J_cost": "Total fee paid (gwei) plus overpayment relative to the minimum fee required for the target inclusion horizon; lower is better."
+      },
+      "guardrails": [
+        "fee_cap_eth guardrail: total fee paid must not exceed fee_cap_eth threshold",
+        "n_block_inclusion_floor: achieved inclusion probability over target_horizon_blocks must meet or exceed the floor",
+        "replacement_bump_pct guardrail: replacement transactions must satisfy EIP-1559 minimum 10% priority fee bump"
+      ],
+      "acceptance_thresholds": {
+        "J_fit": "per_scenario_ks_distances populated for all scenarios in score_report",
+        "J_stab": "guardrails_satisfied flag is True in score_report for the default policy parameters",
+        "J_cost": "paper_table_inclusion_curve.json produced with all required columns"
+      },
+      "paper_table_outputs": [
+        "Table 5: Fee-vs-inclusion probability curve (per scenario: fee, achieved probability, KS delta, guardrail status)",
+        "Table S4: Inclusion policy parameter admission summary"
+      ],
+      "reproducibility_status": "deterministic_synthetic",
+      "live_data_gate": null,
+      "live_data_source": null,
+      "license_notes": "Phase 8 deterministic synthetic inclusion scenarios; license: repository default (MIT-style).",
+      "historical_fixture_path": null,
+      "deterministic_fallback": true,
+      "result_root": "paper_experiments/results/part2_inclusion/deterministic_smoke",
+      "paper_table_slot": 5,
+      "table_source_artifacts": [
+        "paper_table_inclusion_curve.json",
+        "score_report.json"
+      ]
+    }
+  ]
+}

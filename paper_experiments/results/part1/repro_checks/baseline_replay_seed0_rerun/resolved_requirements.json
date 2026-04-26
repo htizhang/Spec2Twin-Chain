@@ -1,0 +1,68 @@
+{
+  "chain_profile": "evm_pow",
+  "constraints": [
+    {
+      "metric": "block_time_avg",
+      "op": "<=",
+      "value": 20.0
+    }
+  ],
+  "enable_structural_feedback_loop": false,
+  "enabled_modules": [
+    "network",
+    "mempool",
+    "consensus",
+    "execution",
+    "state",
+    "mining",
+    "telemetry",
+    "fee_market"
+  ],
+  "objectives": {
+    "blocksim_fit_error": 1.0
+  },
+  "paper_context": {
+    "protocol_context_markdown": "# Protocol context for Part 1\n\nThis configuration is for the **Part 1 calibration experiment** only.\n\nKey grounding points from the paper materials:\n- The target is a digital twin of the **Ethereum mempool** calibrated against **BlockSim**.\n- The builder process is split into:\n  - an **LLM architect** for structural choices and protocol-aware design framing\n  - an **NSGA-II calibrator** for parameter tuning\n- The important evidence dimensions are transaction-lifecycle behavior, propagation timing, miner/hash-power distribution, gas usage, and economic competition.\n\nImportant scope guard:\n- Do not claim this slice already implements PBS/searcher/builder/MEV-boost comparison logic.\n- Those are downstream applications discussed later in the email thread, not the first runnable calibration lane.\n",
+    "scope": "part1_blocksim_calibration"
+  },
+  "parameter_bounds": {
+    "base_tx_per_tick": [
+      150.0,
+      320.0
+    ],
+    "block_gas_limit": [
+      6000000.0,
+      12000000.0
+    ],
+    "block_interval_sec": [
+      10.0,
+      16.0
+    ],
+    "fee_per_tx": [
+      1000.0,
+      1000000.0
+    ],
+    "gas_per_tx": [
+      21000.0,
+      500000.0
+    ],
+    "mempool_max_size": [
+      2048.0,
+      8192.0
+    ],
+    "network_latency_ms": [
+      3000.0,
+      9000.0
+    ],
+    "pow_difficulty": [
+      1.0,
+      1e+18
+    ],
+    "pow_hash_rate": [
+      1.0,
+      1e+18
+    ]
+  },
+  "primary_progress_metric": "blocksim_fit_error",
+  "structural_feedback_use_llm": false
+}

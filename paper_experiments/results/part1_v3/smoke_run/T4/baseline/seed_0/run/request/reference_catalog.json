@@ -1,0 +1,888 @@
+{
+  "components": [
+    {
+      "category": "behavior",
+      "conflicts": [],
+      "dependencies": [
+        "network",
+        "oracles"
+      ],
+      "description": "Market participant behaviors and decision policies.",
+      "name": "agents",
+      "runtime_node": "market_participants"
+    },
+    {
+      "category": "infrastructure",
+      "conflicts": [],
+      "dependencies": [
+        "state"
+      ],
+      "description": "Cross-domain message and asset transport logic.",
+      "name": "bridges",
+      "runtime_node": "da_bridges"
+    },
+    {
+      "category": "core",
+      "conflicts": [],
+      "dependencies": [
+        "network"
+      ],
+      "description": "Block production and finality semantics across consensus families.",
+      "name": "consensus",
+      "runtime_node": "consensus"
+    },
+    {
+      "category": "infrastructure",
+      "conflicts": [],
+      "dependencies": [
+        "execution"
+      ],
+      "description": "Data availability posting and settlement surfaces.",
+      "name": "da",
+      "runtime_node": "da_bridges"
+    },
+    {
+      "category": "core",
+      "conflicts": [],
+      "dependencies": [
+        "mempool",
+        "consensus"
+      ],
+      "description": "State transition execution engine and transaction application.",
+      "name": "execution",
+      "runtime_node": "execution"
+    },
+    {
+      "category": "economics",
+      "conflicts": [],
+      "dependencies": [
+        "mempool",
+        "execution"
+      ],
+      "description": "Fee mechanism and transaction pricing dynamics.",
+      "name": "fee_market",
+      "runtime_node": "execution"
+    },
+    {
+      "category": "protocol",
+      "conflicts": [],
+      "dependencies": [
+        "state"
+      ],
+      "description": "On-chain/off-chain governance process and proposal lifecycle.",
+      "name": "governance",
+      "runtime_node": "governance"
+    },
+    {
+      "category": "protocol",
+      "conflicts": [],
+      "dependencies": [
+        "bridges"
+      ],
+      "description": "Inter-chain communication channels and packet validity.",
+      "name": "ibc",
+      "runtime_node": "ibc"
+    },
+    {
+      "category": "scaling",
+      "conflicts": [],
+      "dependencies": [
+        "da",
+        "bridges"
+      ],
+      "description": "Layer-2 batch submission and settlement integration.",
+      "name": "l2",
+      "runtime_node": "l2"
+    },
+    {
+      "category": "core",
+      "conflicts": [],
+      "dependencies": [
+        "network"
+      ],
+      "description": "Transaction pool admission, eviction, and ordering policies.",
+      "name": "mempool",
+      "runtime_node": "mempool"
+    },
+    {
+      "category": "economics",
+      "conflicts": [],
+      "dependencies": [
+        "mempool"
+      ],
+      "description": "Builder/proposer interaction and MEV capture surface.",
+      "name": "mev_pbs",
+      "runtime_node": "mev_pbs"
+    },
+    {
+      "category": "security",
+      "conflicts": [
+        "staking"
+      ],
+      "dependencies": [
+        "consensus"
+      ],
+      "description": "Proof-of-work mining policy and block proposal economics.",
+      "name": "mining",
+      "runtime_node": "mining"
+    },
+    {
+      "category": "core",
+      "conflicts": [],
+      "dependencies": [],
+      "description": "P2P connectivity and propagation dynamics.",
+      "name": "network",
+      "runtime_node": "network"
+    },
+    {
+      "category": "infrastructure",
+      "conflicts": [],
+      "dependencies": [
+        "network"
+      ],
+      "description": "External data feed ingestion and liveness/freshness controls.",
+      "name": "oracles",
+      "runtime_node": "oracles"
+    },
+    {
+      "category": "application",
+      "conflicts": [],
+      "dependencies": [
+        "execution"
+      ],
+      "description": "Program/runtime specific application surfaces (for example Solana programs).",
+      "name": "programs",
+      "runtime_node": "programs"
+    },
+    {
+      "category": "application",
+      "conflicts": [],
+      "dependencies": [
+        "execution",
+        "oracles"
+      ],
+      "description": "Higher-level protocol modules (for example DeFi) on top of execution.",
+      "name": "protocols",
+      "runtime_node": "protocols"
+    },
+    {
+      "category": "security",
+      "conflicts": [
+        "mining"
+      ],
+      "dependencies": [
+        "consensus"
+      ],
+      "description": "Validator stake lifecycle and slashing surface.",
+      "name": "staking",
+      "runtime_node": "staking"
+    },
+    {
+      "category": "core",
+      "conflicts": [],
+      "dependencies": [
+        "execution"
+      ],
+      "description": "Committed chain state and state root progression.",
+      "name": "state",
+      "runtime_node": "state_commit"
+    },
+    {
+      "category": "observability",
+      "conflicts": [],
+      "dependencies": [],
+      "description": "Tick-level and aggregate metric emission for evaluation.",
+      "name": "telemetry",
+      "runtime_node": "telemetry"
+    }
+  ],
+  "profiles": [
+    {
+      "description": "Bitcoin-like UTXO model with proof-of-work consensus",
+      "enabled_modules": [
+        "network",
+        "mempool",
+        "consensus_pow",
+        "execution_utxo",
+        "state_storage",
+        "fee_market",
+        "mining",
+        "agents",
+        "telemetry"
+      ],
+      "name": "bitcoin"
+    },
+    {
+      "description": "Bitcoin reference model profile with configurable arrival and mining distributions",
+      "enabled_modules": [
+        "network",
+        "mempool",
+        "consensus_pow",
+        "execution_utxo",
+        "state_storage",
+        "fee_market",
+        "mining",
+        "agents",
+        "telemetry"
+      ],
+      "name": "bitcoin-reference"
+    },
+    {
+      "description": "Ethereum-like EVM with Proof-of-Stake consensus",
+      "enabled_modules": [
+        "network",
+        "mempool",
+        "consensus_pos",
+        "execution_evm",
+        "state_storage",
+        "fee_market",
+        "mev_pbs",
+        "staking",
+        "oracles",
+        "bridges",
+        "l2_rollups",
+        "protocols_defi",
+        "agents",
+        "telemetry"
+      ],
+      "name": "evm_pos"
+    },
+    {
+      "description": "Ethereum-like EVM with Proof-of-Work consensus",
+      "enabled_modules": [
+        "network",
+        "mempool",
+        "consensus_pow",
+        "execution_evm",
+        "state_storage",
+        "fee_market",
+        "mev_pbs",
+        "oracles",
+        "bridges",
+        "protocols_defi",
+        "agents",
+        "telemetry"
+      ],
+      "name": "evm_pow"
+    },
+    {
+      "description": "Solana Sealevel runtime with parallel execution and proof-of-history",
+      "enabled_modules": [
+        "network",
+        "mempool",
+        "consensus_tower",
+        "execution_sealevel",
+        "state_storage",
+        "fee_market",
+        "staking",
+        "programs",
+        "agents",
+        "telemetry"
+      ],
+      "name": "solana"
+    },
+    {
+      "description": "Tendermint/CometBFT consensus with application-specific execution",
+      "enabled_modules": [
+        "network",
+        "mempool",
+        "consensus_tendermint",
+        "execution_app",
+        "state_storage",
+        "fee_market",
+        "staking",
+        "governance",
+        "ibc",
+        "protocols_cosmos",
+        "agents",
+        "telemetry"
+      ],
+      "name": "tendermint"
+    }
+  ],
+  "replaceable_nodes": [
+    "mempool",
+    "consensus",
+    "execution",
+    "mining"
+  ],
+  "seeds": [
+    {
+      "catalog_refs": [
+        "component:governance"
+      ],
+      "description": "Adds governance-focused structure, objectives, and constraints.",
+      "draft_seed": {
+        "enabled_modules": [
+          "governance"
+        ],
+        "requested_capabilities": [
+          "governance"
+        ]
+      },
+      "kind": "capability",
+      "match": {
+        "tokens": [
+          "governance",
+          "voting",
+          "proposal",
+          "dao"
+        ]
+      },
+      "metadata": {},
+      "name": "capability-governance",
+      "priority": 6,
+      "prompt_notes": [
+        "Include governance state transitions only when they materially affect calibration or scenario analysis."
+      ],
+      "recommended_skill_names": [
+        "capability-governance"
+      ]
+    },
+    {
+      "catalog_refs": [
+        "component:ibc"
+      ],
+      "description": "Adds IBC/interchain messaging references and cross-chain timeout concerns.",
+      "draft_seed": {
+        "enabled_modules": [
+          "ibc"
+        ],
+        "requested_capabilities": [
+          "ibc"
+        ]
+      },
+      "kind": "capability",
+      "match": {
+        "tokens": [
+          "ibc",
+          "interchain",
+          "cross-chain",
+          "cosmos"
+        ]
+      },
+      "metadata": {},
+      "name": "capability-ibc-messaging",
+      "priority": 6,
+      "prompt_notes": [
+        "Make timeout and packet-delivery assumptions explicit."
+      ],
+      "recommended_skill_names": [
+        "capability-ibc-messaging"
+      ]
+    },
+    {
+      "catalog_refs": [
+        "component:mev_pbs"
+      ],
+      "description": "Adds MEV/PBS references for proposer-builder separation and auction effects.",
+      "draft_seed": {
+        "enabled_modules": [
+          "mev_pbs"
+        ],
+        "requested_capabilities": [
+          "mev_pbs"
+        ]
+      },
+      "kind": "capability",
+      "match": {
+        "tokens": [
+          "mev",
+          "pbs",
+          "builder",
+          "proposer"
+        ]
+      },
+      "metadata": {},
+      "name": "capability-mev-pbs",
+      "priority": 7,
+      "prompt_notes": [
+        "Add MEV/PBS only when the request needs auction or builder-relay dynamics."
+      ],
+      "recommended_skill_names": [
+        "capability-mev-pbs",
+        "blockchain-mev-pbs"
+      ]
+    },
+    {
+      "catalog_refs": [
+        "component:l2"
+      ],
+      "description": "Adds rollup/L2 references and batching-related timing parameters.",
+      "draft_seed": {
+        "enabled_modules": [
+          "l2"
+        ],
+        "requested_capabilities": [
+          "rollup_l2"
+        ]
+      },
+      "kind": "capability",
+      "match": {
+        "tokens": [
+          "rollup",
+          "layer",
+          "l2",
+          "sequencer"
+        ]
+      },
+      "metadata": {},
+      "name": "capability-rollup-l2",
+      "priority": 6,
+      "prompt_notes": [
+        "Make batching interval and DA assumptions explicit."
+      ],
+      "recommended_skill_names": [
+        "capability-rollup-l2"
+      ]
+    },
+    {
+      "catalog_refs": [
+        "metric:blocksim_fit_error"
+      ],
+      "description": "Biases the draft toward calibration-error-oriented objectives and explicit fit metrics.",
+      "draft_seed": {
+        "acceptance_rules": {
+          "all_of": [],
+          "any_of": [],
+          "notes": [
+            "Use canonical KPI identifiers whenever the backend already supports them.",
+            "Populate all_of and any_of with one threshold sentence per item using literal numeric thresholds from the observed evidence.",
+            "Keep narrative rationale and attachment caveats in notes instead of free-form acceptance prose."
+          ]
+        },
+        "primary_progress_metric": "blocksim_fit_error"
+      },
+      "kind": "evaluation",
+      "match": {
+        "tokens": [
+          "calibration",
+          "fit",
+          "error",
+          "trace",
+          "kpi"
+        ]
+      },
+      "metadata": {},
+      "name": "evaluation-calibration",
+      "priority": 9,
+      "prompt_notes": [
+        "Prefer explicit calibration metrics and acceptance thresholds tied to observed evidence.",
+        "Keep acceptance_rules structured as all_of/any_of/notes and normalize aliases to canonical KPI names."
+      ],
+      "recommended_skill_names": [
+        "evaluation-normalization"
+      ]
+    },
+    {
+      "catalog_refs": [
+        "metric:blocksim_fit_error",
+        "profile:evm_pow",
+        "component:mempool",
+        "component:mining"
+      ],
+      "description": "Part 1 v3 evaluation seed for Ethereum PoW mempool calibration against BlockSim-era evidence.",
+      "draft_seed": {
+        "acceptance_rules": {
+          "all_of": [],
+          "any_of": [],
+          "notes": [
+            "Populate all_of with one threshold sentence per item using canonical KPI identifiers and literal numeric thresholds taken from the attached BlockSim-era baseline.",
+            "Populate any_of only for genuine fallback success conditions; keep narrative rationale and attachment caveats in notes.",
+            "Do not invent queue-pressure KPI aliases; keep mempool pressure in derived metrics or notes unless the backend already exposes a canonical KPI."
+          ]
+        },
+        "parameter_bounds": {
+          "base_tx_per_tick": [
+            150.0,
+            320.0
+          ],
+          "block_gas_limit": [
+            6000000.0,
+            12000000.0
+          ],
+          "fee_per_tx": [
+            1000.0,
+            1000000.0
+          ],
+          "gas_per_tx": [
+            21000.0,
+            500000.0
+          ],
+          "mempool_max_size": [
+            2048.0,
+            8192.0
+          ],
+          "network_latency_ms": [
+            3000.0,
+            9000.0
+          ]
+        },
+        "primary_progress_metric": "blocksim_fit_error"
+      },
+      "kind": "evaluation",
+      "match": {
+        "tokens": [
+          "blocksim",
+          "mempool",
+          "ethereum",
+          "proof",
+          "work",
+          "acceptance",
+          "structured",
+          "uncle",
+          "ethash",
+          "queue"
+        ]
+      },
+      "metadata": {
+        "family": "evm_pow",
+        "focus": [
+          "mempool",
+          "mining",
+          "queue_pressure",
+          "uncle_rate"
+        ],
+        "program": "part1_v3_request_native"
+      },
+      "name": "evaluation-part1-evm-pow-calibration",
+      "priority": 0,
+      "prompt_notes": [
+        "Part 1 v3 expects literal primary_progress_metric = blocksim_fit_error and canonical KPI names such as block_time_avg and uncle_rate, not aliases.",
+        "Keep acceptance_rules structured as all_of/any_of/notes and derive numeric thresholds from the attached baseline instead of placeholders or prose paragraphs.",
+        "Couple mempool calibration to base_tx_per_tick, mempool_max_size, network_latency_ms, fee_per_tx, gas_per_tx, and block_gas_limit before introducing extra components."
+      ],
+      "recommended_skill_names": [
+        "part1-evm-pow-calibration",
+        "blockchain-mempool-modeling",
+        "evaluation-normalization",
+        "reference-family-evm-pow"
+      ]
+    },
+    {
+      "catalog_refs": [
+        "metric:blocksim_fit_error",
+        "constraint:runtime_cost"
+      ],
+      "description": "Biases the draft toward stability and runtime cost constraints in addition to fit.",
+      "draft_seed": {
+        "constraints": [],
+        "primary_progress_metric": "blocksim_fit_error"
+      },
+      "kind": "evaluation",
+      "match": {
+        "tokens": [
+          "stability",
+          "robust",
+          "cost"
+        ]
+      },
+      "metadata": {},
+      "name": "evaluation-stability-cost",
+      "priority": 5,
+      "prompt_notes": [
+        "Ask for explicit guardrails around instability and resource cost when the request cares about realistic operation."
+      ],
+      "recommended_skill_names": [
+        "evaluation-normalization"
+      ]
+    },
+    {
+      "catalog_refs": [
+        "profile:bitcoin_reference",
+        "component:mempool",
+        "component:mining"
+      ],
+      "description": "Reference seed for the shipped Bitcoin reference profile with a conservative component set.",
+      "draft_seed": {
+        "chain_profile": "bitcoin_reference",
+        "enabled_modules": [
+          "network",
+          "mempool",
+          "consensus",
+          "execution",
+          "state",
+          "mining",
+          "telemetry"
+        ],
+        "primary_progress_metric": "blocksim_fit_error"
+      },
+      "kind": "family",
+      "match": {
+        "chain_profiles": [
+          "bitcoin_reference"
+        ],
+        "tokens": [
+          "bitcoin",
+          "reference"
+        ]
+      },
+      "metadata": {},
+      "name": "family-bitcoin-reference",
+      "priority": 8,
+      "prompt_notes": [
+        "Use the reference profile when the request is benchmark- or baseline-oriented."
+      ],
+      "recommended_skill_names": [
+        "reference-family-bitcoin"
+      ]
+    },
+    {
+      "catalog_refs": [
+        "profile:bitcoin",
+        "component:mempool",
+        "component:mining",
+        "component:fee_market"
+      ],
+      "description": "Reference seed for a Bitcoin-style UTXO twin with mining and fee pressure.",
+      "draft_seed": {
+        "chain_profile": "bitcoin",
+        "enabled_modules": [
+          "network",
+          "mempool",
+          "consensus",
+          "execution",
+          "state",
+          "mining",
+          "fee_market",
+          "telemetry"
+        ],
+        "primary_progress_metric": "blocksim_fit_error"
+      },
+      "kind": "family",
+      "match": {
+        "chain_profiles": [
+          "bitcoin"
+        ],
+        "tokens": [
+          "bitcoin",
+          "utxo",
+          "pow",
+          "mining"
+        ]
+      },
+      "metadata": {},
+      "name": "family-bitcoin",
+      "priority": 10,
+      "prompt_notes": [
+        "Keep fee pressure and mining behavior explicit.",
+        "Prefer UTXO execution semantics and bounded mempool behavior."
+      ],
+      "recommended_skill_names": [
+        "reference-family-bitcoin"
+      ]
+    },
+    {
+      "catalog_refs": [
+        "profile:evm_pos",
+        "component:staking",
+        "component:execution"
+      ],
+      "description": "Reference seed for an EVM proof-of-stake twin.",
+      "draft_seed": {
+        "chain_profile": "evm_pos",
+        "enabled_modules": [
+          "network",
+          "mempool",
+          "consensus",
+          "execution",
+          "state",
+          "staking",
+          "telemetry"
+        ],
+        "primary_progress_metric": "blocksim_fit_error"
+      },
+      "kind": "family",
+      "match": {
+        "chain_profiles": [
+          "evm_pos"
+        ],
+        "tokens": [
+          "ethereum",
+          "evm",
+          "pos",
+          "proof",
+          "stake"
+        ]
+      },
+      "metadata": {},
+      "name": "family-evm-pos",
+      "priority": 10,
+      "prompt_notes": [
+        "Prefer slot/epoch-aware timing and staking semantics."
+      ],
+      "recommended_skill_names": [
+        "reference-family-evm-pos"
+      ]
+    },
+    {
+      "catalog_refs": [
+        "profile:evm_pow",
+        "component:mining",
+        "component:execution"
+      ],
+      "description": "Reference seed for an EVM proof-of-work twin with Part 1 calibration-ready defaults.",
+      "draft_seed": {
+        "chain_profile": "evm_pow",
+        "enabled_modules": [
+          "network",
+          "mempool",
+          "consensus",
+          "execution",
+          "fee_market",
+          "state",
+          "mining",
+          "telemetry"
+        ],
+        "parameter_bounds": {
+          "base_tx_per_tick": [
+            150.0,
+            320.0
+          ],
+          "block_gas_limit": [
+            6000000.0,
+            12000000.0
+          ],
+          "block_interval_sec": [
+            10.0,
+            16.0
+          ],
+          "fee_per_tx": [
+            1000.0,
+            1000000.0
+          ],
+          "gas_per_tx": [
+            21000.0,
+            500000.0
+          ],
+          "mempool_max_size": [
+            2048.0,
+            8192.0
+          ],
+          "network_latency_ms": [
+            3000.0,
+            9000.0
+          ],
+          "pow_difficulty": [
+            1.0,
+            1e+18
+          ],
+          "pow_hash_rate": [
+            1.0,
+            1e+18
+          ]
+        },
+        "primary_progress_metric": "blocksim_fit_error"
+      },
+      "kind": "family",
+      "match": {
+        "chain_profiles": [
+          "evm_pow"
+        ],
+        "tokens": [
+          "ethereum",
+          "evm",
+          "pow",
+          "proof",
+          "work"
+        ]
+      },
+      "metadata": {},
+      "name": "family-evm-pow",
+      "priority": 8,
+      "prompt_notes": [
+        "Prefer mining and base-fee tuning over staking-specific behavior.",
+        "Use canonical parameter keys for Part 1-style calibration: block_interval_sec, pow_hash_rate, pow_difficulty, block_gas_limit, base_tx_per_tick, mempool_max_size, network_latency_ms, fee_per_tx, and gas_per_tx.",
+        "When calibrating against BlockSim-era evidence, keep mempool, fee-market, mining, and uncle/stale behavior coupled while leaving blocksim_fit_error as the literal primary progress metric."
+      ],
+      "recommended_skill_names": [
+        "reference-family-evm-pow"
+      ]
+    },
+    {
+      "catalog_refs": [
+        "profile:solana",
+        "component:programs",
+        "component:execution"
+      ],
+      "description": "Reference seed for a Solana-style twin with programs and high-throughput execution.",
+      "draft_seed": {
+        "chain_profile": "solana",
+        "enabled_modules": [
+          "network",
+          "consensus",
+          "execution",
+          "programs",
+          "state",
+          "telemetry"
+        ],
+        "primary_progress_metric": "blocksim_fit_error"
+      },
+      "kind": "family",
+      "match": {
+        "chain_profiles": [
+          "solana"
+        ],
+        "tokens": [
+          "solana",
+          "program",
+          "parallel"
+        ]
+      },
+      "metadata": {},
+      "name": "family-solana",
+      "priority": 8,
+      "prompt_notes": [
+        "Prefer program-runtime semantics and high-throughput scheduling."
+      ],
+      "recommended_skill_names": [
+        "reference-family-solana",
+        "capability-program-runtime"
+      ]
+    },
+    {
+      "catalog_refs": [
+        "profile:tendermint",
+        "component:governance",
+        "component:ibc"
+      ],
+      "description": "Reference seed for a Tendermint/Cosmos-style twin with governance and IBC options.",
+      "draft_seed": {
+        "chain_profile": "tendermint",
+        "enabled_modules": [
+          "network",
+          "consensus",
+          "execution",
+          "state",
+          "governance",
+          "ibc",
+          "telemetry"
+        ],
+        "primary_progress_metric": "blocksim_fit_error"
+      },
+      "kind": "family",
+      "match": {
+        "chain_profiles": [
+          "tendermint"
+        ],
+        "tokens": [
+          "tendermint",
+          "cosmos",
+          "ibc",
+          "governance"
+        ]
+      },
+      "metadata": {},
+      "name": "family-tendermint",
+      "priority": 8,
+      "prompt_notes": [
+        "Prefer governance and IBC references when the request mentions interchain behavior."
+      ],
+      "recommended_skill_names": [
+        "reference-family-tendermint",
+        "capability-ibc-messaging",
+        "capability-governance"
+      ]
+    }
+  ]
+}

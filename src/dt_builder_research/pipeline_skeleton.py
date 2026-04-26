@@ -18,6 +18,7 @@ valid authored expressions for the downstream scoring layer to compile.
 from __future__ import annotations
 
 import ast
+import json
 from typing import Any, Mapping, Sequence
 
 from .contracts import ObjectiveSpec, RequestPack, SkeletonDraft
@@ -58,6 +59,14 @@ _MODULE_GATED_METRICS = {
     "governance_votes_total": "governance",
     "governance_votes_avg": "governance",
 }
+
+_THREE_AXIS_NAMES = ("J_fit", "J_stab", "J_cost")
+_THREE_AXIS_WEIGHT_PRESETS = {
+    "evaluation-calibration": {"J_fit": 1.0, "J_stab": 0.0, "J_cost": 0.0},
+    "evaluation-stability-cost": {"J_fit": 0.0, "J_stab": 0.6, "J_cost": 0.4},
+    "evaluation-three-axis": {"J_fit": 0.5, "J_stab": 0.3, "J_cost": 0.2},
+}
+_THREE_AXIS_DEFAULT_WEIGHTS = {"J_fit": 0.5, "J_stab": 0.3, "J_cost": 0.2}
 
 
 _SAFE_EXPRESSION_NAMES = frozenset(
@@ -268,7 +277,10 @@ class _ExpressionSanitizer(ast.NodeTransformer):
 
     def visit_Call(self, node: ast.Call) -> ast.AST:
         node = self.generic_visit(node)
-        if not isinstance(node.func, ast.Name) or node.func.id not in _SAFE_EXPRESSION_NAMES:
+        if (
+            not isinstance(node.func, ast.Name)
+            or node.func.id not in _SAFE_EXPRESSION_NAMES
+        ):
             self._reject("Call")
             return node
         for keyword in node.keywords:
@@ -365,9 +377,40 @@ def _sanitize_acceptance_rules(
     allow_targets: bool,
 ) -> dict[str, Any]:
     payload = dict(acceptance_rules or {})
+
+    def _normalize_rule_item(item: Any) -> Any:
+        if isinstance(item, Mapping):
+            return dict(item)
+        text = str(item or "").strip()
+        if not text:
+            return None
+        if text.startswith("{") or text.startswith("["):
+            try:
+                parsed = json.loads(text)
+            except json.JSONDecodeError:
+                return text
+            if isinstance(parsed, Mapping):
+                return dict(parsed)
+            return parsed
+        return text
+
+    all_of = [
+        normalized
+        for normalized in (
+            _normalize_rule_item(item) for item in payload.get("all_of", []) or []
+        )
+        if normalized is not None
+    ]
+    any_of = [
+        normalized
+        for normalized in (
+            _normalize_rule_item(item) for item in payload.get("any_of", []) or []
+        )
+        if normalized is not None
+    ]
     current = {
-        "all_of": [str(item) for item in payload.get("all_of", []) or []],
-        "any_of": [str(item) for item in payload.get("any_of", []) or []],
+        "all_of": all_of,
+        "any_of": any_of,
         "notes": [str(item) for item in payload.get("notes", []) or []],
     }
     if allow_targets:
@@ -464,10 +507,140 @@ def _fallback_objective_specs(
     return tuple(fallback)
 
 
+def _three_axis_requested(
+    *,
+    draft: SkeletonDraft,
+    selected_seed_names: Sequence[str],
+    three_axis_mode: str,
+) -> bool:
+    mode = str(three_axis_mode or "off").strip().lower()
+    if mode == "always":
+        return True
+    if mode == "off":
+        return False
+    seed_names = {str(item).strip() for item in selected_seed_names}
+    explicit_axes = {
+        str(spec.name).strip()
+        for spec in draft.objective_specs
+        if str(spec.name).strip() in _THREE_AXIS_NAMES
+    }
+    return bool(explicit_axes or (seed_names & set(_THREE_AXIS_WEIGHT_PRESETS)))
+
+
+def _three_axis_desired_weights(
+    *,
+    selected_seed_names: Sequence[str],
+    three_axis_mode: str,
+) -> dict[str, float]:
+    for name in selected_seed_names:
+        preset = _THREE_AXIS_WEIGHT_PRESETS.get(str(name).strip())
+        if preset is not None:
+            return dict(preset)
+    if str(three_axis_mode or "off").strip().lower() == "always":
+        return dict(_THREE_AXIS_DEFAULT_WEIGHTS)
+    return {"J_fit": 1.0, "J_stab": 0.0, "J_cost": 0.0}
+
+
+def _preferred_stability_metric(allowed_metrics: frozenset[str]) -> str | None:
+    for metric in (
+        "finality_delay_avg",
+        "stale_probability_avg",
+        "hash_rate_stability",
+        "orphan_rate",
+        "time_to_finality_p50",
+        "prop_delay_p95",
+    ):
+        if metric in allowed_metrics:
+            return metric
+    return None
+
+
+def _preferred_cost_metric(allowed_metrics: frozenset[str]) -> str | None:
+    for metric in (
+        "fee_revenue",
+        "base_fee_volatility",
+        "commit_latency",
+        "post_latency",
+        "xchain_latency",
+        "e2e_latency",
+    ):
+        if metric in allowed_metrics:
+            return metric
+    return None
+
+
+def _ensure_three_axis_objectives(
+    *,
+    draft: SkeletonDraft,
+    sanitized_objectives: Sequence[ObjectiveSpec],
+    allowed_metrics: frozenset[str],
+    metadata: dict[str, Any],
+    selected_seed_names: Sequence[str],
+    three_axis_mode: str,
+) -> tuple[ObjectiveSpec, ...]:
+    if not _three_axis_requested(
+        draft=draft,
+        selected_seed_names=selected_seed_names,
+        three_axis_mode=three_axis_mode,
+    ):
+        return tuple(sanitized_objectives)
+
+    desired_weights = _three_axis_desired_weights(
+        selected_seed_names=selected_seed_names,
+        three_axis_mode=three_axis_mode,
+    )
+    ordered: list[ObjectiveSpec] = []
+    preserved = {spec.name: spec for spec in sanitized_objectives}
+    fit_metric = "blocksim_fit_error"
+    stability_metric = _preferred_stability_metric(allowed_metrics)
+    cost_metric = _preferred_cost_metric(allowed_metrics)
+    axis_metric_map = {
+        "J_fit": fit_metric,
+        "J_stab": stability_metric,
+        "J_cost": cost_metric,
+    }
+    axis_rationale_map = {
+        "J_fit": "Phase 3 fit axis derived from the canonical fit objective surface.",
+        "J_stab": "Phase 3 stability axis derived from the best currently supported stability proxy for this profile.",
+        "J_cost": "Phase 3 cost axis derived from the best currently supported cost/latency proxy for this profile.",
+    }
+    for axis_name in _THREE_AXIS_NAMES:
+        existing = preserved.get(axis_name)
+        if existing is not None:
+            ordered.append(existing)
+            continue
+        metric = axis_metric_map[axis_name]
+        weight = float(desired_weights.get(axis_name, 0.0))
+        if metric is None:
+            if weight > 0.0:
+                notes = list(metadata.get("notes", []) or [])
+                note = (
+                    f"Phase 3 normalized `{axis_name}` to weight=0.0 because no "
+                    "supported metric is currently available for this profile/module set."
+                )
+                if note not in notes:
+                    notes.append(note)
+                metadata["notes"] = notes
+            metric = fit_metric
+            weight = 0.0
+        ordered.append(
+            ObjectiveSpec(
+                name=axis_name,
+                direction="min",
+                weight=weight,
+                metric=metric,
+                rationale=axis_rationale_map[axis_name],
+            )
+        )
+    return tuple(ordered)
+
+
 def _normalize_skeleton_draft(
     payload: Mapping[str, Any],
     *,
     request_pack: RequestPack | None = None,
+    selected_seed_names: Sequence[str] = (),
+    three_axis_mode: str = "off",
 ) -> SkeletonDraft:
     draft = SkeletonDraft.from_dict(payload)
     metadata = dict(draft.metadata)
@@ -613,6 +786,16 @@ def _normalize_skeleton_draft(
                 metric="blocksim_fit_error",
             )
         ]
+    sanitized_objectives = list(
+        _ensure_three_axis_objectives(
+            draft=draft,
+            sanitized_objectives=sanitized_objectives,
+            allowed_metrics=allowed_metrics,
+            metadata=metadata,
+            selected_seed_names=selected_seed_names,
+            three_axis_mode=three_axis_mode,
+        )
+    )
     primary_progress_metric = draft.primary_progress_metric or "blocksim_fit_error"
     if (
         primary_progress_metric not in {spec.name for spec in sanitized_objectives}

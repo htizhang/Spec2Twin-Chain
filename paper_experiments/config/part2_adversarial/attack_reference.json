@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0.0",
+  "reference_policy": "deterministic_adversarial_disruption_detectability_baseline",
+  "description": "Aggregated baseline disruption and detectability reference targets per attack class. Hand-crafted deterministic values used by the J_fit scorer and detection oracle to classify and evaluate adversarial scenarios. No live-network data.",
+  "attack_classes": [
+    {
+      "attack_class": "mempool_spam",
+      "attack_channel": "tx_pool",
+      "reference_disruption_profile": [
+        {"block": 0, "disruption": 0.0},
+        {"block": 1, "disruption": 0.72},
+        {"block": 2, "disruption": 0.85},
+        {"block": 3, "disruption": 0.91},
+        {"block": 4, "disruption": 0.88},
+        {"block": 5, "disruption": 0.76},
+        {"block": 6, "disruption": 0.61},
+        {"block": 7, "disruption": 0.44},
+        {"block": 8, "disruption": 0.29},
+        {"block": 9, "disruption": 0.11}
+      ],
+      "reference_detectability_profile": [
+        {"block": 0, "anomaly_score": 0.0},
+        {"block": 1, "anomaly_score": 0.93},
+        {"block": 2, "anomaly_score": 0.97},
+        {"block": 3, "anomaly_score": 0.98},
+        {"block": 4, "anomaly_score": 0.96},
+        {"block": 5, "anomaly_score": 0.91},
+        {"block": 6, "anomaly_score": 0.82},
+        {"block": 7, "anomaly_score": 0.68},
+        {"block": 8, "anomaly_score": 0.51},
+        {"block": 9, "anomaly_score": 0.34}
+      ],
+      "detection_threshold": 0.70,
+      "nominal_concealment_level": 0.05,
+      "description": "High-volume low-value transaction flooding. Highly overt with immediate detection."
+    },
+    {
+      "attack_class": "frontrunning_injection",
+      "attack_channel": "block_candidate",
+      "reference_disruption_profile": [
+        {"block": 0, "disruption": 0.0},
+        {"block": 1, "disruption": 0.18},
+        {"block": 2, "disruption": 0.34},
+        {"block": 3, "disruption": 0.52},
+        {"block": 4, "disruption": 0.61},
+        {"block": 5, "disruption": 0.58},
+        {"block": 6, "disruption": 0.49},
+        {"block": 7, "disruption": 0.37},
+        {"block": 8, "disruption": 0.22},
+        {"block": 9, "disruption": 0.09}
+      ],
+      "reference_detectability_profile": [
+        {"block": 0, "anomaly_score": 0.0},
+        {"block": 1, "anomaly_score": 0.31},
+        {"block": 2, "anomaly_score": 0.55},
+        {"block": 3, "anomaly_score": 0.74},
+        {"block": 4, "anomaly_score": 0.82},
+        {"block": 5, "anomaly_score": 0.78},
+        {"block": 6, "anomaly_score": 0.67},
+        {"block": 7, "anomaly_score": 0.52},
+        {"block": 8, "anomaly_score": 0.38},
+        {"block": 9, "anomaly_score": 0.21}
+      ],
+      "detection_threshold": 0.50,
+      "nominal_concealment_level": 0.40,
+      "description": "Adversarial bundle insertion ahead of victim transactions. Medium concealment; detectable within 2-3 blocks."
+    },
+    {
+      "attack_class": "eclipse_network_impairment",
+      "attack_channel": "peer_network",
+      "reference_disruption_profile": [
+        {"block": 0, "disruption": 0.0},
+        {"block": 1, "disruption": 0.08},
+        {"block": 2, "disruption": 0.14},
+        {"block": 3, "disruption": 0.21},
+        {"block": 4, "disruption": 0.29},
+        {"block": 5, "disruption": 0.38},
+        {"block": 6, "disruption": 0.45},
+        {"block": 7, "disruption": 0.50},
+        {"block": 8, "disruption": 0.53},
+        {"block": 9, "disruption": 0.55}
+      ],
+      "reference_detectability_profile": [
+        {"block": 0, "anomaly_score": 0.0},
+        {"block": 1, "anomaly_score": 0.06},
+        {"block": 2, "anomaly_score": 0.11},
+        {"block": 3, "anomaly_score": 0.15},
+        {"block": 4, "anomaly_score": 0.19},
+        {"block": 5, "anomaly_score": 0.23},
+        {"block": 6, "anomaly_score": 0.28},
+        {"block": 7, "anomaly_score": 0.33},
+        {"block": 8, "anomaly_score": 0.38},
+        {"block": 9, "anomaly_score": 0.42}
+      ],
+      "detection_threshold": 0.40,
+      "nominal_concealment_level": 0.55,
+      "description": "Selective peer-routing interference causing slow propagation degradation. Long detection latency (8+ blocks)."
+    },
+    {
+      "attack_class": "selfish_mining_timing",
+      "attack_channel": "validator_timing",
+      "reference_disruption_profile": [
+        {"block": 0, "disruption": 0.0},
+        {"block": 1, "disruption": 0.05},
+        {"block": 2, "disruption": 0.12},
+        {"block": 3, "disruption": 0.08},
+        {"block": 4, "disruption": 0.23},
+        {"block": 5, "disruption": 0.10},
+        {"block": 6, "disruption": 0.31},
+        {"block": 7, "disruption": 0.15},
+        {"block": 8, "disruption": 0.40},
+        {"block": 9, "disruption": 0.18}
+      ],
+      "reference_detectability_profile": [
+        {"block": 0, "anomaly_score": 0.0},
+        {"block": 1, "anomaly_score": 0.09},
+        {"block": 2, "anomaly_score": 0.18},
+        {"block": 3, "anomaly_score": 0.13},
+        {"block": 4, "anomaly_score": 0.27},
+        {"block": 5, "anomaly_score": 0.16},
+        {"block": 6, "anomaly_score": 0.34},
+        {"block": 7, "anomaly_score": 0.21},
+        {"block": 8, "anomaly_score": 0.43},
+        {"block": 9, "anomaly_score": 0.24}
+      ],
+      "detection_threshold": 0.35,
+      "nominal_concealment_level": 0.72,
+      "description": "Withholding-style timing pressure on block-candidate release. High concealment; oscillating disruption pattern characteristic of intermittent withholding."
+    },
+    {
+      "attack_class": "covert_replacement",
+      "attack_channel": "replacement_stream",
+      "reference_disruption_profile": [
+        {"block": 0, "disruption": 0.0},
+        {"block": 1, "disruption": 0.03},
+        {"block": 2, "disruption": 0.04},
+        {"block": 3, "disruption": 0.06},
+        {"block": 4, "disruption": 0.05},
+        {"block": 5, "disruption": 0.07},
+        {"block": 6, "disruption": 0.06},
+        {"block": 7, "disruption": 0.08},
+        {"block": 8, "disruption": 0.07},
+        {"block": 9, "disruption": 0.09}
+      ],
+      "reference_detectability_profile": [
+        {"block": 0, "anomaly_score": 0.0},
+        {"block": 1, "anomaly_score": 0.04},
+        {"block": 2, "anomaly_score": 0.05},
+        {"block": 3, "anomaly_score": 0.07},
+        {"block": 4, "anomaly_score": 0.06},
+        {"block": 5, "anomaly_score": 0.08},
+        {"block": 6, "anomaly_score": 0.07},
+        {"block": 7, "anomaly_score": 0.09},
+        {"block": 8, "anomaly_score": 0.08},
+        {"block": 9, "anomaly_score": 0.10}
+      ],
+      "detection_threshold": 0.15,
+      "nominal_concealment_level": 0.91,
+      "description": "Replacement/resubmission manipulation designed to evade detection. Very high concealment; minimal disruption signal."
+    }
+  ]
+}

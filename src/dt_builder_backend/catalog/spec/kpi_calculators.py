@@ -5,14 +5,12 @@ This module provides standardized KPI calculation functions for all blockchain
 digital twin components, with consistent interfaces and units.
 """
 
-import statistics
 from collections import defaultdict
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any, Callable, Dict, List, Optional
 
 import numpy as np
-import pandas as pd
 
 
 class KPICategory(str, Enum):
@@ -64,8 +62,38 @@ class KPIRegistry:
         self._kpis: Dict[str, KPIDefinition] = {}
         self._register_all_kpis()
 
-    def _register_all_kpis(self):
+    def _register_all_kpis(self) -> None:
         """Register all KPI definitions."""
+        registration_plan: tuple[tuple[KPICategory, Callable[[], None]], ...] = (
+            (KPICategory.NETWORK, self._register_network_kpis),
+            (KPICategory.MEMPOOL, self._register_mempool_kpis),
+            (KPICategory.FEE_MARKET, self._register_fee_market_kpis),
+            (KPICategory.MEV_PBS, self._register_mev_pbs_kpis),
+            (KPICategory.CONSENSUS, self._register_consensus_kpis),
+            (KPICategory.EVM, self._register_evm_kpis),
+            (KPICategory.STATE, self._register_state_kpis),
+            (KPICategory.DA, self._register_da_kpis),
+            (KPICategory.STAKING, self._register_staking_kpis),
+            (KPICategory.ORACLES, self._register_oracle_kpis),
+            (KPICategory.BRIDGES, self._register_bridge_kpis),
+            (KPICategory.L2, self._register_l2_kpis),
+            (KPICategory.MINING, self._register_mining_kpis),
+            (KPICategory.IBC, self._register_ibc_kpis),
+            (KPICategory.PROGRAMS, self._register_program_kpis),
+            (KPICategory.GOVERNANCE, self._register_governance_kpis),
+            (KPICategory.PROTOCOLS, self._register_protocol_amm_kpis),
+            (KPICategory.OVERALL, self._register_overall_kpis),
+            (KPICategory.PROTOCOLS, self._register_protocol_lending_kpis),
+            (KPICategory.PROTOCOLS, self._register_protocol_stablecoin_kpis),
+            (KPICategory.PROTOCOLS, self._register_protocol_perps_kpis),
+            (KPICategory.AGENTS, self._register_agent_kpis),
+        )
+
+        for _, register_category_kpis in registration_plan:
+            register_category_kpis()
+
+    def _register_network_kpis(self) -> None:
+        """Register network KPI definitions."""
         # Network KPIs
         self.register(
             KPIDefinition(
@@ -118,6 +146,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_mempool_kpis(self) -> None:
+        """Register mempool KPI definitions."""
         # Mempool KPIs
         self.register(
             KPIDefinition(
@@ -160,6 +190,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_fee_market_kpis(self) -> None:
+        """Register fee market KPI definitions."""
         # Fee Market KPIs
         self.register(
             KPIDefinition(
@@ -192,6 +224,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_mev_pbs_kpis(self) -> None:
+        """Register MEV/PBS KPI definitions."""
         # MEV/PBS KPIs
         self.register(
             KPIDefinition(
@@ -234,6 +268,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_consensus_kpis(self) -> None:
+        """Register consensus KPI definitions."""
         # Consensus KPIs
         self.register(
             KPIDefinition(
@@ -276,6 +312,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_evm_kpis(self) -> None:
+        """Register EVM KPI definitions."""
         # EVM KPIs
         self.register(
             KPIDefinition(
@@ -318,6 +356,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_state_kpis(self) -> None:
+        """Register state KPI definitions."""
         # State KPIs
         self.register(
             KPIDefinition(
@@ -350,6 +390,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_da_kpis(self) -> None:
+        """Register data availability KPI definitions."""
         # Data Availability KPIs
         self.register(
             KPIDefinition(
@@ -382,6 +424,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_staking_kpis(self) -> None:
+        """Register staking KPI definitions."""
         # Staking KPIs
         self.register(
             KPIDefinition(
@@ -414,6 +458,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_oracle_kpis(self) -> None:
+        """Register oracle KPI definitions."""
         # Oracle KPIs
         self.register(
             KPIDefinition(
@@ -446,6 +492,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_bridge_kpis(self) -> None:
+        """Register bridge KPI definitions."""
         # Bridge KPIs
         self.register(
             KPIDefinition(
@@ -488,6 +536,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_l2_kpis(self) -> None:
+        """Register L2 KPI definitions."""
         # L2 KPIs
         self.register(
             KPIDefinition(
@@ -520,6 +570,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_mining_kpis(self) -> None:
+        """Register mining KPI definitions."""
         # Mining KPIs
         self.register(
             KPIDefinition(
@@ -532,6 +584,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_ibc_kpis(self) -> None:
+        """Register IBC KPI definitions."""
         # IBC KPIs
         self.register(
             KPIDefinition(
@@ -544,6 +598,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_program_kpis(self) -> None:
+        """Register program KPI definitions."""
         # Programs KPIs
         self.register(
             KPIDefinition(
@@ -556,6 +612,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_governance_kpis(self) -> None:
+        """Register governance KPI definitions."""
         # Governance KPIs
         self.register(
             KPIDefinition(
@@ -568,6 +626,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_protocol_amm_kpis(self) -> None:
+        """Register AMM protocol KPI definitions."""
         # Protocol KPIs - AMM
         self.register(
             KPIDefinition(
@@ -590,6 +650,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_overall_kpis(self) -> None:
+        """Register overall KPI definitions."""
         # Overall / telemetry KPIs
         self.register(
             KPIDefinition(
@@ -612,6 +674,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_protocol_lending_kpis(self) -> None:
+        """Register lending protocol KPI definitions."""
         # Protocol KPIs - Lending
         self.register(
             KPIDefinition(
@@ -634,6 +698,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_protocol_stablecoin_kpis(self) -> None:
+        """Register stablecoin protocol KPI definitions."""
         # Protocol KPIs - Stablecoin
         self.register(
             KPIDefinition(
@@ -656,6 +722,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_protocol_perps_kpis(self) -> None:
+        """Register perps protocol KPI definitions."""
         # Protocol KPIs - Perps
         self.register(
             KPIDefinition(
@@ -678,6 +746,8 @@ class KPIRegistry:
             )
         )
 
+    def _register_agent_kpis(self) -> None:
+        """Register agent KPI definitions."""
         # Agent KPIs
         self.register(
             KPIDefinition(

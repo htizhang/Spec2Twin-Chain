@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "config_dir": "paper_experiments/config/part1_v3",
+  "configs": [
+    {
+      "config_id": "baseline",
+      "config_path": "paper_experiments/config/part1_v3/baseline.json"
+    },
+    {
+      "config_id": "long_interval",
+      "config_path": "paper_experiments/config/part1_v3/long_interval.json"
+    },
+    {
+      "config_id": "low_latency",
+      "config_path": "paper_experiments/config/part1_v3/low_latency.json"
+    }
+  ],
+  "phase_defaults": {
+    "exploratory": {
+      "tiers": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6"
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "confirmatory": {
+      "tiers": [
+        "T4",
+        "T6"
+      ],
+      "seeds": [
+        100,
+        101,
+        102,
+        103,
+        104
+      ]
+    }
+  },
+  "confirmatory_selection_status": "placeholder_t4_t6_until_phase_a_winners_are_frozen"
+}

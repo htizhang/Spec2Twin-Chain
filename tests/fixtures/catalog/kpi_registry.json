@@ -1,0 +1,782 @@
+[
+  {
+    "category": "network",
+    "dependencies": [],
+    "description": "50th percentile message propagation delay",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "prop_delay_p50",
+    "target_range": [
+      10,
+      100
+    ],
+    "units": "milliseconds"
+  },
+  {
+    "category": "network",
+    "dependencies": [],
+    "description": "95th percentile message propagation delay",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "prop_delay_p95",
+    "target_range": [
+      50,
+      500
+    ],
+    "units": "milliseconds"
+  },
+  {
+    "category": "network",
+    "dependencies": [],
+    "description": "Rate of orphaned blocks/messages",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "orphan_rate",
+    "target_range": [
+      0,
+      0.05
+    ],
+    "units": "ratio"
+  },
+  {
+    "category": "network",
+    "dependencies": [],
+    "description": "50th percentile time-to-finality for inclusion",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "ttf_inclusion_p50",
+    "target_range": [
+      10,
+      60
+    ],
+    "units": "seconds"
+  },
+  {
+    "category": "network",
+    "dependencies": [],
+    "description": "95th percentile time-to-finality for inclusion",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "ttf_inclusion_p95",
+    "target_range": [
+      30,
+      180
+    ],
+    "units": "seconds"
+  },
+  {
+    "category": "mempool",
+    "dependencies": [],
+    "description": "Rate of transaction evictions from mempool",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "eviction_rate",
+    "target_range": [
+      0,
+      100
+    ],
+    "units": "txs/second"
+  },
+  {
+    "category": "mempool",
+    "dependencies": [],
+    "description": "Rate of transaction replacements",
+    "formula": null,
+    "higher_is_better": null,
+    "name": "replacement_rate",
+    "target_range": [
+      0,
+      50
+    ],
+    "units": "txs/second"
+  },
+  {
+    "category": "mempool",
+    "dependencies": [],
+    "description": "Inclusion latency distribution quantiles",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "latency_cdf_quantiles",
+    "target_range": [
+      1,
+      300
+    ],
+    "units": "seconds"
+  },
+  {
+    "category": "mempool",
+    "dependencies": [],
+    "description": "Ratio of overpaid fees to actual cost",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "overpay_ratio",
+    "target_range": [
+      1,
+      2
+    ],
+    "units": "ratio"
+  },
+  {
+    "category": "fee_market",
+    "dependencies": [],
+    "description": "Volatility of base fee changes",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "base_fee_volatility",
+    "target_range": [
+      0,
+      1
+    ],
+    "units": "coefficient_of_variation"
+  },
+  {
+    "category": "fee_market",
+    "dependencies": [],
+    "description": "Statistics of tip distribution",
+    "formula": null,
+    "higher_is_better": null,
+    "name": "tip_distribution_stats",
+    "target_range": [
+      0,
+      100
+    ],
+    "units": "gwei"
+  },
+  {
+    "category": "fee_market",
+    "dependencies": [],
+    "description": "Fee revenue per block",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "revenue_per_block",
+    "target_range": [
+      0.1,
+      10
+    ],
+    "units": "eth"
+  },
+  {
+    "category": "mev_pbs",
+    "dependencies": [],
+    "description": "MEV value captured per block",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "mev_captured",
+    "target_range": [
+      0,
+      50
+    ],
+    "units": "eth"
+  },
+  {
+    "category": "mev_pbs",
+    "dependencies": [],
+    "description": "Average user slippage due to MEV",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "user_slippage",
+    "target_range": [
+      0,
+      100
+    ],
+    "units": "basis_points"
+  },
+  {
+    "category": "mev_pbs",
+    "dependencies": [],
+    "description": "Herfindahl index of builder concentration",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "builder_concentration_herfindahl",
+    "target_range": [
+      0,
+      0.3
+    ],
+    "units": "index"
+  },
+  {
+    "category": "mev_pbs",
+    "dependencies": [],
+    "description": "Rate of bundle rejections",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "bundle_reject_rate",
+    "target_range": [
+      0,
+      0.2
+    ],
+    "units": "ratio"
+  },
+  {
+    "category": "consensus",
+    "dependencies": [],
+    "description": "50th percentile time to finality",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "time_to_finality_p50",
+    "target_range": [
+      64,
+      256
+    ],
+    "units": "seconds"
+  },
+  {
+    "category": "consensus",
+    "dependencies": [],
+    "description": "95th percentile time to finality",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "time_to_finality_p95",
+    "target_range": [
+      128,
+      512
+    ],
+    "units": "seconds"
+  },
+  {
+    "category": "consensus",
+    "dependencies": [],
+    "description": "Rate of chain reorganizations",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "reorg_rate",
+    "target_range": [
+      0,
+      1
+    ],
+    "units": "reorgs/hour"
+  },
+  {
+    "category": "consensus",
+    "dependencies": [],
+    "description": "Percentage of missed slots",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "missed_slots",
+    "target_range": [
+      0,
+      5
+    ],
+    "units": "percentage"
+  },
+  {
+    "category": "evm",
+    "dependencies": [],
+    "description": "Transaction revert rate",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "revert_rate",
+    "target_range": [
+      0,
+      15
+    ],
+    "units": "percentage"
+  },
+  {
+    "category": "evm",
+    "dependencies": [],
+    "description": "Gas usage histogram statistics",
+    "formula": null,
+    "higher_is_better": null,
+    "name": "gas_usage_hist",
+    "target_range": [
+      21000,
+      15000000
+    ],
+    "units": "gas"
+  },
+  {
+    "category": "evm",
+    "dependencies": [],
+    "description": "Share of precompile calls",
+    "formula": null,
+    "higher_is_better": null,
+    "name": "precompile_call_share",
+    "target_range": [
+      0,
+      50
+    ],
+    "units": "percentage"
+  },
+  {
+    "category": "evm",
+    "dependencies": [],
+    "description": "95th percentile external call depth",
+    "formula": null,
+    "higher_is_better": null,
+    "name": "external_call_depth_p95",
+    "target_range": [
+      1,
+      100
+    ],
+    "units": "calls"
+  },
+  {
+    "category": "state",
+    "dependencies": [],
+    "description": "State size growth rate",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "state_growth_bytes",
+    "target_range": [
+      0,
+      1000000
+    ],
+    "units": "bytes/block"
+  },
+  {
+    "category": "state",
+    "dependencies": [],
+    "description": "State commit latency",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "commit_latency",
+    "target_range": [
+      1,
+      100
+    ],
+    "units": "milliseconds"
+  },
+  {
+    "category": "state",
+    "dependencies": [],
+    "description": "Ratio of hot to cold state accesses",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "hot_cold_access_ratio",
+    "target_range": [
+      5,
+      50
+    ],
+    "units": "ratio"
+  },
+  {
+    "category": "da",
+    "dependencies": [],
+    "description": "Data availability price per byte",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "da_price",
+    "target_range": [
+      1,
+      1000
+    ],
+    "units": "wei/byte"
+  },
+  {
+    "category": "da",
+    "dependencies": [],
+    "description": "Data availability posting backlog",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "da_backlog",
+    "target_range": [
+      0,
+      100
+    ],
+    "units": "blobs"
+  },
+  {
+    "category": "da",
+    "dependencies": [],
+    "description": "DA posting latency",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "post_latency",
+    "target_range": [
+      12,
+      300
+    ],
+    "units": "seconds"
+  },
+  {
+    "category": "staking",
+    "dependencies": [],
+    "description": "Validator churn rate",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "churn_rate",
+    "target_range": [
+      0,
+      100
+    ],
+    "units": "validators/epoch"
+  },
+  {
+    "category": "staking",
+    "dependencies": [],
+    "description": "Variance in validator rewards",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "reward_variance",
+    "target_range": [
+      0,
+      0.5
+    ],
+    "units": "coefficient_of_variation"
+  },
+  {
+    "category": "staking",
+    "dependencies": [],
+    "description": "Entropy of effective stake distribution",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "effective_stake_distribution_entropy",
+    "target_range": [
+      5,
+      15
+    ],
+    "units": "bits"
+  },
+  {
+    "category": "oracles",
+    "dependencies": [],
+    "description": "Average oracle data staleness",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "staleness_sec",
+    "target_range": [
+      0,
+      3600
+    ],
+    "units": "seconds"
+  },
+  {
+    "category": "oracles",
+    "dependencies": [],
+    "description": "Rate of missed deviation thresholds",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "deviation_misses",
+    "target_range": [
+      0,
+      5
+    ],
+    "units": "percentage"
+  },
+  {
+    "category": "oracles",
+    "dependencies": [],
+    "description": "Composite oracle quality score",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "quality_score",
+    "target_range": [
+      0.8,
+      1.0
+    ],
+    "units": "score"
+  },
+  {
+    "category": "bridges",
+    "dependencies": [],
+    "description": "Cross-chain transfer latency",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "xchain_latency",
+    "target_range": [
+      1,
+      60
+    ],
+    "units": "minutes"
+  },
+  {
+    "category": "bridges",
+    "dependencies": [],
+    "description": "Bridge transfer failure rate",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "failure_rate",
+    "target_range": [
+      0,
+      1
+    ],
+    "units": "percentage"
+  },
+  {
+    "category": "bridges",
+    "dependencies": [],
+    "description": "Total value locked by route",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "tvl_by_route",
+    "target_range": [
+      1000000,
+      10000000000
+    ],
+    "units": "usd"
+  },
+  {
+    "category": "bridges",
+    "dependencies": [],
+    "description": "Notional value at risk in challenges",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "notional_at_risk",
+    "target_range": [
+      0,
+      100000000
+    ],
+    "units": "usd"
+  },
+  {
+    "category": "l2",
+    "dependencies": [],
+    "description": "End-to-end L2 transaction latency",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "e2e_latency",
+    "target_range": [
+      1,
+      300
+    ],
+    "units": "seconds"
+  },
+  {
+    "category": "l2",
+    "dependencies": [],
+    "description": "L2 transaction backlog size",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "backlog_size",
+    "target_range": [
+      0,
+      10000
+    ],
+    "units": "transactions"
+  },
+  {
+    "category": "l2",
+    "dependencies": [],
+    "description": "Proof generation failure rate",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "proof_failure_rate",
+    "target_range": [
+      0,
+      1
+    ],
+    "units": "percentage"
+  },
+  {
+    "category": "mining",
+    "dependencies": [],
+    "description": "Mining hash rate stability coefficient",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "hash_rate_stability",
+    "target_range": [
+      0,
+      1
+    ],
+    "units": "coefficient_of_variation"
+  },
+  {
+    "category": "ibc",
+    "dependencies": [],
+    "description": "Cross-chain packet success rate",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "ibc_success_rate",
+    "target_range": [
+      95,
+      100
+    ],
+    "units": "percentage"
+  },
+  {
+    "category": "programs",
+    "dependencies": [],
+    "description": "Program invocation failure rate",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "program_failure_rate",
+    "target_range": [
+      0,
+      5
+    ],
+    "units": "percentage"
+  },
+  {
+    "category": "governance",
+    "dependencies": [],
+    "description": "Governance participation rate",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "governance_participation_rate",
+    "target_range": [
+      30,
+      100
+    ],
+    "units": "percentage"
+  },
+  {
+    "category": "protocols",
+    "dependencies": [],
+    "description": "Average price impact for trades",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "price_impact",
+    "target_range": [
+      1,
+      100
+    ],
+    "units": "basis_points"
+  },
+  {
+    "category": "protocols",
+    "dependencies": [],
+    "description": "AMM fee revenue",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "fee_revenue",
+    "target_range": [
+      1000,
+      10000000
+    ],
+    "units": "usd/day"
+  },
+  {
+    "category": "overall",
+    "dependencies": [],
+    "description": "Share of ticks containing telemetry snapshots",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "telemetry_coverage_ratio",
+    "target_range": [
+      0.9,
+      1.0
+    ],
+    "units": "ratio"
+  },
+  {
+    "category": "protocols",
+    "dependencies": [],
+    "description": "Liquidity provider PnL",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "lp_pnl",
+    "target_range": [
+      -10,
+      50
+    ],
+    "units": "percentage"
+  },
+  {
+    "category": "protocols",
+    "dependencies": [],
+    "description": "Liquidation frequency",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "liq_frequency",
+    "target_range": [
+      0,
+      1000
+    ],
+    "units": "liquidations/day"
+  },
+  {
+    "category": "protocols",
+    "dependencies": [],
+    "description": "Bad debt accumulation",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "bad_debt",
+    "target_range": [
+      0,
+      1000000
+    ],
+    "units": "usd"
+  },
+  {
+    "category": "protocols",
+    "dependencies": [],
+    "description": "Stablecoin peg error",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "peg_error_bps",
+    "target_range": [
+      0,
+      100
+    ],
+    "units": "basis_points"
+  },
+  {
+    "category": "protocols",
+    "dependencies": [],
+    "description": "Peg recovery time after shock",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "recovery_time",
+    "target_range": [
+      0,
+      24
+    ],
+    "units": "hours"
+  },
+  {
+    "category": "protocols",
+    "dependencies": [],
+    "description": "Funding rate variance",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "funding_variance",
+    "target_range": [
+      0,
+      2
+    ],
+    "units": "coefficient_of_variation"
+  },
+  {
+    "category": "protocols",
+    "dependencies": [],
+    "description": "Insurance fund utilization",
+    "formula": null,
+    "higher_is_better": false,
+    "name": "insurance_util",
+    "target_range": [
+      0,
+      50
+    ],
+    "units": "percentage"
+  },
+  {
+    "category": "agents",
+    "dependencies": [],
+    "description": "Average searcher profit per opportunity",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "searcher_profit",
+    "target_range": [
+      0.01,
+      10
+    ],
+    "units": "eth"
+  },
+  {
+    "category": "agents",
+    "dependencies": [],
+    "description": "Agent participation rates by class",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "participation_rates",
+    "target_range": [
+      70,
+      100
+    ],
+    "units": "percentage"
+  },
+  {
+    "category": "agents",
+    "dependencies": [],
+    "description": "Aggregate welfare index",
+    "formula": null,
+    "higher_is_better": true,
+    "name": "welfare_index",
+    "target_range": [
+      0.7,
+      1.0
+    ],
+    "units": "score"
+  }
+]

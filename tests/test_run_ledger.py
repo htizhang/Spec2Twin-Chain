@@ -69,3 +69,32 @@ def test_run_ledger_can_persist_redesign_deliverable_keys(tmp_path: Path) -> Non
     payload = json.loads(path.read_text(encoding="utf-8"))
     assert payload["stage2_redesign"] == "optimize/stage2_redesign.json"
     assert payload["stage2_package_journal"] == "optimize/stage2_package_journal.json"
+
+
+def test_run_ledger_exposes_archive_helpers(tmp_path: Path) -> None:
+    ledger = RunLedger(tmp_path / "run")
+
+    archive_state_path = ledger.save_archive_state({"enabled": True, "bucket_count": 1})
+    exemplar_history_path = ledger.save_exemplar_history(
+        [{"candidate_index": 1, "members": []}]
+    )
+    selection_summary_path = ledger.save_selection_summary(
+        {"strategy_effective": "legacy_rank"}
+    )
+    ledger.append_hypervolume_history({"candidate_index": 1, "contribution": 0.5})
+
+    assert ledger.archive_dir.is_dir()
+    assert json.loads(archive_state_path.read_text(encoding="utf-8"))["enabled"] is True
+    assert (
+        json.loads(exemplar_history_path.read_text(encoding="utf-8"))[0][
+            "candidate_index"
+        ]
+        == 1
+    )
+    assert (
+        json.loads(selection_summary_path.read_text(encoding="utf-8"))[
+            "strategy_effective"
+        ]
+        == "legacy_rank"
+    )
+    assert ledger.hypervolume_history_path.read_text(encoding="utf-8").strip()
