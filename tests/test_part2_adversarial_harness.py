@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import subprocess
 import sys
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 # ---------------------------------------------------------------------------
@@ -271,7 +274,7 @@ def test_harness_cli_accepts_output_dir_arg(tmp_path) -> None:
         ],
         capture_output=True,
         text=True,
-        cwd="C:/Users/jack9/OneDrive/Documents/dt_builder_research",
+        cwd=str(PROJECT_ROOT),
     )
     assert result.returncode == 0, f"CLI failed:\n{result.stderr}"
     manifest = json.loads(result.stdout)

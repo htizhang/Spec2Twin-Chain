@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import subprocess
 import sys
 
 from paper_experiments.scripts.run_part2_mev_12s import run_part2_mev_12s
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_part2_mev_deterministic_smoke_creates_artifact_tree(tmp_path) -> None:
@@ -82,7 +85,7 @@ def test_part2_mev_cli_accepts_short_policy_family_aliases(tmp_path) -> None:
         ],
         capture_output=True,
         text=True,
-        cwd="C:/Users/jack9/OneDrive/Documents/dt_builder_research",
+        cwd=str(PROJECT_ROOT),
     )
     assert result.returncode == 0, f"CLI failed:\n{result.stderr}"
     payload = json.loads(result.stdout)

@@ -227,49 +227,53 @@ def test_planning_with_files_executable_scripts_smoke(tmp_path: Path) -> None:
     assert python_result.stdout.strip() == ""
 
     powershell = _powershell_executable()
-    assert powershell, "expected PowerShell to be available for bundle smoke"
-    powershell_smoke_dir = tmp_path / "powershell-smoke"
-    powershell_smoke_dir.mkdir()
-    init_ps1 = PLANNING_WITH_FILES_ROOT / "scripts" / "init-session.ps1"
-    init_ps1_result = subprocess.run(
-        [
-            powershell,
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            str(init_ps1),
-            "demo",
-        ],
-        cwd=str(powershell_smoke_dir),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert init_ps1_result.returncode == 0, init_ps1_result.stderr
-    assert "Planning files initialized!" in init_ps1_result.stdout
-    assert (powershell_smoke_dir / "task_plan.md").is_file()
-    assert (powershell_smoke_dir / "findings.md").is_file()
-    assert (powershell_smoke_dir / "progress.md").is_file()
+    if powershell:
+        powershell_smoke_dir = tmp_path / "powershell-smoke"
+        powershell_smoke_dir.mkdir()
+        init_ps1 = PLANNING_WITH_FILES_ROOT / "scripts" / "init-session.ps1"
+        init_ps1_result = subprocess.run(
+            [
+                powershell,
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                str(init_ps1),
+                "demo",
+            ],
+            cwd=str(powershell_smoke_dir),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert init_ps1_result.returncode == 0, init_ps1_result.stderr
+        assert "Planning files initialized!" in init_ps1_result.stdout
+        assert (powershell_smoke_dir / "task_plan.md").is_file()
+        assert (powershell_smoke_dir / "findings.md").is_file()
+        assert (powershell_smoke_dir / "progress.md").is_file()
 
-    check_ps1 = PLANNING_WITH_FILES_ROOT / "scripts" / "check-complete.ps1"
-    check_ps1_result = subprocess.run(
-        [
-            powershell,
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            str(check_ps1),
-            "task_plan.md",
-        ],
-        cwd=str(powershell_smoke_dir),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert check_ps1_result.returncode == 0, check_ps1_result.stderr
-    assert "Task in progress" in check_ps1_result.stdout
+        check_ps1 = PLANNING_WITH_FILES_ROOT / "scripts" / "check-complete.ps1"
+        check_ps1_result = subprocess.run(
+            [
+                powershell,
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                str(check_ps1),
+                "task_plan.md",
+            ],
+            cwd=str(powershell_smoke_dir),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert check_ps1_result.returncode == 0, check_ps1_result.stderr
+        assert "Task in progress" in check_ps1_result.stdout
+    elif sys.platform == "win32":
+        raise AssertionError(
+            "expected PowerShell to be available for bundle smoke on Windows"
+        )
 
     bash = _bash_executable()
     assert bash, "expected bash to be available for bundle smoke"
