@@ -1316,7 +1316,9 @@ def _compile_skeleton_package_uncached(package: SkeletonPackage) -> CompileArtif
         mode=agentic_authoring_mode,
         enable_custom_runtime=enable_custom_runtime,
     )
-    effective_parameter_keys = tuple(sorted(parameter_admission.parameter_bounds.keys()))
+    effective_parameter_keys = tuple(
+        sorted(parameter_admission.parameter_bounds.keys())
+    )
     skeleton_contract["parameter_bounds"] = {
         str(key): [float(bounds[0]), float(bounds[1])]
         for key, bounds in parameter_admission.parameter_bounds.items()

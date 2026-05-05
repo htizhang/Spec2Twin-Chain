@@ -1152,14 +1152,14 @@ def _evaluate_candidate_stage2(
     redesign_worker, redesign_context, redesign_requirements = (
         _stage2_redesign_settings(
             enabled=bool(enable_stage2_redesign),
-        candidate_index=candidate_index,
-        root=root,
-        redesign_worker_client=redesign_worker_client,
-        redesign_worker_name=redesign_worker_name,
-        redesign_safety_worker_client=redesign_safety_worker_client,
-        redesign_safety_worker_name=redesign_safety_worker_name,
-        agentic_authoring_mode=agentic_authoring_mode,
-    )
+            candidate_index=candidate_index,
+            root=root,
+            redesign_worker_client=redesign_worker_client,
+            redesign_worker_name=redesign_worker_name,
+            redesign_safety_worker_client=redesign_safety_worker_client,
+            redesign_safety_worker_name=redesign_safety_worker_name,
+            agentic_authoring_mode=agentic_authoring_mode,
+        )
     )
     try:
         stage2 = run_stage2_package_pipeline(

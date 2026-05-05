@@ -314,7 +314,9 @@ def _run_manifest_request_native(
             "seed": int(getattr(args, "seed", 0)),
             "agent_mode": str(getattr(args, "agent_mode", "required")),
             "agentic_authoring_mode": resolve_agentic_authoring_mode(args),
-            "enable_custom_runtime": bool(getattr(args, "enable_custom_runtime", False)),
+            "enable_custom_runtime": bool(
+                getattr(args, "enable_custom_runtime", False)
+            ),
             "worker": str(getattr(args, "worker", "codex")),
             "verifier_worker": _resolved_verifier_worker_name(args),
         },

@@ -158,7 +158,13 @@ def test_optimize_command_telemetry_emits_warm_start_summary(tmp_path: Path) -> 
     )
     requirements_path = tmp_path / "requirements.json"
     requirements_path.write_text(
-        json.dumps({"warm_start_fraction": 0.5}, indent=2),
+        json.dumps(
+            {
+                "warm_start_fraction": 0.5,
+                "structural_feedback_use_llm": False,
+            },
+            indent=2,
+        ),
         encoding="utf-8",
     )
     out_dir = tmp_path / "optimize-run"

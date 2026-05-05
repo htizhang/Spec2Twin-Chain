@@ -133,10 +133,10 @@ These matches are represented so the broad scan has no unclassified source-autho
 | `src/dt_builder_backend/packages/compiler.py:988` | canonical request-native parameter-surface marker | Canonical non-legacy `compatibility_lane=False`. |
 | `src/dt_builder_backend/packages/compiler.py:1110` | canonical request-native compile marker | Canonical non-legacy `compatibility_lane=False`. |
 | `src/dt_builder_backend/packages/compiler.py:1164` | canonical request-native metadata marker | Canonical non-legacy `compatibility_lane=False`. |
-| `src/dt_builder_backend/packages/compiler.py:1375` | compatibility metadata propagation into compiled report | Tracked with CL-01. |
-| `src/dt_builder_backend/packages/compiler.py:1469` | compatibility metadata propagation into runtime capability report | Tracked with CL-01. |
-| `src/dt_builder_backend/packages/compiler.py:1542` | compatibility metadata propagation into component validation report | Tracked with CL-01. |
-| `src/dt_builder_backend/packages/compiler.py:1887` | compatibility metadata read for package revision contract | Tracked with CL-01. |
+| `src/dt_builder_backend/packages/compiler.py:1377` | compatibility metadata propagation into compiled report | Tracked with CL-01. |
+| `src/dt_builder_backend/packages/compiler.py:1471` | compatibility metadata propagation into runtime capability report | Tracked with CL-01. |
+| `src/dt_builder_backend/packages/compiler.py:1544` | compatibility metadata propagation into component validation report | Tracked with CL-01. |
+| `src/dt_builder_backend/packages/compiler.py:1889` | compatibility metadata read for package revision contract | Tracked with CL-01. |
 | `src/dt_builder_backend/packages/redesign.py:950` | request-native redesign metadata marker | Canonical non-legacy `compatibility_lane=False`. |
 | `src/dt_builder_backend/packages/novel_skeleton_pilot.py:203` | novel-skeleton pilot canonical marker | Canonical non-legacy `compatibility_lane=False`. |
 | `src/dt_builder_backend/packages/novel_skeleton_pilot.py:351` | novel-skeleton pilot authoring-contract marker | Canonical non-legacy `compatibility_lane=False`. |
