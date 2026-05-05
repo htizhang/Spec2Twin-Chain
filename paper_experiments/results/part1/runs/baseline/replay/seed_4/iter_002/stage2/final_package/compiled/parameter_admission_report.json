@@ -1,0 +1,205 @@
+{
+  "parameter_bounds": {
+    "block_interval_sec": [
+      10.0,
+      16.0
+    ],
+    "pow_hash_rate": [
+      1.0,
+      1e+18
+    ],
+    "pow_difficulty": [
+      1.0,
+      1e+18
+    ],
+    "block_gas_limit": [
+      6000000.0,
+      12000000.0
+    ],
+    "base_tx_per_tick": [
+      150.0,
+      320.0
+    ],
+    "mempool_max_size": [
+      2048.0,
+      8192.0
+    ],
+    "network_latency_ms": [
+      3000.0,
+      9000.0
+    ],
+    "fee_per_tx": [
+      1000.0,
+      1000000.0
+    ],
+    "gas_per_tx": [
+      21000.0,
+      500000.0
+    ]
+  },
+  "records": [
+    {
+      "raw_key": "block_interval_sec",
+      "classification": "canonical",
+      "effective_key": "block_interval_sec",
+      "owner_component": "execution",
+      "expected_type": "float",
+      "runtime_config_key": "block_interval_sec",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": "seconds",
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        10.0,
+        16.0
+      ]
+    },
+    {
+      "raw_key": "pow_hash_rate",
+      "classification": "canonical",
+      "effective_key": "pow_hash_rate",
+      "owner_component": "mining",
+      "expected_type": "float",
+      "runtime_config_key": "pow_hash_rate",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": "hashes_per_sec",
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        1.0,
+        1e+18
+      ]
+    },
+    {
+      "raw_key": "pow_difficulty",
+      "classification": "canonical",
+      "effective_key": "pow_difficulty",
+      "owner_component": "mining",
+      "expected_type": "float",
+      "runtime_config_key": "pow_difficulty",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": null,
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        1.0,
+        1e+18
+      ]
+    },
+    {
+      "raw_key": "block_gas_limit",
+      "classification": "canonical",
+      "effective_key": "block_gas_limit",
+      "owner_component": "execution",
+      "expected_type": "int",
+      "runtime_config_key": "block_gas_limit",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": "gas",
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        6000000.0,
+        12000000.0
+      ]
+    },
+    {
+      "raw_key": "base_tx_per_tick",
+      "classification": "canonical",
+      "effective_key": "base_tx_per_tick",
+      "owner_component": "execution",
+      "expected_type": "float",
+      "runtime_config_key": "base_tx_per_tick",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": "transactions_per_second",
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        150.0,
+        320.0
+      ]
+    },
+    {
+      "raw_key": "mempool_max_size",
+      "classification": "canonical",
+      "effective_key": "mempool_max_size",
+      "owner_component": "mempool",
+      "expected_type": "int",
+      "runtime_config_key": "mempool_max_size",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": null,
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        2048.0,
+        8192.0
+      ]
+    },
+    {
+      "raw_key": "network_latency_ms",
+      "classification": "canonical",
+      "effective_key": "network_latency_ms",
+      "owner_component": "network",
+      "expected_type": "float",
+      "runtime_config_key": "network_latency_ms",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": "milliseconds",
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        3000.0,
+        9000.0
+      ]
+    },
+    {
+      "raw_key": "fee_per_tx",
+      "classification": "canonical",
+      "effective_key": "fee_per_tx",
+      "owner_component": "execution",
+      "expected_type": "float",
+      "runtime_config_key": "fee_per_tx",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": "wei",
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        1000.0,
+        1000000.0
+      ]
+    },
+    {
+      "raw_key": "gas_per_tx",
+      "classification": "canonical",
+      "effective_key": "gas_per_tx",
+      "owner_component": "execution",
+      "expected_type": "int",
+      "runtime_config_key": "gas_per_tx",
+      "optimizer_visible": true,
+      "accepted": true,
+      "reason": "registry_admitted",
+      "units": "gas",
+      "default_value": null,
+      "guardrail_relationship": null,
+      "bounds": [
+        21000.0,
+        500000.0
+      ]
+    }
+  ],
+  "warnings": []
+}

@@ -4,6 +4,7 @@
 
 - Locked sweep runs: 18
 - Modes reported: replay and author
+- Outer-loop controls: `outer_iterations=2`, `top_k_exemplars=3`
 - Optimized metric: `blocksim_fit_error`
 - Additional metrics are analysis-only and derived from persisted artifacts.
 
@@ -11,19 +12,19 @@
 
 | Config | Mode | N | Mean fit | Std fit | Mean SMAPE | Mean wall clock (s) |
 |---|---:|---:|---:|---:|---:|---:|
-| baseline | author | 1 | 0.6317958538524199 | 0.0 | 1.133999946260778 | 430.0428493000072 |
-| baseline | replay | 5 | 0.611714980633489 | 0.051958805177950575 | 1.134983091632931 | 198.5017781600007 |
-| long_interval | author | 1 | 0.6488845923326657 | 0.0 | 1.169163218487005 | 515.4850030999951 |
-| long_interval | replay | 5 | 0.660284516412852 | 0.01825499034677487 | 1.1857236281640915 | 205.2463476999983 |
-| low_latency | author | 1 | 0.7015349815752174 | 0.0 | 1.2790152086021955 | 388.9047963000048 |
-| low_latency | replay | 5 | 0.6422719452709866 | 0.007258546262416746 | 1.157521809573586 | 234.49124857999269 |
+| baseline | author | 1 | 1.4113186818311987 | 0.0 | 0.6746490400556218 | 141.58490637500654 |
+| baseline | replay | 5 | 2.8646940624068042 | 2.3901996468476123 | 0.7701492592211338 | 58.1274252664065 |
+| long_interval | author | 1 | 3.4758016406755106 | 0.0 | 0.7859778584380152 | 135.7976755000127 |
+| long_interval | replay | 5 | 2.8164066514380623 | 1.07439965351506 | 0.8047475429251516 | 61.572567625006194 |
+| low_latency | author | 1 | 2.251802970255794 | 0.0 | 0.7243816028519536 | 135.61802966700634 |
+| low_latency | replay | 5 | 2.3695643285425616 | 0.6690281524716675 | 0.7518844137402512 | 60.0480912750063 |
 
 ## Interpretation
 
 - This first results pass is grounded in the implemented two-mode Part 1 harness.
-- Best replay configuration by mean fit: baseline with mean `blocksim_fit_error=0.611714980633489`.
-- Author mode improved over replay only for: long_interval.
-- Replay determinism check on baseline seed 0: identical=True with rerun fit `0.6317958538524199`.
+- Best replay configuration by mean fit: low_latency with mean `blocksim_fit_error=2.3695643285425616`.
+- Author mode improved over replay only for: baseline, low_latency.
+- Replay determinism check on baseline seed 0: identical=True with rerun fit `1.4186261437712626`.
 - The results should be read as BlockSim-grounded Ethereum mempool calibration outcomes, not PBS / MEV-boost fidelity claims.
 - An author-mode win is not assumed; a null or negative result remains publishable if reported honestly.
 

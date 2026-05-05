@@ -1,5 +1,19 @@
 """Experiment runner exports."""
 
-from .pipeline import BuildPipelineResult, RequestBuildInputs, run_build_pipeline
+from .pipeline import (
+    BuildPipelineResult,
+    RequestBuildInputs,
+    RequestNativeMethodologyInputs,
+    RequestNativeMethodologyResult,
+    run_build_pipeline,
+    run_request_native_methodology_iteration,
+)
 
-__all__ = ["BuildPipelineResult", "RequestBuildInputs", "run_build_pipeline"]
+__all__ = [
+    "BuildPipelineResult",
+    "RequestBuildInputs",
+    "RequestNativeMethodologyInputs",
+    "RequestNativeMethodologyResult",
+    "run_build_pipeline",
+    "run_request_native_methodology_iteration",
+]

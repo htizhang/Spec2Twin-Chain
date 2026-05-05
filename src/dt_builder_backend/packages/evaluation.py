@@ -1237,10 +1237,23 @@ def evaluation_contract_from_design_brief(
     compatibility_lane: bool,
     metadata: Mapping[str, Any] | None = None,
 ) -> EvaluationContract:
+    scoring_intent = dict(design_brief.scoring_intent)
+    if not isinstance(scoring_intent.get("targets"), Mapping) or not scoring_intent.get(
+        "targets"
+    ):
+        telemetry_override = dict(
+            dict(design_brief.component_overrides or {})
+            .get("telemetry", {})
+            or {}
+        )
+        telemetry_context = dict(telemetry_override.get("fixed_context", {}) or {})
+        baseline_targets = telemetry_context.get("baseline_kpis")
+        if isinstance(baseline_targets, Mapping) and baseline_targets:
+            scoring_intent["targets"] = dict(baseline_targets)
     raw_payload = {
         "objectives": dict(design_brief.objectives),
         "constraints": [dict(item) for item in design_brief.constraints],
-        "scoring_intent": dict(design_brief.scoring_intent),
+        "scoring_intent": scoring_intent,
     }
     return compile_evaluation_contract(
         lineage_id=design_brief.lineage_id,

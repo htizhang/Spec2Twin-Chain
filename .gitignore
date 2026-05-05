@@ -1,3 +1,8 @@
+# Local OS/editor/agent state
+.DS_Store
+.claude/
+.omc/
+
 .omx/
 .runtime/
 .runtime_smoke/
@@ -10,6 +15,10 @@ build/
 dist/
 runs/
 
+# Paper-result evidence packs that intentionally include raw run artifacts.
+!paper_experiments/results/part1/runs/
+!paper_experiments/results/part1/runs/**
+
 # Local planning scratch files
 /findings.md
 /progress.md
@@ -18,4 +27,3 @@ runs/
 
 # External experiment dependencies
 paper_experiments/_external/
-

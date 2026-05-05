@@ -61,6 +61,20 @@ Recorded live PASS:
   - `pytest -q tests/test_phase6_live_llm_mev.py::test_live_codex_mev_policy_architecture_is_gated -s`
 - observed result: `1 passed in 165.29s`
 
+Post-live hardening:
+- The live component-generation smoke now asks Codex to return one exact,
+  minimal raw-Python `def run(...)` overlay, rejects Markdown/prose-wrapped
+  component bodies before compilation, and forbids extra helper/state-reading
+  complexity through the schema. This preserves the bounded custom-runtime
+  contract while reducing live flake from schema-valid but non-compilable or
+  validator-invalid responses.
+- hardening verification:
+  - `DT_ENGINE_RUN_REAL_LLM_TESTS=1`
+  - `DT_ENGINE_RUN_TIER7_LIVE_BENCHMARKS=1`
+  - `DT_ENGINE_RUN_PHASE6_MEV_LIVE_TESTS=1`
+  - `pytest -q -ra tests/test_phase6_live_llm_mev.py::test_live_codex_mev_component_compile_smoke_is_gated`
+  - observed result: `1 passed in 9.02s`
+
 Full live artifact bundle:
 - command:
   - `DT_ENGINE_RUN_REAL_LLM_TESTS=1`

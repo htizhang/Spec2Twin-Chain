@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, List, Mapping, Sequence
+from typing import Any, Callable, Dict, List, Mapping, Sequence
 
 from dt_builder_backend.app.commands._worker_runtime import create_worker_runtime
 from dt_builder_backend.builder.stage2.loop.iteration import LoopIterationRecord
@@ -32,6 +32,96 @@ class BuildPipelineResult:
     stage1: RequestNativeStage1PipelineResult
     stage2_records: List[LoopIterationRecord]
     stage2_summary: Dict[str, Any]
+
+
+@dataclass(frozen=True)
+class RequestNativeMethodologyInputs:
+    """Canonical inputs for one request-native methodology iteration.
+
+    Experiment-specific scripts should build these values from their adapter
+    artifacts, user request, objectives, and controls. The shared runner owns
+    the invariant Stage 1 package authoring -> Stage 2 optimization shell.
+    """
+
+    request_text: str
+    worker_runtime: Any
+    attachments: tuple[str, ...] = ()
+    manifest_path: str | None = None
+    requirements: Mapping[str, Any] | None = None
+    baseline_kpis: Mapping[str, Any] | None = None
+    verifier_runtime: Any | None = None
+    agentic_authoring_mode: str | None = "off"
+    enable_custom_runtime: bool = False
+    benchmark_metadata: Mapping[str, Any] | None = None
+    stage2_requirements: Mapping[str, Any] | None = None
+    max_iterations: int = 1
+    seed: int = 0
+    redesign_worker: Any | None = None
+    redesign_context: Mapping[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class RequestNativeMethodologyResult:
+    """Result of one request-native methodology iteration."""
+
+    stage1: Any
+    stage2: Any
+
+
+def run_request_native_methodology_iteration(
+    request_inputs: RequestNativeMethodologyInputs,
+    *,
+    stage1_runner: Callable[..., Any] = run_request_native_stage1_pipeline,
+    stage2_runner: Callable[..., Any] = run_stage2_package_pipeline,
+) -> RequestNativeMethodologyResult:
+    """Run the canonical request-native Stage 1 -> Stage 2 experiment shell.
+
+    This intentionally stays thin: experiment adapters still decide what the
+    request means, which evidence/config files to attach, which objective vector
+    and constraints to use, and how to archive results. The shared function
+    centralizes the package-first execution choreography so each paper script
+    does not grow its own subtly different runtime.
+    """
+    active_worker_runtime = request_inputs.worker_runtime
+    stage1_kwargs: Dict[str, Any] = {
+        "request_text": str(request_inputs.request_text),
+        "attachments": tuple(str(item) for item in request_inputs.attachments),
+        "manifest_path": request_inputs.manifest_path,
+        "worker_runtime": active_worker_runtime,
+        "requirements": dict(request_inputs.requirements or {}),
+        "baseline_kpis": (
+            dict(request_inputs.baseline_kpis)
+            if request_inputs.baseline_kpis is not None
+            else None
+        ),
+        "agentic_authoring_mode": request_inputs.agentic_authoring_mode,
+        "enable_custom_runtime": bool(request_inputs.enable_custom_runtime),
+        "benchmark_metadata": dict(request_inputs.benchmark_metadata or {}),
+    }
+    if request_inputs.verifier_runtime is not None:
+        stage1_kwargs["verifier_runtime"] = request_inputs.verifier_runtime
+    stage1_pipeline = stage1_runner(**stage1_kwargs)
+
+    compiled_package = stage1_pipeline.compiled_artifacts.compiled_package
+    baseline_kpis = (
+        dict(request_inputs.baseline_kpis)
+        if request_inputs.baseline_kpis is not None
+        else dict(getattr(compiled_package, "baseline_kpis", {}) or {})
+    )
+    stage2_pipeline = stage2_runner(
+        authored_package=stage1_pipeline.authored_package,
+        compiled_package=compiled_package,
+        baseline_kpis=baseline_kpis,
+        extra_requirements=dict(request_inputs.stage2_requirements or {}),
+        max_iterations=max(1, int(request_inputs.max_iterations)),
+        seed=int(request_inputs.seed),
+        redesign_worker=request_inputs.redesign_worker,
+        redesign_context=dict(request_inputs.redesign_context or {}),
+    )
+    return RequestNativeMethodologyResult(
+        stage1=stage1_pipeline,
+        stage2=stage2_pipeline,
+    )
 
 
 def _stage2_requirements(
@@ -144,4 +234,11 @@ def run_build_pipeline(
     )
 
 
-__all__ = ["BuildPipelineResult", "RequestBuildInputs", "run_build_pipeline"]
+__all__ = [
+    "BuildPipelineResult",
+    "RequestBuildInputs",
+    "RequestNativeMethodologyInputs",
+    "RequestNativeMethodologyResult",
+    "run_build_pipeline",
+    "run_request_native_methodology_iteration",
+]

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import random
 from typing import Any
 
@@ -118,14 +119,36 @@ def _core_execution_block(
         0.0,
         1.0,
     )
-    network_instability = _clamp(
-        1.0 - float(state.runtime.get("network_stability", 1.0) or 1.0),
+    # `or 1.0` would falsy-collapse a real 0.0 stability into 1.0; use explicit
+    # None handling so genuine maximum instability contributes to uncle pressure.
+    _stability_raw = state.runtime.get("network_stability")
+    _stability = float(_stability_raw) if _stability_raw is not None else 1.0
+    network_instability = _clamp(1.0 - _stability, 0.0, 1.0)
+    # PoW orphan/uncle rate ≈ 1 - exp(-propagation_delay / block_interval). With
+    # `network_latency_ms` already in the LLM-authored parameter surface, derive
+    # an orphan-rate estimate so realistic latency drives uncle production.
+    network_latency_sec = max(
+        0.0, _to_float(state.config.get("network_latency_ms"), 0.0) / 1000.0
+    )
+    orphan_estimate = 1.0 - math.exp(-network_latency_sec / max(0.1, block_interval))
+    uncle_probability = _clamp(
+        (0.5 * uncle_pressure) + (0.3 * network_instability) + orphan_estimate,
         0.0,
         1.0,
     )
-    uncle_count = int(
-        round(min(2.0, (0.75 * uncle_pressure) + (0.5 * network_instability)))
-    )
+    if rng is not None:
+        # Stochastic draw: PoW competing-block races produce 0/1/2 uncles with
+        # rapidly diminishing tail; keep the deterministic-replay path identical
+        # to the prior round() so existing fixtures stay byte-stable.
+        uncle_count = 0
+        if rng.random() < uncle_probability:
+            uncle_count = 1
+            if rng.random() < uncle_probability * 0.4:
+                uncle_count = 2
+    else:
+        uncle_count = int(
+            round(min(2.0, (0.75 * uncle_pressure) + (0.5 * network_instability)))
+        )
     stale_probability = _clamp(
         (0.08 * float(uncle_count)) + (0.12 * network_instability),
         0.0,
@@ -149,11 +172,24 @@ def _core_execution_block(
     gas_limit = max(gas_per_tx, block_gas_limit)
     miner = "self" if hash_share >= 0.5 else "external"
 
+    # PoW interblock times follow an exponential distribution with mean
+    # block_interval (Poisson block production); accumulate timestamps under rng
+    # so downstream percentile metrics see the heavy tail. The deterministic-
+    # replay path (rng is None) preserves the prior `tick * block_interval` to
+    # keep existing fixtures byte-stable.
+    if rng is not None:
+        last_timestamp = _to_float(state.runtime.get("last_block_timestamp"), 0.0)
+        interblock = rng.expovariate(1.0 / max(0.1, block_interval))
+        block_timestamp = last_timestamp + interblock
+    else:
+        block_timestamp = float(state.tick) * block_interval
+    state.runtime["last_block_timestamp"] = block_timestamp
+
     return {
         "backend": state.backend_name,
         "engine": "core",
         "tick": state.tick,
-        "block_timestamp": float(state.tick) * block_interval,
+        "block_timestamp": block_timestamp,
         "executed_transactions": executed,
         "transaction_count": executed,
         "size_bytes": size_bytes,

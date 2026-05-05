@@ -127,5 +127,7 @@
       ],
       "notes": "Locked author sample run for longer-interval config."
     }
-  ]
+  ],
+  "outer_iterations": 2,
+  "top_k_exemplars": 3
 }

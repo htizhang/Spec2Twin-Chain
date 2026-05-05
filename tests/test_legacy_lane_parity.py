@@ -21,6 +21,9 @@ from dt_builder_backend.packages.pipeline import (
 from tests.conftest import make_minimal_skeleton_package
 
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
 def _write(path: Path, text: str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -172,7 +175,7 @@ def test_legacy_lane_inventory_tracks_current_phase1_surfaces() -> None:
         ),
         (
             "paper_experiments/scripts/run_part1_calibration.py",
-            "structured_stage1 = run_structured_stage1_pipeline(",
+            "stage1_runner=run_stage1_package_pipeline,",
             1,
         ),
         (
@@ -256,3 +259,70 @@ def test_legacy_lane_inventory_tracks_current_phase1_surfaces() -> None:
         ]
         line_number = matched_lines[occurrence - 1]
         assert f"{relative_path}:{line_number}" in inventory
+
+    part1_source = Path("paper_experiments/scripts/run_part1_calibration.py").read_text(
+        encoding="utf-8"
+    )
+    assert "run_structured_stage1_pipeline(" not in part1_source
+
+
+def test_no_direct_structured_stage1_callers_outside_facade() -> None:
+    allowed = {
+        (
+            "src/dt_builder_backend/packages/pipeline.py",
+            "def run_structured_stage1_pipeline(",
+        ),
+        (
+            "src/dt_builder_backend/packages/pipeline.py",
+            "return run_structured_stage1_pipeline(",
+        ),
+    }
+    matches: list[tuple[str, str]] = []
+    for root in ("src", "paper_experiments/scripts"):
+        for path in (PROJECT_ROOT / root).rglob("*.py"):
+            relative_path = path.relative_to(PROJECT_ROOT).as_posix()
+            if "__pycache__" in path.parts:
+                continue
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if "run_structured_stage1_pipeline(" in line:
+                    matches.append((relative_path, line.strip()))
+
+    unexpected = sorted(match for match in matches if match not in allowed)
+    assert unexpected == []
+
+
+def test_compatibility_lane_source_matches_are_classified_in_inventory() -> None:
+    inventory = (
+        PROJECT_ROOT / "docs" / "maintenance" / "legacy_lane_inventory.md"
+    ).read_text(encoding="utf-8")
+
+    missing: list[str] = []
+    for root in (
+        PROJECT_ROOT / "src" / "dt_builder_backend",
+        PROJECT_ROOT / "src" / "dt_builder_research",
+    ):
+        for path in root.rglob("*.py"):
+            if "__pycache__" in path.parts:
+                continue
+            relative_path = path.relative_to(PROJECT_ROOT).as_posix()
+            for line_number, line in enumerate(
+                path.read_text(encoding="utf-8").splitlines(),
+                start=1,
+            ):
+                if "compatibility_lane" not in line:
+                    continue
+                anchor = f"{relative_path}:{line_number}"
+                if anchor not in inventory:
+                    missing.append(anchor)
+
+    assert missing == []
+
+
+def test_compatibility_scope_closure_ids_are_current() -> None:
+    inventory = (
+        PROJECT_ROOT / "docs" / "maintenance" / "legacy_lane_inventory.md"
+    ).read_text(encoding="utf-8")
+
+    for index in range(1, 14):
+        cl_id = f"CL-{index:02d}"
+        assert inventory.count(f"| {cl_id} |") == 1

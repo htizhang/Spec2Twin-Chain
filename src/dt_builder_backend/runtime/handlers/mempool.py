@@ -14,7 +14,12 @@ from dt_builder_backend.runtime.engine.state import OrchestratorState
 
 def run(state: OrchestratorState, **_: Any) -> OrchestratorState:
     pending = _runtime_int(state, "pending_txs", 0)
-    demand = _runtime_int(state, "tx_demand", 1)
+    runtime_demand = _runtime_int(state, "tx_demand", 1)
+    # Mempool's node contract declares base_tx_per_tick as a consumed config key;
+    # honour it as the demand floor so authored throughput targets reach pending
+    # even when the upstream market_participants module is not enabled.
+    config_demand = max(1, int(state.config.get("base_tx_per_tick", 1)))
+    demand = max(runtime_demand, config_demand)
     max_size = int(state.config.get("mempool_max_size", 10000))
     overlay_queue_pressure = _clamp(
         _runtime_signal_mean(state, ("queue_pressure",), default=0.0),

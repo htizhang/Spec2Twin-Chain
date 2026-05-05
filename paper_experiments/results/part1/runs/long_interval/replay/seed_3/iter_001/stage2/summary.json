@@ -1,0 +1,74 @@
+{
+  "accepted": false,
+  "best_configuration": {
+    "base_tx_per_tick": 179.43533400821644,
+    "block_gas_limit": 6793358.718664594,
+    "block_interval_sec": 13.728363381235734,
+    "chain_profile": "evm_pow",
+    "components": {
+      "base_tx_per_tick": 179.43533400821644,
+      "block_gas_limit": 6793358.718664594,
+      "block_interval_sec": 13.728363381235734,
+      "fee_per_tx": 322866.5125486246,
+      "gas_per_tx": 115563.88755845097,
+      "mempool_max_size": 4460.677723185741,
+      "network_latency_ms": 3359.049668606985,
+      "pow_difficulty": 1.4759482372803968e+17,
+      "pow_hash_rate": 3.9021415636675245e+17
+    },
+    "enabled_modules": [
+      "consensus",
+      "execution",
+      "fee_market",
+      "mempool",
+      "mining",
+      "network",
+      "state",
+      "telemetry"
+    ],
+    "fee_per_tx": 322866.5125486246,
+    "gas_per_tx": 115563.88755845097,
+    "mempool_max_size": 4460.677723185741,
+    "modules": {
+      "consensus": {
+        "enabled": true
+      },
+      "execution": {
+        "enabled": true
+      },
+      "fee_market": {
+        "enabled": true
+      },
+      "mempool": {
+        "enabled": true
+      },
+      "mining": {
+        "enabled": true
+      },
+      "network": {
+        "enabled": true
+      },
+      "state": {
+        "enabled": true
+      },
+      "telemetry": {
+        "enabled": true
+      }
+    },
+    "network_latency_ms": 3359.049668606985,
+    "pow_difficulty": 1.4759482372803968e+17,
+    "pow_hash_rate": 3.9021415636675245e+17
+  },
+  "best_iteration_index": 2,
+  "best_objectives": {
+    "blocksim_fit_error": 1.9030558815785887,
+    "constraint_satisfaction_ratio": 1.0
+  },
+  "final_package_revision": 1,
+  "final_skeleton_id": "skeleton_53ef296272b29f2f",
+  "iterations": 15,
+  "primary_progress_direction": "min",
+  "primary_progress_metric": "blocksim_fit_error",
+  "redesign_attempts": 0,
+  "redesign_events": 0
+}

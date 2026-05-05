@@ -1,11 +1,10 @@
 {
   "config_id": "baseline",
-  "mode": "replay",
-  "seed": 0,
-  "baseline_fit": 0.6317958538524199,
-  "rerun_fit": 0.6317958538524199,
-  "fit_error_metrics_compared": 10,
   "identical": true,
-  "baseline_run_manifest": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1\\runs\\baseline\\replay\\seed_0\\run_manifest.json",
-  "rerun_manifest": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1\\repro_checks\\baseline_replay_seed0_rerun\\run_manifest.json"
+  "mode": "replay",
+  "original_fit": 1.4186261437712626,
+  "original_manifest": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_0/run_manifest.json",
+  "rerun_fit": 1.4186261437712626,
+  "rerun_manifest": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/repro_checks/baseline_replay_seed0_rerun/run_manifest.json",
+  "seed": 0
 }

@@ -18,6 +18,7 @@ import pytest
 from dt_builder_backend.packages.pipeline import (
     load_baseline_kpis_from_attachments,
 )
+from tests.conftest import make_minimal_skeleton_package
 
 
 def _write_baseline_json(path: Path, payload: dict) -> Path:
@@ -188,3 +189,231 @@ def test_run_request_native_stage1_pipeline_threads_baseline_kpis(
             "baseline_kpis must be threaded from attachments into package_author "
             f"(saw {kwargs_baseline!r})"
         )
+
+
+def test_run_request_native_stage1_pipeline_threads_duration_metadata(
+    tmp_path: Path,
+) -> None:
+    """Request-native Stage 1 must not leave runtime duration only in prose.
+
+    Part 1 learned this the hard way: if ``requirements['max_ticks']`` reaches
+    Stage 2 but the authored request envelope / skeleton still say the compiler
+    default of 100 ticks, the artifact pack is internally inconsistent and
+    future consumers can silently re-run the wrong window.
+    """
+    from types import SimpleNamespace
+
+    from dt_builder_backend.builder.stage0 import IntakeArtifacts
+    from dt_builder_backend.packages import pipeline as pipeline_module
+
+    package = make_minimal_skeleton_package(reference_family="evm_pow")
+    fake_intake = IntakeArtifacts(
+        request_envelope=package.request_envelope,
+        evidence_pack=package.evidence_pack,
+        problem_formulation=package.problem_formulation,
+        evaluation_contract=package.evaluation_contract,
+        design_brief=package.design_brief,
+    )
+    observed: list[tuple[dict, dict, dict]] = []
+
+    fake_authored_package = SimpleNamespace(
+        request_envelope=None,
+        evidence_pack=None,
+        problem_formulation=None,
+        evaluation_contract=None,
+        design_brief=None,
+        runtime_capability_contract=None,
+    )
+
+    def fake_package_author(**kwargs):
+        observed.append(
+            (
+                dict(kwargs["skeleton_contract"].metadata),
+                dict(kwargs["request_envelope"].metadata),
+                dict(kwargs["requirements"]),
+            )
+        )
+        return fake_authored_package
+
+    def fake_compiler(_package):
+        return SimpleNamespace(compiled_package=SimpleNamespace(baseline_kpis={}))
+
+    class FakeRuntime:
+        worker_name = "test-worker"
+        bundle_paths = ()
+        bundle_manifest_path = None
+        client = object()
+        runtime_root = str(tmp_path)
+
+    result = pipeline_module.run_request_native_stage1_pipeline(
+        request_text="calibrate the attached 33-block BlockSim trace",
+        attachments=(),
+        manifest_path=None,
+        worker_runtime=FakeRuntime(),
+        requirements={"max_ticks": 33},
+        enable_custom_runtime=False,
+        intake_runner=lambda **_kwargs: fake_intake,
+        package_author=fake_package_author,
+        compiler=fake_compiler,
+    )
+
+    assert result.skeleton_contract.metadata["duration_ticks"] == 33
+    assert observed, "package_author should receive the hydrated metadata"
+    for skeleton_metadata, request_metadata, requirements in observed:
+        assert skeleton_metadata["duration_ticks"] == 33
+        assert request_metadata["duration_ticks"] == 33
+        assert request_metadata["max_ticks"] == 33
+        assert requirements["max_ticks"] == 33
+
+
+def test_run_request_native_stage1_pipeline_hydrates_missing_evaluation_targets(
+    tmp_path: Path,
+) -> None:
+    from types import SimpleNamespace
+
+    from dt_builder_backend.builder.stage0 import IntakeArtifacts
+    from dt_builder_backend.packages import pipeline as pipeline_module
+    from dt_builder_backend.packages.contracts import DesignBrief, EvaluationContract
+
+    baseline = {"blocks": 33, "tx_total": 4534.0, "uncle_rate": 0.2727}
+    package = make_minimal_skeleton_package(reference_family="evm_pow")
+    design_brief = DesignBrief(
+        artifact_kind="design_brief",
+        lineage_id="part1-targets",
+        chain_profile="evm_pow",
+        enabled_modules=("consensus", "execution", "mempool", "telemetry"),
+        objectives={"blocksim_fit_error": 1.0},
+        component_overrides={
+            "telemetry": {
+                "component": "telemetry",
+                "fixed_context": {
+                    "baseline_kpis": baseline,
+                    "target_kpis": sorted(baseline.keys()),
+                },
+            }
+        },
+        scoring_intent={
+            "objectives": {
+                "blocksim_fit_error": {
+                    "name": "blocksim_fit_error",
+                    "metric": "blocksim_fit_error",
+                    "expression": "raw.blocksim_fit_error",
+                    "weight": 1.0,
+                    "direction": "min",
+                    "target": "blocksim_fit_error",
+                }
+            },
+            "primary_progress_metric": "blocksim_fit_error",
+            "targets": {},
+        },
+    )
+    empty_evaluation = EvaluationContract(
+        artifact_kind="evaluation_contract",
+        lineage_id="part1-targets",
+        objectives={
+            "blocksim_fit_error": {
+                "name": "blocksim_fit_error",
+                "metric": "blocksim_fit_error",
+                "expression": "raw.blocksim_fit_error",
+                "weight": 1.0,
+                "direction": "min",
+                "target": "blocksim_fit_error",
+            }
+        },
+        primary_progress_metric="blocksim_fit_error",
+        targets={},
+    )
+    fake_intake = IntakeArtifacts(
+        request_envelope=package.request_envelope,
+        evidence_pack=package.evidence_pack,
+        problem_formulation=package.problem_formulation,
+        evaluation_contract=empty_evaluation,
+        design_brief=design_brief,
+    )
+    observed_targets: list[dict] = []
+    fake_authored_package = SimpleNamespace(
+        request_envelope=None,
+        evidence_pack=None,
+        problem_formulation=None,
+        evaluation_contract=None,
+        design_brief=None,
+        runtime_capability_contract=None,
+    )
+
+    def fake_package_author(**kwargs):
+        observed_targets.append(dict(kwargs["evaluation_contract"].targets))
+        return fake_authored_package
+
+    def fake_compiler(_package):
+        return SimpleNamespace(compiled_package=SimpleNamespace(baseline_kpis=baseline))
+
+    class FakeRuntime:
+        worker_name = "test-worker"
+        bundle_paths = ()
+        bundle_manifest_path = None
+        client = object()
+        runtime_root = str(tmp_path)
+
+    result = pipeline_module.run_request_native_stage1_pipeline(
+        request_text="calibrate blocksim",
+        attachments=(),
+        manifest_path=None,
+        worker_runtime=FakeRuntime(),
+        requirements={"evaluation_targets": {"kpi_values": baseline}},
+        baseline_kpis=baseline,
+        enable_custom_runtime=False,
+        intake_runner=lambda **_kwargs: fake_intake,
+        package_author=fake_package_author,
+        compiler=fake_compiler,
+    )
+
+    assert observed_targets == [baseline, baseline]
+    assert result.intake.evaluation_contract.targets == baseline
+
+
+def test_evaluation_contract_uses_telemetry_baseline_targets_when_scoring_targets_missing() -> None:
+    """Part 1 request-native input preserves baseline KPIs as telemetry fixed
+    context. If a live worker omits ``scoring_intent.targets``, Stage 1 should
+    still materialize those target values in the EvaluationContract for
+    auditability."""
+    from dt_builder_backend.packages.contracts import DesignBrief
+    from dt_builder_backend.packages.evaluation import evaluation_contract_from_design_brief
+
+    baseline = {"blocks": 33, "tx_total": 4534.0, "uncle_rate": 0.2727}
+    design_brief = DesignBrief(
+        artifact_kind="design_brief",
+        lineage_id="part1-targets",
+        chain_profile="evm_pow",
+        enabled_modules=("consensus", "execution", "mempool", "telemetry"),
+        objectives={"blocksim_fit_error": 1.0},
+        component_overrides={
+            "telemetry": {
+                "component": "telemetry",
+                "fixed_context": {
+                    "baseline_kpis": baseline,
+                    "target_kpis": sorted(baseline.keys()),
+                },
+            }
+        },
+        scoring_intent={
+            "objectives": {
+                "blocksim_fit_error": {
+                    "name": "blocksim_fit_error",
+                    "metric": "blocksim_fit_error",
+                    "expression": "raw.blocksim_fit_error",
+                    "weight": 1.0,
+                    "direction": "min",
+                    "target": "blocksim_fit_error",
+                }
+            },
+            "primary_progress_metric": "blocksim_fit_error",
+            "targets": {},
+        },
+    )
+
+    contract = evaluation_contract_from_design_brief(
+        design_brief,
+        compatibility_lane=False,
+    )
+
+    assert contract.targets == baseline

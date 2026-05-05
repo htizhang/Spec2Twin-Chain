@@ -575,6 +575,10 @@ def compile_scoring_spec(
         package_meta.get("effective_block_schema", "core_block_v1")
     )
     compatibility_lane = bool(package_meta.get("compatibility_lane", False))
+    request_native_lane = (
+        bool(package_meta.get("request_native", False)) and not compatibility_lane
+    )
+    scoring_normalization_warnings: list[str] = []
     targets = _coerce_numeric_mapping(
         dict(scoring_payload.get("metadata", {}) or {}).get("targets")
     )
@@ -612,7 +616,16 @@ def compile_scoring_spec(
             derived_names=derived_aliases,
             objective_names=objective_aliases,
         )
-        _parse_expression(expression)
+        try:
+            _parse_expression(expression)
+        except ScoringDslError as exc:
+            if request_native_lane and objective_name == "blocksim_fit_error":
+                scoring_normalization_warnings.append(
+                    f"objective_expression_fallback:{objective_name}:{exc}"
+                )
+                expression = "raw.blocksim_fit_error"
+            else:
+                raise
         fallback_value = (
             _to_float(raw_value.get("fallback_value"))
             if isinstance(raw_value, Mapping)
@@ -660,7 +673,15 @@ def compile_scoring_spec(
             derived_names=derived_aliases,
             objective_names=objective_aliases,
         )
-        _parse_expression(expression)
+        try:
+            _parse_expression(expression)
+        except ScoringDslError as exc:
+            if request_native_lane:
+                scoring_normalization_warnings.append(
+                    f"derived_metric_dropped:{name}:{exc}"
+                )
+                continue
+            raise
         derived_metrics.append({"name": name, "expression": expression})
 
     compiled_constraints = []
@@ -864,6 +885,7 @@ def compile_scoring_spec(
         "metadata": {
             **package_meta,
             **dict(scoring_payload.get("metadata", {}) or {}),
+            "scoring_normalization_warnings": scoring_normalization_warnings,
         },
     }
     plan["fit_metric_requested"] = scoring_plan_requests_fit_metric(plan)

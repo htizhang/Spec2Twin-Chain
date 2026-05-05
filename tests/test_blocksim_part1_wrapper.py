@@ -83,7 +83,39 @@ def _write_adapter_outputs(adapter_dir: Path) -> dict[str, str | int | bool]:
     adapter_dir.mkdir(parents=True, exist_ok=True)
     (adapter_dir / "inputs_config.py").write_text("class InputsConfig:\n    model = 2\n", encoding="utf-8")
     (adapter_dir / "blocksim_spec.json").write_text(
-        json.dumps({"model": "ethereum", "raw": {"Bdelay": 6.0, "Tdelay": 3.0}}),
+        json.dumps(
+            {
+                "model": "ethereum",
+                "consensus": {
+                    "type": "proof_of_work",
+                    "interval_sec": 12.42,
+                    "block_propagation_delay_sec": 6.0,
+                    "max_uncles": 2,
+                },
+                "tx_model": {
+                    "rate": 20.0,
+                    "tx_delay_sec": 3.0,
+                    "block_gas_limit": 8_000_000,
+                    "size_mb": 0.000546,
+                    "technique": "Light",
+                },
+                "block_size_mb": 1.0,
+                "sim_time_sec": 500,
+                "runs": 1,
+                "raw": {
+                    "Bdelay": 6.0,
+                    "Tdelay": 3.0,
+                    "Ugenerations": 7,
+                    "Ureward": 0.0,
+                    "UIreward": 0.0625,
+                    "nodes": [
+                        {"id": 0, "hash_power": 50.0},
+                        {"id": 1, "hash_power": 20.0},
+                        {"id": 2, "hash_power": 30.0},
+                    ],
+                },
+            }
+        ),
         encoding="utf-8",
     )
     (adapter_dir / "trace.jsonl").write_text(
@@ -95,7 +127,13 @@ def _write_adapter_outputs(adapter_dir: Path) -> dict[str, str | int | bool]:
         encoding="utf-8",
     )
     (adapter_dir / "adapter_metadata.json").write_text(
-        json.dumps({"trace_block_count": 1, "delay_mapping": {"network_latency_ms": 6000.0}}),
+        json.dumps(
+            {
+                "trace_block_count": 1,
+                "delay_mapping": {"network_latency_ms": 6000.0},
+                "simulation": {"sim_time_sec": 500, "tx_rate_tps": 20.0, "seed": 0},
+            }
+        ),
         encoding="utf-8",
     )
     return {
@@ -109,7 +147,7 @@ def _write_adapter_outputs(adapter_dir: Path) -> dict[str, str | int | bool]:
     }
 
 
-def test_run_part1_calibration_replay_mode_uses_structured_stage1(tmp_path: Path, monkeypatch) -> None:
+def test_run_part1_calibration_replay_mode_uses_request_native_stage1(tmp_path: Path, monkeypatch) -> None:
     config_path = _write_common_config(tmp_path)
     stage1_calls: dict[str, object] = {}
     stage2_calls: dict[str, object] = {}
@@ -117,15 +155,39 @@ def test_run_part1_calibration_replay_mode_uses_structured_stage1(tmp_path: Path
     monkeypatch.setattr(wrapper, "run_adapter", lambda _config, output_dir: _write_adapter_outputs(Path(output_dir)))
     monkeypatch.setattr(wrapper, "write_authored_package", lambda package, destination: Path(destination).mkdir(parents=True, exist_ok=True))
     monkeypatch.setattr(wrapper, "write_compiled_package", lambda artifacts, destination: Path(destination).mkdir(parents=True, exist_ok=True))
+    monkeypatch.setattr(
+        wrapper,
+        "run_structured_stage1_pipeline",
+        lambda **_kwargs: (_ for _ in ()).throw(AssertionError("structured Stage 1 lane must not be called")),
+        raising=False,
+    )
 
-    def fake_stage1(*, bundle, manifest_path, worker_runtime=None):
-        stage1_calls["bundle"] = bundle
+    def fake_stage1(
+        *,
+        request_text,
+        attachments,
+        manifest_path,
+        worker_runtime,
+        requirements,
+        baseline_kpis,
+        agentic_authoring_mode,
+        enable_custom_runtime,
+        benchmark_metadata,
+    ):
+        stage1_calls["request_text"] = request_text
+        stage1_calls["attachments"] = tuple(attachments)
         stage1_calls["manifest_path"] = manifest_path
         stage1_calls["worker_runtime"] = worker_runtime
+        stage1_calls["requirements"] = requirements
+        stage1_calls["baseline_kpis"] = baseline_kpis
+        stage1_calls["agentic_authoring_mode"] = agentic_authoring_mode
+        stage1_calls["enable_custom_runtime"] = enable_custom_runtime
+        stage1_calls["benchmark_metadata"] = benchmark_metadata
         return SimpleNamespace(
             authored_package=_FakePackage(revision=1),
             compiled_artifacts=_FakeCompileArtifacts(),
-            orchestrator_worker=None,
+            orchestrator_worker=worker_runtime.worker_name,
+            verifier_worker=worker_runtime.worker_name,
         )
 
     def fake_stage2(*, authored_package, compiled_package, baseline_kpis, extra_requirements, max_iterations, seed, redesign_worker, redesign_context):
@@ -142,20 +204,73 @@ def test_run_part1_calibration_replay_mode_uses_structured_stage1(tmp_path: Path
             final_compiled_artifacts=_FakeCompileArtifacts(),
         )
 
-    monkeypatch.setattr(wrapper, "run_structured_stage1_pipeline", fake_stage1)
+    monkeypatch.setattr(wrapper, "run_stage1_package_pipeline", fake_stage1, raising=False)
     monkeypatch.setattr(wrapper, "run_stage2_package_pipeline", fake_stage2)
 
-    result = wrapper.run_part1_calibration(config_path, tmp_path / "run", mode="replay")
+    output_dir = tmp_path / "run"
+    stale_structured_manifest = output_dir / "structured_stage1_manifest.json"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    stale_structured_manifest.write_text("{}", encoding="utf-8")
 
-    bundle = stage1_calls["bundle"]
-    assert bundle.use_llm is False
-    assert bundle.duration == 1
-    assert bundle.skip_calibration is False
-    assert stage1_calls["worker_runtime"] is None
+    result = wrapper.run_part1_calibration(config_path, output_dir, mode="replay")
+
+    assert "request-native Part 1" in str(stage1_calls["request_text"])
+    attachment_names = {Path(str(path)).name for path in stage1_calls["attachments"]}
+    assert {
+        "blocksim_spec.json",
+        "trace.jsonl",
+        "baseline_kpis.json",
+        "resolved_requirements.json",
+    }.issubset(attachment_names)
+    assert Path(str(stage1_calls["manifest_path"])).name == "request_stage1_manifest.json"
+    assert stage1_calls["worker_runtime"].worker_name == "part1_replay"
+    assert stage1_calls["requirements"]["paper_context"]["protocol_context_markdown"] == "Part 1 protocol context"
+    assert stage1_calls["requirements"]["max_ticks"] == 1
+    assert stage1_calls["requirements"]["duration_ticks"] == 1
+    reference = stage1_calls["requirements"]["blocksim_reference"]
+    assert reference["transactions"]["tx_rate_tps"] == 20.0
+    assert reference["simulation"]["sim_time_sec"] == 500
+    assert reference["simulation"]["trace_block_count"] == 1
+    assert reference["network"]["block_propagation_delay_sec"] == 6.0
+    assert reference["network"]["tx_propagation_delay_sec"] == 3.0
+    assert reference["mining"]["hash_power_distribution"] == [50.0, 20.0, 30.0]
+    assert stage1_calls["requirements"]["target_kpis"]["tx_total"] == 10
+    assert stage1_calls["requirements"]["evaluation_targets"]["kpi_names"] == [
+        "block_time_avg",
+        "blocks",
+        "tx_total",
+    ]
+    assert (
+        stage1_calls["requirements"]["component_overrides"]["mempool"]["fixed_context"][
+            "reference_tx_rate_tps"
+        ]
+        == 20.0
+    )
+    assert "blocksim_reference" in str(stage1_calls["request_text"])
+    assert "reference_tx_rate_tps" in str(stage1_calls["request_text"])
+    assert "evaluation_targets" in str(stage1_calls["request_text"])
+    assert stage1_calls["baseline_kpis"]["blocks"] == 1
+    assert stage1_calls["agentic_authoring_mode"] == "off"
+    assert stage1_calls["enable_custom_runtime"] is False
+    assert stage1_calls["benchmark_metadata"]["paper_experiment"] == "part1_calibration"
     assert stage2_calls["redesign_worker"] is None
     assert stage2_calls["baseline_kpis"]["blocks"] == 1
     assert stage2_calls["extra_requirements"]["paper_context"]["protocol_context_markdown"] == "Part 1 protocol context"
     assert stage2_calls["extra_requirements"]["structural_feedback_use_llm"] is False
+    assert stage2_calls["extra_requirements"]["max_ticks"] == 1
+    assert stage2_calls["extra_requirements"]["duration_ticks"] == 1
+    assert stage2_calls["extra_requirements"]["blocksim_reference"]["simulation"]["sim_time_sec"] == 500
+    assert stage2_calls["extra_requirements"]["target_kpis"]["blocks"] == 1
+    resolved_payload = json.loads((output_dir / "resolved_requirements.json").read_text(encoding="utf-8"))
+    assert resolved_payload["max_ticks"] == 1
+    assert resolved_payload["duration_ticks"] == 1
+    assert resolved_payload["blocksim_reference"]["transactions"]["tx_rate_tps"] == 20.0
+    assert resolved_payload["evaluation_targets"]["kpi_values"]["blocks"] == 1
+    assert result["request_manifest_path"].endswith("request_stage1_manifest.json")
+    assert result["structured_manifest_path"] is None
+    assert not stale_structured_manifest.exists()
+    assert result["stage1"]["pipeline_surface"] == "request_native"
+    assert result["stage1"]["orchestrator_worker"] == "part1_replay"
     assert result["stage2"]["fit_error_metrics_compared"] == 3
 
 
@@ -166,6 +281,13 @@ def test_run_part1_calibration_author_mode_runs_preflight_and_worker_setup(tmp_p
     monkeypatch.setattr(wrapper, "run_adapter", lambda _config, output_dir: _write_adapter_outputs(Path(output_dir)))
     monkeypatch.setattr(wrapper, "write_authored_package", lambda package, destination: Path(destination).mkdir(parents=True, exist_ok=True))
     monkeypatch.setattr(wrapper, "write_compiled_package", lambda artifacts, destination: Path(destination).mkdir(parents=True, exist_ok=True))
+    monkeypatch.setattr(
+        wrapper,
+        "run_structured_stage1_pipeline",
+        lambda **_kwargs: (_ for _ in ()).throw(AssertionError("structured Stage 1 lane must not be called")),
+        raising=False,
+    )
+
     def fake_preflight(**kwargs):
         calls["preflight"] = kwargs
         return {"ok": True, "require_worker": kwargs.get("require_worker", False)}
@@ -183,16 +305,35 @@ def test_run_part1_calibration_author_mode_runs_preflight_and_worker_setup(tmp_p
         ),
     )
 
-    def fake_stage1(*, bundle, manifest_path, worker_runtime=None):
-        calls["bundle"] = bundle
+    def fake_stage1(
+        *,
+        request_text,
+        attachments,
+        manifest_path,
+        worker_runtime,
+        requirements,
+        baseline_kpis,
+        agentic_authoring_mode,
+        enable_custom_runtime,
+        benchmark_metadata,
+    ):
+        calls["request_text"] = request_text
+        calls["attachments"] = tuple(attachments)
+        calls["manifest_path"] = manifest_path
         calls["worker_runtime"] = worker_runtime
+        calls["requirements"] = requirements
+        calls["baseline_kpis"] = baseline_kpis
+        calls["agentic_authoring_mode"] = agentic_authoring_mode
+        calls["enable_custom_runtime"] = enable_custom_runtime
+        calls["benchmark_metadata"] = benchmark_metadata
         return SimpleNamespace(
             authored_package=_FakePackage(revision=1),
             compiled_artifacts=_FakeCompileArtifacts(),
             orchestrator_worker=worker_runtime.worker_name if worker_runtime is not None else None,
+            verifier_worker=worker_runtime.worker_name if worker_runtime is not None else None,
         )
 
-    monkeypatch.setattr(wrapper, "run_structured_stage1_pipeline", fake_stage1)
+    monkeypatch.setattr(wrapper, "run_stage1_package_pipeline", fake_stage1, raising=False)
     monkeypatch.setattr(
         wrapper,
         "run_stage2_package_pipeline",
@@ -207,8 +348,13 @@ def test_run_part1_calibration_author_mode_runs_preflight_and_worker_setup(tmp_p
 
     result = wrapper.run_part1_calibration(config_path, tmp_path / "run_author", mode="author")
 
-    assert calls["bundle"].use_llm is True
-    assert calls["bundle"].skip_calibration is False
+    assert "request-native Part 1" in str(calls["request_text"])
+    assert Path(str(calls["manifest_path"])).name == "request_stage1_manifest.json"
     assert calls["worker_runtime"].worker_name == "codex"
+    assert calls["baseline_kpis"]["blocks"] == 1
+    assert calls["agentic_authoring_mode"] == "off"
+    assert calls["enable_custom_runtime"] is False
     assert calls["preflight"]["require_worker"] is True
+    assert any(str(path).endswith("request_stage1_manifest.json") for path in calls["preflight"]["input_paths"])
+    assert result["stage1"]["pipeline_surface"] == "request_native"
     assert result["author_preflight"]["require_worker"] is True

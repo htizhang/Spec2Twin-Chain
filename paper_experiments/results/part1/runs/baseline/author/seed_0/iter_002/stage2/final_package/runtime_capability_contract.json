@@ -1,0 +1,180 @@
+{
+  "artifact_kind": "runtime_capability_contract",
+  "schema_version": "1.0",
+  "lineage_id": "6db3efb2-f093-55dc-a1c0-5e9f07717bdb",
+  "revision": 1,
+  "created_at_utc": "2026-05-02T00:25:21.503358+00:00",
+  "runtime_family": "heuristic_core",
+  "runtime_fidelity": "coarse_heuristic",
+  "registered_backends": [
+    "core"
+  ],
+  "requested_backend": null,
+  "effective_backend": "core",
+  "backend_resolution": "default_core",
+  "reference_family": "evm_pow",
+  "enabled_modules": [
+    "consensus",
+    "execution",
+    "fee_market",
+    "mempool",
+    "mining",
+    "network",
+    "state",
+    "telemetry"
+  ],
+  "replaceable_nodes": [
+    "consensus",
+    "execution",
+    "mempool",
+    "mining"
+  ],
+  "kernel_owned_nodes": [
+    "decide",
+    "invariants",
+    "telemetry"
+  ],
+  "effective_block_schema": "evm_pow_block_v1",
+  "supported_kpis": [
+    "block_time_avg"
+  ],
+  "partial_kpis": [],
+  "unsupported_kpis": [],
+  "component_runtime_coverage": [
+    {
+      "component": "consensus",
+      "executable": true,
+      "handler_nodes": [
+        "consensus"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "execution",
+      "executable": true,
+      "handler_nodes": [
+        "execution"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "fee_market",
+      "executable": true,
+      "handler_nodes": [
+        "execution"
+      ],
+      "coverage_level": "embedded",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "mempool",
+      "executable": true,
+      "handler_nodes": [
+        "mempool"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "mining",
+      "executable": true,
+      "handler_nodes": [
+        "mining"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "network",
+      "executable": true,
+      "handler_nodes": [
+        "network"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "state",
+      "executable": true,
+      "handler_nodes": [
+        "state_commit"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "telemetry",
+      "executable": true,
+      "handler_nodes": [
+        "telemetry"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    }
+  ],
+  "package_scoped_components": [],
+  "fidelity_notes": [
+    "Built-in runtime handlers are deterministic aggregate approximations, not full protocol simulators.",
+    "Backend selection is gated through the runtime registry; Tier 11 registers only the core backend.",
+    "Component execution coverage is derived from the shipped binding registry and package-scoped compiled components."
+  ],
+  "capability_warnings": [
+    "backend_registry:core_only",
+    "partial_component_coverage:consensus",
+    "partial_component_coverage:execution",
+    "partial_component_coverage:mempool",
+    "partial_component_coverage:mining",
+    "partial_component_coverage:network",
+    "partial_component_coverage:state",
+    "partial_component_coverage:telemetry",
+    "runtime_fidelity:coarse_heuristic"
+  ],
+  "capability_blockers": [],
+  "fidelity_gate_status": "warning",
+  "metadata": {
+    "handler_nodes": [
+      "consensus",
+      "da_bridges",
+      "decide",
+      "execution",
+      "governance",
+      "ibc",
+      "invariants",
+      "l2",
+      "market_participants",
+      "mempool",
+      "mev_pbs",
+      "mining",
+      "network",
+      "oracles",
+      "programs",
+      "protocols",
+      "staking",
+      "state_commit",
+      "telemetry"
+    ],
+    "supported_reference_families": [
+      "bitcoin",
+      "evm_pos",
+      "evm_pow",
+      "solana",
+      "tendermint"
+    ],
+    "requested_kpis": [
+      "block_time_avg",
+      "blocksim_fit_error"
+    ],
+    "request_native": true
+  },
+  "content_hash": "5a0280e8f0146bccea4d0aa57b9a5ab34c4a390fbd109bd5c0d4b3ba67899f5c"
+}

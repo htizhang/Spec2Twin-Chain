@@ -1,0 +1,170 @@
+{
+  "artifact_kind": "runtime_capability_report",
+  "schema_version": "1.0",
+  "lineage_id": "de4aa083-f9ed-5b00-81c0-f4280a75dc8d",
+  "revision": 1,
+  "created_at_utc": "2026-05-02T00:22:39.482556+00:00",
+  "runtime_family": "heuristic_core",
+  "runtime_fidelity": "coarse_heuristic",
+  "fidelity_notes": [
+    "Built-in runtime handlers are deterministic aggregate approximations, not full protocol simulators.",
+    "Backend selection is gated through the runtime registry; Tier 11 registers only the core backend.",
+    "Component execution coverage is derived from the shipped binding registry and package-scoped compiled components."
+  ],
+  "registered_backends": [
+    "core"
+  ],
+  "requested_backend": null,
+  "effective_backend": "core",
+  "backend_resolution": "default_core",
+  "handler_nodes": [
+    "consensus",
+    "da_bridges",
+    "decide",
+    "execution",
+    "governance",
+    "ibc",
+    "invariants",
+    "l2",
+    "market_participants",
+    "mempool",
+    "mev_pbs",
+    "mining",
+    "network",
+    "oracles",
+    "programs",
+    "protocols",
+    "staking",
+    "state_commit",
+    "telemetry"
+  ],
+  "reference_family": "evm_pow",
+  "enabled_modules": [
+    "consensus",
+    "execution",
+    "fee_market",
+    "mempool",
+    "mining",
+    "network",
+    "state",
+    "telemetry"
+  ],
+  "replaceable_nodes": [
+    "consensus",
+    "execution",
+    "mempool",
+    "mining"
+  ],
+  "kernel_owned_nodes": [
+    "decide",
+    "invariants",
+    "telemetry"
+  ],
+  "effective_block_schema": "evm_pow_block_v1",
+  "supported_kpis": [
+    "block_time_avg"
+  ],
+  "partial_kpis": [],
+  "unsupported_kpis": [],
+  "component_runtime_coverage": [
+    {
+      "component": "consensus",
+      "executable": true,
+      "handler_nodes": [
+        "consensus"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "execution",
+      "executable": true,
+      "handler_nodes": [
+        "execution"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "fee_market",
+      "executable": true,
+      "handler_nodes": [
+        "execution"
+      ],
+      "coverage_level": "embedded",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "mempool",
+      "executable": true,
+      "handler_nodes": [
+        "mempool"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "mining",
+      "executable": true,
+      "handler_nodes": [
+        "mining"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "network",
+      "executable": true,
+      "handler_nodes": [
+        "network"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "state",
+      "executable": true,
+      "handler_nodes": [
+        "state_commit"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    },
+    {
+      "component": "telemetry",
+      "executable": true,
+      "handler_nodes": [
+        "telemetry"
+      ],
+      "coverage_level": "partial",
+      "maturity": "core",
+      "non_executable_reason": null
+    }
+  ],
+  "package_scoped_components": [],
+  "package_scoped_component_count": 0,
+  "replacement_nodes": [],
+  "package_scoped_runtime": true,
+  "fidelity_gate_status": "warning",
+  "capability_warnings": [
+    "backend_registry:core_only",
+    "partial_component_coverage:consensus",
+    "partial_component_coverage:execution",
+    "partial_component_coverage:mempool",
+    "partial_component_coverage:mining",
+    "partial_component_coverage:network",
+    "partial_component_coverage:state",
+    "partial_component_coverage:telemetry",
+    "runtime_fidelity:coarse_heuristic"
+  ],
+  "capability_blockers": [],
+  "runtime_capability_contract_hash": "04bf8fe43a57aaddd183f7c935d1508cfb3d1a6d9948cf6e727bfcf91267b5c1",
+  "content_hash": "4757c034755a2e9fe76d1e9121e94b6700699d353b1e99f3af78a85542263a47"
+}

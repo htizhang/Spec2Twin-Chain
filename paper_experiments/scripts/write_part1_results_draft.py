@@ -24,7 +24,12 @@ def write_part1_results_draft(results_root: str | Path = DEFAULT_RESULTS_ROOT, o
     summary_rows = _read_summary_rows(root / 'tables' / 'summary.csv')
     results_payload = read_json(root / 'sweep_results.json')
     replay_determinism = read_json(root / 'tables' / 'replay_determinism_check.json')
-    run_count = len(list(results_payload.get('runs', []) or []))
+    runs = list(results_payload.get('runs', []) or [])
+    run_count = len(runs)
+    outer_values = sorted({str(row.get('outer_iterations', '')) for row in runs if row.get('outer_iterations') is not None})
+    top_k_values = sorted({str(row.get('top_k_exemplars', '')) for row in runs if row.get('top_k_exemplars') is not None})
+    outer_label = outer_values[0] if len(outer_values) == 1 else 'mixed'
+    top_k_label = top_k_values[0] if len(top_k_values) == 1 else 'mixed'
     best_replay = min((row for row in summary_rows if row['mode'] == 'replay'), key=lambda row: float(row['mean_blocksim_fit_error'])) if any(row['mode'] == 'replay' for row in summary_rows) else None
     author_rows = [row for row in summary_rows if row['mode'] == 'author']
     author_beats_replay = []
@@ -40,6 +45,7 @@ def write_part1_results_draft(results_root: str | Path = DEFAULT_RESULTS_ROOT, o
         '',
         f'- Locked sweep runs: {run_count}',
         '- Modes reported: replay and author',
+        f'- Outer-loop controls: `outer_iterations={outer_label}`, `top_k_exemplars={top_k_label}`',
         '- Optimized metric: `blocksim_fit_error`',
         '- Additional metrics are analysis-only and derived from persisted artifacts.',
         '',

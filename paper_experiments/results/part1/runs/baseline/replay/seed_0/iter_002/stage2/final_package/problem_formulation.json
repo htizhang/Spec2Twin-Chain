@@ -1,0 +1,411 @@
+{
+  "artifact_kind": "problem_formulation",
+  "schema_version": "1.0",
+  "lineage_id": "13cefcda-86ae-5dd4-bb0e-ac26b0b64c14",
+  "revision": 1,
+  "created_at_utc": "2026-05-02T00:18:49.794686+00:00",
+  "summary": "Request-native Part 1 BlockSim calibration problem: author a bounded Ethereum proof-of-work digital-twin package whose Stage 2 optimizer minimizes aggregate BlockSim fit error against the attached baseline.",
+  "chain_profile": "evm_pow",
+  "requested_capabilities": [
+    "ingest BlockSim artifacts as evidence",
+    "preserve authored parameter bounds for calibration",
+    "compare digital-twin KPIs with BlockSim baseline KPIs"
+  ],
+  "enabled_modules": [
+    "consensus",
+    "execution",
+    "fee_market",
+    "mempool",
+    "mining",
+    "network",
+    "state",
+    "telemetry"
+  ],
+  "component_overrides": {},
+  "parameter_bounds": {
+    "base_tx_per_tick": [
+      150.0,
+      320.0
+    ],
+    "block_gas_limit": [
+      6000000.0,
+      12000000.0
+    ],
+    "block_interval_sec": [
+      10.0,
+      16.0
+    ],
+    "fee_per_tx": [
+      1000.0,
+      1000000.0
+    ],
+    "gas_per_tx": [
+      21000.0,
+      500000.0
+    ],
+    "mempool_max_size": [
+      2048.0,
+      8192.0
+    ],
+    "network_latency_ms": [
+      3000.0,
+      9000.0
+    ],
+    "pow_difficulty": [
+      1.0,
+      1e+18
+    ],
+    "pow_hash_rate": [
+      1.0,
+      1e+18
+    ]
+  },
+  "discrete_choices": [],
+  "interaction_template": "default_timeline",
+  "assumptions": [
+    "The attached BlockSim trace and baseline KPIs define the calibration evidence surface.",
+    "The runtime remains a bounded aggregate approximation rather than an exact BlockSim-matched simulator.",
+    "Stage 2 owns numeric calibration; Stage 1 owns request interpretation and package authoring."
+  ],
+  "unresolved_gaps": [],
+  "evidence_confidence": 0.95,
+  "component_intents": [],
+  "metadata": {
+    "request_native": true,
+    "worker": "part1_replay",
+    "verifier_worker": "part1_replay",
+    "verification_outcome": "pass",
+    "worker_session_id": "part1-replay-session",
+    "verifier_session_id": "part1-replay-session",
+    "verifier_verdict": {
+      "verdict": "PASS",
+      "confidence": 0.95,
+      "required_fixes": [],
+      "strengths": [
+        "Deterministic Part 1 replay payload satisfies request-native intake schema."
+      ],
+      "metadata": {
+        "paper_experiment": "part1_calibration",
+        "replay": true
+      },
+      "worker": "part1_replay",
+      "session_id": "part1-replay-session"
+    },
+    "evidence_warnings": [
+      "unsupported:inputs_config.py"
+    ],
+    "non_surface_parameter_hints": {},
+    "non_surface_discrete_hints": [],
+    "raw_payload": {
+      "assumptions": [
+        "The attached BlockSim trace and baseline KPIs define the calibration evidence surface.",
+        "The runtime remains a bounded aggregate approximation rather than an exact BlockSim-equivalent simulator.",
+        "Stage 2 owns numeric calibration; Stage 1 owns request interpretation and package authoring."
+      ],
+      "chain_profile": "evm_pow",
+      "component_intents": [],
+      "component_overrides": {},
+      "constraints": [
+        {
+          "metric": "block_time_avg",
+          "op": "<=",
+          "value": 20.0
+        }
+      ],
+      "discrete_choices": [],
+      "enabled_modules": [
+        "network",
+        "mempool",
+        "consensus",
+        "execution",
+        "state",
+        "mining",
+        "telemetry",
+        "fee_market"
+      ],
+      "evidence_confidence": 0.95,
+      "interaction_template": "default_timeline",
+      "objectives": {
+        "blocksim_fit_error": 1.0
+      },
+      "parameter_bounds": {
+        "base_tx_per_tick": [
+          150.0,
+          320.0
+        ],
+        "block_gas_limit": [
+          6000000.0,
+          12000000.0
+        ],
+        "block_interval_sec": [
+          10.0,
+          16.0
+        ],
+        "fee_per_tx": [
+          1000.0,
+          1000000.0
+        ],
+        "gas_per_tx": [
+          21000.0,
+          500000.0
+        ],
+        "mempool_max_size": [
+          2048.0,
+          8192.0
+        ],
+        "network_latency_ms": [
+          3000.0,
+          9000.0
+        ],
+        "pow_difficulty": [
+          1.0,
+          1e+18
+        ],
+        "pow_hash_rate": [
+          1.0,
+          1e+18
+        ]
+      },
+      "requested_capabilities": [
+        "ingest BlockSim artifacts as evidence",
+        "preserve authored parameter bounds for calibration",
+        "compare digital-twin KPIs with BlockSim baseline KPIs"
+      ],
+      "scoring_intent": {
+        "constraints": [
+          {
+            "metric": "block_time_avg",
+            "op": "<=",
+            "value": 20.0
+          }
+        ],
+        "objectives": {
+          "blocksim_fit_error": {
+            "direction": "min",
+            "expression": "raw.blocksim_fit_error",
+            "metric": "blocksim_fit_error",
+            "name": "blocksim_fit_error",
+            "target": "blocksim_fit_error",
+            "weight": 1.0
+          }
+        },
+        "primary_progress_metric": "blocksim_fit_error",
+        "targets": {
+          "block_time_avg": 15.22113720890188,
+          "block_time_p95": 33.94031932053466,
+          "block_time_p99": 35.376974168307385,
+          "blocks": 33,
+          "total_gas_used": 199106942.0,
+          "tps": 9.308601457001252,
+          "tx_avg_per_block": 137.3939393939394,
+          "tx_total": 4534.0,
+          "uncle_count_total": 9.0,
+          "uncle_rate": 0.2727272727272727
+        }
+      },
+      "summary": "Request-native Part 1 BlockSim calibration problem: author a bounded Ethereum proof-of-work digital-twin package whose Stage 2 optimizer minimizes aggregate BlockSim fit error against the attached baseline.",
+      "unresolved_gaps": []
+    },
+    "paper_experiment": "part1_calibration",
+    "pipeline_surface": "request_native",
+    "mode": "replay",
+    "duration": 33,
+    "skip_calibration": false,
+    "build_session_id": "part1-replay-session",
+    "fidelity_gate_status": "warning",
+    "capability_warnings": [
+      "backend_registry:core_only",
+      "partial_component_coverage:consensus",
+      "partial_component_coverage:execution",
+      "partial_component_coverage:mempool",
+      "partial_component_coverage:mining",
+      "partial_component_coverage:network",
+      "partial_component_coverage:state",
+      "partial_component_coverage:telemetry",
+      "runtime_fidelity:coarse_heuristic"
+    ],
+    "capability_blockers": [],
+    "runtime_capability_contract_hash": "de63d83f0d622d28f96c78b4f1305847480176c4fbcf175b96c1719621d81e92",
+    "runtime_capability_contract": {
+      "artifact_kind": "runtime_capability_contract",
+      "schema_version": "1.0",
+      "lineage_id": "13cefcda-86ae-5dd4-bb0e-ac26b0b64c14",
+      "revision": 1,
+      "created_at_utc": "2026-05-02T00:18:49.796384+00:00",
+      "runtime_family": "heuristic_core",
+      "runtime_fidelity": "coarse_heuristic",
+      "registered_backends": [
+        "core"
+      ],
+      "requested_backend": null,
+      "effective_backend": "core",
+      "backend_resolution": "default_core",
+      "reference_family": "evm_pow",
+      "enabled_modules": [
+        "consensus",
+        "execution",
+        "fee_market",
+        "mempool",
+        "mining",
+        "network",
+        "state",
+        "telemetry"
+      ],
+      "replaceable_nodes": [
+        "consensus",
+        "execution",
+        "mempool",
+        "mining"
+      ],
+      "kernel_owned_nodes": [
+        "decide",
+        "invariants",
+        "telemetry"
+      ],
+      "effective_block_schema": "evm_pow_block_v1",
+      "supported_kpis": [
+        "block_time_avg"
+      ],
+      "partial_kpis": [],
+      "unsupported_kpis": [],
+      "component_runtime_coverage": [
+        {
+          "component": "consensus",
+          "executable": true,
+          "handler_nodes": [
+            "consensus"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "execution",
+          "executable": true,
+          "handler_nodes": [
+            "execution"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "fee_market",
+          "executable": true,
+          "handler_nodes": [
+            "execution"
+          ],
+          "coverage_level": "embedded",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "mempool",
+          "executable": true,
+          "handler_nodes": [
+            "mempool"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "mining",
+          "executable": true,
+          "handler_nodes": [
+            "mining"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "network",
+          "executable": true,
+          "handler_nodes": [
+            "network"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "state",
+          "executable": true,
+          "handler_nodes": [
+            "state_commit"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "telemetry",
+          "executable": true,
+          "handler_nodes": [
+            "telemetry"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        }
+      ],
+      "package_scoped_components": [],
+      "fidelity_notes": [
+        "Built-in runtime handlers are deterministic aggregate approximations, not full protocol simulators.",
+        "Backend selection is gated through the runtime registry; Tier 11 registers only the core backend.",
+        "Component execution coverage is derived from the shipped binding registry and package-scoped compiled components."
+      ],
+      "capability_warnings": [
+        "backend_registry:core_only",
+        "partial_component_coverage:consensus",
+        "partial_component_coverage:execution",
+        "partial_component_coverage:mempool",
+        "partial_component_coverage:mining",
+        "partial_component_coverage:network",
+        "partial_component_coverage:state",
+        "partial_component_coverage:telemetry",
+        "runtime_fidelity:coarse_heuristic"
+      ],
+      "capability_blockers": [],
+      "fidelity_gate_status": "warning",
+      "metadata": {
+        "handler_nodes": [
+          "consensus",
+          "da_bridges",
+          "decide",
+          "execution",
+          "governance",
+          "ibc",
+          "invariants",
+          "l2",
+          "market_participants",
+          "mempool",
+          "mev_pbs",
+          "mining",
+          "network",
+          "oracles",
+          "programs",
+          "protocols",
+          "staking",
+          "state_commit",
+          "telemetry"
+        ],
+        "supported_reference_families": [
+          "bitcoin",
+          "evm_pos",
+          "evm_pow",
+          "solana",
+          "tendermint"
+        ],
+        "requested_kpis": [
+          "block_time_avg",
+          "blocksim_fit_error"
+        ],
+        "request_native": true
+      },
+      "content_hash": "de63d83f0d622d28f96c78b4f1305847480176c4fbcf175b96c1719621d81e92"
+    }
+  },
+  "content_hash": "9052e7b9f3b2a7bf8444ea3e9346a5b63206d9eba54a1362664a63a5ccbff0e5"
+}

@@ -47,7 +47,7 @@
     "reasoning_effort": "high"
   },
   "stage2": {
-    "max_iterations": 3,
+    "max_iterations": 15,
     "seed": 0
   }
 }

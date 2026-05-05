@@ -37,10 +37,14 @@ def _load_run_entry(run_root: Path) -> dict[str, Any] | None:
     if str(entry.get('status', 'completed')) != 'completed':
         return None
     run_manifest = read_json(run_root / 'run_manifest.json')
+    stage1_output_dir = dict(run_manifest.get('stage1', {}) or {}).get('output_dir')
+    stage2_output_dir = dict(run_manifest.get('stage2', {}) or {}).get('output_dir')
+    stage1_dir = Path(str(stage1_output_dir)) if stage1_output_dir else run_root / 'stage1'
+    stage2_dir = Path(str(stage2_output_dir)) if stage2_output_dir else run_root / 'stage2'
     baseline_kpis = read_json(run_root / 'adapter' / 'baseline_kpis.json')
-    dt_kpis = read_json(run_root / 'stage2' / 'dt_kpis.json')
+    dt_kpis = read_json(stage2_dir / 'dt_kpis.json')
     smape_mean, smape_count = compute_mean_smape(baseline_kpis, dt_kpis)
-    skeleton_contract = read_json(run_root / 'stage1' / 'skeleton_contract.json')
+    skeleton_contract = read_json(stage1_dir / 'skeleton_contract.json')
     parameter_bounds = dict(skeleton_contract.get('parameter_bounds', {}) or {})
     entry = dict(entry)
     entry['blocksim_fit_error'] = (
@@ -49,11 +53,13 @@ def _load_run_entry(run_root: Path) -> dict[str, Any] | None:
         else dict(run_manifest.get('stage2', {}).get('best_objectives', {}) or {}).get('blocksim_fit_error')
     )
     entry['fit_error_metrics_compared'] = int(entry.get('fit_error_metrics_compared') or run_manifest.get('stage2', {}).get('fit_error_metrics_compared') or 0)
+    entry['outer_iterations'] = int(entry.get('outer_iterations') or run_manifest.get('outer_iterations') or 1)
+    entry['top_k_exemplars'] = int(entry.get('top_k_exemplars') if entry.get('top_k_exemplars') is not None else run_manifest.get('top_k_exemplars', 3))
     entry['smape_mean'] = smape_mean
     entry['smape_metrics_compared'] = smape_count
     entry['searched_parameter_keys'] = sorted(parameter_bounds.keys())
     entry['searched_parameter_count'] = len(parameter_bounds)
-    entry['stage2_package_path'] = entry.get('stage2_package_path') or str((run_root / 'stage2' / 'final_package').resolve())
+    entry['stage2_package_path'] = str((stage2_dir / 'final_package').resolve())
     entry['run_manifest_path'] = entry.get('run_manifest_path') or str((run_root / 'run_manifest.json').resolve())
     return entry
 
@@ -61,7 +67,7 @@ def _load_run_entry(run_root: Path) -> dict[str, Any] | None:
 def _write_csv(path: Path, rows: list[dict[str, Any]], fieldnames: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('w', encoding='utf-8', newline='') as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator='\n')
         writer.writeheader()
         for row in rows:
             writer.writerow({key: row.get(key) for key in fieldnames})
@@ -134,7 +140,8 @@ def extract_results(results_root: str | Path = DEFAULT_RESULTS_ROOT) -> dict[str
         rows,
         [
             'config_id', 'mode', 'seed', 'blocksim_fit_error', 'smape_mean', 'fit_error_metrics_compared',
-            'wall_clock_sec', 'stage2_package_path', 'run_manifest_path', 'searched_parameter_count'
+            'outer_iterations', 'top_k_exemplars', 'wall_clock_sec', 'stage2_package_path',
+            'run_manifest_path', 'searched_parameter_count'
         ],
     )
 

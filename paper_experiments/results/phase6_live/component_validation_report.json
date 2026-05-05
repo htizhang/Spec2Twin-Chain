@@ -8,6 +8,7 @@
     "runtime_scope": true,
     "runtime_invariants": true,
     "elapsed_budget": true,
+    "call_budget": true,
     "declared_writes_observed": true,
     "telemetry_coverage": true,
     "telemetry_payload_budget": true,
@@ -16,6 +17,7 @@
     "determinism": true
   },
   "static_checks": {
+    "source_bytes": true,
     "ast_parsed": true,
     "imports_allowlist": true,
     "forbidden_calls": true,

@@ -1,0 +1,224 @@
+{
+  "adapter": {
+    "baseline_keys": [
+      "block_time_avg",
+      "block_time_p95",
+      "block_time_p99",
+      "blocks",
+      "total_gas_used",
+      "tps",
+      "tx_avg_per_block",
+      "tx_total",
+      "uncle_count_total",
+      "uncle_rate"
+    ],
+    "baseline_kpis_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_2/adapter/baseline_kpis.json",
+    "blocksim_spec_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_2/adapter/blocksim_spec.json",
+    "fit_ready": true,
+    "inputs_config_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_2/adapter/inputs_config.py",
+    "metadata_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_2/adapter/adapter_metadata.json",
+    "raw_capture_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_2/adapter/captured_report.json",
+    "trace_block_count": 39,
+    "trace_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_2/adapter/trace.jsonl"
+  },
+  "archive": [
+    {
+      "best_iteration_index": 11,
+      "best_objectives": {
+        "blocksim_fit_error": 1.6948602919666158,
+        "constraint_satisfaction_ratio": 1.0
+      },
+      "dt_kpis": {
+        "avg_fees_per_block": 5764580.421393288,
+        "avg_gas_used_per_block": 7049028.0,
+        "block_time_avg": 9.777700404252483,
+        "block_time_p95": 31.277020770411532,
+        "block_time_p99": 41.46828372992096,
+        "blocks": 100,
+        "consensus.block_count": 100,
+        "consensus.block_time_avg": 9.777700404252483,
+        "consensus.block_time_p95": 31.277020770411532,
+        "consensus.block_time_p99": 41.46828372992096,
+        "consensus.difficulty_avg": 4.919526360408661e+17,
+        "difficulty_avg": 4.919526360408661e+17,
+        "execution.block_size_bytes_avg": 106120.0,
+        "execution.total_fees": 576458042.1393288,
+        "execution.total_gas_used": 704902800.0,
+        "execution.tx_avg_per_block": 62.0,
+        "execution.tx_total": 6200.0,
+        "hash_rate_avg": 2514813739645080.0,
+        "hash_rate_stability": 0.0,
+        "mining.difficulty_avg": 4.919526360408661e+17,
+        "mining.hash_rate_avg": 2514813739645080.0,
+        "mining.hash_rate_stability": 0.0,
+        "mining.stale_probability_avg": 0.1752,
+        "mining.uncle_count_total": 69.0,
+        "mining.uncle_rate": 0.69,
+        "network.tps": 5.899759451023539,
+        "size_bytes_avg": 106120.0,
+        "span_seconds": 967.9923400209959,
+        "stale_probability_avg": 0.1752,
+        "total_fees": 576458042.1393288,
+        "total_gas_used": 704902800.0,
+        "tps": 5.899759451023539,
+        "tx_avg_per_block": 62.0,
+        "tx_total": 6200.0,
+        "uncle_count_total": 69.0,
+        "uncle_rate": 0.69
+      },
+      "fit_error": 1.6948602919666158,
+      "iter_dir": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_2/iter_001",
+      "iteration": 1,
+      "parameter_bounds": {
+        "base_tx_per_tick": [
+          150.0,
+          320.0
+        ],
+        "block_gas_limit": [
+          6000000.0,
+          12000000.0
+        ],
+        "block_interval_sec": [
+          10.0,
+          16.0
+        ],
+        "fee_per_tx": [
+          1000.0,
+          1000000.0
+        ],
+        "gas_per_tx": [
+          21000.0,
+          500000.0
+        ],
+        "mempool_max_size": [
+          2048.0,
+          8192.0
+        ],
+        "network_latency_ms": [
+          3000.0,
+          9000.0
+        ],
+        "pow_difficulty": [
+          1.0,
+          1e+18
+        ],
+        "pow_hash_rate": [
+          1.0,
+          1e+18
+        ]
+      }
+    },
+    {
+      "best_iteration_index": 11,
+      "best_objectives": {
+        "blocksim_fit_error": 1.6948602919666158,
+        "constraint_satisfaction_ratio": 1.0
+      },
+      "dt_kpis": {
+        "avg_fees_per_block": 5764580.421393288,
+        "avg_gas_used_per_block": 7049028.0,
+        "block_time_avg": 9.777700404252483,
+        "block_time_p95": 31.277020770411532,
+        "block_time_p99": 41.46828372992096,
+        "blocks": 100,
+        "consensus.block_count": 100,
+        "consensus.block_time_avg": 9.777700404252483,
+        "consensus.block_time_p95": 31.277020770411532,
+        "consensus.block_time_p99": 41.46828372992096,
+        "consensus.difficulty_avg": 4.919526360408661e+17,
+        "difficulty_avg": 4.919526360408661e+17,
+        "execution.block_size_bytes_avg": 106120.0,
+        "execution.total_fees": 576458042.1393288,
+        "execution.total_gas_used": 704902800.0,
+        "execution.tx_avg_per_block": 62.0,
+        "execution.tx_total": 6200.0,
+        "hash_rate_avg": 2514813739645080.0,
+        "hash_rate_stability": 0.0,
+        "mining.difficulty_avg": 4.919526360408661e+17,
+        "mining.hash_rate_avg": 2514813739645080.0,
+        "mining.hash_rate_stability": 0.0,
+        "mining.stale_probability_avg": 0.1752,
+        "mining.uncle_count_total": 69.0,
+        "mining.uncle_rate": 0.69,
+        "network.tps": 5.899759451023539,
+        "size_bytes_avg": 106120.0,
+        "span_seconds": 967.9923400209959,
+        "stale_probability_avg": 0.1752,
+        "total_fees": 576458042.1393288,
+        "total_gas_used": 704902800.0,
+        "tps": 5.899759451023539,
+        "tx_avg_per_block": 62.0,
+        "tx_total": 6200.0,
+        "uncle_count_total": 69.0,
+        "uncle_rate": 0.69
+      },
+      "fit_error": 1.6948602919666158,
+      "iter_dir": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_2/iter_002",
+      "iteration": 2,
+      "parameter_bounds": {
+        "base_tx_per_tick": [
+          150.0,
+          320.0
+        ],
+        "block_gas_limit": [
+          6000000.0,
+          12000000.0
+        ],
+        "block_interval_sec": [
+          10.0,
+          16.0
+        ],
+        "fee_per_tx": [
+          1000.0,
+          1000000.0
+        ],
+        "gas_per_tx": [
+          21000.0,
+          500000.0
+        ],
+        "mempool_max_size": [
+          2048.0,
+          8192.0
+        ],
+        "network_latency_ms": [
+          3000.0,
+          9000.0
+        ],
+        "pow_difficulty": [
+          1.0,
+          1e+18
+        ],
+        "pow_hash_rate": [
+          1.0,
+          1e+18
+        ]
+      }
+    }
+  ],
+  "author_preflight": null,
+  "best_iter_index": 1,
+  "config_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_2/effective_adapter_config.json",
+  "mode": "replay",
+  "outer_iterations": 2,
+  "request_manifest_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_2/iter_001/request_stage1_manifest.json",
+  "resolved_requirements_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_2/iter_001/resolved_requirements.json",
+  "stage1": {
+    "orchestrator_worker": "part1_replay",
+    "output_dir": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_2/iter_001/stage1",
+    "pipeline_surface": "request_native",
+    "use_llm": false,
+    "verifier_worker": "part1_replay"
+  },
+  "stage2": {
+    "best_iteration_index": 11,
+    "best_objectives": {
+      "blocksim_fit_error": 1.6948602919666158,
+      "constraint_satisfaction_ratio": 1.0
+    },
+    "fit_error_metrics_compared": 10,
+    "output_dir": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_2/iter_001/stage2",
+    "package_revision_count": 1
+  },
+  "structured_manifest_path": null,
+  "top_k_exemplars": 3
+}

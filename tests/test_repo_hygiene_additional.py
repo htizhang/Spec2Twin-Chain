@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import tomllib
 
 
@@ -60,6 +61,25 @@ def test_pyproject_registers_asset_exec_marker() -> None:
     assert any(str(item).startswith("asset_exec:") for item in markers)
 
 
+def test_pyproject_declares_part1_experiment_runtime_dependencies() -> None:
+    pyproject = tomllib.loads(
+        (PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    )
+    optional_deps = pyproject["project"]["optional-dependencies"]
+
+    def package_names(extra: str) -> set[str]:
+        return {
+            re.split(r"[<>=!~;\\[]", str(item).lower(), maxsplit=1)[0]
+            for item in optional_deps[extra]
+        }
+
+    for extra in ("dev", "paper-experiments"):
+        names = package_names(extra)
+        assert "matplotlib" in names
+        assert "openpyxl" in names
+        assert "scikit-learn" in names
+
+
 def test_contributing_documents_pre_commit_setup() -> None:
     contributing = (PROJECT_ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
 
@@ -68,7 +88,9 @@ def test_contributing_documents_pre_commit_setup() -> None:
 
 
 def test_architecture_audit_records_post_phase5_methodology_graduation() -> None:
-    audit = (PROJECT_ROOT / "architecture_audit.md").read_text(encoding="utf-8")
+    audit = (
+        PROJECT_ROOT / "docs" / "maintenance" / "architecture_audit_archive.md"
+    ).read_text(encoding="utf-8")
 
     assert "## Post-Phase-5 implementation note" in audit
     assert "`three-axis=always`" in audit
@@ -99,3 +121,24 @@ def test_architecture_doc_reflects_phase5_default_graduation() -> None:
     )
     assert "still not the default no-flag path" not in architecture
     assert "graduated default-on three-axis rollout" in architecture
+
+
+def test_default_ci_includes_live_codex_contract_job() -> None:
+    workflow = (
+        PROJECT_ROOT / ".github" / "workflows" / "repo-hygiene.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "verify-py311-live-codex-contract" in workflow
+    assert "CODEX_API_KEY" in workflow
+    assert "DT_ENGINE_RUN_APP_SERVER_LIVE_TESTS" in workflow
+    assert "tests/test_app_server_live.py" in workflow
+    assert "tests/test_phase7_live_llm_congestion.py" in workflow
+
+
+def test_app_server_live_suite_covers_full_builder_flow() -> None:
+    live_tests = (PROJECT_ROOT / "tests" / "test_app_server_live.py").read_text(
+        encoding="utf-8"
+    )
+
+    assert "test_live_codex_app_server_builder_flow_is_gated" in live_tests
+    assert "run_build(" in live_tests

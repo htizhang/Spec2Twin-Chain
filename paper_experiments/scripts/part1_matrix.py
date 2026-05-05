@@ -64,6 +64,8 @@ def iter_matrix_runs(matrix: Mapping[str, Any]) -> Iterator[dict[str, Any]]:
     default_modes = [str(item) for item in list(matrix.get("modes", []))]
     default_seeds = [int(item) for item in list(matrix.get("seeds", []))]
     default_base = str(matrix.get("base_config_path", "")).strip()
+    default_outer_iterations = int(matrix.get("outer_iterations", 1) or 1)
+    default_top_k_exemplars = int(matrix.get("top_k_exemplars", 3))
     for row in list(matrix.get("configs", [])):
         if not isinstance(row, Mapping):
             continue
@@ -84,6 +86,13 @@ def iter_matrix_runs(matrix: Mapping[str, Any]) -> Iterator[dict[str, Any]]:
                     "mode": str(mode),
                     "seed": int(seed),
                     "notes": notes,
+                    "outer_iterations": max(
+                        1,
+                        int(row.get("outer_iterations", default_outer_iterations) or 1),
+                    ),
+                    "top_k_exemplars": int(
+                        row.get("top_k_exemplars", default_top_k_exemplars)
+                    ),
                 }
 
 
@@ -105,6 +114,22 @@ def materialize_config(row: Mapping[str, Any], destination: str | Path) -> Path:
 
 def is_complete_run(run_root: str | Path) -> bool:
     root = Path(run_root)
+    manifest_path = root / "run_manifest.json"
+    if manifest_path.exists():
+        try:
+            manifest = read_json(manifest_path)
+        except (OSError, ValueError, json.JSONDecodeError):
+            manifest = {}
+        stage2_output = dict(manifest.get("stage2", {}) or {}).get("output_dir")
+        if stage2_output:
+            stage2_dir = Path(str(stage2_output))
+            return all(
+                (stage2_dir / rel).exists()
+                for rel in (
+                    "summary.json",
+                    "final_package/compiled_package.json",
+                )
+            )
     return all(
         (root / rel).exists()
         for rel in (

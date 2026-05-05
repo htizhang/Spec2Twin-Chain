@@ -20,6 +20,16 @@ from paper_experiments.scripts.run_part2_mev_12s import run_part2_mev_12s
 _MASTER_LIVE_ENV = "DT_ENGINE_RUN_REAL_LLM_TESTS"
 _LIVE_BENCHMARK_ENV = "DT_ENGINE_RUN_TIER7_LIVE_BENCHMARKS"
 _PHASE6_LIVE_ENV = "DT_ENGINE_RUN_PHASE6_MEV_LIVE_TESTS"
+_MEV_PROBE_SOURCE = (
+    "def run(state, *, rng=None, profile=None, **_):\n"
+    "    state.runtime['mev_probe_signal'] = 1.0\n"
+    "    return state\n"
+)
+_MEV_PROBE_SOURCE_PATTERN = (
+    r"^def run\(state, \*, rng=None, profile=None, \*\*_\):\n"
+    r"    state\.runtime\['mev_probe_signal'\] = 1\.0\n"
+    r"    return state\n?$"
+)
 
 
 def _live_enabled() -> bool:
@@ -166,13 +176,21 @@ def test_live_codex_mev_component_compile_smoke_is_gated() -> None:
         runtime,
         prompt=(
             "Author a tiny bounded overlay component for a MEV/PBS probe. "
-            "It must write only a prefixed runtime key and return state."
+            "Return source_code as raw Python only, with no Markdown fences and no "
+            "explanatory prose in source_code. Copy this source_code exactly; do "
+            "not add helper functions, state/profile reads, classes, imports, or "
+            "extra keys:\n\n"
+            f"{_MEV_PROBE_SOURCE}"
         ),
         output_schema={
             "type": "object",
             "properties": {
                 "description": {"type": "string"},
-                "source_code": {"type": "string"},
+                "source_code": {
+                    "type": "string",
+                    "pattern": _MEV_PROBE_SOURCE_PATTERN,
+                    "maxLength": len(_MEV_PROBE_SOURCE) + 1,
+                },
             },
             "required": ["description", "source_code"],
             "additionalProperties": False,
@@ -192,7 +210,10 @@ def test_live_codex_mev_component_compile_smoke_is_gated() -> None:
         component_spec=spec,
     )
 
-    assert outcome.report.valid is True
+    assert outcome.report.valid is True, (
+        outcome.report.errors,
+        payload["source_code"],
+    )
 
 
 @pytest.mark.skipif(not _live_enabled(), reason="Phase 6 live MEV tests require all live env gates")

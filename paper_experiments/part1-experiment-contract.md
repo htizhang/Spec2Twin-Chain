@@ -23,8 +23,11 @@ Part 1 is the **permissionless calibration and replica construction** slice:
   - tx rate
   - node/hash-power distribution
   - uncle-related settings
-- Stage 1 consumes structured artifacts (`blocksim_spec.json`, `trace.jsonl`, `baseline_kpis.json`, `requirements.json`) through the canonical `run_stage1_package_pipeline` facade (the Phase 4 B7 migration target that replaces the retiring `compatibility_lane` branch).
-- Stage 2 performs parameter optimization against `blocksim_fit_error`.
+- Stage 1 consumes the same raw artifacts (`blocksim_spec.json`, `trace.jsonl`, `baseline_kpis.json`, `resolved_requirements.json`) as request-native attachments through the shared `run_request_native_methodology_iteration` shell, which calls `run_stage1_package_pipeline` without passing an `InputBundle` or calling the deprecated structured helper. Replay mode uses a deterministic request-native worker; author mode uses the configured Codex worker runtime.
+- Stage 2 is invoked by the same shared methodology shell and performs parameter optimization against `blocksim_fit_error`.
+- The BlockSim trace duration is a runtime contract, not only prompt text: `trace_block_count` must be represented as `max_ticks` / `duration_ticks` in resolved requirements and carried into request-envelope, skeleton, and Stage 2 optimization metadata.
+- The Stage 1 input must preserve adapter-derived BlockSim facts as structured fields (`blocksim_reference`, `component_overrides`, `target_kpis`, `evaluation_targets`) so `reference_tx_rate_tps`, `reference_sim_time_sec`, propagation delays, hash-power split, and all 10 baseline KPI target values are auditable in Stage 1 artifacts.
+- The wrapper and sweep runner expose run-scoped outer-loop controls (`outer_iterations`, `top_k_exemplars`) for Algorithm-2-style exemplar feedback; the refreshed locked matrix uses `outer_iterations=2` and `top_k_exemplars=3`.
 
 ## Explicit out-of-scope claims
 - This slice does **not** implement the later PBS / searcher / builder / MEV optimization experiments.
@@ -40,6 +43,6 @@ Each runnable Part 1 experiment should produce:
 - normalized `blocksim_spec.json`
 - normalized `trace.jsonl`
 - normalized `baseline_kpis.json`
-- structured Stage 1 outputs
+- request-native Stage 1 outputs
 - Stage 2 optimization outputs
 - one run manifest tying them together

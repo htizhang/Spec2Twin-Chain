@@ -1,6 +1,8 @@
 # Repo Capability Assessment for the Paper Experiments
 
 > **Classification pointer (2026-04-23):** See [`experiments_scope.md`](./experiments_scope.md) for the current experiment classification. That document groups the paper experiments into (1) **direct DT construction** (Part 1, 2.1a, 2.1b) and (2) **DT-enabled applications** (2.2a MEV-in-12s, 2.2b inclusion optimization) — aligned with Prof. Tang's Mar 13 framing that MEV-finding is *"an application of the DT of ETH mempool"* rather than a new DT-construction instance. The percentage estimates in §0 and the "role-shifted LLM/NSGA-II" framing in §3 below predate this classification; the `file:line` technical content and the BlockSim-adapter recommendation in §2.2 remain accurate. Readers should treat §3's MEV analysis as scoping the application-group technical gaps, not as positioning MEV-in-12s as a DT-construction instance.
+>
+> **Historical-currentness note (2026-05-05):** This is a pre-request-native capability assessment, not current runtime architecture guidance. For current behavior, prefer code/tests, `architecture.md` as implementation commentary, `src/dt_builder_backend/packages/pipeline.py` for the request-native/package facade, `src/dt_builder_backend/experiment_runner/pipeline.py` for the shared methodology shell, and `docs/agent_toml_runtime_audit.md` for Codex agent TOML behavior. In particular, shipped agent TOMLs are deployed persona assets, not proven load-bearing runtime dispatch for Part 1 fit results.
 
 **Date:** 2026-04-17
 **Author:** verification pass (Claude Opus 4.7, 1M context)
@@ -80,7 +82,7 @@ Prof. Tang's sharpening across three replies:
 | Capability | Location | Notes |
 |---|---|---|
 | **Bilevel builder pattern** | `DESIGN.md` §"Bilevel Interpretation And Boundaries" + `src/dt_builder_backend/builder/stage2/orchestrator.py:140` (`run_design_loop`) | Exactly matches the doc's "LLM Architect + NSGA-II Calibrator" split. |
-| LLM as Architect (upper) | `src/dt_builder_backend/builder/stage1/agents/skeleton_designer/node.py` + codex agents (`app_bundle/codex/agents/request_planner.toml`, `component_author.toml`) | Codex workers author skeleton components under compiler-owned contracts. |
+| LLM as Architect (upper) | `src/dt_builder_backend/builder/stage1/agents/skeleton_designer/node.py` + shipped codex persona assets (`app_bundle/codex/agents/request_planner.toml`, `component_author.toml`) | Codex workers author skeleton components under compiler-owned contracts; the TOMLs are deployed assets, not empirical proof of runtime sub-agent dispatch. |
 | NSGA-II as Calibrator (lower) | `src/dt_builder_backend/optimization/mixed_nsga2.py:653` (`run_mixed_nsga2`) | Mixed-variable NSGA-II, SBX crossover, polynomial mutation, feasibility-first dominance, Latin Hypercube seeding. |
 | Mempool handler | `src/dt_builder_backend/runtime/handlers/mempool.py` | Registered in `BASE_NODE_HANDLERS` at `runtime/handlers/__init__.py:32-52` (19 handlers total in canonical timeline order). |
 | Transaction-lifecycle handlers | `runtime/handlers/{network,oracles,market_participants,mempool,mev_pbs,consensus,execution,state_commit,...}.py` | The 19-handler timeline covers the flow described in the doc. |

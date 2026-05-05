@@ -1,0 +1,81 @@
+{
+  "accepted": true,
+  "best_configuration": {
+    "base_tx_per_tick": 224.8040531707771,
+    "block_gas_limit": 6046712.426625904,
+    "block_interval_sec": 11.263915730835496,
+    "chain_profile": "evm_pow",
+    "components": {
+      "base_tx_per_tick": 224.8040531707771,
+      "block_gas_limit": 6046712.426625904,
+      "block_interval_sec": 11.263915730835496,
+      "consensus": {
+        "consensus_technique": "pow"
+      },
+      "fee_per_tx": 12262.231917151192,
+      "gas_per_tx": 116148.74586483704,
+      "mempool_max_size": 2445.9914404327656,
+      "network_latency_ms": 3262.8515602524903,
+      "pow_difficulty": 8.628119830016952e+17,
+      "pow_hash_rate": 5.943859131115423e+17
+    },
+    "consensus": {
+      "consensus_technique": "pow"
+    },
+    "consensus_technique": "pow",
+    "enabled_modules": [
+      "consensus",
+      "execution",
+      "fee_market",
+      "mempool",
+      "mining",
+      "network",
+      "state",
+      "telemetry"
+    ],
+    "fee_per_tx": 12262.231917151192,
+    "gas_per_tx": 116148.74586483704,
+    "mempool_max_size": 2445.9914404327656,
+    "modules": {
+      "consensus": {
+        "enabled": true
+      },
+      "execution": {
+        "enabled": true
+      },
+      "fee_market": {
+        "enabled": true
+      },
+      "mempool": {
+        "enabled": true
+      },
+      "mining": {
+        "enabled": true
+      },
+      "network": {
+        "enabled": true
+      },
+      "state": {
+        "enabled": true
+      },
+      "telemetry": {
+        "enabled": true
+      }
+    },
+    "network_latency_ms": 3262.8515602524903,
+    "pow_difficulty": 8.628119830016952e+17,
+    "pow_hash_rate": 5.943859131115423e+17
+  },
+  "best_iteration_index": 1,
+  "best_objectives": {
+    "blocksim_fit_error": 2.251802970255794,
+    "constraint_satisfaction_ratio": 1.0
+  },
+  "final_package_revision": 1,
+  "final_skeleton_id": "skeleton_8916329fcaaad082",
+  "iterations": 1,
+  "primary_progress_direction": "min",
+  "primary_progress_metric": "blocksim_fit_error",
+  "redesign_attempts": 0,
+  "redesign_events": 0
+}

@@ -22,7 +22,19 @@ Primary proof anchors:
 - `tests/fixtures/prompt_schemas/`
 - `scripts/update_prompt_schemas.py`
 - `tests/test_app_server.py`
+- `tests/test_app_server_live.py` (default-CI gate contract plus opt-in live app-server builder smoke)
 - `app_bundle/manifests/worker_bundle.md`
+
+Post-implementation live smoke addendum:
+- `tests/test_app_server_live.py` exercises a real `codex app-server`
+  structured turn and a minimal full `run_build(...)` builder flow under
+  `DT_ENGINE_RUN_REAL_LLM_TESTS=1` and
+  `DT_ENGINE_RUN_APP_SERVER_LIVE_TESTS=1`.
+- `.github/workflows/repo-hygiene.yml` now includes
+  `verify-py311-live-codex-contract`, which always runs the non-live gate
+  contract in default CI and runs live Codex smoke coverage when both `codex`
+  and credentials are present.
+- observed live result: `7 passed in 48.13s`
 
 ### 2. Bundle / packaging / contributor-facing polish
 

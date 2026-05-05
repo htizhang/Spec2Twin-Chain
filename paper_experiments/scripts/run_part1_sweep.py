@@ -36,14 +36,38 @@ except ImportError:  # pragma: no cover
 DEFAULT_MATRIX = REPO_ROOT / 'paper_experiments' / 'results' / 'part1' / 'sweep_matrix.json'
 DEFAULT_RESULTS_ROOT = REPO_ROOT / 'paper_experiments' / 'results' / 'part1'
 RUN_SCRIPT = REPO_ROOT / 'paper_experiments' / 'scripts' / 'run_part1_calibration.py'
+DEFAULT_OUTER_ITERATIONS = 1
+DEFAULT_TOP_K_EXEMPLARS = 3
 
 
 def _build_run_root(results_root: Path, row: Mapping[str, Any]) -> Path:
     return results_root / 'runs' / str(row['config_id']) / str(row['mode']) / f"seed_{int(row['seed'])}"
 
 
-def _stage2_package_path(run_root: Path) -> Path:
-    return run_root / 'stage2' / 'final_package'
+def _stage2_dir_from_manifest(run_root: Path, manifest: Mapping[str, Any] | None) -> Path:
+    stage2 = dict((manifest or {}).get('stage2', {}) or {})
+    output_dir = stage2.get('output_dir')
+    if output_dir:
+        return Path(str(output_dir)).resolve()
+    return run_root / 'stage2'
+
+
+def _stage2_package_path(run_root: Path, manifest: Mapping[str, Any] | None = None) -> Path:
+    return _stage2_dir_from_manifest(run_root, manifest) / 'final_package'
+
+
+def _outer_loop_controls(row: Mapping[str, Any]) -> tuple[int, int]:
+    return (
+        max(1, int(row.get('outer_iterations', DEFAULT_OUTER_ITERATIONS) or DEFAULT_OUTER_ITERATIONS)),
+        int(row.get('top_k_exemplars', DEFAULT_TOP_K_EXEMPLARS)),
+    )
+
+
+def _outer_loop_metadata_matches(payload: Mapping[str, Any], row: Mapping[str, Any]) -> bool:
+    requested_outer, requested_top_k = _outer_loop_controls(row)
+    actual_outer = int(payload.get('outer_iterations', DEFAULT_OUTER_ITERATIONS) or DEFAULT_OUTER_ITERATIONS)
+    actual_top_k = int(payload.get('top_k_exemplars', DEFAULT_TOP_K_EXEMPLARS))
+    return actual_outer == requested_outer and actual_top_k == requested_top_k
 
 
 def _recover_existing_entry(run_root: Path, row: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -51,12 +75,18 @@ def _recover_existing_entry(run_root: Path, row: Mapping[str, Any]) -> dict[str,
     if entry_path.exists():
         payload = read_json(entry_path)
         if str(payload.get('status', 'completed')) == 'completed':
+            if not _outer_loop_metadata_matches(payload, row):
+                return None
+            manifest = read_json(run_root / 'run_manifest.json') if (run_root / 'run_manifest.json').exists() else {}
+            outer_iterations, top_k_exemplars = _outer_loop_controls(row)
             payload['config_id'] = str(row['config_id'])
             payload['mode'] = str(row['mode'])
             payload['seed'] = int(row['seed'])
             payload['notes'] = str(row.get('notes', ''))
             payload['base_config_path'] = str(row.get('base_config_path', ''))
-            payload['stage2_package_path'] = str(_stage2_package_path(run_root).resolve())
+            payload['outer_iterations'] = outer_iterations
+            payload['top_k_exemplars'] = top_k_exemplars
+            payload['stage2_package_path'] = str(_stage2_package_path(run_root, manifest).resolve())
             payload['run_manifest_path'] = str((run_root / 'run_manifest.json').resolve())
             payload['resolved_requirements_path'] = str((run_root / 'resolved_requirements.json').resolve())
             write_json(entry_path, payload)
@@ -64,15 +94,20 @@ def _recover_existing_entry(run_root: Path, row: Mapping[str, Any]) -> dict[str,
     if not is_complete_run(run_root):
         return None
     manifest = read_json(run_root / 'run_manifest.json')
+    if not _outer_loop_metadata_matches(manifest, row):
+        return None
+    outer_iterations, top_k_exemplars = _outer_loop_controls(row)
     entry = {
         'config_id': str(row['config_id']),
         'mode': str(row['mode']),
         'seed': int(row['seed']),
         'status': 'completed',
         'wall_clock_sec': None,
+        'outer_iterations': outer_iterations,
+        'top_k_exemplars': top_k_exemplars,
         'blocksim_fit_error': dict(manifest.get('stage2', {}).get('best_objectives', {}) or {}).get('blocksim_fit_error'),
         'fit_error_metrics_compared': dict(manifest.get('stage2', {}) or {}).get('fit_error_metrics_compared'),
-        'stage2_package_path': str(_stage2_package_path(run_root)),
+        'stage2_package_path': str(_stage2_package_path(run_root, manifest)),
         'run_manifest_path': str((run_root / 'run_manifest.json').resolve()),
         'resolved_requirements_path': str((run_root / 'resolved_requirements.json').resolve()),
         'notes': str(row.get('notes', '')),
@@ -81,7 +116,14 @@ def _recover_existing_entry(run_root: Path, row: Mapping[str, Any]) -> dict[str,
     return entry
 
 
-def _invoke_single_run(config_path: Path, run_root: Path, mode: str) -> dict[str, Any]:
+def _invoke_single_run(
+    config_path: Path,
+    run_root: Path,
+    mode: str,
+    *,
+    outer_iterations: int = DEFAULT_OUTER_ITERATIONS,
+    top_k_exemplars: int = DEFAULT_TOP_K_EXEMPLARS,
+) -> dict[str, Any]:
     result = subprocess.run(
         [
             sys.executable,
@@ -92,6 +134,10 @@ def _invoke_single_run(config_path: Path, run_root: Path, mode: str) -> dict[str
             str(run_root),
             '--mode',
             str(mode),
+            '--outer-iterations',
+            str(max(1, int(outer_iterations))),
+            '--top-k-exemplars',
+            str(int(top_k_exemplars)),
         ],
         cwd=str(REPO_ROOT),
         capture_output=True,
@@ -119,6 +165,7 @@ def _execute_one(row: Mapping[str, Any], results_root: Path, *, force: bool = Fa
     effective_config_path = materialize_config(row, run_root / 'effective_adapter_config.json')
     matrix = row.get('_matrix', {}) if isinstance(row.get('_matrix', {}), Mapping) else {}
     mode = str(row['mode'])
+    outer_iterations, top_k_exemplars = _outer_loop_controls(row)
     max_attempts = int(
         matrix.get('author_max_attempts', 3) if mode == 'author' else matrix.get('replay_max_attempts', 1)
     )
@@ -129,7 +176,13 @@ def _execute_one(row: Mapping[str, Any], results_root: Path, *, force: bool = Fa
     for attempt in range(1, max(1, max_attempts) + 1):
         started = time.perf_counter()
         try:
-            result = _invoke_single_run(effective_config_path, run_root, mode)
+            result = _invoke_single_run(
+                effective_config_path,
+                run_root,
+                mode,
+                outer_iterations=outer_iterations,
+                top_k_exemplars=top_k_exemplars,
+            )
             wall_clock_sec = time.perf_counter() - started
             attempts.append({'attempt': attempt, 'status': 'completed', 'wall_clock_sec': wall_clock_sec})
             break
@@ -146,6 +199,8 @@ def _execute_one(row: Mapping[str, Any], results_root: Path, *, force: bool = Fa
             'notes': str(row.get('notes', '')),
             'base_config_path': str(row.get('base_config_path', '')),
             'effective_config_path': str(effective_config_path.resolve()),
+            'outer_iterations': outer_iterations,
+            'top_k_exemplars': top_k_exemplars,
             'attempt_count': len(attempts),
             'last_error': str(last_error) if last_error is not None else 'unknown_error',
         }
@@ -163,12 +218,14 @@ def _execute_one(row: Mapping[str, Any], results_root: Path, *, force: bool = Fa
         'notes': str(row.get('notes', '')),
         'base_config_path': str(row.get('base_config_path', '')),
         'effective_config_path': str(effective_config_path.resolve()),
+        'outer_iterations': outer_iterations,
+        'top_k_exemplars': top_k_exemplars,
         'wall_clock_sec': wall_clock_sec,
         'attempt_count': len(attempts),
         'blocksim_fit_error': dict(stage2.get('best_objectives', {}) or {}).get('blocksim_fit_error'),
         'constraint_satisfaction_ratio': dict(stage2.get('best_objectives', {}) or {}).get('constraint_satisfaction_ratio'),
         'fit_error_metrics_compared': stage2.get('fit_error_metrics_compared'),
-        'stage2_package_path': str(_stage2_package_path(run_root).resolve()),
+        'stage2_package_path': str(_stage2_package_path(run_root, result).resolve()),
         'run_manifest_path': str((run_root / 'run_manifest.json').resolve()),
         'resolved_requirements_path': str((run_root / 'resolved_requirements.json').resolve()),
         'author_worker': stage1_config.get('worker') if mode == 'author' else None,
@@ -200,8 +257,22 @@ def run_sweep(
     smoke: bool = False,
     force: bool = False,
     parallel_replay_workers: int | None = None,
+    outer_iterations: int | None = None,
+    top_k_exemplars: int | None = None,
 ) -> dict[str, Any]:
     matrix = load_matrix(matrix_path)
+    matrix_outer_iterations = (
+        max(1, int(outer_iterations))
+        if outer_iterations is not None
+        else max(1, int(matrix.get('outer_iterations', DEFAULT_OUTER_ITERATIONS) or DEFAULT_OUTER_ITERATIONS))
+    )
+    matrix_top_k_exemplars = (
+        int(top_k_exemplars)
+        if top_k_exemplars is not None
+        else int(matrix.get('top_k_exemplars', DEFAULT_TOP_K_EXEMPLARS))
+    )
+    matrix['outer_iterations'] = matrix_outer_iterations
+    matrix['top_k_exemplars'] = matrix_top_k_exemplars
     root = Path(results_root).resolve()
     root.mkdir(parents=True, exist_ok=True)
     matrix_rows = []
@@ -211,6 +282,8 @@ def run_sweep(
             'author_max_attempts': matrix.get('author_max_attempts', 3),
             'replay_max_attempts': matrix.get('replay_max_attempts', 1),
         }
+        enriched['outer_iterations'] = max(1, int(enriched.get('outer_iterations', matrix_outer_iterations) or 1))
+        enriched['top_k_exemplars'] = int(enriched.get('top_k_exemplars', matrix_top_k_exemplars))
         matrix_rows.append(enriched)
     if smoke:
         first_config = str(matrix_rows[0]['config_id']) if matrix_rows else ''
@@ -229,6 +302,8 @@ def run_sweep(
         'smoke': bool(smoke),
         'force': bool(force),
         'parallel_replay_workers': max(1, replay_workers),
+        'outer_iterations': matrix_outer_iterations,
+        'top_k_exemplars': matrix_top_k_exemplars,
         'run_count': len(entries),
         'entries': entries,
     }
@@ -244,6 +319,18 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--smoke', action='store_true', default=False)
     parser.add_argument('--force', action='store_true', default=False)
     parser.add_argument('--parallel-replay-workers', type=int, default=None)
+    parser.add_argument(
+        '--outer-iterations',
+        type=int,
+        default=None,
+        help='Override Part 1 Algorithm-2 outer iteration count for all matrix rows.',
+    )
+    parser.add_argument(
+        '--top-k-exemplars',
+        type=int,
+        default=None,
+        help='Override top-K archive exemplars forwarded to each Part 1 run.',
+    )
     return parser
 
 
@@ -255,6 +342,8 @@ def main(argv: list[str] | None = None) -> int:
         smoke=bool(args.smoke),
         force=bool(args.force),
         parallel_replay_workers=args.parallel_replay_workers,
+        outer_iterations=args.outer_iterations,
+        top_k_exemplars=args.top_k_exemplars,
     )
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0

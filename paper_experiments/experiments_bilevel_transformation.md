@@ -5,6 +5,8 @@
 **Primary mathematical reference:** `METHODOLOGY.md`  
 **Primary motivating sources:** `paper_experiments/docs/experiment_design.pdf`, `paper_experiments/docs/UC Berkeley Mail - DT experiments.pdf`
 
+> **Authority note (2026-05-05):** This document is a paper/math reframing guide. It is not a runtime contract, not an implementation source of truth, and not a methodology extension. `METHODOLOGY.md` remains the frozen formal target; code/tests define current behavior; `architecture.md` is the maintained implementation commentary/crosswalk.
+
 ---
 
 ## 1. Purpose of this document
@@ -19,7 +21,7 @@ It adopts the **broader operational reading** discussed after the conservative s
 - once that substrate is made explicit, later experiments can define a **new target system** with its own components, decision variables, evidence, and guardrails;
 - the later experiment can then be written as a **new bi-level optimization instance**, even if the motivating email or draft PDF informally described it as a "downstream application."
 
-This document therefore complements `paper_experiments/experiments_scope.md`, which answers a different question: how the experiments should be **classified for paper-scoping and wording discipline**. Here, the question is not conservative classification, but explicit **mathematical and operational transformation** into the common framework.
+This document therefore complements `paper_experiments/experiments_scope.md`, which answers a different question: how the experiments should be **classified for paper-scoping and wording discipline**. Here, the question is not conservative classification, but explicit **mathematical and operational transformation** into the common framework. The transformation is explanatory; it does not by itself assert that the current runtime implements every transformed experiment as core functionality.
 
 **Reader guidance.** Use `paper_experiments/experiments_scope.md` when deciding paper-section placement — methodology-demonstration (Part 1 / 2.1a / 2.1b) vs. applications or case-studies (2.2a / 2.2b) — and when writing the methodology paper's scope claims. Use **this** document when specifying the bi-level transformation for each experiment during implementation, regardless of which paper section the experiment ends up in. Neither doc supersedes the other; they answer complementary questions.
 

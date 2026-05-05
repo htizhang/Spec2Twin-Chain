@@ -1,7 +1,7 @@
 {
   "worker": "codex",
-  "runtime_root": "C:\\Users\\jack9\\AppData\\Local\\Temp\\dt_engine_worker_runtime\\codex-cnqq5c5c",
-  "bundle_manifest_path": "C:\\Users\\jack9\\AppData\\Local\\Temp\\dt_engine_worker_runtime\\codex-cnqq5c5c\\.dt_worker\\bundle_manifest.json",
+  "runtime_root": "/var/folders/43/tqz3p9917txcqclgmqnvcpn80000gq/T/dt_engine_worker_runtime/codex-yuszb1go",
+  "bundle_manifest_path": "/private/var/folders/43/tqz3p9917txcqclgmqnvcpn80000gq/T/dt_engine_worker_runtime/codex-yuszb1go/.dt_worker/bundle_manifest.json",
   "model_contract": "gpt-5.4",
   "attempt_count": 1,
   "elapsed_seconds": null

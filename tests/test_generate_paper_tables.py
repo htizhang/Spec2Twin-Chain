@@ -50,7 +50,7 @@ def test_generate_paper_tables_table1_part1_calibration_contains_required_fields
     assert "Part 1" in payload["table_id"]
     assert payload["experiment_id"] == "part1"
     cols = set(payload["columns"])
-    assert {"config_id", "blocksim_fit_error"} <= cols
+    assert {"config_id", "blocksim_fit_error", "outer_iterations", "top_k_exemplars"} <= cols
 
 
 def test_generate_paper_tables_table2_congestion_breakdown_contains_required_fields(

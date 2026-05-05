@@ -1,0 +1,2266 @@
+[
+  {
+    "backend": "core",
+    "block_timestamp": 5.734450954632486,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 1,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 32.10642747332736,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 2,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 35.291989131538784,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 3,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 39.393591896983374,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 4,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 45.684622506033556,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.28,
+    "tick": 5,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 2,
+    "uncles": [
+      {
+        "index": 0
+      },
+      {
+        "index": 1
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 49.01836311376553,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 6,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 54.63995069995531,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 7,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 57.728722823752356,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 8,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 60.74039974874435,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 9,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 68.57463513959328,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 10,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 77.33331713482521,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 11,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 87.11901902548772,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 12,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 90.90772927145044,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 13,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 98.05837660703628,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 14,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 118.47458141832054,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 15,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 122.03686854741173,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 16,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 155.07969675056935,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 17,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 182.56758248907585,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 18,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 203.16886741864363,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 19,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 207.63494687297134,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 20,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 208.14631457766822,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 21,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 208.445249515109,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 22,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 251.95154485936297,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 23,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 254.56369738792412,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.28,
+    "tick": 24,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 2,
+    "uncles": [
+      {
+        "index": 0
+      },
+      {
+        "index": 1
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 257.88889009609403,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.28,
+    "tick": 25,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 2,
+    "uncles": [
+      {
+        "index": 0
+      },
+      {
+        "index": 1
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 258.3327143410511,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 26,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 278.4627895225662,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 27,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 279.12346127856506,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 28,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 285.57461558623766,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 29,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 293.423667120673,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 30,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 293.5619159108996,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 31,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 327.37056967538024,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 32,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 338.46681279835474,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 33,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 338.48366413120186,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 34,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 343.74059093670434,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 35,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 349.72461058126345,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 36,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 358.0086508615545,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.28,
+    "tick": 37,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 2,
+    "uncles": [
+      {
+        "index": 0
+      },
+      {
+        "index": 1
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 365.5469837622429,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 38,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 384.034838727103,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 39,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 431.86030650918923,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 40,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 431.886381907248,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 41,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 454.7401929638557,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 42,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 460.32275692392557,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 43,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 482.1507654091747,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 44,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 485.75546582073935,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 45,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 518.1032066428472,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 46,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 531.4527100242485,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 47,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 536.5999718432685,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 48,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 541.0804972593135,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.28,
+    "tick": 49,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 2,
+    "uncles": [
+      {
+        "index": 0
+      },
+      {
+        "index": 1
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 541.5453204705992,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 50,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 545.3820415700953,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 51,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 546.1940042169559,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 52,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 553.291464004381,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 53,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 559.4343959818235,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 54,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 570.3213185719696,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 55,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 585.6303215931636,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.28,
+    "tick": 56,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 2,
+    "uncles": [
+      {
+        "index": 0
+      },
+      {
+        "index": 1
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 593.0390611122743,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 57,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 596.3791409002272,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 58,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 609.7537997431439,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 59,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 612.3192473758686,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 60,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 617.565225610122,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.28,
+    "tick": 61,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 2,
+    "uncles": [
+      {
+        "index": 0
+      },
+      {
+        "index": 1
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 619.3398665990575,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 62,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 623.6404260092953,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 63,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 626.3678819989748,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 64,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 626.7668269080556,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 65,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 636.4281574593298,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 66,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 636.8724086236588,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 67,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 641.3063960888654,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 68,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 649.0748004899255,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 69,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 667.1406176061685,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 70,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 669.6903696149371,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 71,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 675.1251060035933,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 72,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 675.127765362621,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 73,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 706.7646545438702,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 74,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 708.2691518270163,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 75,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 715.7475017466753,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 76,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 721.5977718337334,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 77,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 721.9623775927599,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.28,
+    "tick": 78,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 2,
+    "uncles": [
+      {
+        "index": 0
+      },
+      {
+        "index": 1
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 727.3043677468987,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 79,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 734.2595885231199,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 80,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 745.008139757371,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 81,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 772.4888708109324,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 82,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 774.8048687553721,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 83,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 775.670187188264,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 84,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 807.6684763738343,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 85,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 831.9301957382418,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 86,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 838.0622474178805,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.28,
+    "tick": 87,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 2,
+    "uncles": [
+      {
+        "index": 0
+      },
+      {
+        "index": 1
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 854.4831109695547,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.28,
+    "tick": 88,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 2,
+    "uncles": [
+      {
+        "index": 0
+      },
+      {
+        "index": 1
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 854.8211308852991,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 89,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 859.7385027260383,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.28,
+    "tick": 90,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 2,
+    "uncles": [
+      {
+        "index": 0
+      },
+      {
+        "index": 1
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 878.6215451651674,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 91,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 909.3866392734528,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 92,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 931.0419533061838,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 93,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 932.582421241454,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 94,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 967.6421758978482,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 95,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 969.521100258118,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 96,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 985.0526675658581,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 97,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 985.9488717070775,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.28,
+    "tick": 98,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 2,
+    "uncles": [
+      {
+        "index": 0
+      },
+      {
+        "index": 1
+      }
+    ]
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 987.6444242966224,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.12,
+    "tick": 99,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 0,
+    "uncles": []
+  },
+  {
+    "backend": "core",
+    "block_timestamp": 1020.505580722625,
+    "difficulty": 8.628119830016952e+17,
+    "engine": "core",
+    "executed_transactions": 52,
+    "gas_limit": 6046712,
+    "gas_used": 6039696.0,
+    "hash_rate": 6.226171899843914e+17,
+    "miner": "external",
+    "rewards": 4117302.115674659,
+    "size_bytes": 103520,
+    "stale_probability": 0.2,
+    "tick": 100,
+    "total_fees": 4117300.115674659,
+    "total_gas_used": 6039696.0,
+    "transaction_count": 52,
+    "uncle_count": 1,
+    "uncles": [
+      {
+        "index": 0
+      }
+    ]
+  }
+]

@@ -1,0 +1,588 @@
+{
+  "skeleton_id": "skeleton_df47b4b5bca2444f",
+  "chain_profile": "evm_pow",
+  "enabled_modules": [
+    "consensus",
+    "execution",
+    "fee_market",
+    "mempool",
+    "mining",
+    "network",
+    "state",
+    "telemetry"
+  ],
+  "interaction_template": "default",
+  "timeline": [],
+  "parameter_bounds": {
+    "block_interval_sec": [
+      10.0,
+      16.0
+    ],
+    "pow_hash_rate": [
+      1.0,
+      1e+18
+    ],
+    "pow_difficulty": [
+      1.0,
+      1e+18
+    ],
+    "block_gas_limit": [
+      6000000.0,
+      12000000.0
+    ],
+    "base_tx_per_tick": [
+      150.0,
+      320.0
+    ],
+    "mempool_max_size": [
+      2048.0,
+      8192.0
+    ],
+    "network_latency_ms": [
+      3000.0,
+      9000.0
+    ],
+    "fee_per_tx": [
+      1000.0,
+      1000000.0
+    ],
+    "gas_per_tx": [
+      21000.0,
+      500000.0
+    ]
+  },
+  "discrete_choices": [
+    {
+      "component": "consensus",
+      "parameter": "consensus_technique",
+      "options": [
+        "pow"
+      ],
+      "config_key": "consensus_technique",
+      "default": "pow"
+    }
+  ],
+  "objectives": {
+    "blocksim_fit_error": 1.0
+  },
+  "constraints": [
+    {
+      "name": "constraint_1",
+      "expression": "dt_kpis.block_time_avg",
+      "operator": "<=",
+      "threshold": 20.0,
+      "skip_on_error": false,
+      "severity": "hard"
+    }
+  ],
+  "assumptions": [
+    "Treat the target as a bounded aggregate calibration experiment against BlockSim outputs rather than an exact discrete-event runtime match.",
+    "Use stochastic PoW-inspired block timing and aggregate propagation effects as heuristic mechanisms to support block-time tails and non-zero uncle production.",
+    "Keep the runtime scope on pre-Merge Ethereum-PoW behavior only; exclude PBS, searcher/builder flows, MEV-Boost, and post-Merge staking semantics.",
+    "Baseline evidence implies a short benchmark window of 32 blocks over roughly 500 simulated seconds with block size near 1.0 MB, block gas limit near 8,000,000, offered transaction rate near 20 tx/s, and non-zero uncle activity.",
+    "Miner competition is materially relevant because the evidence includes a 3-node hash-power split of 50/20/30, but this should be treated as an implementation hint rather than a new decision variable unless a canonical tunable exists."
+  ],
+  "warnings": [
+    "No canonical registry parameter is provided for per-miner hash-power distribution; preserve it as component intent rather than a Stage 2 decision variable.",
+    "The evidence includes block and transaction propagation delays and uncle limits, but no canonical exposed tunables are provided for tx_delay_sec, block_propagation_delay_sec, or max_uncles in the optimization surface.",
+    "An unsupported input warning exists for inputs_config.py, so any requirements that depended only on that file should not be assumed beyond the supplied JSON artifacts."
+  ],
+  "metadata": {
+    "request_native": true,
+    "design_brief_hash": "92f330002bea14859bde5260dfb68946d85e84ba6a0cb1dea0c6c8c9cd911100",
+    "evidence_confidence": 0.94,
+    "component_intents": [
+      {
+        "component": "mining",
+        "intent": "Approximate Ethereum-PoW mining races with stochastic block discovery and uncle/stale emergence driven by latency relative to target interval.",
+        "evidence": [
+          "blocksim_spec.json raw.nodes hash_power split 50/20/30",
+          "baseline_kpis.json uncle_count_total=3.0",
+          "baseline_kpis.json uncle_rate=0.09375"
+        ],
+        "name": "mining",
+        "description": "Approximate Ethereum-PoW mining races with stochastic block discovery and uncle/stale emergence driven by latency relative to target interval."
+      },
+      {
+        "component": "network",
+        "intent": "Use aggregate propagation-delay effects to influence uncle production and mempool convergence; calibrate via network_latency_ms within the requested bounds.",
+        "evidence": [
+          "blocksim_spec.json consensus.block_propagation_delay_sec=6.0",
+          "blocksim_spec.json tx_model.tx_delay_sec=3.0",
+          "resolved_requirements parameter_bounds network_latency_ms=[3000,9000]"
+        ],
+        "name": "network",
+        "description": "Use aggregate propagation-delay effects to influence uncle production and mempool convergence; calibrate via network_latency_ms within the requested bounds."
+      },
+      {
+        "component": "execution",
+        "intent": "Represent throughput as bounded by mempool demand and gas-limited block capacity using block_gas_limit and gas_per_tx.",
+        "evidence": [
+          "blocksim_spec.json tx_model.block_gas_limit=8000000",
+          "baseline_kpis.json tx_avg_per_block=144.65625",
+          "trace.jsonl per-block total_gas_used around 5.6M-6.8M"
+        ],
+        "name": "execution",
+        "description": "Represent throughput as bounded by mempool demand and gas-limited block capacity using block_gas_limit and gas_per_tx."
+      },
+      {
+        "component": "mempool",
+        "intent": "Model offered transaction flow using base_tx_per_tick and mempool_max_size so realized TPS can move toward the BlockSim baseline without decoupling from demand.",
+        "evidence": [
+          "blocksim_spec.json tx_model.rate=20.0",
+          "baseline_kpis.json tps=9.964035529789065",
+          "resolved_requirements parameter_bounds base_tx_per_tick=[150,320]"
+        ],
+        "name": "mempool",
+        "description": "Model offered transaction flow using base_tx_per_tick and mempool_max_size so realized TPS can move toward the BlockSim baseline without decoupling from demand."
+      },
+      {
+        "component": "consensus",
+        "intent": "Fix the consensus family to PoW for this benchmark and keep the calibration surface continuous elsewhere.",
+        "evidence": [
+          "resolved_requirements chain_profile=evm_pow",
+          "blocksim_spec.json consensus.type=proof_of_work"
+        ],
+        "name": "consensus",
+        "description": "Fix the consensus family to PoW for this benchmark and keep the calibration surface continuous elsewhere."
+      },
+      {
+        "component": "telemetry",
+        "intent": "Emit KPI outputs aligned to the 10 benchmark dimensions used by blocksim_fit_error.",
+        "evidence": [
+          "baseline_kpis.json keys for block timing, tx flow, and uncle activity",
+          "protocol context defines the 10 KPI dimensions"
+        ],
+        "name": "telemetry",
+        "description": "Emit KPI outputs aligned to the 10 benchmark dimensions used by blocksim_fit_error."
+      }
+    ],
+    "component_overrides": {},
+    "scoring_intent": {
+      "objective_ids": [
+        "blocksim_fit_error"
+      ],
+      "objectives": {
+        "blocksim_fit_error": {
+          "name": "blocksim_fit_error",
+          "metric": "blocksim_fit_error",
+          "expression": "raw.blocksim_fit_error",
+          "weight": 1.0,
+          "direction": "min",
+          "target": "blocksim_fit_error"
+        }
+      },
+      "derived_metrics": [],
+      "acceptance_rules": {
+        "require_constraints_satisfied": true,
+        "all_of": [
+          {
+            "name": "all_of_1",
+            "expression": "dt_kpis.block_time_avg",
+            "operator": "<=",
+            "threshold": 20.0,
+            "skip_on_error": false,
+            "severity": "hard"
+          }
+        ],
+        "any_of": []
+      },
+      "redesign_policy": {
+        "summary": "If optimization repeatedly converges to zero-uncle behavior, severely underproduced transaction flow, or persistently high blocksim_fit_error caused by structural mismatch rather than parameter choice, revise component intents or bounds but do not add unsupported modules or PBS/MEV semantics."
+      },
+      "targets": {},
+      "parameter_priors": {},
+      "primary_progress_metric": "blocksim_fit_error",
+      "normalization_warnings": [
+        "objective_expression_reference_normalized:mean_normalized_relative_error(block_time_avg, block_time_p95, block_time_p99, blocks, tps, tx_avg_per_block, tx_total, total_gas_used, uncle_count_total, uncle_rate):mean_normalized_relative_error(dt_kpis.block_time_avg, dt_kpis.block_time_p95, dt_kpis.block_time_p99, dt_kpis.blocks, dt_kpis.tps, dt_kpis.tx_avg_per_block, dt_kpis.tx_total, dt_kpis.total_gas_used, dt_kpis.uncle_count_total, dt_kpis.uncle_rate)",
+        "objective_expression_normalized:mean_normalized_relative_error(dt_kpis.block_time_avg, dt_kpis.block_time_p95, dt_kpis.block_time_p99, dt_kpis.blocks, dt_kpis.tps, dt_kpis.tx_avg_per_block, dt_kpis.tx_total, dt_kpis.total_gas_used, dt_kpis.uncle_count_total, dt_kpis.uncle_rate):blocksim_fit_error"
+      ],
+      "normalization_errors": [],
+      "normalization_asset_hits": [
+        {
+          "asset_id": "evaluation.blocksim_fit_error",
+          "asset_type": "evaluation",
+          "canonical_value": "blocksim_fit_error",
+          "observed_value": "blocksim_fit_error",
+          "provenance": [
+            "tier6_seeded_drift",
+            "tier7_live_quality_corpus"
+          ],
+          "notes": "Canonical fit objective used across request-native calibration cases."
+        },
+        {
+          "asset_id": "evaluation.block_time_avg",
+          "asset_type": "evaluation",
+          "canonical_value": "block_time_avg",
+          "observed_value": "block_time_avg",
+          "provenance": [
+            "tier4_eval_normalization",
+            "tier7_live_quality_corpus"
+          ],
+          "notes": ""
+        },
+        {
+          "asset_id": "evaluation.blocks",
+          "asset_type": "evaluation",
+          "canonical_value": "blocks",
+          "observed_value": "blocks",
+          "provenance": [
+            "tier4_eval_normalization"
+          ],
+          "notes": ""
+        },
+        {
+          "asset_id": "evaluation.tps",
+          "asset_type": "evaluation",
+          "canonical_value": "tps",
+          "observed_value": "tps",
+          "provenance": [
+            "tier4_eval_normalization",
+            "tier5_live_cli_drift",
+            "tier7_live_quality_corpus"
+          ],
+          "notes": "Live Codex/Claude drift often phrases throughput tracking as TPS tracking."
+        },
+        {
+          "asset_id": "evaluation.tx_avg_per_block",
+          "asset_type": "evaluation",
+          "canonical_value": "tx_avg_per_block",
+          "observed_value": "tx_avg_per_block",
+          "provenance": [
+            "tier4_eval_normalization"
+          ],
+          "notes": ""
+        },
+        {
+          "asset_id": "evaluation.total_gas_used",
+          "asset_type": "evaluation",
+          "canonical_value": "total_gas_used",
+          "observed_value": "total_gas_used",
+          "provenance": [
+            "tier4_eval_normalization"
+          ],
+          "notes": ""
+        }
+      ]
+    },
+    "duration_ticks": 100,
+    "revision": 1,
+    "reference_family": "evm_pow",
+    "anchor_family": "evm_pow",
+    "resolved_skill_set": [
+      "blockchain-component-catalog",
+      "reference-family-evm-pow"
+    ],
+    "applied_capability_skills": [],
+    "skeleton_resolution_mode": "request_native_compiler_gap_fill",
+    "effective_execution_schema": "evm_pow_block_v1",
+    "novel_components_required": [],
+    "effective_parameter_surface": [
+      "base_tx_per_tick",
+      "block_gas_limit",
+      "block_interval_sec",
+      "consensus_technique",
+      "fee_per_tx",
+      "gas_per_tx",
+      "mempool_max_size",
+      "network_latency_ms",
+      "pow_difficulty",
+      "pow_hash_rate"
+    ],
+    "skeleton_authoring_contract": {
+      "reference_family": "evm_pow",
+      "anchor_family": "evm_pow",
+      "profile_name": "evm-pow",
+      "resolved_skill_set": [
+        "blockchain-component-catalog",
+        "reference-family-evm-pow"
+      ],
+      "skeleton_resolution_mode": "request_native_compiler_gap_fill",
+      "enabled_modules": [
+        "consensus",
+        "execution",
+        "fee_market",
+        "mempool",
+        "mining",
+        "network",
+        "state",
+        "telemetry"
+      ],
+      "required_components": [
+        "consensus",
+        "execution",
+        "mempool",
+        "mining",
+        "network",
+        "state",
+        "telemetry"
+      ],
+      "optional_components": [
+        "fee_market"
+      ],
+      "required_nodes": [
+        "consensus",
+        "execution",
+        "mempool",
+        "mining",
+        "network",
+        "state_commit",
+        "telemetry"
+      ],
+      "optional_nodes": [],
+      "allowed_replacement_seams": [
+        "mempool",
+        "consensus",
+        "mining",
+        "execution"
+      ],
+      "effective_parameter_surface": {
+        "parameter_bounds": {
+          "block_interval_sec": [
+            10.0,
+            16.0
+          ],
+          "pow_hash_rate": [
+            1.0,
+            1e+18
+          ],
+          "pow_difficulty": [
+            1.0,
+            1e+18
+          ],
+          "block_gas_limit": [
+            6000000.0,
+            12000000.0
+          ],
+          "base_tx_per_tick": [
+            150.0,
+            320.0
+          ],
+          "mempool_max_size": [
+            2048.0,
+            8192.0
+          ],
+          "network_latency_ms": [
+            3000.0,
+            9000.0
+          ],
+          "fee_per_tx": [
+            1000.0,
+            1000000.0
+          ],
+          "gas_per_tx": [
+            21000.0,
+            500000.0
+          ]
+        },
+        "discrete_choices": [
+          {
+            "component": "consensus",
+            "parameter": "consensus_technique",
+            "options": [
+              "pow"
+            ],
+            "config_key": "consensus_technique",
+            "default": "pow"
+          }
+        ],
+        "effective_parameter_keys": [
+          "base_tx_per_tick",
+          "block_gas_limit",
+          "block_interval_sec",
+          "consensus_technique",
+          "fee_per_tx",
+          "gas_per_tx",
+          "mempool_max_size",
+          "network_latency_ms",
+          "pow_difficulty",
+          "pow_hash_rate"
+        ],
+        "warnings": []
+      },
+      "default_execution_schema": "evm_pow_block_v1",
+      "default_scoring_scaffold": {
+        "objectives": {
+          "blocksim_fit_error": 1.0
+        },
+        "constraints": [
+          {
+            "name": "constraint_1",
+            "expression": "dt_kpis.block_time_avg",
+            "operator": "<=",
+            "threshold": 20.0,
+            "skip_on_error": false,
+            "severity": "hard"
+          }
+        ],
+        "primary_progress_metric": "blocksim_fit_error",
+        "targets": {
+          "block_time": {
+            "target": 13.2,
+            "tolerance": 2.0,
+            "units": "seconds"
+          },
+          "uncle_rate": {
+            "max": 0.1,
+            "units": "percentage"
+          },
+          "hash_rate_stability": {
+            "min": 0.8,
+            "units": "coefficient_variation"
+          },
+          "chain_reorganization_depth": {
+            "max": 3,
+            "units": "blocks"
+          },
+          "mining_decentralization": {
+            "min": 0.6,
+            "units": "nakamoto_coefficient"
+          }
+        }
+      },
+      "novel_components_required": [],
+      "unresolved_gaps": [],
+      "applied_capability_skills": [],
+      "composition_basis": {
+        "anchor_family": "evm_pow",
+        "anchor_skill_slug": "reference-family-evm-pow",
+        "applied_capability_skills": [],
+        "capability_skill_slugs": [],
+        "non_native_components": [],
+        "parameter_surface_keys": [
+          "base_tx_per_tick",
+          "block_gas_limit",
+          "block_interval_sec",
+          "consensus_technique",
+          "fee_per_tx",
+          "gas_per_tx",
+          "mempool_max_size",
+          "network_latency_ms",
+          "pow_difficulty",
+          "pow_hash_rate"
+        ],
+        "composition_ruleset": "tier3_5_capability_composition_v1"
+      },
+      "novel_gap_contracts": [],
+      "scoring_gap_contract": {
+        "gap_id": "scoring_refinement",
+        "reason": "bounded_scoring_refinement",
+        "allowed_metrics": [
+          "blocksim_fit_error"
+        ],
+        "allowed_objectives": [
+          "blocksim_fit_error"
+        ],
+        "allowed_constraints": [
+          "rule_0"
+        ],
+        "default_scaffold": {
+          "objectives": {
+            "blocksim_fit_error": 1.0
+          },
+          "constraints": [
+            {
+              "name": "constraint_1",
+              "expression": "dt_kpis.block_time_avg",
+              "operator": "<=",
+              "threshold": 20.0,
+              "skip_on_error": false,
+              "severity": "hard"
+            }
+          ],
+          "primary_progress_metric": "blocksim_fit_error",
+          "targets": {
+            "block_time": {
+              "target": 13.2,
+              "tolerance": 2.0,
+              "units": "seconds"
+            },
+            "uncle_rate": {
+              "max": 0.1,
+              "units": "percentage"
+            },
+            "hash_rate_stability": {
+              "min": 0.8,
+              "units": "coefficient_variation"
+            },
+            "chain_reorganization_depth": {
+              "max": 3,
+              "units": "blocks"
+            },
+            "mining_decentralization": {
+              "min": 0.6,
+              "units": "nakamoto_coefficient"
+            }
+          }
+        },
+        "compiler_owned_fields": [
+          "primary_progress_metric",
+          "targets"
+        ]
+      },
+      "safety_invariants": [
+        "difficulty_adjustment_valid",
+        "block_time_bounds",
+        "uncle_validity",
+        "total_difficulty_increasing",
+        "gas_limit_bounds",
+        "state_root_consistency",
+        "transaction_ordering",
+        "gas_price_positive",
+        "fee_payment_consistency",
+        "block_reward_consistent",
+        "nonce_validity",
+        "difficulty_target_met"
+      ],
+      "interaction_template": "default"
+    },
+    "skeleton_resolution_report": {
+      "reference_family": "evm_pow",
+      "anchor_family": "evm_pow",
+      "profile_name": "evm-pow",
+      "resolved_skill_set": [
+        "blockchain-component-catalog",
+        "reference-family-evm-pow"
+      ],
+      "skeleton_resolution_mode": "request_native_compiler_gap_fill",
+      "selected_components": [
+        "consensus",
+        "execution",
+        "fee_market",
+        "mempool",
+        "mining",
+        "network",
+        "state",
+        "telemetry"
+      ],
+      "selected_node_count": 7,
+      "compiler_resolved_node_count": 7,
+      "compiler_resolution_rate_nodes": 1.0,
+      "effective_parameter_surface": [
+        "base_tx_per_tick",
+        "block_gas_limit",
+        "block_interval_sec",
+        "consensus_technique",
+        "fee_per_tx",
+        "gas_per_tx",
+        "mempool_max_size",
+        "network_latency_ms",
+        "pow_difficulty",
+        "pow_hash_rate"
+      ],
+      "requested_parameter_count": 10,
+      "compiler_resolved_parameter_count": 10,
+      "compiler_resolution_rate_parameters": 1.0,
+      "novel_components_required": [],
+      "novel_component_count": 0,
+      "unresolved_gaps": [],
+      "applied_capability_skills": [],
+      "novel_gap_contract_count": 0,
+      "scoring_gap_contract_present": true,
+      "default_execution_schema": "evm_pow_block_v1",
+      "schema_warning_count": 0,
+      "parameter_surface_warnings": [],
+      "zero_inert_parameters": true
+    }
+  }
+}

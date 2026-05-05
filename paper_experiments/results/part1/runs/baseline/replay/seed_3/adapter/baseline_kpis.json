@@ -1,0 +1,12 @@
+{
+  "block_time_avg": 12.885003422142406,
+  "block_time_p95": 27.692117085154813,
+  "block_time_p99": 36.30361742723117,
+  "blocks": 39,
+  "total_gas_used": 227671904.0,
+  "tps": 10.926615156521338,
+  "tx_avg_per_block": 137.17948717948718,
+  "tx_total": 5350.0,
+  "uncle_count_total": 9.0,
+  "uncle_rate": 0.23076923076923078
+}

@@ -109,6 +109,23 @@ Verifier correction evidence:
   by a regression test that proves external references override fixture-local
   fallback curves.
 
+Post-implementation live-Codex coverage addendum:
+
+- `tests/test_phase7_live_llm_congestion.py` now includes real Codex
+  worker-runtime tests for congestion-regime architecture authoring and
+  congestion parameter-surface admission. The tests are gated by:
+  - `DT_ENGINE_RUN_REAL_LLM_TESTS=1`
+  - `DT_ENGINE_RUN_TIER7_LIVE_BENCHMARKS=1`
+  - `DT_ENGINE_RUN_PHASE7_CONGESTION_LIVE_TESTS=1`
+- The same file keeps non-live gate-documentation and 2^3 truth-table coverage
+  so default deterministic runs still prove that live calls are opt-in.
+- Live verification command:
+  - `DT_ENGINE_RUN_REAL_LLM_TESTS=1`
+  - `DT_ENGINE_RUN_TIER7_LIVE_BENCHMARKS=1`
+  - `DT_ENGINE_RUN_PHASE7_CONGESTION_LIVE_TESTS=1`
+  - `pytest -q -ra tests/test_phase7_live_llm_congestion.py`
+- observed result: `11 passed in 27.62s`
+
 ## Gap-resolution delta
 
 - Gap B in `paper_experiments/docs/experiment_deliverables_gap_analysis.md` is

@@ -11,7 +11,7 @@
     "uncle_count_total",
     "uncle_rate"
   ],
-  "blocksim_root": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\_external\\BlockSim",
+  "blocksim_root": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/_external/BlockSim",
   "captured_input_config": {
     "Bdelay": 6.0,
     "Binterval": 12.42,
@@ -46,7 +46,7 @@
     "simTime": 500
   },
   "captured_report_count": 1,
-  "config_path": "C:\\Users\\jack9\\OneDrive\\Documents\\dt_builder_research\\paper_experiments\\results\\part1\\runs\\baseline\\replay\\seed_0\\effective_adapter_config.json",
+  "config_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/baseline/replay/seed_0/effective_adapter_config.json",
   "delay_mapping": {
     "Bdelay_seconds": 6.0,
     "Tdelay_seconds": 3.0,

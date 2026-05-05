@@ -1,8 +1,10 @@
 # Close-All-Gaps Implementation Plan: Phases 7-10
 
-**Date:** 2026-04-24  
-**Status:** RALPLAN-DR implementation plan.  
+**Date:** 2026-04-24
+**Status:** Historical RALPLAN-DR implementation plan; not current runtime-simplification authority.
 **Primary basis:** `paper_experiments/docs/experiment_deliverables_gap_analysis.md` plus `architecture.md`, `architecture_audit.md`, `METHODOLOGY.md`, and `paper_experiments/experiments_bilevel_transformation.md`.
+
+> **Currentness note (2026-05-05):** Use this document as historical planning context for Phases 7-10. For current runtime behavior, prefer code/tests and `architecture.md` as implementation commentary; for current runtime-simplification execution, prefer `.omx/plans/prd-clean-runtime-simplification.md` and `.omx/plans/test-spec-clean-runtime-simplification.md`.
 
 ## 0. Agreement verdict
 
@@ -731,6 +733,33 @@ Minimum per phase:
 - bundle sync tests for new seeds/skills/agents
 - selected default regression slice
 - gated live test only when phase acceptance explicitly requires it
+
+Post-implementation live-Codex addendum:
+
+- Phase 7 now includes real, gated Codex worker-runtime coverage rather than
+  only a gate-documentation smoke. `tests/test_phase7_live_llm_congestion.py`
+  mirrors the Phase 8/9 pattern with the master gate
+  `DT_ENGINE_RUN_REAL_LLM_TESTS=1`, the tier gate
+  `DT_ENGINE_RUN_TIER7_LIVE_BENCHMARKS=1`, and the phase gate
+  `DT_ENGINE_RUN_PHASE7_CONGESTION_LIVE_TESTS=1`.
+- The added Phase 7 live tests ask Codex for a congestion-regime architecture
+  artifact and a congestion parameter surface, then run parameter admission in
+  audit mode. They do not change the default deterministic evidence path.
+- `tests/test_app_server_live.py` adds a separate real `codex app-server`
+  structured-turn smoke under `DT_ENGINE_RUN_REAL_LLM_TESTS=1` and
+  `DT_ENGINE_RUN_APP_SERVER_LIVE_TESTS=1`. It also runs a minimal full
+  `run_build(...)` path with the real app-server authoring request and skeleton
+  drafts before deterministic compilation/runtime evaluation. Phase 6-9 live
+  tests continue to cover the Codex worker-runtime path.
+- The Phase 6 live component-generation smoke now constrains Codex output to
+  one exact minimal raw-Python `def run(...)` overlay and forbids Markdown
+  fences, prose wrapping, helper functions, and state/profile-reading
+  complexity in `source_code`, reducing the observed live flake where
+  schema-valid but validator-invalid component payloads reached compilation.
+- Default CI now includes a live-Codex contract job: it always runs the non-live
+  gate checks, and it runs the live smoke subset only when the runner has both
+  `codex` and Codex credentials. Deterministic suites remain the release-gating
+  path for public/no-secret CI.
 
 ## 9. Rollback matrix
 

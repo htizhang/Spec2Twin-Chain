@@ -112,6 +112,53 @@ def _resolve_bundle_manifest_entry(name: str, value: Any) -> Path | None:
     return (layout["root"].parent / candidate).resolve()
 
 
+def _replace_runtime_skill_link(source: Path, destination: Path) -> None:
+    """Expose a skill folder under a runtime-local Codex discovery root."""
+    if destination.is_symlink() or destination.is_file():
+        destination.unlink()
+    elif destination.exists():
+        shutil.rmtree(destination)
+    try:
+        destination.symlink_to(source.resolve(), target_is_directory=True)
+    except OSError:
+        shutil.copytree(source, destination, dirs_exist_ok=True)
+
+
+def _seed_codex_skill_discovery(
+    bundle_manifest: Mapping[str, Any],
+    runtime_root: Path,
+) -> None:
+    """Make app-bundle skills discoverable by the real Codex skill loader.
+
+    The worker audit/bundle manifest tells our code where skills live, but Codex
+    itself only discovers local skills from documented `.agents/skills` roots
+    (or config/user/admin/system roots). Since local workers execute with
+    `codex exec -C <runtime_root>`, materialize symlinks in
+    `<runtime_root>/.agents/skills` so `$skill-name` prompt invocations and
+    implicit skill matching reach the app-bundle `SKILL.md` files.
+    """
+    skills_root = _resolve_bundle_manifest_entry("skills", bundle_manifest.get("skills"))
+    if skills_root is None or not skills_root.is_dir():
+        return
+    destination_root = runtime_root / ".agents" / "skills"
+    destination_root.mkdir(parents=True, exist_ok=True)
+    for source in sorted(skills_root.iterdir()):
+        if not source.is_dir() or not (source / "SKILL.md").is_file():
+            continue
+        _replace_runtime_skill_link(source, destination_root / source.name)
+
+
+def _codex_discoverable_skill_names(runtime_root: Path) -> list[str]:
+    skills_root = runtime_root / ".agents" / "skills"
+    if not skills_root.is_dir():
+        return []
+    return sorted(
+        child.name
+        for child in skills_root.iterdir()
+        if child.is_dir() and (child / "SKILL.md").is_file()
+    )
+
+
 def _seed_codex_runtime_surface(
     bundle_manifest: Mapping[str, Any],
     runtime_root: Path,
@@ -119,17 +166,15 @@ def _seed_codex_runtime_surface(
     copy_root_children: bool = True,
 ) -> None:
     """Seed isolated Codex home/project config from the repo-owned bundle surface."""
-    source_root = _resolve_bundle_manifest_entry("codex", bundle_manifest.get("codex"))
-    if source_root is None:
-        return
-    if not source_root.exists():
-        return
     runtime_root.mkdir(parents=True, exist_ok=True)
-    runtime_project_root = runtime_root / ".codex"
-    _copy_tree(source_root, runtime_project_root)
-    if copy_root_children and source_root.is_dir():
-        for child in source_root.iterdir():
-            _copy_tree(child, runtime_root / child.name)
+    source_root = _resolve_bundle_manifest_entry("codex", bundle_manifest.get("codex"))
+    if source_root is not None and source_root.exists():
+        runtime_project_root = runtime_root / ".codex"
+        _copy_tree(source_root, runtime_project_root)
+        if copy_root_children and source_root.is_dir():
+            for child in source_root.iterdir():
+                _copy_tree(child, runtime_root / child.name)
+    _seed_codex_skill_discovery(bundle_manifest, runtime_root)
 
 
 def _default_runtime_root(worker_name: str) -> Path:
@@ -216,12 +261,17 @@ def _write_runtime_audit(
     audit_root = runtime_root / ".dt_worker" / "audits"
     audit_root.mkdir(parents=True, exist_ok=True)
     skill_names = _skill_names_from_bundle(bundle_paths)
+    discoverable_skill_names = _codex_discoverable_skill_names(runtime_root)
+    discoverable_skill_root = runtime_root / ".agents" / "skills"
     timestamp = int(time.time() * 1000)
     benchmark_payload = dict(benchmark_metadata or {})
     bundle_record = {
         "artifact_kind": "worker_bundle_audit",
         "skill_delivery_mode": "full_bundle",
+        "codex_skill_discovery_mode": "runtime_agents_skills",
         "included_skills": skill_names,
+        "discoverable_skills": discoverable_skill_names,
+        "discoverable_skill_root": str(discoverable_skill_root),
         "warnings": [],
         "task_kind": str(task_kind or "").strip(),
         "benchmark_case_id": str(benchmark_payload.get("benchmark_case_id", "")).strip(),
@@ -231,8 +281,11 @@ def _write_runtime_audit(
     context_record = {
         "artifact_kind": "worker_context_report",
         "skill_delivery_mode": "full_bundle",
+        "codex_skill_discovery_mode": "runtime_agents_skills",
         "prompt_delivery_mode": "inline_prompt",
         "included_skills": skill_names,
+        "discoverable_skills": discoverable_skill_names,
+        "discoverable_skill_root": str(discoverable_skill_root),
         "warnings": [],
         "task_kind": str(task_kind or "").strip(),
         "benchmark_case_id": str(benchmark_payload.get("benchmark_case_id", "")).strip(),

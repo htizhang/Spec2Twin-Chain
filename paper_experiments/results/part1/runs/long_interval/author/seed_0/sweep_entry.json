@@ -1,0 +1,22 @@
+{
+  "attempt_count": 1,
+  "author_model": "gpt-5.4",
+  "author_reasoning_effort": "high",
+  "author_worker": "codex",
+  "base_config_path": "paper_experiments/config/part1/adapter_config.json",
+  "blocksim_fit_error": 3.4758016406755106,
+  "config_id": "long_interval",
+  "constraint_satisfaction_ratio": 1.0,
+  "effective_config_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/long_interval/author/seed_0/effective_adapter_config.json",
+  "fit_error_metrics_compared": 10,
+  "mode": "author",
+  "notes": "Locked author sample run for longer-interval config.",
+  "outer_iterations": 2,
+  "resolved_requirements_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/long_interval/author/seed_0/resolved_requirements.json",
+  "run_manifest_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/long_interval/author/seed_0/run_manifest.json",
+  "seed": 0,
+  "stage2_package_path": "/Users/htizhang/Documents/GitHub/dt_builder_research/paper_experiments/results/part1/runs/long_interval/author/seed_0/iter_001/stage2/final_package",
+  "status": "completed",
+  "top_k_exemplars": 3,
+  "wall_clock_sec": 135.7976755000127
+}

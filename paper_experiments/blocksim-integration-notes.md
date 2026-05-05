@@ -76,7 +76,13 @@ Relevant files for the paper experiments:
 
 **Implication:**
 - file output currently wants `xlsxwriter`
-- our environment currently has `pandas`, `numpy`, and `sklearn`, but **not** `xlsxwriter`
+- the Part 1 experiment environment now declares the required capture/plot
+  dependencies in the `paper-experiments` extra: `scikit-learn` for BlockSim's
+  distribution fitting, `openpyxl` for reading `Data_sets.xlsx`, and
+  `matplotlib` for refreshed figures
+- vanilla Excel output still wants `xlsxwriter`, but the adapter monkeypatches
+  `Statistics.print_to_excel` and captures in-memory results instead, so
+  `xlsxwriter` is not required for the checked Part 1 workflow
 - for an adapter, it is better to **capture `Statistics.blocksResults`, `Statistics.profits`, and `Statistics.chain` directly** or monkeypatch `print_to_excel`, instead of treating the Excel file as the primary interface
 - the duplicate `print_to_excel` call in `Main.py` is a small integration hazard and another reason to wrap rather than rely on its default CLI flow blindly
 

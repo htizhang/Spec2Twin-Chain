@@ -1,12 +1,12 @@
 # DT Builder — Architecture Reference
 
-> **Scope.** This document is a comprehensive architectural reference for the `dt_builder_research` repository. It is derived by direct inspection of the live working tree (as of 2026-04-24), cross-checked against `DESIGN.md` and the prior analyses under `.omc/research/`. Where prior analyses and code disagree, the code is authoritative and the drift is explicitly called out (see §13).
+> **Scope.** This document is the comprehensive architectural reference and implementation crosswalk for the `dt_builder_research` repository, derived from direct inspection of the live working tree. It is maintained implementation commentary, not a substitute for behavioral evidence: code and tests are the final authority for current behavior. [`METHODOLOGY.md`](./METHODOLOGY.md) is the frozen formal methodology target; per-phase implementation evidence lives in `docs/maintenance/`.
 >
-> **Read order.** Start with §1–§3 for framing, then §4–§9 for the per-subsystem deep dives. §10–§12 cover cross-cutting surfaces (bundle, tests, CI). §13 lists the live-tree drift against `.omc/research/` notes. §14 is a quick operator reference.
+> **Read order.** Start with §1–§3 for framing, then §4–§9 for the per-subsystem deep dives. §10–§12 cover cross-cutting surfaces (bundle, tests, CI). §13 is a brief reconciliation pointer for retired audit content; §14 is a quick operator reference; §15 is the open-issues + non-goals + paper-methodology gap register; §16 is the Spec2Twin-Chain methodology crosswalk.
 >
-> **Companion docs.** [`README.md`](./README.md) is the primary navigation surface. [`DESIGN.md`](./DESIGN.md) is the design-intent deep dive (this file is the *implementation* deep dive). [`architecture_audit.md`](./architecture_audit.md) is now an archived audit/provenance log, not a parallel source of truth.
+> **Companion docs.** [`README.md`](./README.md) is the primary navigation surface. [`DESIGN.md`](./DESIGN.md) is the design-intent deep dive (this file is the *implementation* deep dive). The archived audit/provenance log now lives at [`docs/maintenance/architecture_audit_archive.md`](./docs/maintenance/architecture_audit_archive.md), not as a parallel authority at the root.
 >
-> **Phase 4–7 status note (2026-04-24).** Phase 4 shipped executable bundle smoke on the current planning-with-files script surface, packaged `dt-engine`, a repo-local `.pre-commit-config.yaml`, default-off compile-cache / warm-start, and deterministic/telemetry-focused tests. Phase 5 graduated the bounded methodology path: run-scoped archive, archive-aware `top_k` utility selection, `--three-axis=always`, and `--committee-mode=advisory` on the no-flag research path. Phase 6 shipped bounded agentic authoring plus a deterministic MEV/PBS 2.2a slice: package-scoped custom-runtime admission now defaults to `admit` when custom runtime is enabled, rolls back to `off` with `--disable-custom-runtime`, and is hard-blocked if a caller explicitly requests non-`off` authoring without custom runtime. Phase 7 added a deterministic congestion/scaling 2.1a slice: synthetic high-load fixtures, a congestion evaluator/oracle, scoring/guardrails, harness/extraction scripts, a reusable congestion skill/agent/seed surface, and deterministic result artifacts. B7 legacy-lane retirement remains partial (see `docs/maintenance/legacy_lane_retirement_log.md`), and public license selection is still owner-gated and deferred.
+> **Phase 4–10 status note (2026-04-24 through 2026-04-28).** Phase 4 shipped executable bundle smoke on the current planning-with-files script surface, packaged `dt-engine`, a repo-local `.pre-commit-config.yaml`, default-off compile-cache / warm-start, and deterministic/telemetry-focused tests. Phase 5 graduated the bounded methodology path: run-scoped archive, archive-aware `top_k` utility selection, `--three-axis=always`, and `--committee-mode=advisory` on the no-flag research path. Phase 6 shipped bounded agentic authoring plus a deterministic MEV/PBS 2.2a slice: package-scoped custom-runtime admission now defaults to `admit` when custom runtime is enabled, rolls back to `off` with `--disable-custom-runtime`, and is hard-blocked if a caller explicitly requests non-`off` authoring without custom runtime. Phase 7 added a deterministic congestion/scaling 2.1a slice: synthetic high-load fixtures, a congestion evaluator/oracle, scoring/guardrails, harness/extraction scripts, a reusable congestion skill/agent/seed surface, and deterministic result artifacts. Phases 8–10 added deterministic inclusion-policy, adversarial joint-system, historical MEV/PBS, manifest 1.1.0, and paper-table-generator surfaces; those later additions are detailed in §4.2 and §16.4. B7 legacy-lane retirement remains partial (see `docs/maintenance/legacy_lane_retirement_log.md`), and public license selection is still owner-gated and deferred.
 
 ---
 
@@ -24,9 +24,10 @@
 10. [Test suite](#10-test-suite)
 11. [Engine CLI, experiments, scripts, and CI](#11-engine-cli-experiments-scripts-and-ci)
 12. [Packaging, entry points, and configuration](#12-packaging-entry-points-and-configuration)
-13. [Drift against prior analyses (`.omc/research/`)](#13-drift-against-prior-analyses-omcresearch)
+13. [Reconciliation summary](#13-reconciliation-summary)
 14. [Operator quick reference](#14-operator-quick-reference)
 15. [Known issues, open follow-ups, and non-goals](#15-known-issues-open-follow-ups-and-non-goals)
+16. [Mapping to the Spec2Twin-Chain methodology](#16-mapping-to-the-spec2twin-chain-methodology)
 
 ---
 
@@ -39,8 +40,8 @@ The DT is a general-purpose simulation target, not a single experiment class. Su
 - **Trace calibration** (e.g., BlockSim-derived reference traces, or any empirical block-level trace) — the `evaluation-calibration` seed, `blocksim_fit_error` primary metric, and the request-native BlockSim-components pack in `experiments/packs/request_native_blocksim_components/`.
 - **Bounded structural replacement** — e.g., replacing the execution component with a custom handler while preserving the anchor schema (`experiments/packs/phase_e/scenario_1_execution_replacement.json`).
 - **Custom scoring experiments** — design goals other than trace fit, with bespoke acceptance rules and constraints (`scenario_5_custom_scoring.json`; `evaluation-stability-cost` seed at priority 5).
-- **Novel-chain design** — composing capability overlays (MEV/PBS, governance, IBC, rollup/L2, DA bridge, program runtime) onto an anchor family to evaluate hypothetical chains (`scenario_6_novel_chain.json`).
-- **Paper-style systematic studies** ? broader sweeps, ablations, and comparative analyses, with current executable scope summarized in ?16.4 and supported by the same pipeline where domain-specific evaluators exist.
+- **Novel-chain design** — composing canonical capability overlays (MEV/PBS, congestion, governance, IBC, rollup/L2, DA bridge, program runtime) onto an anchor family to evaluate hypothetical chains (`scenario_6_novel_chain.json`).
+- **Paper-style systematic studies** — broader sweeps, ablations, and comparative analyses, with current executable scope summarized in §16.4. These are paper-facing collateral and evidence layers built on shared package/runtime surfaces where domain-specific evaluators exist; they are not themselves the core runtime authority.
 
 Trace-fit calibration is the default framing when an evaluation seed prefers `blocksim_fit_error` and a baseline-KPI trace is available, but Stage-2 optimizes **whatever objective the compiled skeleton declares** — the primary metric is skeleton-controlled, not hardcoded.
 
@@ -53,7 +54,7 @@ Trace-fit calibration is the default framing when an evaluation seed prefers `bl
 
 **What the repo is not.** It is not a platform, not a cloud service, not an orchestrator with a message bus. It is a flat, agent-driven prototype that keeps a clean **compiler / runtime boundary** between the agent-authored structural side and the deterministic numerical side.
 
-**Domain.** Six shipped chain families: `bitcoin`, `bitcoin_reference`, `evm_pos`, `evm_pow`, `solana`, `tendermint`. Capability overlays: MEV/PBS, governance, IBC, rollup/L2, DA bridge, program runtime.
+**Domain.** Six shipped chain families: `bitcoin`, `bitcoin_reference`, `evm_pos`, `evm_pow`, `solana`, `tendermint`. Canonical capability overlays in `catalog/capability_skills.py`: MEV/PBS, congestion, governance, IBC, rollup/L2, DA bridge, program runtime. Later inclusion/adversarial/MEV-historical paper surfaces are package-scoped seed/skill assets and harness layers rather than canonical capability-registry overlays.
 
 **Core invariants enforced by code:**
 
@@ -105,7 +106,7 @@ Trace-fit calibration is the default framing when an evaluation seed prefers `bl
 │    redesign.py     reauthor_request_native_package                          │
 │                                                                              │
 │  catalog/          schema authority                                          │
-│    parameter_registry  78 continuous + 3 discrete entries                    │
+│    parameter_registry  83 numeric entries (46 canonical) + 3 discrete        │
 │    chain_profiles      6 JSON profiles                                      │
 │    manifests/          19 component manifest cards                          │
 │    spec/               DTContract + JSON schema + KPI registry              │
@@ -114,7 +115,7 @@ Trace-fit calibration is the default framing when an evaluation seed prefers `bl
 │  contracts/        SkeletonContract + InputBundle + Stage1GraphState         │
 │  interfaces/       WorkerClient Protocol (never imports concrete workers)   │
 │  evaluation/       evaluate_configuration + score_against_baseline          │
-│  experiment_runner run_build_pipeline (programmatic API)                    │
+│  experiment_runner run_build_pipeline + methodology iteration API           │
 │                                                                              │
 │  optimization/     mixed-variable NSGA-II                                    │
 │    mixed_nsga2     run_mixed_nsga2 (pop=12, gen=3, sbx_eta=20.0)            │
@@ -123,10 +124,13 @@ Trace-fit calibration is the default framing when an evaluation seed prefers `bl
 │                                                                              │
 │  runtime/          tick engine                                               │
 │    engine/engine.py   EngineOrchestrator, OrchestratorState                  │
-│    handlers/*.py      19 handlers: network → … → decide                     │
+│    handlers/*.py      19 handler types registered (network → … → decide);   │
+│                        per-run timeline is a subset built from enabled       │
+│                        components plus 3 always-on nodes                     │
 │    timeline.py        build_timeline (3 always-on + required)               │
 │    custom_components/ registry + validator (AST + dry-run)                  │
 │    execution_profiles deterministic_opt / production_realistic              │
+│                        (behavior-flag dataclasses, not pluggable backends)  │
 │                                                                              │
 │  app/              dt-engine CLI (packaged console script + module entry)          │
 │    cli.py          argparse: build, skeleton, optimize, preflight, validate │
@@ -138,12 +142,12 @@ Trace-fit calibration is the default framing when an evaluation seed prefers `bl
 │ LAYER 3 — APP BUNDLE                                                         │
 │ ─────────────────────────────────────────────────────────────────────────── │
 │  app_bundle/                        ← canonical, hand-authored               │
-│    codex/config.toml + agents/      11 Codex agents                          │
+│    codex/config.toml + agents/      15 Codex agents                          │
 │    settings/                        codex.json, claude.json                  │
 │    policies/worker_policy.md        4 worker rules                           │
 │    manifests/bundle_manifest.json   SHA-256 checksums                        │
-│    seeds/*.json                     15 seed templates                        │
-│    skills/*/SKILL.md                23 skill directories                     │
+│    seeds/*.json                     22 seed templates                        │
+│    skills/*/SKILL.md                27 skill directories                     │
 │                                                                              │
 │  src/dt_builder_backend/_bundled_app_bundle/                                 │
 │     committed mirror, wheel-shipped, drift-checked in CI                    │
@@ -158,6 +162,33 @@ Trace-fit calibration is the default framing when an evaluation seed prefers `bl
 - `dt_builder_backend/**` contains **no imports** of `dt_builder_research`. The backend exposes a `WorkerClient` Protocol in `interfaces/contracts.py`; concrete worker implementations live in the research layer (`AppServerWorkerClient`) and the engine-CLI layer (`_LocalCodexWorker`). The backend never imports either.
 - `packages/` does call selected builder-layer helpers (`run_request_intake`, `run_stage1_setup`, `run_design_loop`) as the request-native/package pipeline bridge; the enforced boundary is that it does not import `dt_builder_research` or concrete research-layer workers.
 - Research-layer modules import from `dt_builder_backend` freely (backend is the library surface) but the backend stays agnostic of the research layer.
+
+### 2.1 Runtime topology and reproducibility boundaries
+
+The asset bundle (Layer 3) is fully unified: canonical `app_bundle/` and the packaged fallback `_bundled_app_bundle/` are kept identical by `scripts/sync_app_bundle.py`, and `_paths.app_bundle_root()` resolves them transparently in repo and wheel installs. The **runtime**, however, is three independent surfaces, only the deterministic-simulation one of which is fully hermetic in a Python wheel install:
+
+| Runtime surface | Materialization | External dependency |
+|---|---|---|
+| Research-layer Codex app-server | `src/dt_builder_research/app_server.py` (`CodexAppServerClient`) — subprocess `codex app-server` under isolated `CODEX_HOME` | `codex` CLI on PATH; ChatGPT auth (`~/.codex/auth.json` + `cap_sid`) or `CODEX_API_KEY` env |
+| Backend worker runtime | `src/dt_builder_backend/app/commands/_worker_runtime.py` (`_LocalCodexWorker`) — separate isolated runtime root under `tempfile.gettempdir()/dt_engine_worker_runtime/` | Same as above (independent CODEX_HOME materialization) |
+| Deterministic simulation runtime | `src/dt_builder_backend/runtime/` — in-process Python tick engine | None beyond `numpy`, `pandas`, `jsonschema` |
+
+This asymmetry shapes paper-experiment reproducibility (`paper_experiments/`):
+
+| Paper-experiment class | Runtime tier needed | External deps |
+|---|---|---|
+| Part 1 / Part 1 v3 calibration — replay tier | Request-native replay worker + deterministic simulation | None |
+| Part 1 / Part 1 v3 calibration — live author tier | Backend worker (Codex) + deterministic simulation | `codex` CLI + auth; opt-in/credential-bearing |
+| 2.1a congestion | Deterministic simulation | None |
+| 2.1b adversarial joint-system | Deterministic simulation | None |
+| 2.2a MEV/PBS — deterministic synthetic tier | Deterministic simulation | None |
+| 2.2a — opt-in live-archive tier | Backend worker (Codex) + external archive | `codex` CLI + auth, `DT_ENGINE_RUN_HISTORICAL_MEV_BOOST=1`, licensed archive credentials |
+| 2.2b inclusion | Deterministic simulation | None |
+| Phase 6 live MEV authoring evidence | Research app-server | `codex` CLI + ChatGPT auth or `CODEX_API_KEY` |
+
+The default reproducibility tier for every shipped paper-experiment pack is **deterministic synthetic**: re-running its harness script (e.g., `paper_experiments/scripts/run_part2_*.py`) against the committed fixtures requires only the wheel install and produces byte-identical artifacts modulo `completion_metadata.timestamp`. Live-LLM and live-archive tiers are opt-in behind env gates (`DT_ENGINE_RUN_REAL_LLM_TESTS`, `DT_RUN_LIVE_REDESIGN_TESTS`, `DT_ENGINE_RUN_HISTORICAL_MEV_BOOST`, `DT_ENGINE_RUN_PHASE6_MEV_LIVE_TESTS`) and are non-default by design.
+
+Per-experiment reproducibility metadata lives in `paper_experiments/manifest.json` (schema 1.1.0): `reproducibility_status`, `deterministic_fallback`, `live_data_source`, `historical_fixture_path`. §16.4 has the per-class executable-status detail.
 
 ---
 
@@ -174,7 +205,7 @@ Trace-fit calibration is the default framing when an evaluation seed prefers `bl
        │    CodexAppServerAgent(AppServerConfig(...))   # construct
        │    agent.start_thread(cwd, developer_instructions) → thread_id   # explicit start
        │       └─ subprocess `codex app-server` under isolated CODEX_HOME
-       │       └─ minimal config.toml (project_doc_max_bytes = 0, web_search=off, features=off)
+       │       └─ minimal config.toml (project_doc_max_bytes = 0, web_search=disabled, features.{apps,multi_agent,codex_hooks}=false)
        │       └─ copy auth.json/cap_sid for chatgpt auth; or CODEX_API_KEY
        │
        ├─ 2. REQUEST INTAKE                                       [pipeline.py ~745-797]
@@ -227,7 +258,7 @@ Trace-fit calibration is the default framing when an evaluation seed prefers `bl
         │                  optimization.run_mixed_nsga2(skeleton, baseline, reqs)
         │                    ├─ Latin Hypercube init + SBX crossover + polynomial mutation
         │                    ├─ for each genome: evaluate_configuration → engine.run_simulation
-        │                    │    build_timeline → 19-handler tick loop → compute_dt_kpis
+        │                    │    build_timeline → per-run handler tick loop (subset of the 19 registered handlers) → compute_dt_kpis
         │                    │    score_against_baseline → primary_progress_metric (typically blocksim_fit_error for calibration seeds; skeleton-controlled)
         │                    └─ NSGA-II selection (fast non-dom sort + crowding distance)
         │                  apply_design_guardrails (bounds clamping)
@@ -302,25 +333,25 @@ None of these budgets is LLM-owned. The LLM proposes structured candidates *with
 
 ### 4.2 Codex app-server runtime
 
-`CodexAppServerClient` (`app_server.py:79-653`) manages a `codex app-server` subprocess. The critical hardening is the **isolated `CODEX_HOME`** (lines 109-142):
+`CodexAppServerClient` (`app_server.py:94-826`) manages a `codex app-server` subprocess. The critical hardening is the **isolated `CODEX_HOME`**:
 
 1. Creates `{runtime_root}/codex-home/`.
 2. For `auth_mode in {chatgpt, auto}`: copies `~/.codex/auth.json` and `cap_sid` into that isolated home.
 3. Writes a minimal `builder_instructions.md` containing isolated model instructions. The active builder developer instructions are also sent at `thread/start` as `developerInstructions`.
 4. Writes a minimal `config.toml` containing:
    - `model` from `AppServerConfig`
-   - `model_reasoning_effort` from `AppServerConfig` — the CLI default is **`medium`**, not `xhigh` (overridable via `--reasoning-effort` or `DT_ENGINE_CODEX_EFFORT`). See `cli.py:78-80` and `app_server.py:147-153`.
+   - `model_reasoning_effort` from `AppServerConfig` — the CLI default is **`medium`**, not `xhigh` (overridable via `--reasoning-effort` or `DT_ENGINE_CODEX_EFFORT`). See `cli.py:133-134` and `app_server.py:147-153`.
    - `project_doc_max_bytes = 0` (disables repo-file parsing by the agent)
    - `web_search = disabled`
    - `apps`, `multi_agent`, `codex_hooks` all `false`
    - startup version preflight against shipped `required_min_version` before launching `codex app-server`
    - **No sandbox mode is written into the generated config.** The thread is started with `sandbox=self.config.sandbox_mode`, and each turn receives an explicit workspace-write `sandboxPolicy` with `networkAccess=False`.
 
-**This generated config is authoritative for research-runtime turn behavior.** The shipped `app_bundle/codex/config.toml` is still not a mirror of the runtime-generated config, but it now contributes the minimum supported Codex version (`required_min_version`) used by startup preflight. See §13 for the remaining drift details.
+**This generated config is authoritative for research-runtime turn behavior.** The shipped `app_bundle/codex/config.toml` is still not a mirror of the runtime-generated config, but it now contributes the minimum supported Codex version (`required_min_version`) used by startup preflight. See §15.1 (M1) for the remaining drift status.
 
 **Turn protocol (JSON-RPC):** `turn/start` with prompt + output schema → notifications until `turn/completed` → extract final text → try raw JSON, then code-block extraction, then `{…}` substring → `jsonschema.Draft202012Validator` validation. Defaults: 900 s turn timeout, 60 s `turn/start` RPC timeout, 5 s graceful subprocess shutdown before `SIGKILL`.
 
-**Server-request handling** (lines 353-387) explicitly *declines* elicitation, approval, and permissions requests; returns empty answers to user-input prompts. This keeps turns fully autonomous.
+**Server-request handling** (`app_server.py:527-561`) explicitly *declines* elicitation, command/file approvals, legacy exec/patch approvals, and permissions requests; returns empty answer maps to user-input prompts. This keeps turns fully autonomous.
 
 **Grounded Phase 3 reuse.** The same app-server thread now powers a bounded committee shell around the main build loop rather than launching a separate orchestration layer. In `--committee-mode=advisory|full`, `_run_architecture_critic(...)` performs a pre-compile advisory review and writes `candidate_XX/committee/architecture_critic.json`. In `--committee-mode=full`, `_run_redesign_diagnostician(...)` runs after Stage 2 with the shipped `redesign-diagnostic-playbook` skill and writes `candidate_XX/committee/redesign_diagnostician.json`. Both paths are advisory/shadow-only and safe-degrade to `{skipped: true, reason: ...}` on turn failure or non-completed status.
 
@@ -353,16 +384,16 @@ sort by (score desc, name asc) within each kind
 
 Every LLM-authored draft is normalized before it reaches the backend:
 
-- **Chain profile** — aliased forms (`ethereum`, `ETH-POS`, `evm-pos`) canonicalize to `evm_pos`; unknown → `evm_pos`. This is **not** a silent fallback: the normalizer appends explicit notes into `metadata["notes"]` (see `pipeline_skeleton.py:509-514`, tests assert these notes are present).
+- **Chain profile** — aliased forms (`ethereum`, `ETH-POS`, `evm-pos`) canonicalize to `evm_pos`; unknown → `evm_pos`. This is **not** a silent fallback: the request normalizer produces explicit notes (`pipeline_request.py:87-109`), and the skeleton normalizer appends them into `metadata["notes"]` (`pipeline_skeleton.py:648-656`); tests assert these notes are present.
 - **Enabled modules** — shorthand (`consensus_pos` → `consensus`, `execution_evm` → `execution`) canonicalizes; empty → default 6 modules (`network, mempool, consensus, execution, state, telemetry`). The backend catalog's `default_enabled_modules()` (`catalog/defaults.py`) separately exposes a **4-module** Stage-1 default (`network, mempool, consensus, execution`) — these two default surfaces are distinct and apply at different points: the 6-module surface is a research-layer fallback on empty input; the 4-module surface is the backend's Stage-1 authoring scaffold.
 - **Expression sanitizer** — AST-based. Allows arithmetic, comparison, boolean, and whitelisted aggregation functions (`abs, avg, min, max, sum, round, clamp`). Rejects loops, comprehensions, imports, `eval`, subscripts, and any reference starting with `raw.*`. Bare KPI names are rewritten to `dt_kpis.<name>`.
 - **Module-gated metrics** — some metrics require specific modules (e.g., `base_fee_per_gas_avg` requires `fee_market`). Objectives referencing missing modules are dropped with a warning.
-- **Fallback objectives** — the normalizer **always** extends the surviving objective set with `_fallback_objective_specs()`, not only when no objectives remain. The fallback always attempts `blocksim_fit_error` first (`pipeline_skeleton.py:446-452, 630-638`), then adds request-keyword-derived objectives: `tps`/`throughput` → `tps`; `block time`/`latency` → `block_time_avg`; `gas` → `avg_gas_used_per_block`; etc.
-- **Target evidence** — `_request_has_numeric_target_evidence()` (`pipeline_skeleton.py:160-165`) checks `request_pack.metadata["dataset_kinds"]`, **not** attachment file suffixes. If no numeric-dataset kind is present, acceptance rules are stripped. This behavior is codified in tests.
+- **Fallback objectives** — the normalizer **always** extends the surviving objective set with `_fallback_objective_specs()`, not only when no objectives remain. The fallback always attempts `blocksim_fit_error` first (`pipeline_skeleton.py:457-463`) and is appended to surviving objectives at `pipeline_skeleton.py:770-779`; request-keyword-derived additions include `tps`/`throughput` → `tps`, `block time`/`latency` → `block_time_avg`, `gas` → `avg_gas_used_per_block`, etc.
+- **Target evidence** — `_request_has_numeric_target_evidence()` (`pipeline_skeleton.py:168-205`) checks `request_pack.metadata["dataset_kinds"]`, **not** attachment file suffixes. If no numeric-dataset kind is present, acceptance rules are stripped. This behavior is codified in tests.
 
 These are codified in tests, not accidental; callers should be aware that the *normalized* skeleton may differ from what Codex authored, and the normalizer's choices are recorded in `metadata["notes"]` rather than hidden.
 
-### 4.5 Candidate ranking (`pipeline_ranking.py:186-217`)
+### 4.5 Candidate ranking (`pipeline_ranking.py:190-218`)
 
 Candidates with `score_summary is None` (compile-failed or Stage-2-failed) are **ineligible**.
 
@@ -436,7 +467,7 @@ Converts unstructured request text + attachments into structured artifacts.
 
 Two paths feed into Stage 1:
 
-- **Request-native path** (used by `dt_builder_research` pipeline and request-native CLI): Stage 0 → authored package → `compile_skeleton_package`. Deterministic Stage 1 is skipped.
+- **Request-native path** (used by `dt_builder_research` pipeline, request-native CLI, and the Part 1 paper wrapper): Stage 0 → authored package → `compile_skeleton_package`. Deterministic Stage 1 is skipped.
 - **Structured path** (used by `dt-engine build --manifest ...` with an `InputBundle`): deterministic Stage 1 with perception → design → safety nodes.
 
 **Entry point (structured):** `run_stage1_setup(inputs: InputBundle, worker_client=None) -> SetupArtifacts` (`stage1/orchestrator.py:22-118`).
@@ -541,7 +572,7 @@ Uses `__getattr__` to defer module loading and avoid circular imports during tes
 
 ### 6.2 Two orchestration pipelines (`pipeline.py`)
 
-**`run_request_native_stage1_pipeline` (359 lines):** If `baseline_kpis` is not supplied, the pipeline auto-loads them from the request attachments via `load_baseline_kpis_from_attachments(attachments)` (see `packages/pipeline.py:44-69, 155-159`). The synthesizer is called only when `enable_custom_runtime` is true; otherwise the package-author path receives an empty custom-component tuple. When custom runtime is enabled but no intents are present, synthesis returns no components.
+**`run_request_native_stage1_pipeline`** (about 140 lines): If `baseline_kpis` is not supplied, the pipeline auto-loads them from the request attachments via `load_baseline_kpis_from_attachments(attachments)` (see `packages/pipeline.py:44-69, 155-159`). The synthesizer is called only when `enable_custom_runtime` is true; otherwise the package-author path receives an empty custom-component tuple. When custom runtime is enabled but no intents are present, synthesis returns no components.
 
 ```
 1. run_request_intake(request_text, attachments, worker, ...) → IntakeArtifacts
@@ -569,7 +600,7 @@ Both pipelines are fully pluggable: `intake_runner`, `component_synthesizer`, `p
 
 ### 6.3 Runtime-capability gating (`runtime_capabilities.py`)
 
-`RuntimeCapabilityContract` (`contracts.py:942-1064`) captures:
+`RuntimeCapabilityContract` (`contracts.py:943-1063`) captures:
 
 - `runtime_family` (e.g., `"heuristic_core"`)
 - `runtime_fidelity` (`coarse_heuristic | full_heuristic | deterministic`)
@@ -585,7 +616,7 @@ Both pipelines are fully pluggable: `intake_runner`, `component_synthesizer`, `p
 **Gate semantics:**
 - `"ok"` — Stage 2 proceeds, no warnings.
 - `"warning"` — Stage 2 proceeds with degraded fidelity; partial/unsupported KPIs logged.
-- `"blocked"` — compiler raises `ValueError("runtime_capability_blocked:...")` in `_apply_runtime_capability_contract` (`compiler.py:148`). Triggers include requested-capability unavailable, custom-component incompatible with kernel state contracts, unsupported schema.
+- `"blocked"` — compiler raises `ValueError("runtime_capability_blocked:...")` in `_apply_runtime_capability_contract` (`compiler.py:167-170`). Triggers include requested-capability unavailable, custom-component incompatible with kernel state contracts, unsupported schema.
 
 ### 6.4 Custom-component synthesis (`components.py`) — 6 hardening layers
 
@@ -595,7 +626,7 @@ Invoked only on custom-runtime-enabled paths; research calls it only when `compo
 2. **Restricted builtins** — executes in sandbox `exec(compiled, sandbox_globals, sandbox_locals)` with policy-defined restricted builtins and module/name/attribute deny lists; no `open`, `subprocess`, `socket`, or other forbidden names.
 3. **Signature + state-contract validation** — validates `component_spec` (mode: overlay/replace, insert_after, replaces), enforces `replaces == component_name` for replace mode, checks `allowed_state_reads/writes` against `_ALLOWED_STATE_FIELDS`, verifies `required_runtime_keys / provided_runtime_keys`.
 4. **Dry-run execution** — runs handler for 3–5 ticks with synthetic state (`_TrackingRuntimeDict`); verifies state mutation patterns and no unauthorized reads/writes; collects `validation_report`.
-5. **Verifier gating (worker-backed)** — invokes a verifier worker using the current orchestration task kind; verifier returns a `PASS|FAIL`-style verdict. **If verdict ≠ PASS, the component is rejected.** Local validation does **not** override verifier failure; see §13 for the reconciliation of this against prior audit-doc disagreement.
+5. **Verifier gating (worker-backed)** — invokes a verifier worker using the current orchestration task kind; verifier returns a `PASS|FAIL`-style verdict. **If verdict ≠ PASS, the component is rejected.** Local validation does **not** override verifier failure; see §15.1 (H7) for the reconciliation against prior audit-doc disagreement.
 6. **Signature normalization + materialization** — normalizes the handler source, stores `source_code` and `component_spec` separately, computes source hash, and constructs `CustomComponentArtifact` with `{validation_report, verifier_verdict, source_code, component_spec, metadata}`.
 
 Retry: up to 3 refinement attempts (`_CUSTOM_COMPONENT_REFINEMENT_ATTEMPTS`). Only components with `validation_report.valid == True` **and** `verifier_verdict.verdict == "PASS"` enter the compiled manifest.
@@ -660,7 +691,7 @@ Public surface (`catalog/__init__.py`):
 | `available_chain_profiles`, `default_profiles_dir`, `resolve_profile_path` | `chain_profiles.py` | Profile file discovery |
 | `known_components`, `module_to_component`, `normalize_enabled_modules` | `components.py` | Canonical component tokens (19) |
 | `DEFAULT_CHAIN_PROFILE` (`"evm-pos"`), `default_enabled_modules`, `default_stage1_objectives`, `default_stage1_parameter_bounds` | `defaults.py` | Stage 1 defaults |
-| `DEFAULT_EXECUTION_PROFILE`, `canonical_execution_profile` | `execution_profiles.py` | Runtime backend selection |
+| `DEFAULT_EXECUTION_PROFILE`, `canonical_execution_profile` | `execution_profiles.py` | Runtime behavior-flag profile selection (deterministic vs production-realistic flag bundle, **not** a pluggable backend adapter) |
 | `DEFAULT_INTERACTION_TEMPLATE` | `templates.py` | LLM design prompt scaffold |
 | `get_catalog_snapshot`, `load_component_manifests`, `validate_catalog_consistency`, `validate_manifest_coverage` | `registry.py` | Registry operations |
 
@@ -670,8 +701,8 @@ Legacy shim: `src/dt_builder_backend/blockchain_components/` re-exports these fo
 
 **The canonical parameter-surface authority.** Two index structures:
 
-- `_PARAMETER_ENTRIES` — **78** continuous-valued entries (`ParameterEntry(config_key, canonical_name, consuming_node, expected_type, units, typical_range, tunable, canonical_key, canonical_scale)`).
-- `_DISCRETE_CHOICE_ENTRIES` — **3** discrete entries, all aliases of `consensus_technique` (`consensus_technique`, `consensus.technique`, `technique`).
+- `_PARAMETER_ENTRIES` — **83** numeric entries (`ParameterEntry(config_key, canonical_name, consuming_node, expected_type, units, typical_range, tunable, canonical_key, canonical_scale)`; currently 67 `float` and 16 `int` entries); these collapse to **46** unique canonical display names because many config-key aliases share a canonical (e.g., `block_interval_sec` / `consensus_interval_sec` / `slot_duration_sec` all canonical to `"Block Interval"`).
+- `_DISCRETE_CHOICE_ENTRIES` — **3** alias entries keyed to the single canonical key `consensus_technique` and canonical display name `"Consensus Technique"` (the alias keys are `consensus_technique`, `consensus.technique`, `technique`).
 
 Sample entries: `block_interval_sec` / `consensus_interval_sec` / `slot_duration_sec` all canonical to `"Block Interval"`; `base_tx_per_tick` has 10 config-key aliases; `block_gas_limit` has 5; `network_latency_ms` / `propagation_delay_sec` have a 1000× scale.
 
@@ -713,13 +744,13 @@ One JSON per component with `{id, description, category, maturity, version, depe
 
 | File | Role | Authority |
 |---|---|---|
-| `dt_contract.py` (466 lines) | **`DTContract`** — loads `schema.json` + profiles, validates config, enforces cross-component invariants | Yes |
+| `dt_contract.py` (465 lines) | **`DTContract`** — loads `schema.json` + profiles, validates config, enforces cross-component invariants | Yes |
 | `design_spec.py` | LLM-emitted skeleton shape (intermediate) | Intermediate |
 | `blocksim_spec.py` | BlockSim baseline spec parser; infers chain profile | Helper |
 | `schema.py` + `schema.json` | JSON Schema Draft 7 validator | Backs `DTContract` |
 | `kpis.py` | KPI registry wrapper + `DEFAULT_CALCULATOR` singleton | Registry |
-| `kpi_calculators.py` (1119 lines) | **Computation engine** — 14 category calculators + `calculate_all_kpis` | Yes |
-| `formal.py` (1,049 lines) | Formal property registry implementation — `FormalPropertyRegistry`, `AtomicPredicate`/`TemporalProperty`/`LogicalProperty`/`PreCondition`/`PostCondition` classes, temporal operators (`ALWAYS`, `EVENTUALLY`, `NEXT`, `UNTIL`, `RELEASE`), trace-based property verification | **Implemented** |
+| `kpi_calculators.py` (≈1190 lines) | **Computation engine** — 14 category calculators + `calculate_all_kpis` | Yes |
+| `formal.py` (1,048 lines) | Formal property registry implementation — `FormalPropertyRegistry`, `AtomicPredicate`/`TemporalProperty`/`LogicalProperty`/`PreCondition`/`PostCondition` classes, temporal operators (`ALWAYS`, `EVENTUALLY`, `NEXT`, `UNTIL`, `RELEASE`), trace-based property verification | **Implemented** |
 | `invariants.py` | Safety invariant checker registry | Governance |
 
 Validation hierarchy: `DTContract.validate_config` runs JSON Schema → component bounds → formal properties (e.g., fee-market `target_gas < max_gas`, consensus `slot_duration * epoch_length < 86400`, staking `min_balance < max_balance`, protocol lending `liquidation_threshold > liquidation_bonus`).
@@ -728,7 +759,7 @@ Validation hierarchy: `DTContract.validate_config` runs JSON Schema → componen
 
 | Layer | File | Role |
 |---|---|---|
-| Definition | `catalog/spec/kpi_calculators.py` | `KPIRegistry` with **60 KPI registrations** spread across **19 categories** (the `KPICategory` enum in `kpi_calculators.py:18-39` defines: NETWORK, MEMPOOL, FEE_MARKET, MEV_PBS, CONSENSUS, EVM, STATE, DA, STAKING, ORACLES, BRIDGES, L2, IBC, PROTOCOLS, PROGRAMS, GOVERNANCE, MINING, AGENTS, OVERALL) |
+| Definition | `catalog/spec/kpi_calculators.py` | `KPIRegistry` with **60 KPI registrations** spread across **19 categories** (the `KPICategory` enum in `kpi_calculators.py:16-37` defines: NETWORK, MEMPOOL, FEE_MARKET, MEV_PBS, CONSENSUS, EVM, STATE, DA, STAKING, ORACLES, BRIDGES, L2, IBC, PROTOCOLS, PROGRAMS, GOVERNANCE, MINING, AGENTS, OVERALL) |
 | Calculation | `catalog/spec/kpi_calculators.py` | `KPICalculator.calculate_all_kpis` dispatches the implemented calculator groups and emits KPI values into the 19-category registry surface |
 | Extraction | `catalog/kpi_extractors.py` (**at `catalog/` root, not `catalog/spec/`**) | Schema-aware block-level extractors for 6 schemas |
 | Registry | `catalog/spec/kpis.py` | Convenience wrapper + `DEFAULT_CALCULATOR` |
@@ -754,22 +785,22 @@ KPI registry surface: 60 registrations across 19 categories: network, mempool, f
 
 | File | Role |
 |---|---|
-| `capability.py` (302 lines) | Drift detection — 6-dim coverage matrix across catalog/schema/runtime/KPI/invariant/profile; raises in strict mode on hard drift |
+| `capability.py` (301 lines) | Drift detection — 6-dim coverage matrix across catalog/schema/runtime/KPI/invariant/profile; raises in strict mode on hard drift |
 | `compatibility.py` | Profile lookup (handles `-` vs `_`); version compat |
 | `policy.py` | Module enable/disable policy application |
 | `provenance.py` | SHA-256 sorted-JSON config hashing |
 | `safety.py` | `ComponentSafetyPolicy` — forbidden imports/names/attrs, collection size limits, nonnegative tokens |
-| `versioning.py` (154 lines) | Semver parsing, compat window checks |
+| `versioning.py` (153 lines) | Semver parsing, compat window checks |
 
 ### 7.8 Reference and capability skills
 
-**`reference_skills.py`** (716 lines) — 5 shipped family skills (bitcoin, evm_pos, evm_pow, solana, tendermint) each exposing canonical components, required/optional lists, default schema, default parameters, safety invariants, allowed replacement seams, and scoring defaults. The scoring defaults nominate `blocksim_fit_error` as the default `primary_progress_metric` because trace calibration is the most common anchor, but the skeleton authoring turn can override this (see §6.5 / §7.6 for the metric-selection path).
+**`reference_skills.py`** (≈540 lines) — 5 shipped family skills (bitcoin, evm_pos, evm_pow, solana, tendermint) each exposing canonical components, required/optional lists, default schema, default parameters, safety invariants, allowed replacement seams, and scoring defaults. The scoring defaults nominate `blocksim_fit_error` as the default `primary_progress_metric` because trace calibration is the most common anchor, but the skeleton authoring turn can override this (see §6.5 / §7.6 for the metric-selection path).
 
-**`capability_skills.py`** (362 lines) — 6 composable overlays (rollup_l2, da_bridge, ibc_messaging, governance, mev_pbs, program_runtime) each adding components, parameter bounds, constraints/scoring deltas where applicable, schema effect (`preserve_anchor`), replacement hints. All bounds are validated against `parameter_registry`; unknown keys raise `ValueError`.
+**`capability_skills.py`** (≈400 lines) — 7 canonical composable overlays (rollup_l2, da_bridge, ibc_messaging, governance, mev_pbs, congestion, program_runtime) each adding components, parameter bounds, constraints/scoring deltas where applicable, schema effect (`preserve_anchor`), replacement hints. All bounds are validated against `parameter_registry`; unknown keys raise `ValueError`. Inclusion/adversarial/historical-MEV package-scoped paper seeds live in `app_bundle/seeds/` and are intentionally not additional entries in this canonical registry.
 
 ### 7.9 Contracts (`contracts/`)
 
-**`SkeletonContract`** (12 fields, `skeleton_contract.py:95 lines`):
+**`SkeletonContract`** (12 fields, `skeleton_contract.py:94 lines`):
 
 | Field | Type | Required | Default |
 |---|---|---|---|
@@ -790,7 +821,7 @@ Methods: `normalize()`, `validate()`, `to_dict()` / `from_dict()`. Validation ra
 
 ### 7.10 Interfaces — `WorkerClient` Protocol
 
-`interfaces/contracts.py:121-126`:
+`interfaces/contracts.py:121-125`:
 
 ```python
 class WorkerClient(Protocol):
@@ -816,7 +847,12 @@ Backend guarantee: **`dt_builder_backend.interfaces` never imports a concrete wo
 
 ### 7.12 `experiment_runner/` — programmatic API
 
-`run_build_pipeline(request_inputs, *, max_iterations=1, seed=0, redesign_context=None, worker_runtime=None, verifier_runtime=None) -> BuildPipelineResult`. No CLI parsing — suitable for scripts and notebooks. Chains `run_request_native_stage1_pipeline` → `run_stage2_package_pipeline`.
+Two request-native programmatic surfaces live here; neither owns CLI parsing:
+
+- `run_build_pipeline(request_inputs, *, max_iterations=1, seed=0, redesign_context=None, worker_runtime=None, verifier_runtime=None) -> BuildPipelineResult` — notebook/script convenience API for a complete request-native build.
+- `run_request_native_methodology_iteration(RequestNativeMethodologyInputs(...)) -> RequestNativeMethodologyResult` — the lower-level methodology shell used by paper experiment adapters. It centralizes the invariant `run_request_native_stage1_pipeline` / `run_stage1_package_pipeline` → `run_stage2_package_pipeline` choreography while leaving experiment-specific request text, evidence attachments, objectives, constraints, worker tier, and archive policy to the adapter.
+
+The important architectural distinction is: experiments can define different `R`, `E`, `J_R`, constraints, and runtime controls, but they should not each reimplement a divergent Stage 1 package-authoring → Stage 2 optimization shell.
 
 ---
 
@@ -832,7 +868,7 @@ SimulationRequest
        ├─ registry-backed path: build_timeline(..., include_custom=True) + get_node_handlers(include_custom=True)
        └─ package-scoped path: load compiled component specs, build base timeline with include_custom=False, then apply build_runtime_overlay(...) for overlay/replace handlers
   → _initial_runtime_state (seed from node contracts)
-  → OrchestratorState(tick=0, max_ticks, config, metadata, runtime={}, block_history=[], ...)
+  → OrchestratorState(tick=0, max_ticks, config, metadata, runtime=_initial_runtime_state(...) (pre-seeded from node contracts), block_history=[], ...)
   → TICK LOOP:
        while not simulation_completed and not simulation_failed:
            state.tick += 1
@@ -843,7 +879,7 @@ SimulationRequest
   → SimulationResult(success, dt_kpis, episode_kpis, dt_block_history, final_telemetry, execution_profile, error)
 ```
 
-### 8.2 Handler catalog — 19 handlers, canonical order
+### 8.2 Handler catalog — 19 registered handler types (canonical order); per-run timeline is a subset
 
 `DEFAULT_RUNTIME_NODE_ORDER` from `component_bindings.py:21-41`:
 
@@ -925,6 +961,8 @@ Does not overwrite canonicals already present. Searches aliased dotted paths via
 
 ### 8.6 Execution profiles
 
+Execution profiles are **behavior-flag dataclasses**, not pluggable backend adapters: the engine reports a single core backend identifier (`backend_name="core"`) and the profile flips runtime behavior flags consumed by built-in handlers.
+
 - `DeterministicOptProfile`: `enable_llm_nodes=False, enable_safety_veto=False, enable_policy_mutation=False, fixed_seed_required=True, stochasticity=0.0`.
 - `ProductionRealisticProfile`: `enable_llm_nodes=True, enable_safety_veto=True, enable_policy_mutation=True, fixed_seed_required=False, stochasticity=0.2`.
 
@@ -932,22 +970,22 @@ Handlers primarily branch on `_profile_flag(profile, flag_name)` and may also co
 
 ### 8.7 Mixed-variable NSGA-II
 
-Entry point: `run_mixed_nsga2(skeleton_contract, baseline_kpis=..., requirements=..., seed=...)`. Two return shapes: the main dict form returns `{best_candidate, pareto_frontier, all_candidates, total_evaluations, summary}` (`mixed_nsga2.py:804-822`); the sequence-input **fast path** returns only `{best_candidate, pareto_frontier}` (`mixed_nsga2.py:672-680`). Corresponds to **Algorithm 1** ("Lower-Level Solver: NSGA-II for Fixed Architecture") in [`METHODOLOGY.md`](./METHODOLOGY.md) §2.2; see §16 below for the full crosswalk.
+Entry point: `run_mixed_nsga2(skeleton_contract, baseline_kpis=..., requirements=..., seed=...)`. Two return shapes: the main dict form returns `{best_candidate, pareto_frontier, all_candidates, total_evaluations, summary}` (`mixed_nsga2.py:1016-1034`); the sequence-input **fast path** returns only `{best_candidate, pareto_frontier}` (`mixed_nsga2.py:843-851`). Corresponds to **Algorithm 1** ("Lower-Level Solver: NSGA-II for Fixed Architecture") in [`METHODOLOGY.md`](./METHODOLOGY.md) §2.2; see §16 below for the full crosswalk.
 
 **Default parameters** (verified in `mixed_nsga2.py`):
-- `population_size = 12` (line 711)
-- `max_generations = 3` (line 720)
-- `sbx_eta = 20.0` (line 741)
+- `population_size = 12` (`mixed_nsga2.py:882`)
+- `max_generations = 3` via the `ga_generations` fallback (`mixed_nsga2.py:883-893`)
+- `sbx_eta = 20.0` (`mixed_nsga2.py:912`)
 - `crossover_probability = 0.9`
 - `mutation_probability`, `categorical_mutation_probability`: from requirements, else polynomial mutation defaults
 
 **Per-architecture-candidate flow:**
 1. Parse LLM architecture candidates (up to `max_architecture_candidates`, default 16) — each is a patch-like architecture-candidate payload supplied through requirements or skeleton metadata.
 2. For each architecture candidate:
-   - Init population: **row 0 is seeded specially** from the base configuration (`_categorical_indices_from_config` + `_latin_hypercube_population` midpoint, `mixed_nsga2.py:353-362, 406`); rows 1..N-1 are Latin-Hypercube samples on continuous + uniform sampling on categorical indices.
+   - Init population: **row 0 is seeded specially** from the base configuration (`_categorical_indices_from_config` in `_genome.py:110-120`, categorical seeding in `mixed_nsga2.py:356-379`, and `_latin_hypercube_population` midpoint in `mixed_nsga2.py:464-475`); rows 1..N-1 are Latin-Hypercube samples on continuous + uniform sampling on categorical indices.
    - For each generation:
      - **Operators:** `_sbx_crossover` (SBX η=20 on continuous), `_polynomial_mutation`, `_uniform_categorical_crossover`, `_categorical_mutation`. Binary tournament selection (`_crowded_tournament`).
-     - **Evaluation:** `_evaluate_genomes` — **sequential**, no parallelism; each genome → `_config_from_mixed_genome` → `_evaluate_candidate` → `evaluate_configuration` → full simulation → `score_against_baseline`. Each candidate yields both the objective vector **J** and the constraint-violation vector **v**.
+     - **Evaluation:** `_evaluate_genomes` — sequential by default, with an opt-in real-process `parallel_genomes` path via `ProcessPoolExecutor` when the requirement is set; each genome → `_config_from_mixed_genome` → `_evaluate_candidate` → `evaluate_configuration` → full simulation → `score_against_baseline`. Each candidate yields both the objective vector **J** and the constraint-violation vector **v**.
      - **Selection via Deb (2002) constraint-domination:** `_fast_non_dominated_sort` (O(N²)) + `_assign_crowding_distance` + `_environmental_selection` keeping top `population_size` by front rank then crowding. Constraint-dominance rule (Deb 2002): `θ_a` constraint-dominates `θ_b` iff (1) `θ_a` feasible and `θ_b` infeasible, or (2) both infeasible and `θ_a` has smaller aggregate violation, or (3) both feasible and `θ_a` Pareto-dominates `θ_b` in **J**.
 3. `select_pareto_front(all_candidates, directions, max_size=20)` — feasibility-first, dominance check, return non-dominated.
 4. Return `best_candidate = pareto_frontier[0]`, plus frontier, full history, summary.
@@ -998,9 +1036,9 @@ Two-tier fallback with a final safety path (`_paths.app_bundle_root`):
 
 **CI consumption** (`.github/workflows/repo-hygiene.yml`): `python scripts/sync_app_bundle.py --check`. Failure fails the workflow. Fix is `python scripts/sync_app_bundle.py` locally.
 
-### 9.3 Codex agents (11 TOMLs in `app_bundle/codex/agents/`)
+### 9.3 Codex agents (15 TOMLs in `app_bundle/codex/agents/`)
 
-All twelve share `model = gpt-5.4` and inherit tool access from the parent Codex session (no per-agent allowlist). The four request/package workers keep `model_reasoning_effort = xhigh`; the bounded Phase 3 committee agents (`architecture_critic`, `redesign_diagnostician`) use `medium` because they are advisory/shadow-only same-thread turns rather than autonomous write-owning workers.
+All fifteen share `model = gpt-5.4` and inherit tool access from the parent Codex session (no per-agent allowlist). Thirteen agents keep `model_reasoning_effort = xhigh`; the bounded Phase 3 committee agents (`architecture_critic`, `redesign_diagnostician`) use `medium` because they are advisory/shadow-only same-thread turns rather than autonomous write-owning workers.
 
 | Agent | Role | Inputs | Output |
 |---|---|---|---|
@@ -1016,6 +1054,9 @@ All twelve share `model = gpt-5.4` and inherit tool access from the parent Codex
 | `scoring_plan_reviewer` | Phase 6 scoring review | `J_fit/J_stab/J_cost`, constraints, evidence | scoring-plan review artifact |
 | `mev_policy_architect` | Phase 6 MEV/PBS policy architecture | 2.2a validator-side policy request, bundle conflict evidence | MEV/PBS policy architecture artifact |
 | `congestion_regime_architect` | Congestion/scaling architecture | peak-load fixture evidence, queue/backpressure goals | `CongestionRegimeArchitecture` artifact |
+| `sender_inclusion_policy_architect` | Phase 8 sender-inclusion-policy architecture | inclusion fixture evidence, fee/replacement/horizon goals | `InclusionPolicyArchitecture` artifact |
+| `adversarial_scenario_architect` | Phase 9 adversarial joint-system scenario authoring | environment evidence, attack goals, detection oracle context | `AdversarialScenarioArchitecture` artifact |
+| `detection_oracle_reviewer` | Phase 9 detection-oracle review | adversarial fingerprint signals, oracle pure-function contracts | detection-oracle review artifact |
 
 ### 9.4 Four config authorities (with intentional drift)
 
@@ -1024,7 +1065,7 @@ All twelve share `model = gpt-5.4` and inherit tool access from the parent Codex
 | **Shipped project config** | `app_bundle/codex/config.toml` | Bundle delivery, standard tooling, some isolated Codex runtimes, app-server minimum-version preflight | `gpt-5.4` / `xhigh` / — / `required_min_version=0.47.0` |
 | **CLI Codex settings** | `app_bundle/settings/codex.json` | `interfaces/worker_settings.py:DEFAULT_CODEX_CLI_SETTINGS` → `_LocalCodexWorker` | inherited / `xhigh` / `read-only` / approval=never |
 | **CLI Claude settings** | `app_bundle/settings/claude.json` | `DEFAULT_CLAUDE_CLI_SETTINGS` | inherited / `xhigh` / — (permission_mode=acceptEdits, output_format=json) |
-| **App-server generated config** | `src/dt_builder_research/app_server.py` (runtime-written) | **Research-builder path only** (authoritative for turn behavior here) | `gpt-5.4` / `medium` / `workspace-write` sandbox policy sent per turn + minimal isolated config (`project_doc_max_bytes=0`, `web_search=disabled`, features off) |
+| **App-server generated config** | `src/dt_builder_research/app_server.py` (runtime-written) | **Research-builder path only** (authoritative for turn behavior here) | `gpt-5.4` / `medium` / `workspace-write` sandbox policy sent per turn + minimal isolated config (`project_doc_max_bytes=0`, `web_search=disabled`, `features.apps=false`, `features.multi_agent=false`, `features.codex_hooks=false`) |
 
 **Drift is still intentional but narrower than before.** The research-builder app-server still generates its own isolated `CODEX_HOME` `config.toml` at runtime, so editing the shipped config does **not** directly change per-turn model/sandbox behavior. However, the shipped config now contributes `required_min_version`, which is checked during startup preflight before the subprocess launches.
 
@@ -1041,9 +1082,9 @@ Rule 3 has practical code-level gates (there is **no** `engine.validate()` call 
 
 ### 9.6 Bundle manifest
 
-`app_bundle/manifests/bundle_manifest.json` — **68** file entries in `bundle_checksums` (top-level keys: `bundle_paths`, `bundle_checksums`), all SHA-256. The checked-in set now includes the bounded Phase 3/6 assets plus the congestion/scaling bundle assets (`architecture_critic.toml`, `redesign_diagnostician.toml`, Phase 6 specialist agent TOMLs, `evaluation-three-axis.json`, `evaluation-mev-pbs-12s.json`, `redesign-diagnostic-playbook/SKILL.md`, `mev-policy-twin/SKILL.md`, `congestion-regime-modeling/SKILL.md`, `capability-congestion.json`, `evaluation-congestion-breakdown.json`, `congestion_regime_architect.toml`) in addition to the pre-existing codex agent TOMLs, `config.toml`, seed JSONs, SKILL.md files, settings JSONs, policy markdown, audit markdown, and auxiliary files under `skills/planning-with-files/` (scripts, templates, references).
+`app_bundle/manifests/bundle_manifest.json` — **79** file entries in `bundle_checksums` (top-level keys: `bundle_paths`, `bundle_checksums`), all SHA-256. The checked-in set now includes the bounded Phase 3/6 assets plus the congestion/scaling bundle assets (`architecture_critic.toml`, `redesign_diagnostician.toml`, Phase 6 specialist agent TOMLs, `evaluation-three-axis.json`, `evaluation-mev-pbs-12s.json`, `redesign-diagnostic-playbook/SKILL.md`, `mev-policy-twin/SKILL.md`, `congestion-regime-modeling/SKILL.md`, `capability-congestion.json`, `evaluation-congestion-breakdown.json`, `congestion_regime_architect.toml`) in addition to the pre-existing codex agent TOMLs, `config.toml`, seed JSONs, SKILL.md files, settings JSONs, policy markdown, audit markdown, and auxiliary files under `skills/planning-with-files/` (scripts, templates, references).
 
-### 9.7 Seeds catalog (17 entries)
+### 9.7 Seeds catalog (22 entries)
 
 Scored per §4.3 (priority + 100-pos family match + 10-per-token).
 
@@ -1066,12 +1107,17 @@ Scored per §4.3 (priority + 100-pos family match + 10-per-token).
 | **`capability-congestion`** (**NEW**) | capability | 4 | congestion, breakdown, backpressure | `congestion-regime-modeling`, `blockchain-mempool-modeling`, `evaluation-normalization` |
 | **`evaluation-congestion-breakdown`** (**NEW**) | evaluation | 9 | congestion, breakdown, latency, queue, backpressure | `congestion-regime-modeling`, `blockchain-mempool-modeling`, `evaluation-normalization` |
 | **`evaluation-part1-evm-pow-calibration`** (**NEW**) | evaluation | 0 | BlockSim / EVM-PoW / mempool calibration keywords | `part1-evm-pow-calibration`, `blockchain-mempool-modeling`, `evaluation-normalization`, `reference-family-evm-pow` |
+| **`capability-inclusion-policy`** (Phase 8) | capability | 6 | inclusion, sender, fee, replacement, resubmission | `inclusion-policy-twin`, `blockchain-mempool-modeling`, `evaluation-normalization` |
+| **`evaluation-inclusion-policy`** (Phase 8) | evaluation | 9 | inclusion, sender, fee, replacement, horizon | `inclusion-policy-twin`, `blockchain-mempool-modeling`, `evaluation-normalization` |
+| **`capability-adversarial-injection`** (Phase 9) | capability | 6 | adversarial, attack, injection, adversary, concealment | `adversarial-mempool-modeling`, `blockchain-mempool-modeling`, `evaluation-normalization` |
+| **`evaluation-adversarial-fingerprint`** (Phase 9) | evaluation | 8 | adversarial, attack, disruption, concealment, detection | `adversarial-mempool-modeling`, `blockchain-mempool-modeling`, `evaluation-normalization` |
+| **`evaluation-mev-pbs-historical`** (Phase 10) | evaluation | 7 | historical, relay, archive, mev-boost, boost | `mev-policy-twin`, `blockchain-mev-pbs`, `blockchain-mempool-modeling` |
 
 **Seed-to-skill coverage gap:** `capability-da-bridge` and `capability-program-runtime` skills exist but have no dedicated capability seed (referenced indirectly through family seeds).
 
-### 9.8 Skills catalog (24 directories)
+### 9.8 Skills catalog (27 directories)
 
-All 24 `SKILL.md` files now **begin with `---` YAML frontmatter**. The grounded Phase 3 slice added `redesign-diagnostic-playbook`, while the earlier frontmatter gaps on `evaluation-normalization` and `redesign-contract-recipes` remain resolved.
+All 27 `SKILL.md` files now **begin with `---` YAML frontmatter**. The grounded Phase 3 slice added `redesign-diagnostic-playbook`, while the earlier frontmatter gaps on `evaluation-normalization` and `redesign-contract-recipes` remain resolved. Phases 8–9 added `inclusion-policy-twin`, `adversarial-mempool-modeling`, and `fingerprint-oracle-authoring`.
 
 | Skill | Theme | Has seed mirror? |
 |---|---|---|
@@ -1099,6 +1145,9 @@ All 24 `SKILL.md` files now **begin with `---` YAML frontmatter**. The grounded 
 | `pdf` | Document tool | — |
 | `spreadsheet` | Document tool | — |
 | **`part1-evm-pow-calibration`** (**NEW**) | Family reference | `evaluation-part1-evm-pow-calibration` |
+| `inclusion-policy-twin` (Phase 8) | Phase 8 inclusion-policy guidance | `evaluation-inclusion-policy`, `capability-inclusion-policy` |
+| `adversarial-mempool-modeling` (Phase 9) | Adversarial joint-system modeling | `capability-adversarial-injection`, `evaluation-adversarial-fingerprint` |
+| `fingerprint-oracle-authoring` (Phase 9) | Detection-oracle authoring | — |
 
 ### 9.9 `planning-with-files` v2.26.1 — the only skill with executable content
 
@@ -1113,27 +1162,13 @@ Defines 4 hooks in its `SKILL.md` frontmatter:
 
 Ships 5 shell/Python scripts (`init-session.{sh,ps1}`, `check-complete.{sh,ps1}`, `session-catchup.py`), 3 markdown templates (`task_plan.md`, `findings.md`, `progress.md`), and `reference.md` + `examples.md`. Hooks fire on a **narrower tool surface** — `PreToolUse` matches `Write|Edit|Bash|Read|Glob|Grep` and `PostToolUse` matches `Write|Edit` (see the SKILL.md YAML frontmatter `matcher` fields), not every tool call. Content injected via these hooks should stay in `findings.md` for untrusted data (not re-injected as `task_plan.md` is), to avoid prompt-injection amplification.
 
-### 9.10 Uncommitted bundle changes (in flight)
-
-`git diff --stat app_bundle src/dt_builder_backend/_bundled_app_bundle` shows 7 canonical + 7 mirrored = 14 files changed, ~280 insertions / ~124 deletions. Changes:
-
-- `manifests/bundle_manifest.json` — checksum updates for all modified files (±104 lines).
-- `seeds/evaluation-calibration.json` — acceptance rules refinement (±11 lines).
-- `seeds/family-evm-pow.json` — significant expansion, +47 lines (likely new optional components or calibration guidance for Part 1).
-- `skills/blockchain-mempool-modeling/SKILL.md` — content additions (+7 lines).
-- `skills/evaluation-normalization/SKILL.md` — **frontmatter added** (+19 lines).
-- `skills/redesign-contract-recipes/SKILL.md` — **frontmatter added** (+5 lines).
-- `skills/reference-family-evm-pow/SKILL.md` — aligned with new family-evm-pow.json (+9 lines).
-
-The packaged mirror under `_bundled_app_bundle/` is in sync with these canonical edits — the bundle-sync check should pass.
-
 ---
 
 ## 10. Test suite
 
 ### 10.1 Size and composition
 
-**93 test files, 429 top-level test functions, and a substantially larger test surface than the 2026-04-21 snapshot** (up from the 32 files / ~140 functions cited in `.omc/research/` notes). The Part 1 / Part 1 v3 simulation suite, request-native behavioral suite, Phase 5 archive/three-axis suite, Phase 6 MEV/PBS/agentic-authoring suite, and Phase 7 congestion/scaling suite were the major additions.
+**121 test files, 688 top-level test functions** (substantial growth across phases). The Part 1 / Part 1 v3 simulation suite, request-native behavioral suite, Phase 5 archive/three-axis suite, Phase 6 MEV/PBS/agentic-authoring suite, Phase 7 congestion/scaling suite, and the Phase 8/9/10 inclusion / adversarial / historical-MEV suites were the major additions.
 
 ### 10.2 Categories and highlights
 
@@ -1173,21 +1208,39 @@ Several tests parse source files and assert on AST structure to prevent regressi
 
 ### 10.6 Live-Codex gates
 
-Live-resource tests are explicit opt-in. Stage-2 redesign uses `DT_RUN_LIVE_REDESIGN_TESTS=1`; Phase 6 MEV/PBS live tests require the full gate set `DT_ENGINE_RUN_REAL_LLM_TESTS=1`, `DT_ENGINE_RUN_TIER7_LIVE_BENCHMARKS=1`, and `DT_ENGINE_RUN_PHASE6_MEV_LIVE_TESTS=1`. Without those env vars, live tests skip and deterministic tests remain the default evidence path.
+Live-resource tests are explicit opt-in. Without the relevant env vars, live
+tests skip and deterministic tests remain the default evidence path.
+
+| Live surface | Required gates | Covered path |
+|---|---|---|
+| Stage-2 redesign | `DT_RUN_LIVE_REDESIGN_TESTS=1` | primary live redesign case |
+| Phase 6 MEV/PBS | `DT_ENGINE_RUN_REAL_LLM_TESTS=1`, `DT_ENGINE_RUN_TIER7_LIVE_BENCHMARKS=1`, `DT_ENGINE_RUN_PHASE6_MEV_LIVE_TESTS=1` | MEV/PBS architecture, parameter admission, component compilation, and short Stage-2 smoke through the Codex worker runtime |
+| Phase 7 congestion/scaling | `DT_ENGINE_RUN_REAL_LLM_TESTS=1`, `DT_ENGINE_RUN_TIER7_LIVE_BENCHMARKS=1`, `DT_ENGINE_RUN_PHASE7_CONGESTION_LIVE_TESTS=1` | congestion-regime architecture and parameter-admission smoke through the Codex worker runtime |
+| Phase 8 inclusion policy | `DT_ENGINE_RUN_REAL_LLM_TESTS=1`, `DT_ENGINE_RUN_TIER7_LIVE_BENCHMARKS=1`, `DT_ENGINE_RUN_PHASE8_LIVE_TESTS=1` | inclusion-policy architecture and parameter-admission smoke through the Codex worker runtime |
+| Phase 9 adversarial joint-system | `DT_ENGINE_RUN_REAL_LLM_TESTS=1`, `DT_ENGINE_RUN_TIER7_LIVE_BENCHMARKS=1`, `DT_ENGINE_RUN_PHASE9_LIVE_TESTS=1` | adversarial architecture and parameter-admission smoke through the Codex worker runtime |
+| App-server builder path | `DT_ENGINE_RUN_REAL_LLM_TESTS=1`, `DT_ENGINE_RUN_APP_SERVER_LIVE_TESTS=1` | real `codex app-server` structured-turn smoke plus a minimal full `run_build(...)` flow that authors request + skeleton drafts and reaches compiled-package artifacts |
+| Historical Phase 10 MEV-Boost input | `DT_ENGINE_RUN_HISTORICAL_MEV_BOOST=1` plus `DT_ENGINE_LIVE_MEV_ARCHIVE_PATH=<archive>` | optional local historical archive comparison; skips when no archive path is configured |
+
+Default CI includes a `verify-py311-live-codex-contract` job. That job always
+runs the non-live gate-contract checks for the live-test files. It runs the
+credential-bearing live Codex smoke subset only when the CI environment has both
+a `codex` CLI and Codex credentials (`CODEX_API_KEY`,
+`DT_ENGINE_CODEX_API_KEY`, or a ChatGPT auth artifact). This keeps public CI
+safe while preventing the live-test surface from drifting outside CI coverage.
 
 ### 10.7 Pytest configuration
 
 - `pyproject.toml` now has `[tool.pytest.ini_options]` with registered Phase 1 markers.
 - No `pytest.ini`, `pytest.cfg`, `tox.ini`, or `.coveragerc`.
-- No `[tool.coverage.*]` section. **Coverage is not automated.**
-- Phase 1 markers are now registered (`phase1_telemetry_flag_on`, `phase1_parallel_genomes`, `dt_live_concurrency`), and CI runs `pytest --strict-markers`.
+- No `[tool.coverage.*]` section in `pyproject.toml`, but CI **does** run coverage on the default Python 3.11 lane (`coverage run` → `coverage report` / `coverage html` / `coverage xml`, see `.github/workflows/repo-hygiene.yml`); coverage thresholds are not enforced.
+- Four pytest markers are now registered (`asset_exec`, `phase1_telemetry_flag_on`, `phase1_parallel_genomes`, `dt_live_concurrency`), and CI runs `pytest --strict-markers`.
 - Runs with pytest defaults; collection is by convention (`tests/test_*.py`).
 
 ### 10.8 CI-selected slice
 
 `.github/workflows/repo-hygiene.yml` runs one default Python 3.11 coverage slice, one Python 3.12 default slice, and three opt-in Python 3.11 marker lanes.
 
-**Default Python 3.11 strict-marker regression slice (14 files, 121 collected tests in the current tree):**
+**Default Python 3.11 strict-marker regression slice (14 files, 122 collected tests in the current tree):**
 ```
 pytest --strict-markers -q \
   tests/test_wheel_contents.py \
@@ -1208,7 +1261,7 @@ pytest --strict-markers -q \
 
 The Python 3.12 default lane runs a similar strict-marker slice without coverage/artifact upload. Additional Python 3.11 lanes isolate telemetry-flag, parallel-genome, and live-gated concurrency markers.
 
-**CI coverage scope.** The default 3.11 slice currently covers 14 of 87 `tests/test_*.py` files (≈16%) and 121 collected pytest items. That is enough for packaging/bundle/core regression smoke, not whole-repo proof; many deterministic suites remain local-only unless explicitly run.
+**CI coverage scope.** The default 3.11 slice currently covers 14 of 120 `tests/test_*.py` files (≈12%) and 122 collected pytest items, against a full-suite collect of 738 items in the current test environment. That is enough for packaging/bundle/core regression smoke, not whole-repo proof; many deterministic suites remain local-only unless explicitly run.
 
 ### 10.9 Design invariants encoded in tests (top-of-mind)
 
@@ -1232,15 +1285,6 @@ The Python 3.12 default lane runs a similar strict-marker slice without coverage
 | Package pipeline collects highest revision of revisions produced per loop iter | `test_backend_packages.py` |
 | `sync_app_bundle.py` fails on content change (digest-based) | `test_bundle_sync.py` |
 | AppServer isolates `CODEX_HOME` and seeds auth; `web_search`/`multi_agent`/`apps` all disabled | `test_app_server.py` |
-
-### 10.10 Uncommitted test changes
-
-`git diff --stat tests/` — 4 files, +84 / −10:
-
-- `test_bundle_assets.py` (+41) — new skill/compatibility reference checks; doc skill validation.
-- `test_optimization_nsga2.py` (+40) — helper annotation resolution (confirms P0 fixes from §13); categorical and polynomial mutation tests.
-- `test_catalog_schema_validator.py` (+9) — new schema-validation cases.
-- `test_pipeline.py` (±4) — minor assertion or whitespace.
 
 ---
 
@@ -1310,12 +1354,12 @@ The Python 3.12 default lane re-runs the bounded lint/format checks plus the str
 | `CONTRIBUTING.md` | Active | Contributor workflow; repo-local `run_builder.py` path stays canonical; installed packages expose `dt-builder-research` + `dt-engine`; license deferred; Python >=3.11 |
 | `CUSTOM_RUNTIME_COMPONENTS_PLAN.md` | Historical | "Historical planning artifact" banner on L3-8; CI-enforced |
 | `DT_ENGINE_INDEPENDENCE_PLAN.md` | Historical | Same banner; migration complete |
-| `DETAILED_IDENTIFIED_ISSUES.md` | Audit (2026-04-16) | 12 issues; see §13 and §15 for current verdicts |
+| `DETAILED_IDENTIFIED_ISSUES.md` | Audit (2026-04-16) | 12 issues; see §15.1 for current verdicts |
 | `EXTERNAL_REVIEW_VERIFICATION.md` | Audit (2026-04-16) | 8 external-review claims; 6 confirmed, 2 stale |
 | `findings.md` | Gitignored, active | 122 KB 10-phase exploration + Phase 11 corrections |
-| `architecture.md` | Active | Canonical current implementation architecture and methodology/code crosswalk |
+| `architecture.md` | Active | Maintained implementation reference/commentary and methodology/code crosswalk; code/tests remain behavioral authority |
 | `METHODOLOGY.md` | Active | Formal Spec2Twin-Chain methodology reference |
-| `architecture_audit.md` | Archived audit/provenance | Historical reconciliation notes; no longer a parallel source of truth |
+| `docs/maintenance/architecture_audit_archive.md` | Archived audit/provenance | Historical reconciliation notes; moved out of repo root in 2026-04-28 unification |
 | `findings-audit.md` | **Tracked** (confirmed via `git ls-files`) | 17 verdicts against live tree |
 | `progress.md`, `task_plan.md` | Gitignored, active | Session logs |
 | `docs/maintenance/high-value-risk-verification.md` (13.3 KB, 2026-04-17) | Audit | 8+ implementation updates, all confirmed or partially confirmed |
@@ -1327,24 +1371,17 @@ The Python 3.12 default lane re-runs the bounded lint/format checks plus the str
 
 ### 11.5 Repo-root miscellanea
 
-- `run_builder.py` — 20-line dev shim. Prepends `./src` to `sys.path`, delegates to `dt_builder_research.cli:main()`.
-- `bash.exe.stackdump` — ASCII text crash dump, CRLF line endings. Likely a MINGW/Git Bash subprocess exit from a prior session; not referenced by any code or doc.
-- `.claude/` — `scheduled_tasks.lock` (91 B) + `settings.local.json` (4.4 KB, 40+ permission allowlist entries for pytest, sync_app_bundle, python, state mgmt, planning skills).
-- `.omc/` — OMC team orchestration state: `handoffs/`, `planning-verify/`, `research/` (the worker notes used as a secondary input to this doc), `sessions/`, `state/`, `project-memory.json` (8.9 KB).
-- `.omx/` — OMX team harness state: `artifacts/`, `context/` (2026-04-17 comprehensive exploration context), `logs/`, `plans/`, `reports/`, `state/`, `team/`, `tmp/`, `notepad.md` (8.6 KB), `tmux-hook.json`, `metrics.json`.
+- `run_builder.py` — small dev shim. Prepends `./src` to `sys.path`, delegates to `dt_builder_research.cli:main()`.
+- `setup.py` — declarative shim plus two custom build hooks: `_IsolatedBuild` builds inside a unique tempdir per invocation (Windows-friendly for repeated wheel builds), and `_CleanBdistWheel` clears the local build tree before each wheel build to keep regression test installs deterministic.
+- `scripts/sync_app_bundle.py` — canonical→bundled fallback sync + drift check (see §9.2).
+- `scripts/update_prompt_schemas.py` — regenerates the prompt-schema fixtures consumed by `tests/test_prompt_schema_snapshots.py` from the live four-pack prompt registry.
+- `.claude/` — `settings.local.json` (small permission allowlist for pytest, sync_app_bundle, python, state-management, planning skills).
+- `.omc/` — OMC team orchestration state, currently `project-memory.json`, `sessions/`, and `state/`.
+- `.omx/` — OMX team harness state retained from earlier exploration runs (subdirectories include `context/`, `logs/`, `plans/`, `reports/`, `state/`, `team/`, `tmp/`, plus session notepad / tmux-hook artifacts).
 
 ### 11.6 Missing conventional config files
 
 Absent at repo root: `.ruff.toml`, `mypy.ini`, `pytest.ini`, `tox.ini`, `setup.cfg`, `Makefile`, `Dockerfile`, `LICENSE`. `.pre-commit-config.yaml` now exists at repo root. `pyproject.toml` now has `[tool.pytest.ini_options]` with registered markers, but still has no `[tool.black]`, `[tool.ruff]`, `[tool.coverage]`, or `[tool.mypy]` sections.
-
-### 11.7 Uncommitted engine-CLI changes
-
-`git diff --stat src/dt_builder_backend/app scripts .gitignore pyproject.toml`:
-
-- `.gitignore` (+4 lines) — new exclusion patterns.
-- `src/dt_builder_backend/app/commands/build.py` (+6, −2) — command-helper deduplication.
-- `src/dt_builder_backend/app/commands/skeleton.py` (+4, −1) — aligned with `build.py` helper consolidation.
-- `scripts/` and `pyproject.toml` unchanged in this scope.
 
 ---
 
@@ -1370,6 +1407,7 @@ dev = ["black>=25,<26", "pytest>=8,<9", "ruff>=0.11,<1"]
 [tool.pytest.ini_options]
 addopts = "-p no:asyncio"
 markers = [
+    "asset_exec: Deterministic executable bundle-asset smoke coverage.",
     "phase1_telemetry_flag_on: Wave 7 opt-in telemetry coverage.",
     "phase1_parallel_genomes: Wave 8a parallel genome coverage.",
     "dt_live_concurrency: Wave 8b live-gated concurrency coverage.",
@@ -1411,6 +1449,7 @@ Notable omissions: no `[tool.ruff.*]`, no `[tool.black.*]`, no `[tool.coverage.*
 | `dt-engine` | `dt_builder_backend.app.cli:main` | `dt-engine --help` or `python -m dt_builder_backend.app.cli` | **Yes** - packaged console script plus module-form entry |
 | `python -m dt_builder_research` | `dt_builder_research.__main__` → `cli:main` | `python -m dt_builder_research build ...` | Module-form entry via `src/dt_builder_research/__main__.py` (alternative to the `dt-builder-research` console script) |
 | `experiment_runner.run_build_pipeline` | `dt_builder_backend.experiment_runner` | `from ... import run_build_pipeline; run_build_pipeline(RequestBuildInputs(...))` | Programmatic API only |
+| `experiment_runner.run_request_native_methodology_iteration` | `dt_builder_backend.experiment_runner` | `from ... import RequestNativeMethodologyInputs, run_request_native_methodology_iteration` | Programmatic API only; used by paper adapters that already prepared request/evidence/config |
 | `FixtureAgent` (tests) | `tests/fixture_agent_support.py` | Injected as `WorkerClient` replacement via direct constructor | Deterministic offline path — used by `test_end_to_end_fixture.py` and `test_packaged_install.py` |
 
 ### 12.3 Two-tier bundle resolution
@@ -1424,52 +1463,15 @@ Notable omissions: no `[tool.ruff.*]`, no `[tool.black.*]`, no `[tool.coverage.*
 
 ---
 
-## 13. Drift against prior analyses (`.omc/research/`)
+## 13. Reconciliation summary
 
-Prior research notes (`codebase-map.md`, `verification-report.md`, `bugs-to-fix.md`) were dated 2026-04-17; spot-checks against the current working tree (2026-04-21) reveal the following drift:
-
-| Claim | Prior note | Current reality (verified) | Verdict |
-|---|---|---|---|
-| **Optimization P0 missing imports** (ISSUE-001/002/003) | All three `_genome.py`, `_operators.py`, `_evaluation.py` missing imports of `SkeletonContract` / `DiscreteChoice` | All three now import correctly: `_genome.py:8-9` imports `SkeletonContract` from `contracts.skeleton_contract` and `DiscreteChoice` from `optimization._types`; `_operators.py:8` imports `DiscreteChoice` from `._types`; `_evaluation.py:7` imports `SkeletonContract`. Also new: `DiscreteChoice` now lives in a dedicated `_types.py` module rather than inline in `mixed_nsga2.py` | **FIXED** |
-| **Seed count** | 12 seeds | **15 seeds** — includes `evaluation-part1-evm-pow-calibration.json` and `evaluation-mev-pbs-12s.json` | Updated |
-| **Skill count** | 19 or 20 skills (inconsistent in prior notes) | **23 skill directories** — includes `part1-evm-pow-calibration`, `redesign-diagnostic-playbook`, and `mev-policy-twin` | Updated |
-| **Test file count** | 32 test files (prior note corrected from 34) | **93 test files / 429 top-level test functions** (substantial new coverage: Phase 5 archive/three-axis, Phase 6 MEV/PBS and agentic authoring, Phase 7 congestion/scaling, Part 1, request-native, telemetry, packaging, and legacy-lane suites) | Grew |
-| **SKILL.md frontmatter gaps** | `evaluation-normalization` and `redesign-contract-recipes` lack frontmatter | Both files now start with `---` (spot-check on line 1); appear to have frontmatter added. Verify full YAML on read-through | Likely **FIXED** |
-| **ProfileLoader stale path** (#H3) | `loader.py` expects `component_defaults/component_overrides` but profiles use `parameter_overrides` | `loader.py:184-197` explicitly falls back to `parameter_overrides` when `component_overrides` is absent; `dt_contract.py:291-296` reads `parameter_overrides` directly. **This is deliberate compatibility**, not a bug | **REFUTED** |
-| **Local validation overrides verifier** (ISSUE-011, #H7) | Disagreement between audit docs: some claim compiler silently accepts FAIL verdict; others deny | **RESOLVED 2026-04-21 by direct read of `components.py:1400-1500`.** The `{"verdict": "PASS"}` at line 1405 is passed to the **provisional local dry-run** `validate_component_handler_code(...)` before the real verifier runs — it is a placeholder, not an override. Lines 1408-1440 invoke the actual verifier worker; line 1441 raises `RuntimeError("custom_component_verifier_failed:...")` if the worker call fails; line 1451 parses the real verdict via `verdict_from_mapping(verifier_payload)`; line 1461 sets `effective_verdict = verdict` (the real one); line 1468 passes `effective_verdict` into the final `validate_component_handler_code(...)`. **No `overridden_by_local_validation: True` flag exists anywhere in this range.** The top-level-audit agent misread line 1405's provisional `{"verdict": "PASS"}` as an override. `DETAILED_IDENTIFIED_ISSUES.md #7` is **stale against current code**. | **REFUTED** (verifier is authoritative) |
-| **cwd-sensitive bundle path** (#H6) | Conflicting verdicts | `_paths.app_bundle_layout(__file__)` uses file-relative resolution, not cwd. Confirmed mitigated | **Mitigated** |
-| **`_evaluate_genomes` parallelism** | Claimed sequential | Now supports an opt-in real-process `parallel_genomes` path with deterministic order-preservation tests; default remains serial | Updated |
-| **19 handlers, network → decide** | Claimed | Confirmed via `component_bindings.py:21-41` | Confirmed |
-| **NSGA-II defaults pop=12, gen=3, sbx_eta=20.0** | Claimed | Confirmed in `mixed_nsga2.py` (lines 711, 720, 741) | Confirmed |
-
-**Audit-doc contradictions resolved by this pass:**
-- Bugs-to-fix ISSUE-001/002/003 — **closed** (P0 missing imports fixed; `_types.py` now owns `DiscreteChoice`). Re-audit unnecessary.
-- Issue #H6 (cwd-sensitive bundle path) — **mitigated** (file-relative resolution via `app_bundle_layout(__file__)`). Re-audit unnecessary.
-- Issue H3 (ProfileLoader stale path) — **refuted** by direct reading of `loader.py:184-197` (explicit fallback to `parameter_overrides`). `DETAILED_IDENTIFIED_ISSUES.md #3` needs a refresh.
-- SKILL.md frontmatter (ISSUE-004/005) — **both files now start with `---`** (verified by head-1; corroborated by git-diff showing frontmatter additions in the uncommitted working tree).
-
-**Audit-doc contradictions NOT resolved by this pass:** none remaining. The earlier disagreement on ISSUE-011 was resolved by direct source inspection on 2026-04-21 (see row above). The end-note of this document has also been reconciled to match this finding — no "residual contradiction" remains.
-
-
-**Phase 4 closeout updates since the 2026-04-21 snapshot:**
-- executable bundle smoke now runs the current planning-with-files script surface across Python / PowerShell / bash and validates hook frontmatter / command structure in `tests/test_bundle_assets.py`;
-- `dt-engine` is now packaged via `[project.scripts]` and verified in installed-wheel coverage (`tests/test_dt_engine_entry.py`, `tests/test_packaged_install.py`);
-- `.pre-commit-config.yaml` now exists at repo root and is pinned by `tests/test_dt_engine_entry.py`;
-- compile-cache and warm-start are now shipped as explicit default-off surfaces with deterministic/reporting coverage plus telemetry-summary checks (`tests/test_compiler_cache.py`, `tests/test_optimization_warmstart.py`, `tests/test_backend_cli_telemetry_e2e.py`);
-- B7 legacy-lane retirement advanced only to a partial slice: migrated callers are covered, but remaining blockers stay logged in `docs/maintenance/legacy_lane_retirement_log.md`.
-
-
-**Still open from prior notes:**
-- The large-function backlog note is now historical for the Phase 1-owned functions: `_register_all_kpis`, `_build_registry`, `optimize.run`, `_build_candidate_v2`, and `run_build` were refactored in Phase 1 and are now guarded by AST/body-size tests.
-- Matrix CI, coverage rendering, and artifact upload now exist; dependency-cache steps, direct `pre-commit run` CI, deployment/publish automation, and repo-wide lint graduation still remain open.
-- Run-level archive support is now part of the no-flag methodology path; the remaining open work is boundedness/strategy scope (for example universal hypervolume defaulting), not archive default enablement itself.
-- `_evaluate_genomes` now has a real-process `parallel_genomes` path with deterministic regression coverage; outer candidate/app-server concurrency remains deferred to a later lane.
-- Full B7 deletion did not land in Phase 4; only the partial retirement slice recorded in `docs/maintenance/legacy_lane_retirement_log.md` is shipped.
-- Public LICENSE file deferred by owner decision.
+This section previously logged a 2026-04-21 verification pass against the now-archived `.omc/research/` notes (`codebase-map.md`, `verification-report.md`, `bugs-to-fix.md`). Those notes are no longer maintained, and every still-current finding has been folded into the live sections of this document: active risks are tracked in §15.1, performance bottlenecks in §15.4, methodology gaps in §15.5, and per-phase implementation evidence in `docs/maintenance/phase_*_completion_log.md`. Earlier verification provenance lives in git history.
 
 ---
 
 ## 14. Operator quick reference
+
+All commands in this section assume a Python **>=3.11** interpreter, matching `pyproject.toml`. The examples use `python3` only when that executable resolves to Python 3.11 or newer in the operator environment.
 
 ### 14.1 Run a build (dev, with live Codex)
 
@@ -1555,13 +1557,13 @@ python3 scripts/sync_app_bundle.py --check   # should exit 0
 | H2 | HIGH | Normalization contracts user intent (unknown chain → `evm_pos`; empty modules → canonical 6; no numeric target → acceptance rules cleared). Not "silent" — written to `metadata["notes"]` | Confirmed — **by design**, codified in tests |
 | H3 | HIGH | `ProfileLoader` stale legacy path | **Refuted** by verification (loader has `parameter_overrides` fallback at `loader.py:184-197`) |
 | H6 | HIGH | cwd-sensitive bundle path resolution | **Mitigated** (`_paths.app_bundle_layout(__file__)` uses file-relative resolution) |
-| H7 / ISSUE-011 | MED-HIGH | Local validation overrides verifier failure | **Refuted** (2026-04-21 direct read of `packages/components.py:1400-1500`) — verifier verdict is authoritative; line 1405 `{"verdict": "PASS"}` is a provisional-dry-run placeholder, not an override. `DETAILED_IDENTIFIED_ISSUES.md #7` is stale. |
+| H7 / ISSUE-011 | MED-HIGH | Local validation overrides verifier failure | **Refuted** (2026-04-21 direct read, rechecked against `packages/components.py:1402-1495`) — verifier verdict is authoritative; line 1440 `{"verdict": "PASS"}` is a provisional dry-run placeholder used before the real verifier response is applied at lines 1477-1495, not an override. `DETAILED_IDENTIFIED_ISSUES.md #7` is stale. |
 | M1 | MED | Shipped `app_bundle/codex/config.toml` vs. app-server-generated isolated config drift | **Partially mitigated in Phase 1** — research-runtime still uses the generated config for turn behavior, but startup now reads shipped `required_min_version` and enforces app-server version preflight |
 | M2 | MED | Custom-component validator is hardened, not a true sandbox | Confirmed — explicit in `README.md` line 85 |
-| M3 | MED | Very large core functions (5 over 300 lines): `_register_all_kpis`, `_build_registry`, `optimize.run`, `_build_candidate_v2`, `run_build` | **Closed in Phase 1.** Current body-line counts are 28 / 8 / 29 / 35 / 41 respectively, and the limits are guarded by `tests/test_backend_catalog_registries.py` and `tests/test_pipeline.py`. |
+| M3 | MED | Very large core functions (5 over 300 lines): `_register_all_kpis`, `_build_registry`, `optimize.run`, `_build_candidate_v2`, `run_build` | **Closed in Phase 1.** Current AST body-line counts are 28 / 8 / 47 / 20 / 46 respectively, and the limits are guarded by `tests/test_backend_catalog_registries.py` and `tests/test_pipeline.py`. |
 | M4 | MED | Asset verification gap is narrower, not closed: the current executable planning-with-files scripts and hook frontmatter are smoke-tested, but broader skill/runtime execution coverage is still incomplete | Open |
 | M5 | MED | No public LICENSE | Deferred by owner |
-| L1-L13 | LOW | Various (stale plan docs, missing seed/skill files, no coverage config, owner-gated license, etc.) | See `DETAILED_IDENTIFIED_ISSUES.md` + section 13 updates. Pytest markers and `.pre-commit-config.yaml` now exist; coverage-config and license follow-ups still remain. |
+| L1-L13 | LOW | Various (stale plan docs, missing seed/skill files, no coverage config, owner-gated license, etc.) | See `DETAILED_IDENTIFIED_ISSUES.md`. Pytest markers and `.pre-commit-config.yaml` now exist; coverage-config and license follow-ups still remain. |
 
 **Phase 1 as-built status.** For the finalized Phase 1 scope, see `revision_plans_4_21/phase_1_foundations.md` §0 (implementation status note), which records the normalized as-built source and the explicit defer of candidate/app-server concurrency to Phase 3.
 
@@ -1579,6 +1581,11 @@ python3 scripts/sync_app_bundle.py --check   # should exit 0
 - No provider-SDK transport layer; keep `codex app-server`.
 - No unbounded or cross-run archive generalization beyond the current bounded run-scoped implementation.
 
+### 15.4 Known performance bottlenecks
+
+- **Wave 8a / C1 landed in Phase 1.** `_evaluate_genomes` now has a real-process `parallel_genomes` path with deterministic regression coverage. The remaining outer-loop bottleneck is candidate/app-server concurrency, which was deferred beyond Phase 1 and did **not** land in the grounded bounded Phase 3 slice.
+- **Custom-component synthesis is no longer fully synchronous.** Initial component-generation requests can fan out via `--component-synthesis-workers`, but verifier/finalization remains serial and authoritative. Total wall-clock still scales with component count and verifier latency, and the repo does not yet pin a benchmark for the bounded parallel path.
+
 ### 15.5 Paper-methodology items still simplified or only partially implemented
 
 [`METHODOLOGY.md`](./METHODOLOGY.md) (cross-walked in §16 below) describes several methodological components that the current prototype still simplifies, bounds, or only partially realizes. These are **intentional implementation boundaries**, not bugs, but they remain the main areas where the live code is narrower than the full methodology:
@@ -1594,13 +1601,6 @@ python3 scripts/sync_app_bundle.py --check   # should exit 0
 | **Constraint-domination (Deb 2002) in lower level** | Three-case feasibility-first dominance | `_fast_non_dominated_sort` + `_environmental_selection` in `_selection.py` | **Implemented** (§8.7) |
 
 The main remaining methodology gap is therefore not the absence of archive/exemplar/frontier-aware or three-axis scaffolding, nor the lack of a default-on methodology path. The remaining delta is that the shipped implementation is still **bounded and deliberately narrower than the full manuscript program**: archive scope is run-local, winner selection defaults to utility-based `top_k` rather than universal hypervolume, committee graduation stops at `advisory`, and the broader raw Phase 3 committee expansion remains deferred.
-
-### 15.4 Known performance bottlenecks
-
-- **Wave 8a / C1 landed in Phase 1.** `_evaluate_genomes` now has a real-process `parallel_genomes` path with deterministic regression coverage. The remaining outer-loop bottleneck is candidate/app-server concurrency, which was deferred beyond Phase 1 and did **not** land in the grounded bounded Phase 3 slice.
-- **Custom-component synthesis is no longer fully synchronous.** Initial component-generation requests can fan out via `--component-synthesis-workers`, but verifier/finalization remains serial and authoritative. Total wall-clock still scales with component count and verifier latency, and the repo does not yet pin a benchmark for the bounded parallel path.
-
----
 
 ---
 
@@ -1625,7 +1625,7 @@ subject to structural validity $\mathbb{I}_\text{ct}(d,\theta) = 1$ and dynamic 
 | $d \in \mathcal{D}$ | Discrete architectural variables | `chain_profile, enabled_modules, discrete_choices, interaction_template` on backend `SkeletonContract`; research-side `SkeletonDraft` / `DesignBrief` additionally carry `component_intents` before compile | `contracts/skeleton_contract.py`, `dt_builder_research/contracts.py`, `packages/contracts.py` |
 | $\mathcal{G}$ | Component topology (directed graph of modules) | `enabled_modules` + `timeline` + component bindings + replacement seams | `runtime/component_bindings.py`, `runtime/timeline.py`, `catalog/reference_skills.py` (per-family seams) |
 | Interaction Templates | Communication logic (sync vs async, ordering) | `interaction_template` field on `SkeletonContract`; handler ordering in `DEFAULT_RUNTIME_NODE_ORDER` | `component_bindings.py:21-41` |
-| $\mathcal{F}$ (fidelity modes) | Execution backend selection per component (paper describes a surrogate→Anvil ladder; **not in scope for this repo**) | Execution profiles (`deterministic_opt`, `production_realistic`) are the concrete backends used; custom-component overlay provides bounded per-component variation | `runtime/execution_profiles/`, `runtime/custom_components/` |
+| $\mathcal{F}$ (fidelity modes) | Execution backend selection per component (paper describes a surrogate→Anvil ladder; **not in scope for this repo**) | Execution profiles (`deterministic_opt`, `production_realistic`) are behavior-flag bundles toggling runtime behavior on the single shipped `"core"` backend (not pluggable backend adapters); custom-component overlay provides bounded per-component variation | `runtime/execution_profiles/`, `runtime/custom_components/` |
 | $\theta \in \Theta(d)$ | Continuous parameters **conditioned** on $d$ | `parameter_bounds: Dict[str, Tuple[float,float]]` on `SkeletonContract`; bounds are per-family/per-capability and vary with `enabled_modules` | `catalog/parameter_registry.py`, `catalog/reference_skills.py`, `catalog/capability_skills.py` |
 | $\mathbb{I}_\text{ct}(d,\theta)$ | Structural validity indicator | `skeleton_validator.validate_skeleton_contract`, `DTContract.validate_config`, runtime-capability gate (block status), custom-component AST+dry-run | `stage1/compiler/skeleton_validator.py`, `catalog/spec/dt_contract.py`, `packages/runtime_capabilities.py`, `packages/components.py` |
 | $g_k(d,\theta) \le 0$ | Dynamic guardrails (runtime) | `SkeletonContract.constraints` + per-component invariants in catalog manifests + `safety_events` / `invariant_violations` per tick | `contracts/skeleton_contract.py`, `catalog/manifests/*.json`, `runtime/handlers/invariants.py` |
@@ -1641,10 +1641,9 @@ subject to structural validity $\mathbb{I}_\text{ct}(d,\theta) = 1$ and dynamic 
 | $\mathcal{E}_t \subset \mathcal{A}_\text{global}$ | Top-K exemplars for in-context learning | Implemented in bounded archive-enabled prompts; candidate `n>=2` can receive deterministic top-K exemplars from the current threaded archive bucket while retaining additive `feedback_history` | `dt_builder_research/pipeline.py`, `dt_builder_research/prompts.py` |
 | $U(d,\theta^*) = \sum_j w_j \tilde{J}_j$ | Scalarized utility for exemplar ranking | Implemented in bounded archive-enabled form for exemplar ranking and post-build `top_k` selection; the no-flag path now defaults to utility-based `top_k`, while universal hypervolume defaulting remains deferred | `dt_builder_research/pareto_archive.py`, `dt_builder_research/pipeline_ranking.py` |
 | $\mathfrak{S}$ | System specification (user request) | `request_text` + attachments → `RequestPack` (`normalized_problem, chain_family_candidates, requested_outcomes, evaluation_signals, ...`) | `dt_builder_research/pipeline_request.py` |
-| Schema validation step (Alg. 1, step 3) | Reject candidates failing $\mathbb{I}_\text{ct}$; feed back errors | Compile-repair loop in `_build_candidate_v2`: compile error → normalized feedback → next prompt attempt (up to `repair_attempts + 1`) | `dt_builder_research/pipeline.py` |
-| Alg. 1 (LLM Architectural Search) | Upper-level bi-level loop | `run_build` outer loop over `candidate_budget` | `dt_builder_research/pipeline.py` |
-| Alg. 2 (NSGA-II) | Lower-level solver | `run_mixed_nsga2` | `optimization/mixed_nsga2.py` |
-| Alg. 3 (Bi-Level Optimization Loop) | Full nested pipeline | `cli.main → run_build →` bounded candidate loop (`architecture_critic` advisory shell / compile / Stage 2 / optional `redesign_diagnostician` shadow shell) `→ run_mixed_nsga2` | end-to-end flow per §3 |
+| Schema validation step (Alg. 2, step 6 in [`METHODOLOGY.md`](./METHODOLOGY.md)) | Reject candidates failing $\mathbb{I}_\text{ct}$; feed back errors | Compile-repair loop in `_build_candidate_v2`: compile error → normalized feedback → next prompt attempt (up to `repair_attempts + 1`) | `dt_builder_research/pipeline.py` |
+| Alg. 1 (NSGA-II Lower-Level Solver) | Lower-level continuous-parameter solver for fixed architecture $d$ | `run_mixed_nsga2` | `optimization/mixed_nsga2.py` |
+| Alg. 2 (Spec2Twin-Chain Bi-Level Optimization Loop) | Full nested pipeline: upper-level LLM architecture proposal + lower-level NSGA-II refinement + global Pareto archive update | `cli.main → run_build →` bounded candidate loop (`architecture_critic` advisory shell / compile / Stage 2 calling Alg. 1 via `run_mixed_nsga2` / optional `redesign_diagnostician` shadow shell / archive merge) | end-to-end flow per §3 |
 
 ### 16.3 Objective-axis coverage of shipped evaluation seeds
 
@@ -1664,7 +1663,7 @@ The repo now ships a dedicated three-axis seed and symbolic objective aliases, a
 
 `paper_experiments/experiments_bilevel_transformation.md` gives the broader mathematical reading: Part 1, 2.1a, 2.1b, 2.2a, and 2.2b can all be cast as bi-level instances by defining a target system `𝔖`, evidence `E`, architecture variables `d`, parameter surface `θ`, objectives `J_fit/J_stab/J_cost`, and guardrails `g_k`. The live repo should still be read more narrowly:
 
-- **Part 1** is executable through the BlockSim/EVM-PoW calibration surfaces and result-extraction scripts.
+- **Part 1** is executable through the BlockSim/EVM-PoW calibration surfaces and result-extraction scripts; its wrapper now prepares the BlockSim-specific request/evidence/config adapter inputs and delegates the invariant request-native Stage 1 → Stage 2 shell to `run_request_native_methodology_iteration`.
 - **2.1a congestion/scaling** now has a deterministic executable realization: synthetic high-load fixture pack, congestion evaluator/oracle, optimizer-visible congestion parameters, scoring plan, guardrails, harness, extraction script, deterministic result tree, and reusable congestion bundle assets. Historical gas-spike ingestion remains deferred.
 - **2.1b adversarial** now has a deterministic executable realization: adversarial joint-system fixture pack (5 canonical attack scenarios), joint-system evaluator + detection oracle, eight package-scoped adversarial parameters, J_fit/J_stab/J_cost scoring plan + five guardrails, two specialist agents + two phase-agnostic skills, harness emitting an attack-intensity-vs-detectability frontier table and stability-impact table, and a `hybrid_calibration_policy_twin` manifest entry. See the "Grounded Phase 9 adversarial joint-system pack + hybrid template" note in §4.2 and `docs/maintenance/phase_9_completion_log.md`.
 - **2.2a MEV/PBS** has a Phase 10 in-tree-complete executable realization: fixture pack, conflict graph, broadened policy family (`PolicyFamily` enum {`conflict_aware_greedy` default, `conflict_aware_exact_subset`, `conflict_aware_beam_search`}), runtime handler (greedy-only by design), scoring plan, 12-second wall-clock/cost objective, harness with `--policy-family` and `--historical-comparison` flags, extraction scripts, one gated live-Codex PASS artifact bundle, the Phase 10 `mev_pbs/dataset/` ingestion module (relay archive loader + historical comparison + schema), committed license-safe deterministic archive-shaped CI fixtures at `paper_experiments/config/part2_mev/historical/default/`, and the Phase 10 cross-experiment paper-table generator (`generate_paper_tables.py`) emitting Tables 1–5 from one command. Real licensed live-archive comparison is the **historical-evidence complete** tier and is achievable when an operator wires their own credentialed source via `DT_ENGINE_RUN_HISTORICAL_MEV_BOOST` + `DT_ENGINE_LIVE_MEV_ARCHIVE_PATH`. See the "Grounded Phase 10" note in §4.2 and `docs/maintenance/phase_10_completion_log.md`.
@@ -1696,17 +1695,4 @@ The DT compiler/package boundary, the mixed-variable NSGA-II (pop=12, gen=3, sbx
 
 ---
 
-*End of architecture.md. Updated by direct inspection of the live working tree on 2026-04-24; prior eight parallel exploration passes + two audit passes + follow-up review passes covered research layer, builder stages, packages tier, catalog/contracts/interfaces/evaluation, runtime + optimization, app bundle, tests, and top-level docs/CI/engine-CLI. Follow-up review corrections have been verified against live source (43 of 44 reviewer claims confirmed; 1 reviewer claim on §8.1 was itself incorrect and was not applied) and incorporated into the body. §16 maps the implementation to the Spec2Twin-Chain bi-level methodology and lists the simplifications relative to the formal problem. [`DESIGN.md`](./DESIGN.md) is the design-intent source of truth; [`METHODOLOGY.md`](./METHODOLOGY.md) is the methodology reference; this file is the canonical implementation source of truth as of the date above; `architecture_audit.md` is archived provenance only.*
-
-## Review reconciliation log (2026-04-21 follow-up)
-
-A code-checked follow-up review identified 44 issues/gaps in the original draft. Each claim was independently verified against live source by six parallel audit passes; **43 were confirmed and incorporated into the body** (§2 CLI name; §3 INIT flow + config key; §3 request-intake flow and attachment fields; §3/§4.3 seed-bundle scoring and `bundle_for_candidate`; §3/§4.5 direction-aware rank key; §4 skill selection path; §4.1 `SkeletonCandidateRecord`; §4.2/§9.4 app-server defaults (`medium`, sandbox per turn/start); §4.4 normalization notes; §4.4 always-extending fallback objectives; §4.4 `dataset_kinds`-based numeric-target evidence; §5.1 Stage-0 verifier `PASS|FAIL`; §5.3 `run_design_loop` signature + `require_acceptance_failure`; §6.1 52-symbol `_EXPORT_MAP`; §6.2 baseline auto-loading; §6.3 `ok|warning|blocked`; §6.4 always-called synthesizer; §6.8 five pilot modules; §7.2 70/3 registry counts; §7.3 profile module counts; §7.5 implemented `formal.py`; §7.6 `kpi_extractors` path, 19 categories, 60 registrations, blocksim_fit_error in evaluation layer; §7.10 `_LocalCodexWorker` inside backend; §7.11 five evaluation files + current `evaluate_configuration` signature; §8.2 non-uniform handler signatures; §8.3 `OrchestratorState` mutator rows; §8.4 eleven canonicals; §8.5 `ComponentValidationOutcome` + errors/warnings; §8.7 specially-seeded row 0 + fast-path return shape; §9.1/§12.3 bundle-tier clarification; §9.5 real validation gates; §9.7 `priority=0` Part-1 seed; §9.9 narrower hook matcher surface; §11.2 missing `benchmark_guidance` fields; §11.4 `findings-audit.md` is tracked; §12.1 setuptools packages-find; §12.2 `python -m dt_builder_research`; §14.5 full env-var surface; §15.1 H1 narrowed to workspace-root assumption; §15.4 wall-clock timings relabeled as inference; §13 ↔ end-note reconciled).
-
-**One reviewer claim was refuted on verification and not applied:** the §8.1 claim that the runtime flow omits the package-scoped overlay and post-loop block-schema validation is incorrect — `engine.py:131-136` does call `build_runtime_overlay`, and `engine.py:301-304` runs `_schema_validation_status` post-loop with `mark_failed` on invalid. §8.1 was already accurate.
-
-**Supplement items incorporated:**
-
-- Two default-module surfaces are now explicitly distinguished in §4.4: research-layer skeleton normalization falls back to six modules (`network, mempool, consensus, execution, state, telemetry`); backend `catalog/defaults.default_enabled_modules()` exposes four Stage-1 modules (`network, mempool, consensus, execution`).
-- The builder path breadth is now reflected in §12.2's entry-point table: live runs use `codex app-server`, but `FixtureAgent` (deterministic offline) and `experiment_runner.run_build_pipeline` (programmatic) are first-class alternative paths.
-- Wall-clock estimates in §15.4 are labeled as inference, not measurement.
-- The reviewer's supplement note that this file is untracked remains open — placing `architecture.md` and `METHODOLOGY.md` in the doc hierarchy (alongside `README.md` and `DESIGN.md`) is a repo-owner decision, not a source-of-truth claim.
+*End of architecture.md. This file is the maintained implementation reference and crosswalk for the `dt_builder_research` repo; code/tests remain the behavioral authority. [`METHODOLOGY.md`](./METHODOLOGY.md) is the frozen formal methodology target; [`DESIGN.md`](./DESIGN.md) is the design-intent companion; per-phase implementation evidence lives in `docs/maintenance/`.*

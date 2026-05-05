@@ -39,7 +39,7 @@ from .compiler import (
     compile_skeleton_package,
 )
 from .components import synthesize_custom_components
-from .contracts import CompiledPackage, SkeletonPackage
+from .contracts import CompiledPackage, DesignBrief, EvaluationContract, SkeletonPackage
 
 
 def load_baseline_kpis_from_attachments(
@@ -68,6 +68,122 @@ def load_baseline_kpis_from_attachments(
             continue
         return dict(normalize_kpi_keys(payload))
     return {}
+
+
+def _positive_int(value: Any) -> int | None:
+    if isinstance(value, bool):
+        return None
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return None
+    return parsed if parsed > 0 else None
+
+
+def _requested_duration_ticks(requirements: Mapping[str, Any] | None) -> int | None:
+    if not requirements:
+        return None
+    for key in ("max_ticks", "duration_ticks"):
+        parsed = _positive_int(dict(requirements).get(key))
+        if parsed is not None:
+            return parsed
+    return None
+
+
+def _thread_duration_metadata(
+    *,
+    intake: IntakeArtifacts,
+    skeleton_contract: SkeletonContract,
+    requirements: Mapping[str, Any] | None,
+) -> None:
+    duration_ticks = _requested_duration_ticks(requirements)
+    if duration_ticks is None:
+        return
+    skeleton_contract.metadata["duration_ticks"] = duration_ticks
+    skeleton_contract.metadata["max_ticks"] = duration_ticks
+    request_metadata = getattr(intake.request_envelope, "metadata", None)
+    if isinstance(request_metadata, dict):
+        request_metadata["duration_ticks"] = duration_ticks
+        request_metadata["max_ticks"] = duration_ticks
+
+
+def _telemetry_baseline_targets(design_brief: DesignBrief) -> dict[str, Any]:
+    telemetry_override = dict(
+        dict(design_brief.component_overrides or {}).get("telemetry", {}) or {}
+    )
+    fixed_context = dict(telemetry_override.get("fixed_context", {}) or {})
+    baseline = fixed_context.get("baseline_kpis")
+    return dict(baseline) if isinstance(baseline, Mapping) else {}
+
+
+def _evaluation_targets(
+    *,
+    requirements: Mapping[str, Any] | None,
+    baseline_kpis: Mapping[str, Any],
+    design_brief: DesignBrief,
+) -> dict[str, Any]:
+    req = dict(requirements or {})
+    evaluation_targets = dict(req.get("evaluation_targets", {}) or {})
+    kpi_values = evaluation_targets.get("kpi_values")
+    if isinstance(kpi_values, Mapping) and kpi_values:
+        return dict(kpi_values)
+    target_kpis = req.get("target_kpis")
+    if isinstance(target_kpis, Mapping) and target_kpis:
+        return dict(target_kpis)
+    telemetry_targets = _telemetry_baseline_targets(design_brief)
+    if telemetry_targets:
+        return telemetry_targets
+    return dict(baseline_kpis)
+
+
+def _hydrate_intake_evaluation_targets(
+    *,
+    intake: IntakeArtifacts,
+    requirements: Mapping[str, Any] | None,
+    baseline_kpis: Mapping[str, Any],
+) -> IntakeArtifacts:
+    if not isinstance(intake.evaluation_contract, EvaluationContract) or not isinstance(
+        intake.design_brief, DesignBrief
+    ):
+        return intake
+    if intake.evaluation_contract.targets:
+        return intake
+    targets = _evaluation_targets(
+        requirements=requirements,
+        baseline_kpis=baseline_kpis,
+        design_brief=intake.design_brief,
+    )
+    if not targets:
+        return intake
+
+    scoring_intent = dict(intake.design_brief.scoring_intent)
+    if not isinstance(scoring_intent.get("targets"), Mapping) or not scoring_intent.get(
+        "targets"
+    ):
+        scoring_intent["targets"] = dict(targets)
+    hydrated_design_brief = DesignBrief.from_dict(
+        {
+            **intake.design_brief.to_dict(),
+            "scoring_intent": scoring_intent,
+        }
+    )
+    hydrated_evaluation_contract = EvaluationContract.from_dict(
+        {
+            **intake.evaluation_contract.to_dict(),
+            "targets": dict(targets),
+            "metadata": {
+                **dict(intake.evaluation_contract.metadata),
+                "targets_hydrated_from": "request_native_requirements_or_baseline",
+            },
+        }
+    )
+    return IntakeArtifacts(
+        request_envelope=intake.request_envelope,
+        evidence_pack=intake.evidence_pack,
+        problem_formulation=intake.problem_formulation,
+        evaluation_contract=hydrated_evaluation_contract,
+        design_brief=hydrated_design_brief,
+    )
 
 
 @dataclass(frozen=True)
@@ -184,6 +300,11 @@ def run_request_native_stage1_pipeline(
         verifier_cwd=getattr(active_verifier_runtime, "runtime_root", None),
         benchmark_metadata=benchmark_metadata,
     )
+    intake = _hydrate_intake_evaluation_targets(
+        intake=intake,
+        requirements=requirements,
+        baseline_kpis=resolved_baseline_kpis,
+    )
     skeleton_payload = dict(
         intake.design_brief.metadata.get("compiled_skeleton_contract", {}) or {}
     )
@@ -193,6 +314,11 @@ def run_request_native_stage1_pipeline(
         from .compiler import skeleton_contract_from_design_brief
 
         skeleton_contract = skeleton_contract_from_design_brief(intake.design_brief)
+    _thread_duration_metadata(
+        intake=intake,
+        skeleton_contract=skeleton_contract,
+        requirements=requirements,
+    )
     provisional_package = package_author(
         request_envelope=intake.request_envelope,
         evidence_pack=intake.evidence_pack,
@@ -324,6 +450,8 @@ def run_stage1_package_pipeline(
     verifier_runtime: Any | None = None,
     requirements: Mapping[str, Any] | None = None,
     baseline_kpis: Mapping[str, Any] | None = None,
+    agentic_authoring_mode: str | None = None,
+    enable_custom_runtime: bool = True,
     benchmark_metadata: Mapping[str, Any] | None = None,
     stage1_runner: Callable[..., Any] = run_stage1_setup,
     package_author: Callable[..., SkeletonPackage] = authored_package_from_stage1,
@@ -374,6 +502,8 @@ def run_stage1_package_pipeline(
         verifier_runtime=verifier_runtime,
         requirements=requirements,
         baseline_kpis=baseline_kpis,
+        agentic_authoring_mode=agentic_authoring_mode,
+        enable_custom_runtime=enable_custom_runtime,
         benchmark_metadata=benchmark_metadata,
         intake_runner=intake_runner,
         component_synthesizer=component_synthesizer,

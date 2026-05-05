@@ -1,0 +1,321 @@
+{
+  "artifact_kind": "compiled_scoring_plan",
+  "schema_version": "1.0",
+  "lineage_id": "4b39308e-ca63-548f-ba1a-ecf451cb4ca1",
+  "revision": 1,
+  "created_at_utc": "2026-05-02T00:24:30.584128+00:00",
+  "compiler_version": "1.0",
+  "compiled_from_hash": "5bb5783d8f200e4923d0bd8d9451fe78574b2002c090abdab6b488f60f78bf2d",
+  "compiled_at_utc": "2026-05-02T00:24:30.584130+00:00",
+  "derived_metrics": [],
+  "objective_specs": [
+    {
+      "name": "blocksim_fit_error",
+      "expression": "raw.blocksim_fit_error",
+      "weight": 1.0,
+      "direction": "min",
+      "fallback_value": 0.0
+    }
+  ],
+  "schema_compatibility_warnings": [],
+  "schema_compatibility_details": [],
+  "objective_weights": {
+    "blocksim_fit_error": 1.0
+  },
+  "objective_directions": {
+    "blocksim_fit_error": "min"
+  },
+  "constraints": [
+    {
+      "name": "constraint_1",
+      "expression": "dt_kpis.block_time_avg",
+      "operator": "<=",
+      "threshold": 20.0,
+      "skip_on_error": false,
+      "severity": "hard"
+    }
+  ],
+  "acceptance_rules": {
+    "require_constraints_satisfied": true,
+    "all_of": [
+      {
+        "name": "all_of_1",
+        "expression": "dt_kpis.block_time_avg",
+        "operator": "<=",
+        "threshold": 20.0,
+        "skip_on_error": false,
+        "severity": "hard"
+      }
+    ],
+    "any_of": []
+  },
+  "acceptance_active": true,
+  "primary_progress_metric": "blocksim_fit_error",
+  "primary_progress_direction": "min",
+  "redesign_policy": {
+    "metric": "blocksim_fit_error",
+    "operator": ">"
+  },
+  "targets": {
+    "block_time_avg": 15.22113720890188,
+    "block_time_p95": 33.94031932053466,
+    "block_time_p99": 35.376974168307385,
+    "blocks": 33.0,
+    "total_gas_used": 199106942.0,
+    "tps": 9.308601457001252,
+    "tx_avg_per_block": 137.3939393939394,
+    "tx_total": 4534.0,
+    "uncle_count_total": 9.0,
+    "uncle_rate": 0.2727272727272727
+  },
+  "metadata": {
+    "compatibility_lane": false,
+    "request_native": true,
+    "effective_block_schema": "evm_pow_block_v1",
+    "effective_tunable_parameters": [
+      "base_tx_per_tick",
+      "block_gas_limit",
+      "block_interval_sec",
+      "fee_per_tx",
+      "gas_per_tx",
+      "mempool_max_size",
+      "network_latency_ms",
+      "pow_difficulty",
+      "pow_hash_rate"
+    ],
+    "targets": {},
+    "parameter_priors": {},
+    "normalization_warnings": [
+      "objective_expression_normalized:mean_normalized_relative_error across block_time_avg, block_time_p95, block_time_p99, blocks, tps, tx_avg_per_block, tx_total, total_gas_used, uncle_count_total, uncle_rate:blocksim_fit_error"
+    ],
+    "narrative_constraints": [],
+    "normalization_asset_hits": [
+      {
+        "asset_id": "evaluation.blocksim_fit_error",
+        "asset_type": "evaluation",
+        "canonical_value": "blocksim_fit_error",
+        "observed_value": "blocksim_fit_error",
+        "provenance": [
+          "tier6_seeded_drift",
+          "tier7_live_quality_corpus"
+        ],
+        "notes": "Canonical fit objective used across request-native calibration cases."
+      },
+      {
+        "asset_id": "evaluation.block_time_avg",
+        "asset_type": "evaluation",
+        "canonical_value": "block_time_avg",
+        "observed_value": "block_time_avg",
+        "provenance": [
+          "tier4_eval_normalization",
+          "tier7_live_quality_corpus"
+        ],
+        "notes": ""
+      }
+    ],
+    "problem_formulation_hash": "f2255c81c6cc5c9fb1a608ef2a499fc937a155e5dc92cb1af6ae31b0e499a50e",
+    "evaluation_contract_hash": "e00e80df548fdc208e2eefccbd65db653f7f0836b95f7929f5e71fbb85532d6f",
+    "evaluation_gate_report_hash": "9e318ad95cfe8d32844dd03572a65ce4f36cfbf76454924eccd514de4bdb2f35",
+    "fidelity_gate_status": "warning",
+    "capability_warnings": [
+      "backend_registry:core_only",
+      "partial_component_coverage:consensus",
+      "partial_component_coverage:execution",
+      "partial_component_coverage:mempool",
+      "partial_component_coverage:mining",
+      "partial_component_coverage:network",
+      "partial_component_coverage:state",
+      "partial_component_coverage:telemetry",
+      "runtime_fidelity:coarse_heuristic"
+    ],
+    "capability_blockers": [],
+    "runtime_capability_contract_hash": "2a2ed97a445975310f2c7ebc8aebd826ca68f11a6a8c4234042e330f766ad58a",
+    "runtime_capability_contract": {
+      "artifact_kind": "runtime_capability_contract",
+      "schema_version": "1.0",
+      "lineage_id": "4b39308e-ca63-548f-ba1a-ecf451cb4ca1",
+      "revision": 1,
+      "created_at_utc": "2026-05-02T00:24:30.185031+00:00",
+      "runtime_family": "heuristic_core",
+      "runtime_fidelity": "coarse_heuristic",
+      "registered_backends": [
+        "core"
+      ],
+      "requested_backend": null,
+      "effective_backend": "core",
+      "backend_resolution": "default_core",
+      "reference_family": "evm_pow",
+      "enabled_modules": [
+        "consensus",
+        "execution",
+        "fee_market",
+        "mempool",
+        "mining",
+        "network",
+        "state",
+        "telemetry"
+      ],
+      "replaceable_nodes": [
+        "consensus",
+        "execution",
+        "mempool",
+        "mining"
+      ],
+      "kernel_owned_nodes": [
+        "decide",
+        "invariants",
+        "telemetry"
+      ],
+      "effective_block_schema": "evm_pow_block_v1",
+      "supported_kpis": [
+        "block_time_avg"
+      ],
+      "partial_kpis": [],
+      "unsupported_kpis": [],
+      "component_runtime_coverage": [
+        {
+          "component": "consensus",
+          "executable": true,
+          "handler_nodes": [
+            "consensus"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "execution",
+          "executable": true,
+          "handler_nodes": [
+            "execution"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "fee_market",
+          "executable": true,
+          "handler_nodes": [
+            "execution"
+          ],
+          "coverage_level": "embedded",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "mempool",
+          "executable": true,
+          "handler_nodes": [
+            "mempool"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "mining",
+          "executable": true,
+          "handler_nodes": [
+            "mining"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "network",
+          "executable": true,
+          "handler_nodes": [
+            "network"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "state",
+          "executable": true,
+          "handler_nodes": [
+            "state_commit"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        },
+        {
+          "component": "telemetry",
+          "executable": true,
+          "handler_nodes": [
+            "telemetry"
+          ],
+          "coverage_level": "partial",
+          "maturity": "core",
+          "non_executable_reason": null
+        }
+      ],
+      "package_scoped_components": [],
+      "fidelity_notes": [
+        "Built-in runtime handlers are deterministic aggregate approximations, not full protocol simulators.",
+        "Backend selection is gated through the runtime registry; Tier 11 registers only the core backend.",
+        "Component execution coverage is derived from the shipped binding registry and package-scoped compiled components."
+      ],
+      "capability_warnings": [
+        "backend_registry:core_only",
+        "partial_component_coverage:consensus",
+        "partial_component_coverage:execution",
+        "partial_component_coverage:mempool",
+        "partial_component_coverage:mining",
+        "partial_component_coverage:network",
+        "partial_component_coverage:state",
+        "partial_component_coverage:telemetry",
+        "runtime_fidelity:coarse_heuristic"
+      ],
+      "capability_blockers": [],
+      "fidelity_gate_status": "warning",
+      "metadata": {
+        "handler_nodes": [
+          "consensus",
+          "da_bridges",
+          "decide",
+          "execution",
+          "governance",
+          "ibc",
+          "invariants",
+          "l2",
+          "market_participants",
+          "mempool",
+          "mev_pbs",
+          "mining",
+          "network",
+          "oracles",
+          "programs",
+          "protocols",
+          "staking",
+          "state_commit",
+          "telemetry"
+        ],
+        "supported_reference_families": [
+          "bitcoin",
+          "evm_pos",
+          "evm_pow",
+          "solana",
+          "tendermint"
+        ],
+        "requested_kpis": [
+          "block_time_avg",
+          "blocksim_fit_error"
+        ],
+        "request_native": true
+      },
+      "content_hash": "2a2ed97a445975310f2c7ebc8aebd826ca68f11a6a8c4234042e330f766ad58a"
+    },
+    "scoring_normalization_warnings": [
+      "derived_metric_dropped:block_timing_fit:invalid_scoring_expression:normalized_relative_error over block_time_avg, block_time_p95, block_time_p99, blocks",
+      "derived_metric_dropped:transaction_flow_fit:invalid_scoring_expression:normalized_relative_error over tps, tx_avg_per_block, tx_total, total_gas_used",
+      "derived_metric_dropped:uncle_activity_fit:invalid_scoring_expression:normalized_relative_error over uncle_count_total, uncle_rate"
+    ]
+  },
+  "fit_metric_requested": true,
+  "content_hash": "4614a93da0f3c99f0b66a92b947dd9a2a2f20ff257843619341dc4518af21145"
+}

@@ -99,3 +99,45 @@ def test_compile_scoring_spec_preserves_supported_dsl_normalization() -> None:
     assert compiled["objective_specs"][1]["expression"] == (
         "round(derived.throughput_floor / max(targets.block_time_avg, 1), 2)"
     )
+
+
+def test_request_native_blocksim_objective_falls_back_from_llm_shorthand() -> None:
+    scoring_spec = ScoringSpec(
+        artifact_kind="scoring_spec",
+        lineage_id="lineage-request-native",
+        revision=1,
+        derived_metrics=(
+            {
+                "name": "transaction_flow_fit",
+                "expression": "mean_normalized_relative_error(tps, tx_total)",
+            },
+        ),
+        objectives={
+            "blocksim_fit_error": {
+                "expression": (
+                    "mean_normalized_relative_error(block_time_avg, tps, uncle_rate)"
+                ),
+                "weight": 1.0,
+            }
+        },
+    )
+
+    compiled = compile_scoring_spec(
+        scoring_spec=scoring_spec,
+        package_metadata={"request_native": True},
+    )
+
+    assert compiled["objective_specs"] == [
+        {
+            "name": "blocksim_fit_error",
+            "expression": "raw.blocksim_fit_error",
+            "weight": 1.0,
+            "direction": "min",
+            "fallback_value": 0.0,
+        }
+    ]
+    assert compiled["derived_metrics"] == []
+    assert compiled["metadata"]["scoring_normalization_warnings"] == [
+        "objective_expression_fallback:blocksim_fit_error:unsupported_function_call",
+        "derived_metric_dropped:transaction_flow_fit:unsupported_function_call",
+    ]
