@@ -124,9 +124,9 @@ def test_architecture_doc_reflects_phase5_default_graduation() -> None:
 
 
 def test_default_ci_includes_live_codex_contract_job() -> None:
-    workflow = (
-        PROJECT_ROOT / ".github" / "workflows" / "repo-hygiene.yml"
-    ).read_text(encoding="utf-8")
+    workflow = (PROJECT_ROOT / ".github" / "workflows" / "repo-hygiene.yml").read_text(
+        encoding="utf-8"
+    )
 
     assert "verify-py311-live-codex-contract" in workflow
     assert "CODEX_API_KEY" in workflow
@@ -142,3 +142,12 @@ def test_app_server_live_suite_covers_full_builder_flow() -> None:
 
     assert "test_live_codex_app_server_builder_flow_is_gated" in live_tests
     assert "run_build(" in live_tests
+
+
+def test_repo_hygiene_coverage_data_file_avoids_package_build_tree() -> None:
+    workflow = (PROJECT_ROOT / ".github" / "workflows" / "repo-hygiene.yml").read_text(
+        encoding="utf-8"
+    )
+
+    assert "--data-file=.coverage.py311-default" in workflow
+    assert "--data-file=build/coverage/.coverage.py311-default" not in workflow

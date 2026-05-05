@@ -91,7 +91,7 @@ jobs:
       - name: Run strict-marker default regression slice with coverage
         run: |
           coverage run \
-            --data-file=build/coverage/.coverage.py311-default \
+            --data-file=.coverage.py311-default \
             --source=dt_builder_backend,dt_builder_research \
             -m pytest --strict-markers -q \
             --junitxml=build/pytest/pytest-py311-default.xml \
@@ -113,9 +113,9 @@ jobs:
       - name: Render coverage reports
         if: always()
         run: |
-          coverage report --data-file=build/coverage/.coverage.py311-default --skip-covered || true
-          coverage html --data-file=build/coverage/.coverage.py311-default -d build/coverage/html-py311-default || true
-          coverage xml --data-file=build/coverage/.coverage.py311-default -o build/coverage/coverage-py311-default.xml || true
+          coverage report --data-file=.coverage.py311-default --skip-covered || true
+          coverage html --data-file=.coverage.py311-default -d build/coverage/html-py311-default || true
+          coverage xml --data-file=.coverage.py311-default -o build/coverage/coverage-py311-default.xml || true
 
       - name: Build wheel artifact
         if: always()
