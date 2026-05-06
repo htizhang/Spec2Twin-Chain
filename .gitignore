@@ -27,3 +27,6 @@ runs/
 
 # External experiment dependencies
 paper_experiments/_external/
+
+# Local isolated implementation worktrees
+.worktrees/
