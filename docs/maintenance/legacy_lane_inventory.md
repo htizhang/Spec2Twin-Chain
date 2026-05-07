@@ -137,7 +137,7 @@ These matches are represented so the broad scan has no unclassified source-autho
 | `src/dt_builder_backend/packages/compiler.py:1471` | compatibility metadata propagation into runtime capability report | Tracked with CL-01. |
 | `src/dt_builder_backend/packages/compiler.py:1544` | compatibility metadata propagation into component validation report | Tracked with CL-01. |
 | `src/dt_builder_backend/packages/compiler.py:1889` | compatibility metadata read for package revision contract | Tracked with CL-01. |
-| `src/dt_builder_backend/packages/redesign.py:950` | request-native redesign metadata marker | Canonical non-legacy `compatibility_lane=False`. |
+| `src/dt_builder_backend/packages/redesign.py:954` | request-native redesign metadata marker | Canonical non-legacy `compatibility_lane=False`. |
 | `src/dt_builder_backend/packages/novel_skeleton_pilot.py:203` | novel-skeleton pilot canonical marker | Canonical non-legacy `compatibility_lane=False`. |
 | `src/dt_builder_backend/packages/novel_skeleton_pilot.py:351` | novel-skeleton pilot authoring-contract marker | Canonical non-legacy `compatibility_lane=False`. |
 | `src/dt_builder_backend/packages/skeleton_decision_pilot.py:145` | decision-pilot canonical marker | Canonical non-legacy `compatibility_lane=False`. |

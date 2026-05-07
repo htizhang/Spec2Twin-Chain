@@ -269,11 +269,6 @@ def run_design_loop(
             (int, float),
         ):
             primary_progress_value = float(score_evaluation["primary_progress_value"])
-        fit_error = (
-            float(best_objectives["blocksim_fit_error"])
-            if isinstance(best_objectives.get("blocksim_fit_error"), (int, float))
-            else None
-        )
         improved = (
             _is_better(
                 candidate=primary_progress_value,
@@ -447,6 +442,15 @@ def run_design_loop(
                         benchmark_metadata=resolved_redesign_context.get(
                             "benchmark_metadata"
                         ),
+                        methodology_context={
+                            key: resolved_redesign_context[key]
+                            for key in (
+                                "methodology_archive",
+                                "methodology_exemplars",
+                                "methodology_prompt_history",
+                            )
+                            if key in resolved_redesign_context
+                        },
                     )
                 else:
                     if request_native_package and (

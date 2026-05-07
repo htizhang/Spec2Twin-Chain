@@ -498,6 +498,7 @@ def _package_reauthor_prompt(
     feedback: Mapping[str, Any] | None,
     redesign_artifact: Mapping[str, Any] | None,
     benchmark_metadata: Mapping[str, Any] | None = None,
+    methodology_context: Mapping[str, Any] | None = None,
 ) -> str:
     current_brief = package.design_brief
     current_scoring = package.scoring_spec
@@ -544,6 +545,7 @@ def _package_reauthor_prompt(
         ),
         "latest_feedback": dict(feedback or {}),
         "redesign_artifact": dict(redesign_artifact or {}),
+        "methodology_context": dict(methodology_context or {}),
         "orchestration_metadata": _orchestration_metadata(benchmark_metadata),
     }
     return "\n".join(
@@ -771,6 +773,7 @@ def reauthor_request_native_package(
     worker_cwd: str | None = None,
     verifier_cwd: str | None = None,
     benchmark_metadata: Mapping[str, Any] | None = None,
+    methodology_context: Mapping[str, Any] | None = None,
 ) -> SkeletonPackage:
     """Re-author a request-native package revision from bounded Stage-2 redesign contracts."""
     if (
@@ -822,6 +825,7 @@ def reauthor_request_native_package(
                 feedback=feedback,
                 redesign_artifact=redesign_artifact,
                 benchmark_metadata=benchmark_metadata,
+                methodology_context=methodology_context,
             ),
             task_id=f"stage2-package-reauthor-{package.lineage_id}-it{int(iteration_index)}",
             cwd=str(Path(worker_cwd or ".").resolve()),
