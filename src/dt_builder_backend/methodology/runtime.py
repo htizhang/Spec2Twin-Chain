@@ -73,6 +73,7 @@ class ProposalResult:
     """Typed upper-level proposal result."""
 
     candidates: tuple[ProposalCandidate, ...]
+    consumed_prompt_history_hash: str | None = None
 
 
 @dataclass(frozen=True)
@@ -95,6 +96,7 @@ class MethodologyStage2Result:
     stage2: Any | None = None
     redesign_event_count: int = 0
     package_reauthor_event_count: int = 0
+    consumed_redesign_context_hash: str | None = None
 
 
 @dataclass(frozen=True)
@@ -108,6 +110,10 @@ class MethodologyIterationRecord:
     redesign_event_count: int = 0
     package_reauthor_event_count: int = 0
     prompt_history_consumed: bool = False
+    prompt_history_input_hash: str | None = None
+    proposal_consumed_prompt_history_hash: str | None = None
+    redesign_context_input_hash: str | None = None
+    stage2_consumed_redesign_context_hash: str | None = None
     redesign_context: Mapping[str, Any] = field(default_factory=dict)
 
 
@@ -149,11 +155,19 @@ def _normalize_proposal_result(result: Any) -> ProposalResult:
                 for item in result.get("candidates", [])
                 if isinstance(item, (ProposalCandidate, Mapping))
             )
-            return ProposalResult(candidates=candidates)
+            return ProposalResult(
+                candidates=candidates,
+                consumed_prompt_history_hash=result.get("consumed_prompt_history_hash"),
+            )
         return ProposalResult(candidates=(ProposalCandidate(design=dict(result)),))
     candidates = getattr(result, "candidates", None)
     if candidates is not None:
-        return ProposalResult(candidates=tuple(candidates))
+        return ProposalResult(
+            candidates=tuple(candidates),
+            consumed_prompt_history_hash=getattr(
+                result, "consumed_prompt_history_hash", None
+            ),
+        )
     raise TypeError("proposal_runner_must_return_candidate_result")
 
 
@@ -168,6 +182,7 @@ def _normalize_stage2_result(result: Any) -> MethodologyStage2Result:
             package_reauthor_event_count=int(
                 result.get("package_reauthor_event_count", 0) or 0
             ),
+            consumed_redesign_context_hash=result.get("consumed_redesign_context_hash"),
         )
     frontier, _source_iteration = extract_stage2_frontier(result)
     summary = dict(getattr(result, "summary", {}) or {})
@@ -177,6 +192,9 @@ def _normalize_stage2_result(result: Any) -> MethodologyStage2Result:
         redesign_event_count=int(summary.get("redesign_events", 0) or 0),
         package_reauthor_event_count=int(
             summary.get("package_reauthor_events", 0) or 0
+        ),
+        consumed_redesign_context_hash=getattr(
+            result, "consumed_redesign_context_hash", None
         ),
     )
 
@@ -290,11 +308,35 @@ def run_methodology_runtime(
         )
         archive_hash = _stable_hash(archive_state.to_dict())
         top_k_hash = _stable_hash(selected_exemplars)
+        prompt_history_input_hash = (
+            _stable_hash(proposal_request.methodology_prompt_history)
+            if proposal_request.methodology_prompt_history
+            else None
+        )
+        redesign_context_input_hash = (
+            _stable_hash(stage2_request.redesign_context)
+            if stage2_request.redesign_context
+            else None
+        )
+        proposal_consumed_prompt_history_hash = (
+            proposal_result.consumed_prompt_history_hash
+        )
+        stage2_consumed_redesign_context_hash = (
+            stage2_result.consumed_redesign_context_hash
+        )
         prompt_history_consumed = bool(
             iteration_index > 1
             and (
-                proposal_request.methodology_prompt_history
-                or stage2_request.redesign_context
+                (
+                    prompt_history_input_hash is not None
+                    and proposal_consumed_prompt_history_hash
+                    == prompt_history_input_hash
+                )
+                or (
+                    redesign_context_input_hash is not None
+                    and stage2_consumed_redesign_context_hash
+                    == redesign_context_input_hash
+                )
             )
         )
         record = MethodologyIterationRecord(
@@ -307,6 +349,14 @@ def run_methodology_runtime(
                 stage2_result.package_reauthor_event_count
             ),
             prompt_history_consumed=prompt_history_consumed,
+            prompt_history_input_hash=prompt_history_input_hash,
+            proposal_consumed_prompt_history_hash=(
+                proposal_consumed_prompt_history_hash
+            ),
+            redesign_context_input_hash=redesign_context_input_hash,
+            stage2_consumed_redesign_context_hash=(
+                stage2_consumed_redesign_context_hash
+            ),
             redesign_context=redesign_context,
         )
         records.append(record)

@@ -8,6 +8,10 @@ from dt_builder_backend.methodology.runtime import (
     ProposalResult,
     run_methodology_runtime,
 )
+from dt_builder_backend.methodology.invariants import (
+    ProgressSignal,
+    iteration_advanced,
+)
 
 
 class _ProposalRunner:
@@ -67,6 +71,54 @@ class _AdvancingStage2Runner:
                 }
             ]
         )
+
+
+def _signal(**overrides) -> ProgressSignal:  # noqa: ANN003
+    values = {
+        "iteration_index": 1,
+        "archive_member_count": 1,
+        "archive_state_hash": "archive-a",
+        "top_k_selection_hash": "top-k-a",
+        "redesign_event_count": 0,
+        "package_reauthor_event_count": 0,
+        "prompt_history_consumed": False,
+    }
+    values.update(overrides)
+    return ProgressSignal(**values)
+
+
+def test_iteration_advanced_accepts_archive_member_count_growth_alone() -> None:
+    previous = _signal(archive_member_count=1)
+    current = _signal(iteration_index=2, archive_member_count=2)
+
+    assert iteration_advanced(previous, current) is True
+
+
+def test_iteration_advanced_accepts_archive_state_hash_change_alone() -> None:
+    previous = _signal(archive_state_hash="archive-a")
+    current = _signal(iteration_index=2, archive_state_hash="archive-b")
+
+    assert iteration_advanced(previous, current) is True
+
+
+def test_iteration_advanced_accepts_top_k_selection_hash_change_alone() -> None:
+    previous = _signal(top_k_selection_hash="top-k-a")
+    current = _signal(iteration_index=2, top_k_selection_hash="top-k-b")
+
+    assert iteration_advanced(previous, current) is True
+
+
+def test_iteration_advanced_accepts_redesign_event_only_with_consumed_history() -> None:
+    previous = _signal()
+    ignored_history = _signal(iteration_index=2, redesign_event_count=1)
+    consumed_history = _signal(
+        iteration_index=2,
+        redesign_event_count=1,
+        prompt_history_consumed=True,
+    )
+
+    assert iteration_advanced(previous, ignored_history) is False
+    assert iteration_advanced(previous, consumed_history) is True
 
 
 def test_multi_iteration_runtime_marks_incomplete_when_archive_never_advances() -> None:
