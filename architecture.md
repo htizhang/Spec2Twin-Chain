@@ -1168,7 +1168,7 @@ Ships 5 shell/Python scripts (`init-session.{sh,ps1}`, `check-complete.{sh,ps1}`
 
 ### 10.1 Size and composition
 
-**121 test files, 688 top-level test functions** (substantial growth across phases). The Part 1 / Part 1 v3 simulation suite, request-native behavioral suite, Phase 5 archive/three-axis suite, Phase 6 MEV/PBS/agentic-authoring suite, Phase 7 congestion/scaling suite, and the Phase 8/9/10 inclusion / adversarial / historical-MEV suites were the major additions.
+**131 `tests/test_*.py` files, 747 top-level AST test functions** in the current tree. Pytest item count is higher because parametrization expands several suites; `pytest --collect-only -q tests` currently collects 816 items in the local dev environment. The Part 1 / Part 1 v3 simulation suite, request-native behavioral suite, Phase 5 archive/three-axis suite, Phase 6 MEV/PBS/agentic-authoring suite, Phase 7 congestion/scaling suite, Phase 8/9/10 inclusion / adversarial / historical-MEV suites, and the backend methodology-runtime suites were the major additions.
 
 ### 10.2 Categories and highlights
 
@@ -1179,7 +1179,7 @@ Ships 5 shell/Python scripts (`init-session.{sh,ps1}`, `check-complete.{sh,ps1}`
 | Integration | `test_pipeline.py`, `test_pipeline_phase*`, `test_backend_cli.py`, `test_backend_packages.py`, `test_request_native_*`, `test_blocksim_*`, `test_part1_*`, `test_mev_pbs_*`, `test_runtime_engine.py`, `test_worker_runtime.py`, etc. | Real filesystem, real catalog/registry/compiler/runtime surfaces |
 | E2E / packaging | `test_end_to_end_fixture.py`, `test_packaged_install.py`, `test_dt_engine_entry.py`, `test_backend_optimize_e2e.py`, gated live tests | Wheel build/install, fixture-backed full pipeline, packaged CLI, live-resource opt-in checks |
 
-Largest files by function count in the current tree include `test_pipeline.py` (25), `test_app_server.py` (20), `test_cli.py` (18), `test_stage2_redesign.py` (15), `test_backend_cli.py` (14), `test_bundle_assets.py` (11), `test_component_authoring_contract_phase6.py` (11), `test_optimization_nsga2.py` (11), and `test_pareto_archive.py` (10).
+Largest files by function count in the current tree include `test_pipeline.py` (25), `test_experiment_manifest.py` (25), `test_app_server.py` (20), `test_parameter_admission.py` (18), `test_cli.py` (18), `test_stage2_redesign.py` (16), `test_part2_inclusion_harness.py` (14), `test_methodology_runtime.py` (14), `test_manifest_phase10_schema.py` (14), `test_generate_paper_tables.py` (14), and `test_backend_cli.py` (14).
 
 ### 10.3 Support modules
 
@@ -1238,9 +1238,9 @@ safe while preventing the live-test surface from drifting outside CI coverage.
 
 ### 10.8 CI-selected slice
 
-`.github/workflows/repo-hygiene.yml` runs one default Python 3.11 coverage slice, one Python 3.12 default slice, and three opt-in Python 3.11 marker lanes.
+`.github/workflows/repo-hygiene.yml` runs one default Python 3.11 coverage slice, one Python 3.12 default slice, one live-Codex contract/smoke lane, and three opt-in Python 3.11 marker lanes.
 
-**Default Python 3.11 strict-marker regression slice (14 files, 122 collected tests in the current tree):**
+**Default Python 3.11 strict-marker regression slice (14 files, 129 collected tests in the current tree):**
 ```
 pytest --strict-markers -q \
   tests/test_wheel_contents.py \
@@ -1259,9 +1259,9 @@ pytest --strict-markers -q \
   tests/test_legacy_lane_parity.py
 ```
 
-The Python 3.12 default lane runs a similar strict-marker slice without coverage/artifact upload. Additional Python 3.11 lanes isolate telemetry-flag, parallel-genome, and live-gated concurrency markers.
+The Python 3.12 default lane runs a similar strict-marker slice without coverage/artifact upload. The live-Codex contract lane first proves default CI does not run credential-bearing live tests, then runs the live smoke subset only when credentials and a Codex CLI are present. Additional Python 3.11 lanes isolate telemetry-flag, parallel-genome, and live-gated concurrency markers.
 
-**CI coverage scope.** The default 3.11 slice currently covers 14 of 120 `tests/test_*.py` files (≈12%) and 122 collected pytest items, against a full-suite collect of 738 items in the current test environment. That is enough for packaging/bundle/core regression smoke, not whole-repo proof; many deterministic suites remain local-only unless explicitly run.
+**CI coverage scope.** The default 3.11 slice currently covers 14 of 131 `tests/test_*.py` files (≈11%) and 129 collected pytest items, against a full-suite collect of 816 items in the current local test environment. That is enough for packaging/bundle/core regression smoke, not whole-repo proof; many deterministic suites remain local-only unless explicitly run.
 
 ### 10.9 Design invariants encoded in tests (top-of-mind)
 
@@ -1324,7 +1324,7 @@ Paper-experiment collateral under `paper_experiments/` is no longer architecture
 
 ### 11.3 CI workflow (`.github/workflows/repo-hygiene.yml`)
 
-Triggers: `pull_request` (all) + `push` to `main`/`master`. Jobs run on `ubuntu-latest` across two default Python lanes (`verify-py311-default`, `verify-py312-default`) plus three Python 3.11 opt-in lanes (`verify-py311-telemetry-flag-on`, `verify-py311-nsga2-flag-on`, `verify-py311-8b-live-gated`).
+Triggers: `pull_request` (all) + `push` to `main`/`master`. Jobs run on `ubuntu-latest` across two default Python lanes (`verify-py311-default`, `verify-py312-default`), one live-Codex contract/smoke lane (`verify-py311-live-codex-contract`), plus three Python 3.11 opt-in lanes (`verify-py311-telemetry-flag-on`, `verify-py311-nsga2-flag-on`, `verify-py311-8b-live-gated`).
 
 The default 3.11 lane currently runs, in order:
 
@@ -1402,7 +1402,19 @@ dt-builder-research = "dt_builder_research.cli:main"
 dt-engine = "dt_builder_backend.app.cli:main"
 
 [project.optional-dependencies]
-dev = ["black>=25,<26", "pytest>=8,<9", "ruff>=0.11,<1"]
+dev = [
+    "black>=25,<26",
+    "matplotlib>=3.8",
+    "openpyxl>=3.1",
+    "pytest>=8,<9",
+    "ruff>=0.11,<1",
+    "scikit-learn>=1.4",
+]
+paper-experiments = [
+    "matplotlib>=3.8",
+    "openpyxl>=3.1",
+    "scikit-learn>=1.4",
+]
 
 [tool.pytest.ini_options]
 addopts = "-p no:asyncio"
@@ -1449,6 +1461,7 @@ Notable omissions: no `[tool.ruff.*]`, no `[tool.black.*]`, no `[tool.coverage.*
 | `dt-engine` | `dt_builder_backend.app.cli:main` | `dt-engine --help` or `python -m dt_builder_backend.app.cli` | **Yes** - packaged console script plus module-form entry |
 | `python -m dt_builder_research` | `dt_builder_research.__main__` → `cli:main` | `python -m dt_builder_research build ...` | Module-form entry via `src/dt_builder_research/__main__.py` (alternative to the `dt-builder-research` console script) |
 | `experiment_runner.run_build_pipeline` | `dt_builder_backend.experiment_runner` | `from ... import run_build_pipeline; run_build_pipeline(RequestBuildInputs(...))` | Programmatic API only |
+| `experiment_runner.run_methodology_runtime` | `dt_builder_backend.experiment_runner` | `from ... import run_methodology_runtime; run_methodology_runtime(...)` | Programmatic API only; contract-complete Algorithm-2 facade, not yet invoked by production callers |
 | `experiment_runner.run_request_native_methodology_iteration` | `dt_builder_backend.experiment_runner` | `from ... import RequestNativeMethodologyInputs, run_request_native_methodology_iteration` | Programmatic API only; used by paper adapters that already prepared request/evidence/config |
 | `FixtureAgent` (tests) | `tests/fixture_agent_support.py` | Injected as `WorkerClient` replacement via direct constructor | Deterministic offline path — used by `test_end_to_end_fixture.py` and `test_packaged_install.py` |
 
@@ -1594,13 +1607,13 @@ python3 scripts/sync_app_bundle.py --check   # should exit 0
 |---|---|---|---|
 | **Global Pareto archive 𝒜_global** | Persists across all upper-level iterations; accumulates non-dominated candidates; drives in-context learning | The live no-flag path now defaults to a **run-scoped, bucketed archive** across outer candidates (`archive_state.json`, `selection_summary.json`, exemplar history, optional hypervolume history), with explicit archive-off rollback | **Implemented (bounded run-scoped default-on form)** |
 | **Top-K exemplar selection via scalarized utility `U(d,θ*) = Σ wⱼ·J̃ⱼ`** | Formal mechanism for choosing few-shot exemplars to feed the upper-level LLM | Archive-enabled candidate `n>=2` prompts can inject deterministic top-K exemplars from the current threaded archive bucket; `feedback_history` is preserved additively rather than replaced | **Implemented (bounded archive-enabled path)** |
-| **Three-axis J = [J_fit, J_stab, J_cost]** | Fit discrepancy + stability + resource cost as the canonical objective vector | `--three-axis {off,opt_in,always}` plus shipped `evaluation-three-axis` presets inject symbolic `J_fit/J_stab/J_cost` objectives; the no-flag path now defaults to `always` while retaining explicit rollback modes | **Implemented (bounded flag-gated rollout; default-on with explicit rollback)** |
+| **Request-conditioned objectives with recurring `J_fit` / `J_stab` / `J_cost` families** | Fit discrepancy, stability, and resource cost are common objective families, not an exhaustive or mandatory fixed vector | `--three-axis {off,opt_in,always}` plus shipped `evaluation-three-axis` presets inject symbolic `J_fit/J_stab/J_cost` objectives when appropriate; the no-flag path now defaults to `always` while retaining explicit rollback modes, and package/scoring contracts can still carry request-specific objective sets | **Implemented (bounded flag-gated rollout; default-on with explicit rollback)** |
 | **Upper-level hypervolume / utility maximization** | `min_{d∈𝒟} 𝒫(J(d, θ*(d)))` — upper level optimizes the induced Pareto frontier | Archive-enabled final winner selection now supports `legacy_rank`, bounded `top_k`, and bounded `hypervolume` at the existing post-build hook, with deterministic fallback outside compatible single-bucket 2D/3D conditions | **Implemented (bounded compatible-bucket path)** |
 | **Pre-simulation validity filter `I_ct(d,θ) = 1`** | Reject structurally malformed candidates before expensive simulation | `skeleton_validator.validate_skeleton_contract`, `DTContract.validate_config`, runtime-capability gate (§6.3) | **Implemented** |
 | **Dynamic guardrails `g_k(d,θ) ≤ 0`** | Runtime constraints (reorg depth, solvency, resource exhaustion); violations → infinite penalty | `SkeletonContract.constraints`, invariant checks per catalog manifest, `safety_events` during tick loop | **Implemented** (though guardrail coverage is per-component, not yet a uniform formal set) |
 | **Constraint-domination (Deb 2002) in lower level** | Three-case feasibility-first dominance | `_fast_non_dominated_sort` + `_environmental_selection` in `_selection.py` | **Implemented** (§8.7) |
 
-The main remaining methodology gap is therefore not the absence of archive/exemplar/frontier-aware or three-axis scaffolding, nor the lack of a default-on methodology path. The remaining delta is that the shipped implementation is still **bounded and deliberately narrower than the full manuscript program**: archive scope is run-local, winner selection defaults to utility-based `top_k` rather than universal hypervolume, committee graduation stops at `advisory`, and the broader raw Phase 3 committee expansion remains deferred.
+The main remaining methodology gap is therefore not the absence of archive/exemplar/frontier-aware scaffolding, nor the absence of default-on objective/scoring scaffolding. The remaining delta is that the shipped implementation is still **bounded and deliberately narrower than the full manuscript program**: archive scope is run-local, winner selection defaults to utility-based `top_k` rather than universal hypervolume, committee graduation stops at `advisory`, and the broader raw Phase 3 committee expansion remains deferred.
 
 ---
 
@@ -1611,23 +1624,23 @@ The repository is the reference implementation of **Spec2Twin-Chain**, described
 ### 16.1 Formal problem (Eq. 1 in [`METHODOLOGY.md`](./METHODOLOGY.md) §1.2)
 
 $$
-\min_{\substack{d \in \mathcal{D} \\ \theta \in \Theta(d)}} \mathbf{J}(d, \theta) = [J_\text{fit},\; J_\text{stab},\; J_\text{cost}]^\top
+\min_{\substack{d \in \mathcal{D} \\ \theta \in \Theta(d)}} \mathbf{J}_R(d, \theta) = [J_1,\ldots,J_m]^\top
 $$
 
-subject to structural validity $\mathbb{I}_\text{ct}(d,\theta) = 1$ and dynamic guardrails $g_k(d,\theta) \le 0$ for all $k \in \mathcal{K}$.
+subject to structural validity $\mathbb{I}_\text{ct}(d,\theta) = 1$ and dynamic guardrails $g_k(d,\theta) \le 0$ for all $k \in \mathcal{K}$. In the live code and in [`METHODOLOGY.md`](./METHODOLOGY.md), `J_fit`, `J_stab`, and `J_cost` are recurring objective families; the concrete objective vector is inferred from the request and normalized into the scoring contract rather than being fixed in advance.
 
 ### 16.2 Notation ↔ code crosswalk
 
 | Paper symbol | Paper meaning | Code realization | File |
 |---|---|---|---|
 | $c = (d, \theta)$ | Candidate twin | `(SkeletonDraft/SkeletonContract, Stage-2 configuration dict)` | `dt_builder_research/contracts.py`, `dt_builder_backend/contracts/skeleton_contract.py` |
-| $\mathcal{S}$ | Space of all valid twin configurations | Schema-constrained space defined by `skeleton_draft_schema()` + `DTContract.schema` | `dt_builder_research/contracts.py`, `catalog/spec/dt_contract.py` + `schema.json` |
+| $\mathcal{S}$ | Space of all valid twin configurations | Schema-constrained space defined by `skeleton_draft_schema()` + `DTContract.schema` | `dt_builder_research/contracts.py`, `catalog/spec/dt_contract.py` + `catalog/spec/schema.json` |
 | $d \in \mathcal{D}$ | Discrete architectural variables | `chain_profile, enabled_modules, discrete_choices, interaction_template` on backend `SkeletonContract`; research-side `SkeletonDraft` / `DesignBrief` additionally carry `component_intents` before compile | `contracts/skeleton_contract.py`, `dt_builder_research/contracts.py`, `packages/contracts.py` |
 | $\mathcal{G}$ | Component topology (directed graph of modules) | `enabled_modules` + `timeline` + component bindings + replacement seams | `runtime/component_bindings.py`, `runtime/timeline.py`, `catalog/reference_skills.py` (per-family seams) |
 | Interaction Templates | Communication logic (sync vs async, ordering) | `interaction_template` field on `SkeletonContract`; handler ordering in `DEFAULT_RUNTIME_NODE_ORDER` | `component_bindings.py:21-41` |
 | $\mathcal{F}$ (fidelity modes) | Execution backend selection per component (paper describes a surrogate→Anvil ladder; **not in scope for this repo**) | Execution profiles (`deterministic_opt`, `production_realistic`) are behavior-flag bundles toggling runtime behavior on the single shipped `"core"` backend (not pluggable backend adapters); custom-component overlay provides bounded per-component variation | `runtime/execution_profiles/`, `runtime/custom_components/` |
 | $\theta \in \Theta(d)$ | Continuous parameters **conditioned** on $d$ | `parameter_bounds: Dict[str, Tuple[float,float]]` on `SkeletonContract`; bounds are per-family/per-capability and vary with `enabled_modules` | `catalog/parameter_registry.py`, `catalog/reference_skills.py`, `catalog/capability_skills.py` |
-| $\mathbb{I}_\text{ct}(d,\theta)$ | Structural validity indicator | `skeleton_validator.validate_skeleton_contract`, `DTContract.validate_config`, runtime-capability gate (block status), custom-component AST+dry-run | `stage1/compiler/skeleton_validator.py`, `catalog/spec/dt_contract.py`, `packages/runtime_capabilities.py`, `packages/components.py` |
+| $\mathbb{I}_\text{ct}(d,\theta)$ | Structural validity indicator | `skeleton_validator.validate_skeleton_contract`, `DTContract.validate_config`, runtime-capability gate (block status), custom-component AST+dry-run | `builder/stage1/compiler/skeleton_validator.py`, `catalog/spec/dt_contract.py`, `packages/runtime_capabilities.py`, `packages/components.py` |
 | $g_k(d,\theta) \le 0$ | Dynamic guardrails (runtime) | `SkeletonContract.constraints` + per-component invariants in catalog manifests + `safety_events` / `invariant_violations` per tick | `contracts/skeleton_contract.py`, `catalog/manifests/*.json`, `runtime/handlers/invariants.py` |
 | $J_\text{fit}$ | Behavioral divergence vs. ground-truth evidence (KS distance, peg deviation, TPS delta) | Concrete fit metrics such as `blocksim_fit_error`, plus symbolic `J_fit` when the bounded three-axis rollout is active | `evaluation/scoring.py`, `catalog/spec/kpi_calculators.py`, `dt_builder_research/pipeline_skeleton.py` |
 | $J_\text{stab}$ | Stability: reorg rate, insolvency, cross-chain timeouts | Catalog KPIs such as `reorg_rate, missed_slots, time_to_finality_p95, bad_debt, peg_error_bps, notional_at_risk`, `validator_participation_avg`, plus symbolic `J_stab` when the three-axis rollout is active | `catalog/spec/kpi_calculators.py`, `catalog/kpi_extractors.py`, `dt_builder_research/pipeline_skeleton.py` |
@@ -1636,14 +1649,14 @@ subject to structural validity $\mathbb{I}_\text{ct}(d,\theta) = 1$ and dynamic 
 | $\theta^*(d)$ | Best parameters for fixed architecture | `best_candidate` + `pareto_frontier` returned by `run_mixed_nsga2` | `optimization/mixed_nsga2.py` |
 | $\mathcal{P}_d^*$ | Local Pareto frontier for architecture $d$ | Per-call `pareto_frontier` `list[Dict[str, Any]]` from `run_mixed_nsga2` | `optimization/mixed_nsga2.py`, `optimization/pareto.py` |
 | $\mathcal{A}_\text{global}$ | **Global Pareto archive** persisted across upper-level iterations | Canonical first-class runtime state is now `ArchiveState` under the backend-owned methodology facade; this contract is complete but not yet invoked by production callers, and the research wrapper retains its bounded run-scoped archive contract for compatibility | `dt_builder_backend.methodology.archive`, `dt_builder_backend.methodology.runtime`, `dt_builder_research/pareto_archive.py` |
-| $P_\text{LLM}(d \mid \mathfrak{S}, H_{t-1})$ | LLM proposal distribution for candidate architectures | Canonical runtime contract is typed as `ProposalRequest`/`ProposalCandidate`, carrying `methodology_prompt_history` and selected exemplars into the next upper-level proposal surface; the existing research path still uses `agent.run_structured_turn(prompt_pack, ...)` with `RequestPack + seeds + feedback_history + optional bounded archive exemplars` | `dt_builder_backend.methodology.runtime`, `dt_builder_research/app_server.py`, `dt_builder_research/prompts.py`, `dt_builder_research/pipeline.py` |
+| $P_\text{LLM}(d \mid \mathfrak{S}, H_{t-1})$ | LLM proposal distribution for candidate architectures | Canonical runtime contract is typed as `ProposalRequest`/`ProposalCandidate`, carrying `methodology_prompt_history`, a `methodology_prompt_history_hash` acknowledgement target, and selected exemplars into the next upper-level proposal surface; the existing research path still uses `agent.run_structured_turn(prompt_pack, ...)` with `RequestPack + seeds + feedback_history + optional bounded archive exemplars` | `dt_builder_backend.methodology.runtime`, `dt_builder_research/app_server.py`, `dt_builder_research/prompts.py`, `dt_builder_research/pipeline.py` |
 | $H_t$ | Prompt history / learning trajectory | Canonical backend payload from `build_methodology_prompt_history(...)`, augmented by existing research `feedback_history: list[CandidateFeedbackSummary]` where the research wrapper remains in use | `dt_builder_backend.methodology.context`, `dt_builder_backend.methodology.runtime`, `dt_builder_research/pipeline.py:run_build`, `dt_builder_research/contracts.py:CandidateFeedbackSummary` |
 | $\mathcal{E}_t \subset \mathcal{A}_\text{global}$ | Top-K exemplars for in-context learning | Canonical deterministic top-K exemplar payload comes from the backend methodology archive/context facade; research prompts retain bounded archive-enabled exemplar injection for compatibility | `dt_builder_backend.methodology.archive`, `dt_builder_backend.methodology.context`, `dt_builder_research/pipeline.py`, `dt_builder_research/prompts.py` |
 | $U(d,\theta^*) = \sum_j w_j \tilde{J}_j$ | Scalarized utility for exemplar ranking | Implemented in bounded archive-enabled form for exemplar ranking and post-build `top_k` selection; the no-flag path now defaults to utility-based `top_k`, while universal hypervolume defaulting remains deferred | `dt_builder_research/pareto_archive.py`, `dt_builder_research/pipeline_ranking.py` |
 | $\mathfrak{S}$ | System specification (user request) | `request_text` + attachments → `RequestPack` (`normalized_problem, chain_family_candidates, requested_outcomes, evaluation_signals, ...`) | `dt_builder_research/pipeline_request.py` |
 | Schema validation step (Alg. 2, step 6 in [`METHODOLOGY.md`](./METHODOLOGY.md)) | Reject candidates failing $\mathbb{I}_\text{ct}$; feed back errors | Compile-repair loop in `_build_candidate_v2`: compile error → normalized feedback → next prompt attempt (up to `repair_attempts + 1`) | `dt_builder_research/pipeline.py` |
 | Alg. 1 (NSGA-II Lower-Level Solver) | Lower-level continuous-parameter solver for fixed architecture $d$ | `run_mixed_nsga2` | `optimization/mixed_nsga2.py` |
-| Alg. 2 (Spec2Twin-Chain Bi-Level Optimization Loop) | Full nested pipeline: upper-level LLM architecture proposal + lower-level NSGA-II refinement + global Pareto archive update | Canonical first-class backend facade: `run_methodology_runtime(...)` with explicit `algorithm_iterations`, `candidate_budget_per_iteration`, `stage2_max_iterations`, archive merge, top-K selection, `H_t`, and redesign-context propagation. This surface is contract-complete but not yet invoked by production callers; production wiring lands in a follow-up commit. Existing `run_request_native_methodology_iteration(...)` remains a compatibility single-iteration Stage 1 → Stage 2 shell, and `cli.main → run_build` remains the research wrapper path. | `dt_builder_backend.methodology.runtime`, `dt_builder_backend.experiment_runner`, end-to-end flow per §3 |
+| Alg. 2 (Spec2Twin-Chain Bi-Level Optimization Loop) | Full nested pipeline: upper-level LLM architecture proposal + lower-level NSGA-II refinement + global Pareto archive update | Canonical first-class backend facade: `run_methodology_runtime(...)` with explicit `algorithm_iterations`, `candidate_budget_per_iteration`, `stage2_max_iterations`, archive merge, top-K selection, `H_t`, and redesign-context propagation. Runtime records include prompt/redesign-context input hashes and runner ack hashes, and multi-iteration status rejects stalled later transitions. This surface is contract-complete but not yet invoked by production callers; production wiring lands in a follow-up commit. Existing `run_request_native_methodology_iteration(...)` remains a compatibility single-iteration Stage 1 → Stage 2 shell, and `cli.main → run_build` remains the research wrapper path. | `dt_builder_backend.methodology.runtime`, `dt_builder_backend.experiment_runner`, end-to-end flow per §3 |
 
 ### 16.3 Objective-axis coverage of shipped evaluation seeds
 
@@ -1685,7 +1698,7 @@ The LLM in the upper level serves as a **heuristic prior / "knowledgeable archit
 
 The code implements the **structure** of the bi-level program in [`METHODOLOGY.md`](./METHODOLOGY.md) faithfully: (a) LLM-driven architectural candidate generation, (b) schema-validated compilation into an executable contract, (c) NSGA-II with constraint-domination on a conditional parameter space, (d) a backend-owned `dt_builder_backend.methodology` facade for archive / exemplar / `H_t` / redesign-context propagation plus the older run-scoped research archive wrapper, (e) a graduated default-on three-axis rollout with explicit rollback modes, and (f) additive feedback-history-driven in-context learning. The remaining delta is now mostly about **boundedness and rollout scope**, not total absence:
 
-1. **Archive / exemplar / frontier-aware selection are now first-class but still bounded**: the backend methodology facade owns the canonical Algorithm-2 archive/top-K/`H_t` contract, while the research wrapper remains run-scoped and the utility-based `top_k` default is conservative by design.
+1. **Archive / exemplar / frontier-aware selection are now first-class but still bounded**: the backend methodology facade owns the canonical Algorithm-2 archive/top-K/`H_t` contract, including hash-acknowledged prompt/redesign-context consumption and stalled-iteration rejection, while the research wrapper remains run-scoped and the utility-based `top_k` default is conservative by design.
 2. **Three-axis is now the default no-flag path**, but explicit `off` / `opt_in` rollback modes remain and some profile/module sets still zero unsupported axes rather than fabricating them.
 3. **Compatibility gates remain narrow**: hypervolume is intentionally limited to compatible single-bucket 2D/3D cases with deterministic fallback.
 4. **Committee graduation stops at advisory**: `full` remains explicit-only, and the broader raw Phase 3 committee expansion is still deferred.
