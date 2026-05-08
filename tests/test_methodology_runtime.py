@@ -1,23 +1,18 @@
 from __future__ import annotations
 
-import hashlib
-import json
 from dataclasses import fields, is_dataclass
 from typing import Any
 
 from dt_builder_backend.methodology.runtime import (
     MethodologyRuntimeConfig,
+    MethodologyRuntimeInputs,
     MethodologyStage2Result,
     ProposalCandidate,
     ProposalRequest,
     ProposalResult,
+    Stage2Request,
     run_methodology_runtime,
 )
-
-
-def _hash_payload(payload: Any) -> str:
-    encoded = json.dumps(payload, sort_keys=True, default=str, separators=(",", ":"))
-    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
 def _candidate(index: int = 1) -> ProposalCandidate:
@@ -84,11 +79,7 @@ class _AckingProposalRunner(_RecordingProposalRunner):
         self.requests.append(request)
         return ProposalResult(
             candidates=(_candidate(request.iteration_index),),
-            consumed_prompt_history_hash=(
-                _hash_payload(request.methodology_prompt_history)
-                if request.methodology_prompt_history
-                else None
-            ),
+            consumed_prompt_history_hash=request.methodology_prompt_history_hash,
         )
 
 
@@ -97,11 +88,7 @@ class _AckingStage2Runner(_RecordingStage2Runner):
         base = super().__call__(request)
         return MethodologyStage2Result(
             frontier=base.frontier,
-            consumed_redesign_context_hash=(
-                _hash_payload(request.redesign_context)
-                if request.redesign_context
-                else None
-            ),
+            consumed_redesign_context_hash=request.redesign_context_hash,
         )
 
 
@@ -110,6 +97,7 @@ def test_proposal_runner_contract_is_typed_and_carries_h_t() -> None:
     request_fields = {field.name for field in fields(ProposalRequest)}
     assert {
         "methodology_prompt_history",
+        "methodology_prompt_history_hash",
         "methodology_exemplars",
         "iteration_index",
     }.issubset(request_fields)
@@ -117,6 +105,33 @@ def test_proposal_runner_contract_is_typed_and_carries_h_t() -> None:
     assert is_dataclass(ProposalCandidate)
     output_fields = {field.name for field in fields(ProposalCandidate)}
     assert "design" in output_fields
+
+    assert is_dataclass(Stage2Request)
+    stage2_request_fields = {field.name for field in fields(Stage2Request)}
+    assert {"redesign_context", "redesign_context_hash"}.issubset(stage2_request_fields)
+
+
+def test_request_dataclasses_preserve_previous_keyword_construction_without_hashes() -> (
+    None
+):
+    proposal_request = ProposalRequest(
+        iteration_index=1,
+        request_inputs=MethodologyRuntimeInputs(),
+        methodology_prompt_history={},
+        methodology_exemplars={},
+        candidate_budget=1,
+    )
+    stage2_request = Stage2Request(
+        iteration_index=1,
+        candidate_index=1,
+        candidate=_candidate(1),
+        stage2_max_iterations=1,
+        seed=0,
+        redesign_context={},
+    )
+
+    assert proposal_request.methodology_prompt_history_hash is None
+    assert stage2_request.redesign_context_hash is None
 
 
 def test_runtime_separates_algorithm_iterations_from_stage2_iterations() -> None:
@@ -234,9 +249,10 @@ def test_runtime_does_not_mark_prompt_history_consumed_without_runner_ack() -> N
 
 
 def test_runtime_records_proposal_prompt_history_ack_hash() -> None:
+    proposal_runner = _AckingProposalRunner()
     result = run_methodology_runtime(
         config=MethodologyRuntimeConfig(algorithm_iterations=2),
-        proposal_runner=_AckingProposalRunner(),
+        proposal_runner=proposal_runner,
         stage2_runner=_RecordingStage2Runner(),
     )
 
@@ -244,6 +260,10 @@ def test_runtime_records_proposal_prompt_history_ack_hash() -> None:
     assert second_record.prompt_history_consumed is True
     assert (
         second_record.proposal_consumed_prompt_history_hash
+        == second_record.prompt_history_input_hash
+    )
+    assert (
+        proposal_runner.requests[1].methodology_prompt_history_hash
         == second_record.prompt_history_input_hash
     )
 
@@ -261,3 +281,72 @@ def test_runtime_records_stage2_redesign_context_ack_hash() -> None:
         second_record.stage2_consumed_redesign_context_hash
         == second_record.redesign_context_input_hash
     )
+
+
+def test_runtime_exposes_expected_ack_hashes_on_runner_requests() -> None:
+    proposal_runner = _AckingProposalRunner()
+    stage2_runner = _AckingStage2Runner()
+
+    result = run_methodology_runtime(
+        config=MethodologyRuntimeConfig(algorithm_iterations=2),
+        proposal_runner=proposal_runner,
+        stage2_runner=stage2_runner,
+    )
+
+    assert proposal_runner.requests[0].methodology_prompt_history_hash is None
+    assert proposal_runner.requests[1].methodology_prompt_history_hash
+    assert stage2_runner.requests[0].redesign_context_hash is None
+    assert stage2_runner.requests[1].redesign_context_hash
+    assert (
+        proposal_runner.requests[1].methodology_prompt_history_hash
+        == result.iterations[1].prompt_history_input_hash
+    )
+    assert (
+        stage2_runner.requests[1].redesign_context_hash
+        == result.iterations[1].redesign_context_input_hash
+    )
+
+
+def test_runtime_normalizes_mapping_candidate_design_and_metadata() -> None:
+    class MappingProposalRunner:
+        def __call__(self, request: ProposalRequest) -> dict[str, Any]:
+            return {
+                "candidates": [
+                    {
+                        "design": dict(_candidate(7).design),
+                        "metadata": {"candidate_dir": "from_mapping"},
+                    }
+                ]
+            }
+
+    result = run_methodology_runtime(
+        config=MethodologyRuntimeConfig(algorithm_iterations=1),
+        proposal_runner=MappingProposalRunner(),
+        stage2_runner=_RecordingStage2Runner(),
+    )
+
+    member = result.archive_state.buckets[0].members[0]
+    assert member.skeleton_id == "skeleton_7"
+    assert member.candidate_dir == "from_mapping"
+
+
+def test_runtime_rejects_structured_mapping_candidate_with_non_mapping_design() -> None:
+    class MalformedProposalRunner:
+        def __call__(self, request: ProposalRequest) -> dict[str, Any]:
+            return {
+                "candidates": [
+                    {
+                        "design": "not-a-mapping",
+                        "metadata": {"candidate_dir": "malformed"},
+                    }
+                ]
+            }
+
+    result = run_methodology_runtime(
+        config=MethodologyRuntimeConfig(algorithm_iterations=1),
+        proposal_runner=MalformedProposalRunner(),
+        stage2_runner=_RecordingStage2Runner(),
+    )
+
+    assert result.status == "stage_failed"
+    assert "proposal_candidate_design_must_be_mapping" in result.diagnostics["error"]

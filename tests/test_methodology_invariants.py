@@ -11,6 +11,7 @@ from dt_builder_backend.methodology.runtime import (
 from dt_builder_backend.methodology.invariants import (
     ProgressSignal,
     iteration_advanced,
+    validate_methodology_progress,
 )
 
 
@@ -119,6 +120,17 @@ def test_iteration_advanced_accepts_redesign_event_only_with_consumed_history() 
 
     assert iteration_advanced(previous, ignored_history) is False
     assert iteration_advanced(previous, consumed_history) is True
+
+
+def test_multi_iteration_progress_requires_every_later_transition_to_advance() -> None:
+    first = _signal(iteration_index=1, archive_state_hash="archive-a")
+    second = _signal(iteration_index=2, archive_state_hash="archive-b")
+    stalled_third = _signal(iteration_index=3, archive_state_hash="archive-b")
+
+    ok, reason = validate_methodology_progress([first, second, stalled_third])
+
+    assert ok is False
+    assert reason == "no_algorithm2_progress_after_iteration_2"
 
 
 def test_multi_iteration_runtime_marks_incomplete_when_archive_never_advances() -> None:

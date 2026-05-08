@@ -41,8 +41,14 @@ def validate_methodology_progress(
         return True, "single_iteration"
     for previous, current in zip(signals, signals[1:]):
         if iteration_advanced(previous, current):
-            return True, "advanced"
-    return False, "no_algorithm2_progress_after_first_iteration"
+            continue
+        if int(previous.iteration_index) == 1:
+            return False, "no_algorithm2_progress_after_first_iteration"
+        return (
+            False,
+            f"no_algorithm2_progress_after_iteration_{int(previous.iteration_index)}",
+        )
+    return True, "advanced"
 
 
 __all__ = ["ProgressSignal", "iteration_advanced", "validate_methodology_progress"]

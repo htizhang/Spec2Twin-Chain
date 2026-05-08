@@ -56,6 +56,7 @@ class ProposalRequest:
     methodology_prompt_history: Mapping[str, Any]
     methodology_exemplars: Mapping[str, Any]
     candidate_budget: int
+    methodology_prompt_history_hash: str | None = None
 
 
 @dataclass(frozen=True)
@@ -86,6 +87,7 @@ class Stage2Request:
     stage2_max_iterations: int
     seed: int
     redesign_context: Mapping[str, Any]
+    redesign_context_hash: str | None = None
 
 
 @dataclass(frozen=True)
@@ -139,6 +141,27 @@ def _normalize_inputs(
     return inputs if inputs is not None else MethodologyRuntimeInputs()
 
 
+def _normalize_candidate(candidate: Any) -> ProposalCandidate:
+    if isinstance(candidate, ProposalCandidate):
+        return candidate
+    if isinstance(candidate, Mapping):
+        if "design" in candidate:
+            raw_design = candidate.get("design", {})
+            if not isinstance(raw_design, Mapping):
+                raise TypeError("proposal_candidate_design_must_be_mapping")
+            design = dict(raw_design)
+            raw_metadata = candidate.get("metadata", {})
+            metadata = dict(raw_metadata) if isinstance(raw_metadata, Mapping) else {}
+            return ProposalCandidate(
+                design=design,
+                authored_package=candidate.get("authored_package"),
+                compiled_package=candidate.get("compiled_package"),
+                metadata=metadata,
+            )
+        return ProposalCandidate(design=dict(candidate))
+    raise TypeError("proposal_candidate_must_be_mapping_or_dataclass")
+
+
 def _normalize_proposal_result(result: Any) -> ProposalResult:
     if isinstance(result, ProposalResult):
         return result
@@ -147,11 +170,7 @@ def _normalize_proposal_result(result: Any) -> ProposalResult:
     if isinstance(result, Mapping):
         if "candidates" in result:
             candidates = tuple(
-                (
-                    item
-                    if isinstance(item, ProposalCandidate)
-                    else ProposalCandidate(design=dict(item))
-                )
+                _normalize_candidate(item)
                 for item in result.get("candidates", [])
                 if isinstance(item, (ProposalCandidate, Mapping))
             )
@@ -159,11 +178,13 @@ def _normalize_proposal_result(result: Any) -> ProposalResult:
                 candidates=candidates,
                 consumed_prompt_history_hash=result.get("consumed_prompt_history_hash"),
             )
-        return ProposalResult(candidates=(ProposalCandidate(design=dict(result)),))
+        return ProposalResult(candidates=(_normalize_candidate(result),))
     candidates = getattr(result, "candidates", None)
     if candidates is not None:
         return ProposalResult(
-            candidates=tuple(candidates),
+            candidates=tuple(
+                _normalize_candidate(candidate) for candidate in candidates
+            ),
             consumed_prompt_history_hash=getattr(
                 result, "consumed_prompt_history_hash", None
             ),
@@ -247,10 +268,17 @@ def run_methodology_runtime(
         1, max(1, int(active_config.algorithm_iterations)) + 1
     ):
         try:
+            proposal_prompt_history = dict(previous_prompt_history)
+            proposal_prompt_history_hash = (
+                _stable_hash(proposal_prompt_history)
+                if proposal_prompt_history
+                else None
+            )
             proposal_request = ProposalRequest(
                 iteration_index=iteration_index,
                 request_inputs=active_inputs,
-                methodology_prompt_history=dict(previous_prompt_history),
+                methodology_prompt_history=proposal_prompt_history,
+                methodology_prompt_history_hash=proposal_prompt_history_hash,
                 methodology_exemplars=dict(previous_exemplars),
                 candidate_budget=candidate_budget,
             )
@@ -260,13 +288,20 @@ def run_methodology_runtime(
             if not proposal_result.candidates:
                 raise RuntimeError("proposal_runner_returned_no_candidates")
             candidate = proposal_result.candidates[0]
+            stage2_redesign_context = dict(previous_redesign_context)
+            stage2_redesign_context_hash = (
+                _stable_hash(stage2_redesign_context)
+                if stage2_redesign_context
+                else None
+            )
             stage2_request = Stage2Request(
                 iteration_index=iteration_index,
                 candidate_index=1,
                 candidate=candidate,
                 stage2_max_iterations=max(1, int(active_config.stage2_max_iterations)),
                 seed=int(active_config.seed),
-                redesign_context=dict(previous_redesign_context),
+                redesign_context=stage2_redesign_context,
+                redesign_context_hash=stage2_redesign_context_hash,
             )
             stage2_result = _normalize_stage2_result(stage2_runner(stage2_request))
         except (
@@ -308,16 +343,8 @@ def run_methodology_runtime(
         )
         archive_hash = _stable_hash(archive_state.to_dict())
         top_k_hash = _stable_hash(selected_exemplars)
-        prompt_history_input_hash = (
-            _stable_hash(proposal_request.methodology_prompt_history)
-            if proposal_request.methodology_prompt_history
-            else None
-        )
-        redesign_context_input_hash = (
-            _stable_hash(stage2_request.redesign_context)
-            if stage2_request.redesign_context
-            else None
-        )
+        prompt_history_input_hash = proposal_request.methodology_prompt_history_hash
+        redesign_context_input_hash = stage2_request.redesign_context_hash
         proposal_consumed_prompt_history_hash = (
             proposal_result.consumed_prompt_history_hash
         )
