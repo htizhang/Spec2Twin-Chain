@@ -424,3 +424,34 @@ section records the current anchors without changing compatibility-lane scope.
 | --- | --- |
 | `src/dt_builder_backend/builder/stage0/intake.py:1492` | Compatibility/legacy marker after prompt-safe discovery filtering. |
 | `src/dt_builder_backend/builder/stage0/intake.py:1889` | Compatibility/legacy marker after prompt-safe discovery filtering. |
+
+## 2026-05-09 Black-format anchor refresh
+
+Black formatting shifted `compiler.py` anchors without changing behavior. These
+entries preserve inventory-test traceability for current source locations.
+
+| Anchor | Note |
+| --- | --- |
+| `src/dt_builder_backend/packages/compiler.py:606` | Compatibility-lane metadata write site. |
+| `src/dt_builder_backend/packages/compiler.py:644` | Compatibility-lane metadata write site. |
+| `src/dt_builder_backend/packages/compiler.py:655` | Compatibility-lane metadata write site. |
+| `src/dt_builder_backend/packages/compiler.py:752` | Compatibility-lane metadata write site. |
+| `src/dt_builder_backend/packages/compiler.py:763` | Compatibility-lane metadata write site. |
+| `src/dt_builder_backend/packages/compiler.py:790` | Compatibility-lane metadata write site. |
+| `src/dt_builder_backend/packages/compiler.py:794` | Compatibility-lane metadata write site. |
+| `src/dt_builder_backend/packages/compiler.py:805` | Compatibility-lane metadata write site. |
+| `src/dt_builder_backend/packages/compiler.py:820` | Compatibility-lane metadata write site. |
+| `src/dt_builder_backend/packages/compiler.py:979` | Compatibility-lane structured-package helper anchor. |
+| `src/dt_builder_backend/packages/compiler.py:1003` | Compatibility-lane read/decision site. |
+| `src/dt_builder_backend/packages/compiler.py:1065` | Request-native compatibility-lane false marker. |
+| `src/dt_builder_backend/packages/compiler.py:1124` | Request-native compatibility-lane false marker. |
+| `src/dt_builder_backend/packages/compiler.py:1246` | Request-native compatibility-lane false marker. |
+| `src/dt_builder_backend/packages/compiler.py:1300` | Request-native compatibility-lane false marker. |
+| `src/dt_builder_backend/packages/compiler.py:1416` | Compile-time compatibility-lane decision site. |
+| `src/dt_builder_backend/packages/compiler.py:1420` | Compile-time compatibility-lane propagation site. |
+| `src/dt_builder_backend/packages/compiler.py:1522` | Compile-report compatibility-lane metadata site. |
+| `src/dt_builder_backend/packages/compiler.py:1617` | Compile-report compatibility-lane metadata site. |
+| `src/dt_builder_backend/packages/compiler.py:1692` | Compiled-package compatibility-lane metadata site. |
+| `src/dt_builder_backend/packages/compiler.py:2042` | Redesign compatibility-lane propagation site. |
+| `src/dt_builder_backend/packages/compiler.py:531` | Stage-1 authored-package helper anchor after Black formatting. |
+| `src/dt_builder_backend/packages/compiler.py:720` | Skeleton-payload authored-package helper anchor after Black formatting. |

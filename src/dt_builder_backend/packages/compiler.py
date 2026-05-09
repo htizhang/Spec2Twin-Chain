@@ -88,6 +88,7 @@ _COMPILE_CACHE_CLEAR_ENV = "DT_BUILDER_CLEAR_COMPILE_CACHE"
 _COMPILE_CACHE_DIR_ENV = "DT_BUILDER_COMPILE_CACHE_DIR"
 _WARM_START_FRACTION_ENV = "DT_BUILDER_WARM_START_FRACTION"
 
+
 def _capability_gate_metadata(
     contract: RuntimeCapabilityContract,
 ) -> dict[str, Any]:
