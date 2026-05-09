@@ -20,7 +20,9 @@ def test_part2_congestion_smoke_includes_score_and_guardrails(tmp_path) -> None:
 
     run_part2_congestion(output_dir=tmp_path)
 
-    score_report = json.loads((tmp_path / "score_report.json").read_text(encoding="utf-8"))
+    score_report = json.loads(
+        (tmp_path / "score_report.json").read_text(encoding="utf-8")
+    )
     completion_metadata = json.loads(
         (tmp_path / "completion_metadata.json").read_text(encoding="utf-8")
     )
@@ -44,3 +46,22 @@ def test_part2_congestion_smoke_includes_score_and_guardrails(tmp_path) -> None:
     records = {record["raw_key"]: record for record in admission["records"]}
     assert records["congestion_queue_threshold"]["reason"] == "registry_admitted"
     assert records["congestion_queue_threshold"]["owner_component"] == "congestion"
+
+
+def test_part2_congestion_discovery_report_matches_hardcoded_surface(tmp_path) -> None:
+    from paper_experiments.scripts.run_part2_congestion import (
+        PARAMETER_SURFACE,
+        run_part2_congestion,
+    )
+
+    manifest = run_part2_congestion(output_dir=tmp_path)
+
+    assert "parameter_surface_discovery_report" in manifest
+    report = json.loads(
+        (tmp_path / "parameter_surface_discovery_report.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert set(report["selected_keys"]) == set(PARAMETER_SURFACE)
+    assert report["selected_for_guidance_bounds"] == PARAMETER_SURFACE
+    assert report["package_scoped_candidates"] == {}

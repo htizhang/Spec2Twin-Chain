@@ -10,13 +10,10 @@ import importlib.util
 import json
 from pathlib import Path
 import re
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Mapping, Sequence
 
 from dt_builder_backend.builder.shared import extract_json
-from dt_builder_backend.catalog.components import (
-    known_components,
-    normalize_enabled_modules,
-)
+from dt_builder_backend.catalog.components import known_components
 from dt_builder_backend.catalog.defaults import DEFAULT_CHAIN_PROFILE
 from dt_builder_backend.catalog.parameter_registry import (
     parameter_registry_prompt_fragment,
@@ -51,6 +48,12 @@ from dt_builder_backend.packages.evaluation import (
 )
 from dt_builder_backend.packages.runtime_capabilities import (
     build_runtime_capability_prompt_context,
+)
+from dt_builder_backend.methodology.parameter_surface import (
+    ObjectiveParameterSurfaceRequest,
+    discover_parameter_surface,
+    normalize_discovery_mode,
+    sanitize_parameter_surface_discovery_report,
 )
 
 _SUPPORTED_SUFFIXES = {
@@ -860,9 +863,8 @@ def _apply_evidence_surface_guidance(
         if scoring_intent:
             normalized["scoring_intent"] = scoring_intent
 
-    if (
-        isinstance(guidance.get("package_first_targets"), Sequence)
-        and not isinstance(guidance.get("package_first_targets"), (str, bytes))
+    if isinstance(guidance.get("package_first_targets"), Sequence) and not isinstance(
+        guidance.get("package_first_targets"), (str, bytes)
     ):
         package_targets = [
             str(item).strip()
@@ -907,6 +909,137 @@ def _apply_evidence_surface_guidance(
                 normalized["component_intents"] = filtered_intents
 
     return normalized
+
+
+def _discovery_report_from_metadata(
+    benchmark_metadata: Mapping[str, Any] | None,
+) -> tuple[str, dict[str, Any] | None]:
+    metadata = dict(benchmark_metadata or {})
+    mode = normalize_discovery_mode(metadata.get("discovery_mode"))
+    if not bool(metadata.get("parameter_surface_discovery_enabled", False)):
+        mode = "off"
+    raw_report = metadata.get("parameter_surface_discovery_report")
+    report = dict(raw_report) if isinstance(raw_report, Mapping) else None
+    if mode == "off":
+        return mode, None
+    return mode, sanitize_parameter_surface_discovery_report(
+        report, discovery_mode=mode
+    )
+
+
+def _discovery_prompt_guidance(
+    benchmark_metadata: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    mode, report = _discovery_report_from_metadata(benchmark_metadata)
+    if mode != "suggest" or not report:
+        return {}
+    if report.get("integrity_status") == "hash_mismatch":
+        return {}
+    canonical_bounds = dict(report.get("selected_for_guidance_bounds", {}) or {})
+    if not canonical_bounds:
+        canonical_bounds = dict(report.get("suggested_canonical_bounds", {}) or {})
+    if not canonical_bounds:
+        return {}
+    return {
+        "canonical_parameter_bounds": canonical_bounds,
+        "selected_keys": [
+            str(key)
+            for key in report.get("selected_keys", []) or []
+            if str(key) in canonical_bounds
+        ],
+        "discovery_mode": "suggest",
+    }
+
+
+def _prompt_safe_discovery_report(report: Mapping[str, Any]) -> dict[str, Any]:
+    prompt_report = dict(report)
+    prompt_report.pop("provenance_summary", None)
+    return prompt_report
+
+
+def _apply_parameter_surface_discovery_guidance(
+    payload: Mapping[str, Any],
+    *,
+    discovery_report: Mapping[str, Any] | None,
+    discovery_mode: str,
+) -> dict[str, Any]:
+    """Apply advisory discovery to Stage-0 payloads without bypassing compiler gates."""
+    mode = normalize_discovery_mode(discovery_mode)
+    discovery_report = sanitize_parameter_surface_discovery_report(
+        discovery_report, discovery_mode=mode
+    )
+    if mode == "off" or not isinstance(discovery_report, Mapping):
+        return dict(payload)
+    normalized = dict(payload)
+    if mode != "suggest":
+        return normalized
+    metadata = dict(normalized.get("metadata", {}) or {})
+    metadata["parameter_surface_discovery_report"] = _prompt_safe_discovery_report(
+        discovery_report
+    )
+    metadata["parameter_surface_discovery_mode"] = mode
+    normalized["metadata"] = metadata
+    if discovery_report.get("integrity_status") == "hash_mismatch":
+        return normalized
+    current_bounds = normalized.get("parameter_bounds")
+    if isinstance(current_bounds, Mapping) and dict(current_bounds):
+        return normalized
+    canonical_bounds = dict(
+        discovery_report.get("selected_for_guidance_bounds", {}) or {}
+    )
+    if not canonical_bounds:
+        canonical_bounds = dict(
+            discovery_report.get("suggested_canonical_bounds", {}) or {}
+        )
+    if canonical_bounds:
+        normalized["parameter_bounds"] = canonical_bounds
+    return normalized
+
+
+def _ensure_parameter_surface_discovery_metadata(
+    *,
+    request_text: str,
+    evidence_pack: EvidencePack,
+    benchmark_metadata: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    metadata = dict(benchmark_metadata or {})
+    mode = normalize_discovery_mode(metadata.get("discovery_mode"))
+    enabled = bool(metadata.get("parameter_surface_discovery_enabled", False))
+    if not enabled or mode == "off":
+        return metadata
+    if isinstance(metadata.get("parameter_surface_discovery_report"), Mapping):
+        return metadata
+    guidance = _evidence_surface_guidance(evidence_pack)
+    report = discover_parameter_surface(
+        ObjectiveParameterSurfaceRequest(
+            request_text=request_text,
+            enabled_modules=tuple(
+                str(item)
+                for item in guidance.get("enabled_modules", []) or []
+                if str(item).strip()
+            ),
+            enabled_capabilities=tuple(
+                str(item)
+                for item in guidance.get("package_first_targets", []) or []
+                if str(item).strip()
+            ),
+            scoring_intent=(
+                dict(guidance.get("suggested_scoring_intent", {}) or {})
+                if isinstance(guidance.get("suggested_scoring_intent"), Mapping)
+                else {}
+            ),
+            objectives=tuple(guidance.get("suggested_objectives", []) or ()),
+            raw_requested_bounds=(
+                dict(guidance.get("canonical_parameter_bounds", {}) or {})
+                if isinstance(guidance.get("canonical_parameter_bounds"), Mapping)
+                else {}
+            ),
+            discovery_mode=mode,
+            metadata=metadata,
+        )
+    ).to_dict()
+    metadata["parameter_surface_discovery_report"] = report
+    return metadata
 
 
 def _normalize_requested_capabilities(
@@ -1104,7 +1237,7 @@ def _prompt_context(
     benchmark_metadata: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     extracted_items = [dict(item) for item in evidence_pack.extracted_items[:12]]
-    return {
+    context = {
         "request_text": request_text,
         "source_manifest": manifest_path,
         "evidence_warnings": list(evidence_pack.warnings),
@@ -1113,6 +1246,10 @@ def _prompt_context(
         "capability_context": build_runtime_capability_prompt_context(),
         "orchestration_metadata": _orchestration_metadata(benchmark_metadata),
     }
+    discovery_guidance = _discovery_prompt_guidance(benchmark_metadata)
+    if discovery_guidance:
+        context["parameter_surface_discovery_guidance"] = discovery_guidance
+    return context
 
 
 def _design_prompt(
@@ -1622,6 +1759,11 @@ def author_problem_formulation(
     verifier_cwd: str | None = None,
     benchmark_metadata: Mapping[str, Any] | None = None,
 ) -> tuple[ProblemFormulation, EvaluationContract, DesignBrief]:
+    benchmark_metadata = _ensure_parameter_surface_discovery_metadata(
+        request_text=request_text,
+        evidence_pack=evidence_pack,
+        benchmark_metadata=benchmark_metadata,
+    )
     payload, response = _invoke_problem_formulation_worker(
         request_text=request_text,
         evidence_pack=evidence_pack,
@@ -1636,6 +1778,14 @@ def author_problem_formulation(
         benchmark_metadata=benchmark_metadata,
     )
     payload = _apply_evidence_surface_guidance(payload, evidence_pack=evidence_pack)
+    discovery_mode, discovery_report = _discovery_report_from_metadata(
+        benchmark_metadata
+    )
+    payload = _apply_parameter_surface_discovery_guidance(
+        payload,
+        discovery_report=discovery_report,
+        discovery_mode=discovery_mode,
+    )
     current_session_id = response.session_id
     verifier_verdict: dict[str, Any] = {}
     last_compile_error: Exception | None = None
@@ -1709,6 +1859,11 @@ def author_problem_formulation(
             )
             payload = _apply_evidence_surface_guidance(
                 payload, evidence_pack=evidence_pack
+            )
+            payload = _apply_parameter_surface_discovery_guidance(
+                payload,
+                discovery_report=discovery_report,
+                discovery_mode=discovery_mode,
             )
             current_session_id = response.session_id or current_session_id
             continue

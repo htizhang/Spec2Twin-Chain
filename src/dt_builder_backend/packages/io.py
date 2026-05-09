@@ -131,6 +131,14 @@ def write_compiled_package(
             compiled_root / "parameter_admission_report.json",
             parameter_admission_report,
         )
+    parameter_surface_discovery_report = dict(
+        artifacts.compile_report.get("parameter_surface_discovery_report", {}) or {}
+    )
+    if parameter_surface_discovery_report:
+        _write_json(
+            compiled_root / "parameter_surface_discovery_report.json",
+            parameter_surface_discovery_report,
+        )
     component_root = compiled_root / "components"
     component_root.mkdir(parents=True, exist_ok=True)
     for manifest in artifacts.component_manifests:

@@ -6,6 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import dt_builder_research.cli as cli_module
+from dt_builder_backend.methodology.parameter_surface import stable_discovery_hash
 from dt_builder_backend.packages.compiler import (
     build_score_report,
     compile_skeleton_package,
@@ -25,6 +26,51 @@ def _without_compile_cache(payload: dict[str, object]) -> dict[str, object]:
     normalized["metadata"] = metadata
     normalized.pop("content_hash", None)
     return normalized
+
+
+def _without_report_volatiles(payload: dict[str, object]) -> dict[str, object]:
+    normalized = json.loads(json.dumps(payload))
+    normalized.pop("compile_cache", None)
+    normalized.pop("created_at_utc", None)
+    normalized.pop("compiled_at_utc", None)
+    normalized.pop("content_hash", None)
+    return normalized
+
+
+def _discovery_report(*, mode: str) -> dict[str, object]:
+    report: dict[str, object] = {
+        "artifact_kind": "parameter_surface_discovery_report",
+        "schema_version": "1.0",
+        "discovery_mode": mode,
+        "selected_keys": ["block_interval_sec"] if mode != "off" else [],
+        "suggested_canonical_bounds": (
+            {"block_interval_sec": [8.0, 20.0]} if mode != "off" else {}
+        ),
+        "selected_for_guidance_bounds": {},
+        "package_scoped_candidates": {},
+        "candidate_records": (
+            [
+                {
+                    "raw_key": "block_interval_sec",
+                    "effective_key": "block_interval_sec",
+                    "source": "registry",
+                    "classification": "canonical_registry",
+                    "objective_links": ["fit"],
+                    "runtime_metric_links": ["block_time_avg"],
+                    "guardrail_links": [],
+                    "owner_component": "consensus",
+                }
+            ]
+            if mode != "off"
+            else []
+        ),
+        "rejected_candidates": [],
+        "selected_counts": {"canonical": 1 if mode != "off" else 0, "package_scoped": 0},
+        "warnings": [],
+        "provenance_summary": {},
+    }
+    report["content_hash"] = stable_discovery_hash(report)
+    return report
 
 
 def test_compile_cache_hits_and_clear_uses_deterministic_key(
@@ -112,6 +158,112 @@ def test_compile_cache_key_changes_for_catalog_version_and_custom_components(
     )
     assert catalog_artifacts.compile_report["compile_cache"]["hit"] is False
     assert component_artifacts.compile_report["compile_cache"]["hit"] is False
+
+
+def test_discovery_off_is_compile_cache_and_report_invariant(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    monkeypatch.setenv("DT_BUILDER_ENABLE_COMPILE_CACHE", "1")
+    monkeypatch.setenv("DT_BUILDER_COMPILE_CACHE_DIR", str(tmp_path / "compile-cache"))
+    monkeypatch.delenv("DT_BUILDER_CLEAR_COMPILE_CACHE", raising=False)
+
+    base_package = make_minimal_skeleton_package()
+    off_report = {
+        "artifact_kind": "parameter_surface_discovery_report",
+        "schema_version": "1.0",
+        "discovery_mode": "off",
+        "selected_keys": [],
+        "suggested_canonical_bounds": {},
+        "selected_for_guidance_bounds": {},
+        "package_scoped_candidates": {},
+        "candidate_records": [],
+        "rejected_candidates": [],
+        "selected_counts": {"canonical": 0, "package_scoped": 0},
+        "warnings": [],
+        "provenance_summary": {},
+    }
+    explicit_off_package = replace(
+        base_package,
+        metadata={
+            **dict(base_package.metadata),
+            "discovery_mode": "off",
+            "parameter_surface_discovery_enabled": False,
+            "parameter_surface_discovery_hash": "off-mode-hash",
+            "consumed_parameter_surface_discovery_hash": "off-mode-consumed-hash",
+            "parameter_surface_discovery_warnings": ["off-mode-diagnostic"],
+            "parameter_surface_discovery_report": off_report,
+            "stage1_requirements": {
+                "discovery_mode": "off",
+                "parameter_surface_discovery_enabled": False,
+                "parameter_surface_discovery_hash": "off-mode-hash",
+                "consumed_parameter_surface_discovery_hash": (
+                    "off-mode-consumed-hash"
+                ),
+                "parameter_surface_discovery_warnings": ["off-mode-diagnostic"],
+            },
+        },
+    )
+
+    base_artifacts = compile_skeleton_package(base_package)
+    explicit_off_artifacts = compile_skeleton_package(explicit_off_package)
+
+    assert (
+        "parameter_surface_discovery_report"
+        not in explicit_off_artifacts.compile_report
+    )
+    assert (
+        "parameter_surface_discovery_report"
+        not in explicit_off_artifacts.compiled_package.metadata
+    )
+    assert (
+        base_artifacts.compile_report["compile_cache"]["cache_key"]
+        == explicit_off_artifacts.compile_report["compile_cache"]["cache_key"]
+    )
+    assert explicit_off_artifacts.compile_report["compile_cache"]["hit"] is True
+    assert _without_report_volatiles(
+        base_artifacts.compile_report
+    ) == _without_report_volatiles(explicit_off_artifacts.compile_report)
+
+
+def test_discovery_audit_uses_distinct_compile_cache_key_from_off(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    monkeypatch.setenv("DT_BUILDER_ENABLE_COMPILE_CACHE", "1")
+    monkeypatch.setenv("DT_BUILDER_COMPILE_CACHE_DIR", str(tmp_path / "compile-cache"))
+    monkeypatch.delenv("DT_BUILDER_CLEAR_COMPILE_CACHE", raising=False)
+
+    base_package = make_minimal_skeleton_package()
+    off_package = replace(
+        base_package,
+        metadata={
+            **dict(base_package.metadata),
+            "discovery_mode": "off",
+            "parameter_surface_discovery_report": _discovery_report(mode="off"),
+            "stage1_requirements": {"discovery_mode": "off"},
+        },
+    )
+    audit_package = replace(
+        base_package,
+        metadata={
+            **dict(base_package.metadata),
+            "discovery_mode": "audit",
+            "parameter_surface_discovery_report": _discovery_report(mode="audit"),
+            "stage1_requirements": {"discovery_mode": "audit"},
+        },
+    )
+
+    off_artifacts = compile_skeleton_package(off_package)
+    audit_artifacts = compile_skeleton_package(audit_package)
+
+    assert "parameter_surface_discovery_report" not in off_artifacts.compile_report
+    assert "parameter_surface_discovery_report" in audit_artifacts.compile_report
+    assert (
+        off_artifacts.compile_report["compile_cache"]["cache_key"]
+        != audit_artifacts.compile_report["compile_cache"]["cache_key"]
+    )
+    assert audit_artifacts.compile_report["compile_cache"]["hit"] is False
 
 
 def test_compile_cache_reporting_surfaces_include_run_manifest_and_inspect_output(

@@ -1,14 +1,26 @@
 from __future__ import annotations
 
+# ruff: noqa: E402 - script mode must add repo src/ before backend imports.
+
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_SRC_ROOT = _REPO_ROOT / "src"
+if str(_SRC_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SRC_ROOT))
 
 from dt_builder_backend.inclusion import (
     FeeCurveScorer,
     SenderPolicyEvaluator,
     load_fixture_pack,
+)
+from dt_builder_backend.methodology.parameter_surface import (
+    ObjectiveParameterSurfaceRequest,
+    discover_parameter_surface,
 )
 from dt_builder_backend.packages.parameter_admission import (
     build_parameter_admission_result,
@@ -36,14 +48,12 @@ _DEFAULTS: dict[str, Any] = {
     "fee_cap_gwei": 50_000_000.0,  # 0.05 ETH in gwei
 }
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-
 
 def _load_capability_seed() -> dict[str, Any]:
     return json.loads(
-        (_REPO_ROOT / "app_bundle" / "seeds" / "capability-inclusion-policy.json").read_text(
-            encoding="utf-8"
-        )
+        (
+            _REPO_ROOT / "app_bundle" / "seeds" / "capability-inclusion-policy.json"
+        ).read_text(encoding="utf-8")
     )
 
 
@@ -68,6 +78,36 @@ def _component_manifest_from_seed() -> dict[str, Any]:
         "verifier_verdict": {"verdict": "PASS"},
         "validation_report": {"valid": True},
     }
+
+
+def _parameter_surface_discovery_report() -> dict[str, Any]:
+    return discover_parameter_surface(
+        ObjectiveParameterSurfaceRequest(
+            request_text=(
+                "Optimize sender-side inclusion policy with fee bidding, replacement "
+                "strategy, urgency tiers, target-horizon inclusion probability, "
+                "replacement validity, and fee cost guardrails."
+            ),
+            enabled_capabilities=("inclusion_policy",),
+            enabled_modules=("mempool", "network", "execution"),
+            scoring_intent={
+                "objectives": [
+                    {"name": "J_fit", "metric": "inclusion_prob_final"},
+                    {"name": "J_stab", "metric": "replacement_invalid_count"},
+                    {"name": "J_cost", "metric": "fee_paid_gwei"},
+                ],
+                "primary_progress_metric": "inclusion_prob_final",
+            },
+            guardrails=(
+                "target_horizon_blocks",
+                "replacement_invalid_count",
+                "fee_cap",
+            ),
+            component_manifests=(_component_manifest_from_seed(),),
+            capability_seed_payloads=(_load_capability_seed(),),
+            discovery_mode="audit",
+        )
+    ).to_dict()
 
 
 def run_part2_inclusion(
@@ -98,7 +138,10 @@ def run_part2_inclusion(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # Merge defaults with any caller overrides
-    policy_params = {**_DEFAULTS, **{k: v for k, v in policy_kwargs.items() if k in _DEFAULTS}}
+    policy_params = {
+        **_DEFAULTS,
+        **{k: v for k, v in policy_kwargs.items() if k in _DEFAULTS},
+    }
 
     # Load fixture pack
     scenarios = load_fixture_pack(fixture_path)
@@ -143,7 +186,9 @@ def run_part2_inclusion(
         "scenario_classes": [s.scenario_class for s in scenarios],
         "time_horizons": [s.time_horizon_blocks for s in scenarios],
         "source_root": str(
-            Path(fixture_path).parent if fixture_path else "paper_experiments/config/part2_inclusion"
+            Path(fixture_path).parent
+            if fixture_path
+            else "paper_experiments/config/part2_inclusion"
         ),
     }
 
@@ -155,6 +200,7 @@ def run_part2_inclusion(
         mode="admit",
         enable_custom_runtime=True,
     )
+    parameter_surface_discovery = _parameter_surface_discovery_report()
 
     # --- component_contract_report ---
     component_contract_report: dict[str, Any] = {
@@ -205,17 +251,19 @@ def run_part2_inclusion(
     # --- optimizer_summary (per-scenario evaluation) ---
     per_scenario: list[dict[str, Any]] = []
     for scenario, ev in zip(scenarios, evaluations):
-        per_scenario.append({
-            "scenario_id": scenario.scenario_id,
-            "scenario_class": scenario.scenario_class,
-            "time_horizon_blocks": scenario.time_horizon_blocks,
-            "inclusion_probability_over_n_blocks": ev.inclusion_probability_over_n_blocks,
-            "total_fee_paid_gwei": ev.total_fee_paid_gwei,
-            "overpayment_gwei": ev.overpayment_gwei,
-            "invalid_replacement_count": ev.invalid_replacement_count,
-            "target_horizon_satisfied": ev.target_horizon_satisfied,
-            "runtime_metrics": ev.runtime_metrics,
-        })
+        per_scenario.append(
+            {
+                "scenario_id": scenario.scenario_id,
+                "scenario_class": scenario.scenario_class,
+                "time_horizon_blocks": scenario.time_horizon_blocks,
+                "inclusion_probability_over_n_blocks": ev.inclusion_probability_over_n_blocks,
+                "total_fee_paid_gwei": ev.total_fee_paid_gwei,
+                "overpayment_gwei": ev.overpayment_gwei,
+                "invalid_replacement_count": ev.invalid_replacement_count,
+                "target_horizon_satisfied": ev.target_horizon_satisfied,
+                "runtime_metrics": ev.runtime_metrics,
+            }
+        )
 
     guardrail_violations: list[str] = []
     for scenario, ev in zip(scenarios, evaluations):
@@ -243,16 +291,22 @@ def run_part2_inclusion(
     ks_distances: list[float] = []
     for scenario, ev in zip(scenarios, evaluations):
         ref_curve = [
-            {"fee_gwei": float(p.fee_gwei), "inclusion_probability": float(p.inclusion_probability)}
+            {
+                "fee_gwei": float(p.fee_gwei),
+                "inclusion_probability": float(p.inclusion_probability),
+            }
             for p in scenario.reference_inclusion_curve
         ]
-        initial_fee = float(scenario.base_fee_gwei_trace[0]) * evaluator.base_fee_multiplier
+        initial_fee = (
+            float(scenario.base_fee_gwei_trace[0]) * evaluator.base_fee_multiplier
+        )
         achieved_curve = [
             {
                 "fee_gwei": min(initial_fee, float(scenario.fee_budget_cap_gwei)),
                 "inclusion_probability": (
                     max(ev.inclusion_probability_over_n_blocks)
-                    if ev.inclusion_probability_over_n_blocks else 0.0
+                    if ev.inclusion_probability_over_n_blocks
+                    else 0.0
                 ),
             }
         ]
@@ -264,13 +318,16 @@ def run_part2_inclusion(
 
     # J_stab: variance of final inclusion probability across scenarios
     final_probs = [
-        ev.inclusion_probability_over_n_blocks[-1] if ev.inclusion_probability_over_n_blocks else 0.0
+        ev.inclusion_probability_over_n_blocks[-1]
+        if ev.inclusion_probability_over_n_blocks
+        else 0.0
         for ev in evaluations
     ]
     mean_prob = sum(final_probs) / len(final_probs) if final_probs else 0.0
     j_stab_val = (
         sum((p - mean_prob) ** 2 for p in final_probs) / len(final_probs)
-        if final_probs else 0.0
+        if final_probs
+        else 0.0
     )
 
     # J_cost: total fee paid + overpayment across all scenarios
@@ -278,12 +335,27 @@ def run_part2_inclusion(
 
     # Aggregate runtime metrics for the scoring DSL
     aggregate_runtime_metrics: dict[str, float] = {
-        "inclusion_prob_final": sum(ev.runtime_metrics.get("inclusion_prob_final", 0.0) for ev in evaluations) / len(evaluations) if evaluations else 0.0,
-        "inclusion_prob_at_horizon": sum(ev.runtime_metrics.get("inclusion_prob_at_horizon", 0.0) for ev in evaluations) / len(evaluations) if evaluations else 0.0,
+        "inclusion_prob_final": sum(
+            ev.runtime_metrics.get("inclusion_prob_final", 0.0) for ev in evaluations
+        )
+        / len(evaluations)
+        if evaluations
+        else 0.0,
+        "inclusion_prob_at_horizon": sum(
+            ev.runtime_metrics.get("inclusion_prob_at_horizon", 0.0)
+            for ev in evaluations
+        )
+        / len(evaluations)
+        if evaluations
+        else 0.0,
         "fee_paid_gwei": sum(ev.total_fee_paid_gwei for ev in evaluations),
         "overpayment_gwei": sum(ev.overpayment_gwei for ev in evaluations),
-        "replacement_attempts": sum(ev.runtime_metrics.get("replacement_attempts", 0.0) for ev in evaluations),
-        "replacement_invalid_count": float(sum(ev.invalid_replacement_count for ev in evaluations)),
+        "replacement_attempts": sum(
+            ev.runtime_metrics.get("replacement_attempts", 0.0) for ev in evaluations
+        ),
+        "replacement_invalid_count": float(
+            sum(ev.invalid_replacement_count for ev in evaluations)
+        ),
         "target_horizon_blocks": float(evaluator.target_horizon_blocks),
         "inclusion_reference_ks_distance": j_fit_val,
     }
@@ -406,6 +478,7 @@ def run_part2_inclusion(
         "request_pack": request_pack,
         "fixture_summary": fixture_summary,
         "parameter_admission_report": parameter_admission.to_dict(),
+        "parameter_surface_discovery_report": parameter_surface_discovery,
         "component_contract_report": component_contract_report,
         "sender_policy_architecture": sender_policy_architecture,
         "optimizer_summary": optimizer_summary,
@@ -442,7 +515,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Run deterministic Part 2.2b inclusion policy harness."
     )
-    parser.add_argument("--output-dir", required=True, help="Directory to write artifacts into.")
+    parser.add_argument(
+        "--output-dir", required=True, help="Directory to write artifacts into."
+    )
     parser.add_argument(
         "--fixture-path",
         default=None,

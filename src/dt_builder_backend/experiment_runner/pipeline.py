@@ -3,11 +3,17 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Mapping, Sequence
+from typing import Any, Callable, Dict, List, Mapping
 
 from dt_builder_backend.app.commands._worker_runtime import create_worker_runtime
 from dt_builder_backend.builder.stage2.loop.iteration import LoopIterationRecord
 from dt_builder_backend.orchestration import build_orchestration_metadata
+from dt_builder_backend.methodology import (
+    MethodologyRuntimeConfig,
+    MethodologyRuntimeInputs,
+    MethodologyRuntimeResult,
+    run_methodology_runtime,
+)
 from dt_builder_backend.packages.pipeline import (
     RequestNativeStage1PipelineResult,
     run_request_native_stage1_pipeline,
@@ -74,7 +80,7 @@ def run_request_native_methodology_iteration(
     stage1_runner: Callable[..., Any] = run_request_native_stage1_pipeline,
     stage2_runner: Callable[..., Any] = run_stage2_package_pipeline,
 ) -> RequestNativeMethodologyResult:
-    """Run the canonical request-native Stage 1 -> Stage 2 experiment shell.
+    """Run the canonical single-iteration request-native Stage 1 -> Stage 2 experiment shell.
 
     This intentionally stays thin: experiment adapters still decide what the
     request means, which evidence/config files to attach, which objective vector
@@ -238,7 +244,11 @@ __all__ = [
     "BuildPipelineResult",
     "RequestBuildInputs",
     "RequestNativeMethodologyInputs",
+    "MethodologyRuntimeConfig",
+    "MethodologyRuntimeInputs",
+    "MethodologyRuntimeResult",
     "RequestNativeMethodologyResult",
     "run_build_pipeline",
+    "run_methodology_runtime",
     "run_request_native_methodology_iteration",
 ]

@@ -49,42 +49,229 @@
         "max": 10.0,
         "default": 2.0,
         "type": "float",
-        "units": "dimensionless"
+        "units": "dimensionless",
+        "discovery": {
+          "objective_families": [
+            "inclusion_probability",
+            "fee_cost",
+            "sender_policy_stability"
+          ],
+          "runtime_metrics": [
+            "fee_paid_gwei",
+            "inclusion_prob_final"
+          ],
+          "guardrail_links": [
+            "fee_cap"
+          ],
+          "capability_tags": [
+            "inclusion",
+            "sender_policy",
+            "fee_bidding",
+            "replacement",
+            "target_horizon"
+          ],
+          "provenance": {
+            "source": "capability-inclusion-policy",
+            "wave": "objective_parameter_surface_discovery_wave1",
+            "parameter_key": "inclusion_base_fee_multiplier"
+          }
+        }
       },
       "inclusion_urgency_threshold": {
         "min": 0.0,
         "max": 1.0,
         "default": 0.5,
         "type": "float",
-        "units": "probability"
+        "units": "probability",
+        "discovery": {
+          "objective_families": [
+            "inclusion_probability",
+            "fee_cost",
+            "sender_policy_stability"
+          ],
+          "runtime_metrics": [
+            "inclusion_prob_final",
+            "inclusion_prob_at_horizon"
+          ],
+          "guardrail_links": [
+            "target_horizon_blocks"
+          ],
+          "capability_tags": [
+            "inclusion",
+            "sender_policy",
+            "fee_bidding",
+            "replacement",
+            "target_horizon"
+          ],
+          "provenance": {
+            "source": "capability-inclusion-policy",
+            "wave": "objective_parameter_surface_discovery_wave1",
+            "parameter_key": "inclusion_urgency_threshold"
+          }
+        }
       },
       "inclusion_retry_interval_ms": {
         "min": 1000,
         "max": 60000,
         "default": 12000,
         "type": "int",
-        "units": "ms"
+        "units": "ms",
+        "discovery": {
+          "objective_families": [
+            "inclusion_probability",
+            "fee_cost",
+            "sender_policy_stability"
+          ],
+          "runtime_metrics": [
+            "replacement_attempts",
+            "inclusion_prob_at_horizon"
+          ],
+          "guardrail_links": [
+            "target_horizon_blocks"
+          ],
+          "capability_tags": [
+            "inclusion",
+            "sender_policy",
+            "fee_bidding",
+            "replacement",
+            "target_horizon"
+          ],
+          "provenance": {
+            "source": "capability-inclusion-policy",
+            "wave": "objective_parameter_surface_discovery_wave1",
+            "parameter_key": "inclusion_retry_interval_ms"
+          }
+        }
       },
       "inclusion_replacement_bump_pct": {
         "min": 10.0,
         "max": 100.0,
         "default": 15.0,
         "type": "float",
-        "units": "percent"
+        "units": "percent",
+        "discovery": {
+          "objective_families": [
+            "inclusion_probability",
+            "fee_cost",
+            "sender_policy_stability"
+          ],
+          "runtime_metrics": [
+            "replacement_invalid_count",
+            "fee_paid_gwei"
+          ],
+          "guardrail_links": [
+            "replacement_invalid_count"
+          ],
+          "capability_tags": [
+            "inclusion",
+            "sender_policy",
+            "fee_bidding",
+            "replacement",
+            "target_horizon"
+          ],
+          "provenance": {
+            "source": "capability-inclusion-policy",
+            "wave": "objective_parameter_surface_discovery_wave1",
+            "parameter_key": "inclusion_replacement_bump_pct"
+          }
+        }
       },
       "inclusion_target_horizon_blocks": {
         "min": 1,
         "max": 32,
         "default": 6,
         "type": "int",
-        "units": "blocks"
+        "units": "blocks",
+        "discovery": {
+          "objective_families": [
+            "inclusion_probability",
+            "fee_cost",
+            "sender_policy_stability"
+          ],
+          "runtime_metrics": [
+            "target_horizon_blocks",
+            "inclusion_prob_at_horizon"
+          ],
+          "guardrail_links": [
+            "target_horizon_blocks"
+          ],
+          "capability_tags": [
+            "inclusion",
+            "sender_policy",
+            "fee_bidding",
+            "replacement",
+            "target_horizon"
+          ],
+          "provenance": {
+            "source": "capability-inclusion-policy",
+            "wave": "objective_parameter_surface_discovery_wave1",
+            "parameter_key": "inclusion_target_horizon_blocks"
+          }
+        }
       },
       "inclusion_fee_cap_eth": {
         "min": 0.001,
         "max": 1.0,
         "default": 0.05,
         "type": "float",
-        "units": "eth"
+        "units": "eth",
+        "discovery": {
+          "objective_families": [
+            "inclusion_probability",
+            "fee_cost",
+            "sender_policy_stability"
+          ],
+          "runtime_metrics": [
+            "fee_paid_gwei",
+            "overpayment_gwei"
+          ],
+          "guardrail_links": [
+            "fee_cap"
+          ],
+          "capability_tags": [
+            "inclusion",
+            "sender_policy",
+            "fee_bidding",
+            "replacement",
+            "target_horizon"
+          ],
+          "provenance": {
+            "source": "capability-inclusion-policy",
+            "wave": "objective_parameter_surface_discovery_wave1",
+            "parameter_key": "inclusion_fee_cap_eth"
+          }
+        }
+      }
+    },
+    "discovery": {
+      "objective_families": [
+        "inclusion_probability",
+        "fee_cost",
+        "sender_policy_stability"
+      ],
+      "runtime_metrics": [
+        "inclusion_prob_final",
+        "inclusion_prob_at_horizon",
+        "fee_paid_gwei",
+        "overpayment_gwei",
+        "replacement_invalid_count",
+        "target_horizon_blocks"
+      ],
+      "guardrail_links": [
+        "target_horizon_blocks",
+        "replacement_invalid_count",
+        "fee_cap"
+      ],
+      "capability_tags": [
+        "inclusion",
+        "sender_policy",
+        "fee_bidding",
+        "replacement",
+        "target_horizon"
+      ],
+      "provenance": {
+        "source": "capability-inclusion-policy",
+        "wave": "objective_parameter_surface_discovery_wave1"
       }
     }
   },

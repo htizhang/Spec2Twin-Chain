@@ -268,6 +268,59 @@ def test_reauthor_request_native_package_resumes_session_and_respects_contract(m
     assert revised.metadata["redesign_intent_hash"]
 
 
+
+
+def test_package_reauthor_prompt_contains_methodology_context(monkeypatch: pytest.MonkeyPatch) -> None:
+    from dt_builder_backend.packages import redesign as redesign_pkg
+
+    package = make_minimal_skeleton_package()
+    package = type(package).from_dict(
+        {
+            **package.to_dict(),
+            "metadata": {
+                **package.metadata,
+                "stage1_requirements": {"request_native": True},
+            },
+        }
+    )
+    compiled = compile_skeleton_package(package)
+    skeleton = SkeletonContract.from_dict(compiled.compiled_package.skeleton_contract)
+    worker = _FakeWorkerClient(
+        payload={
+            "summary": "revised package",
+            "assumptions": [],
+            "unresolved_gaps": [],
+            "revision_gap_updates": [],
+        }
+    )
+
+    monkeypatch.setattr(
+        "dt_builder_backend.packages.components.synthesize_custom_components",
+        lambda **_: tuple(),
+    )
+
+    redesign_pkg.reauthor_request_native_package(
+        package,
+        skeleton_contract=skeleton,
+        worker_client=worker,
+        worker_name="codex",
+        bundle_paths=tuple(),
+        verifier_client=worker,
+        verifier_name="critic",
+        iteration_index=1,
+        redesign_artifact={"reason": "forced", "input_skeleton_id": "s1", "output_skeleton_id": "s2"},
+        feedback={"primary_progress_metric": "blocksim_fit_error"},
+        methodology_context={
+            "methodology_exemplars": {"members": [{"candidate_index": 1}]},
+            "methodology_prompt_history": {"iteration_index": 1, "archive_member_count": 1},
+        },
+    )
+
+    prompt = worker.requests[0].prompt
+    assert "methodology_context" in prompt
+    assert "methodology_exemplars" in prompt
+    assert "methodology_prompt_history" in prompt
+
 def test_run_design_loop_records_namespaced_artifacts(monkeypatch: pytest.MonkeyPatch) -> None:
     package = make_minimal_skeleton_package()
     compiled = compile_skeleton_package(package).compiled_package

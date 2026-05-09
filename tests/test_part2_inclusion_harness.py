@@ -36,7 +36,9 @@ def test_part2_inclusion_smoke_includes_score_and_guardrails(tmp_path) -> None:
 
     run_part2_inclusion(tmp_path)
 
-    score_report = json.loads((tmp_path / "score_report.json").read_text(encoding="utf-8"))
+    score_report = json.loads(
+        (tmp_path / "score_report.json").read_text(encoding="utf-8")
+    )
     completion_metadata = json.loads(
         (tmp_path / "completion_metadata.json").read_text(encoding="utf-8")
     )
@@ -48,9 +50,9 @@ def test_part2_inclusion_smoke_includes_score_and_guardrails(tmp_path) -> None:
     objective_values = score_report["objective_values"]
     for key in ("J_fit", "J_stab", "J_cost"):
         assert key in objective_values, f"'{key}' missing from objective_values"
-        assert isinstance(
-            objective_values[key], (int, float)
-        ), f"'{key}' must be numeric, got {objective_values[key]!r}"
+        assert isinstance(objective_values[key], (int, float)), (
+            f"'{key}' must be numeric, got {objective_values[key]!r}"
+        )
 
     # Guardrail summary must be present
     assert "guardrails_satisfied" in score_report
@@ -71,7 +73,9 @@ def test_part2_inclusion_default_smoke_is_fully_feasible(tmp_path) -> None:
 
     run_part2_inclusion(tmp_path)
 
-    score_report = json.loads((tmp_path / "score_report.json").read_text(encoding="utf-8"))
+    score_report = json.loads(
+        (tmp_path / "score_report.json").read_text(encoding="utf-8")
+    )
     assert score_report["constraints_satisfied"] is True
     assert score_report["guardrails_satisfied"] is True
     assert score_report["guardrail_violations"] == []
@@ -104,7 +108,9 @@ def test_part2_inclusion_smoke_includes_request_pack(tmp_path) -> None:
 
     run_part2_inclusion(tmp_path)
 
-    request_pack = json.loads((tmp_path / "request_pack.json").read_text(encoding="utf-8"))
+    request_pack = json.loads(
+        (tmp_path / "request_pack.json").read_text(encoding="utf-8")
+    )
     assert "normalized_problem" in request_pack
     assert "experiment_id" in request_pack
     assert request_pack["experiment_id"] == "2.2b_inclusion_policy_twin"
@@ -193,7 +199,9 @@ def test_part2_inclusion_smoke_includes_score_report(tmp_path) -> None:
 
     run_part2_inclusion(tmp_path)
 
-    score_report = json.loads((tmp_path / "score_report.json").read_text(encoding="utf-8"))
+    score_report = json.loads(
+        (tmp_path / "score_report.json").read_text(encoding="utf-8")
+    )
     assert {"J_fit", "J_stab", "J_cost"}.issubset(score_report["objective_values"])
     assert "fee_cap_gwei" in score_report["compiled_constraint_names"]
 
@@ -256,6 +264,7 @@ def test_part2_inclusion_harness_has_no_live_network_dependency_in_default_mode(
 # Optional subprocess smoke (invokes the CLI entry point)
 # ---------------------------------------------------------------------------
 
+
 def test_part2_inclusion_cli_entry_point_via_subprocess(tmp_path) -> None:
     """Invoke run_part2_inclusion as a subprocess to verify the __main__ entry point."""
     out_dir = str(tmp_path / "cli_out")
@@ -280,6 +289,7 @@ def test_part2_inclusion_cli_entry_point_via_subprocess(tmp_path) -> None:
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _strip_timestamps(d: dict) -> None:
     """Remove timestamp fields in-place to allow deterministic comparison."""
     for key in ("timestamp",):
@@ -287,3 +297,25 @@ def _strip_timestamps(d: dict) -> None:
     for v in d.values():
         if isinstance(v, dict):
             _strip_timestamps(v)
+
+
+def test_part2_inclusion_discovery_report_keeps_surface_package_scoped(
+    tmp_path,
+) -> None:
+    from paper_experiments.scripts.run_part2_inclusion import (
+        _PARAMETER_SURFACE,
+        run_part2_inclusion,
+    )
+
+    manifest = run_part2_inclusion(tmp_path)
+
+    assert "parameter_surface_discovery_report" in manifest
+    report = json.loads(
+        (tmp_path / "parameter_surface_discovery_report.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert set(report["selected_keys"]) == set(_PARAMETER_SURFACE)
+    assert report["suggested_canonical_bounds"] == {}
+    assert report["selected_for_guidance_bounds"] == {}
+    assert set(report["package_scoped_candidates"]) == set(_PARAMETER_SURFACE)

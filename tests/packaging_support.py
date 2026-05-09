@@ -4,7 +4,6 @@ import hashlib
 import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 import zipfile
 
@@ -90,7 +89,15 @@ def venv_bin(venv_dir: Path, name: str) -> Path:
 def install_wheel(venv_dir: Path, wheel_path: Path) -> None:
     python = venv_python(venv_dir)
     subprocess.run(
-        [str(python), "-m", "pip", "install", "--no-deps", str(wheel_path)],
+        [
+            str(python),
+            "-m",
+            "pip",
+            "install",
+            "--no-deps",
+            "--force-reinstall",
+            str(wheel_path),
+        ],
         check=True,
         capture_output=True,
         text=True,

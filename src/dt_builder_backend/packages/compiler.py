@@ -14,6 +14,11 @@ import warnings
 
 from dt_builder_backend.catalog.templates import DEFAULT_INTERACTION_TEMPLATE
 from dt_builder_backend.contracts.skeleton_contract import SkeletonContract
+from dt_builder_backend.methodology.parameter_surface import (
+    normalize_discovery_mode,
+    sanitize_parameter_surface_discovery_report,
+    stable_discovery_hash,
+)
 
 from .authoring_contracts import (
     compile_parameter_surface,
@@ -36,6 +41,10 @@ from .contracts import (
     SkeletonPackage,
     stable_content_hash,
     utc_now_iso,
+)
+from .discovery_requirements import (
+    DISCOVERY_DIAGNOSTIC_KEYS,
+    runtime_safe_requirements,
 )
 from .evaluation import (
     build_evaluation_gate_report,
@@ -91,6 +100,133 @@ def _capability_gate_metadata(
         "runtime_capability_contract_hash": contract_hash,
         "runtime_capability_contract": contract.to_dict(),
     }
+
+
+def _metadata_discovery_mode(metadata: Mapping[str, Any]) -> str:
+    explicit = metadata.get("discovery_mode")
+    stage1_requirements = metadata.get("stage1_requirements")
+    if explicit in (None, "") and isinstance(stage1_requirements, Mapping):
+        explicit = stage1_requirements.get("discovery_mode")
+    raw_report = metadata.get("parameter_surface_discovery_report")
+    if explicit in (None, "") and isinstance(raw_report, Mapping):
+        explicit = raw_report.get("discovery_mode")
+    return normalize_discovery_mode(str(explicit) if explicit is not None else None)
+
+
+def _metadata_has_discovery_marker(metadata: Mapping[str, Any]) -> bool:
+    if any(key in metadata for key in DISCOVERY_DIAGNOSTIC_KEYS):
+        return True
+    stage1_requirements = metadata.get("stage1_requirements")
+    return isinstance(stage1_requirements, Mapping) and any(
+        key in stage1_requirements for key in DISCOVERY_DIAGNOSTIC_KEYS
+    )
+
+
+def _compile_observable_package_payload(package: SkeletonPackage) -> dict[str, Any]:
+    """Serialize compile-observable package content.
+
+    Discovery mode ``off`` is semantically identical to no discovery. Strip
+    off-mode discovery-only metadata before deriving compile hashes/cache keys so
+    callers that explicitly pass ``discovery_mode=off`` do not invalidate the
+    compile cache or mutate compile-report snapshots.
+    """
+    payload = package.to_dict()
+    raw_metadata = payload.get("metadata", {})
+    if not isinstance(raw_metadata, Mapping):
+        return payload
+    metadata = dict(raw_metadata)
+    if not _metadata_has_discovery_marker(metadata):
+        return payload
+    if _metadata_discovery_mode(metadata) != "off":
+        return payload
+
+    for key in DISCOVERY_DIAGNOSTIC_KEYS:
+        metadata.pop(key, None)
+
+    stage1_requirements = metadata.get("stage1_requirements")
+    if isinstance(stage1_requirements, Mapping):
+        stage1_clean = dict(stage1_requirements)
+        for key in DISCOVERY_DIAGNOSTIC_KEYS:
+            stage1_clean.pop(key, None)
+        if stage1_clean:
+            metadata["stage1_requirements"] = stage1_clean
+        else:
+            metadata.pop("stage1_requirements", None)
+
+    payload["metadata"] = metadata
+    payload["content_hash"] = stable_content_hash(payload)
+    return payload
+
+
+def _metadata_discovery_report(metadata: Mapping[str, Any]) -> dict[str, Any] | None:
+    raw_report = metadata.get("parameter_surface_discovery_report")
+    if not isinstance(raw_report, Mapping):
+        return None
+    sanitized = sanitize_parameter_surface_discovery_report(
+        raw_report,
+        discovery_mode=_metadata_discovery_mode(metadata),
+    )
+    if not sanitized or sanitized.get("discovery_mode") == "off":
+        return None
+    return sanitized
+
+
+def _with_discovery_warnings(
+    discovery_report: Mapping[str, Any] | None,
+    discovery_warnings: list[str],
+) -> dict[str, Any] | None:
+    if not discovery_report:
+        return None
+    if not discovery_warnings:
+        return dict(discovery_report)
+    report = dict(discovery_report)
+    warnings_payload = [
+        str(item)
+        for item in [
+            *list(report.get("warnings", []) or []),
+            *discovery_warnings,
+        ]
+        if str(item).strip()
+    ]
+    report["warnings"] = sorted(dict.fromkeys(warnings_payload))
+    report["content_hash"] = stable_discovery_hash(
+        {key: value for key, value in report.items() if key != "content_hash"}
+    )
+    return report
+
+
+def _parameter_surface_discovery_warnings(
+    *,
+    discovery_report: Mapping[str, Any] | None,
+    effective_parameter_keys: tuple[str, ...],
+) -> list[str]:
+    if not discovery_report:
+        return []
+    effective = set(effective_parameter_keys)
+    selected = {
+        str(key)
+        for key in discovery_report.get("selected_keys", []) or []
+        if str(key).strip()
+    }
+    warnings: list[str] = []
+    for key in sorted(selected - effective):
+        warnings.append(f"discovered_not_admitted:{key}")
+    for key in sorted(effective - selected):
+        warnings.append(f"admitted_without_discovery:{key}")
+    record_by_key = {
+        str(record.get("effective_key") or record.get("raw_key")): dict(record)
+        for record in discovery_report.get("candidate_records", []) or []
+        if isinstance(record, Mapping)
+    }
+    for key in sorted(effective & set(record_by_key)):
+        record = record_by_key[key]
+        if not (
+            record.get("objective_links")
+            or record.get("runtime_metric_links")
+            or record.get("guardrail_links")
+        ):
+            warnings.append(f"admitted_objective_unlinked:{key}")
+    return warnings
 
 
 def _apply_runtime_capability_contract(
@@ -532,7 +668,7 @@ def authored_package_from_stage1(
         custom_components=tuple(),
         metadata={
             "compatibility_lane": True,
-            "stage1_requirements": dict(stage1.requirements),
+            "stage1_requirements": runtime_safe_requirements(stage1.requirements),
             "baseline_kpis": dict(stage1.baseline_kpis),
             "duration_ticks": int(stage1.duration_ticks),
             "calibration_overrides": dict(stage1.calibration_overrides),
@@ -682,7 +818,7 @@ def authored_package_from_skeleton_payload(
         custom_components=tuple(),
         metadata={
             "compatibility_lane": True,
-            "stage1_requirements": dict(requirements or {}),
+            "stage1_requirements": runtime_safe_requirements(requirements),
             "baseline_kpis": dict(baseline_kpis or {}),
             "reference_family": str(
                 dict(skeleton_dict.get("metadata", {}) or {}).get(
@@ -1186,7 +1322,7 @@ def authored_package_from_request_intake(
                 "chain_profile": skeleton_contract.chain_profile,
                 "request_native": True,
                 "package_scoped_runtime": True,
-                **dict(requirements or {}),
+                **runtime_safe_requirements(requirements),
             },
             "agentic_authoring_mode": str(
                 dict(requirements or {}).get("agentic_authoring_mode", "off")
@@ -1275,7 +1411,7 @@ def _compile_skeleton_package_uncached(package: SkeletonPackage) -> CompileArtif
         else build_runtime_capability_contract(authored_package=package)
     )
     capability_gate_metadata = _capability_gate_metadata(capability_contract)
-    package_payload = package.to_dict()
+    package_payload = _compile_observable_package_payload(package)
     skeleton_contract = dict(package_payload.get("skeleton_contract", {}) or {})
     compatibility_lane = bool(package.metadata.get("compatibility_lane", False))
     parameter_surface = compile_parameter_surface(
@@ -1318,6 +1454,15 @@ def _compile_skeleton_package_uncached(package: SkeletonPackage) -> CompileArtif
     )
     effective_parameter_keys = tuple(
         sorted(parameter_admission.parameter_bounds.keys())
+    )
+    discovery_report = _metadata_discovery_report(package.metadata)
+    discovery_warnings = _parameter_surface_discovery_warnings(
+        discovery_report=discovery_report,
+        effective_parameter_keys=effective_parameter_keys,
+    )
+    discovery_report = _with_discovery_warnings(
+        discovery_report,
+        discovery_warnings,
     )
     skeleton_contract["parameter_bounds"] = {
         str(key): [float(bounds[0]), float(bounds[1])]
@@ -1441,6 +1586,7 @@ def _compile_skeleton_package_uncached(package: SkeletonPackage) -> CompileArtif
         "warnings": [
             *list(parameter_surface.warnings),
             *list(parameter_admission.warnings),
+            *discovery_warnings,
             *list(scoring_plan.get("schema_compatibility_warnings", []) or []),
             *list(capability_contract.capability_warnings),
         ],
@@ -1488,12 +1634,14 @@ def _compile_skeleton_package_uncached(package: SkeletonPackage) -> CompileArtif
         "revision_verifier_worker": revision_verifier_worker,
         **capability_gate_metadata,
     }
+    if discovery_report is not None:
+        compile_report["parameter_surface_discovery_report"] = dict(discovery_report)
     if warm_start_config is not None:
         compile_report["warm_start"] = dict(warm_start_config)
     compile_report["content_hash"] = stable_content_hash(compile_report)
     runtime_requirements = {
         "package_scoped_runtime": True,
-        **dict(package.metadata.get("stage1_requirements", {}) or {}),
+        **runtime_safe_requirements(package.metadata.get("stage1_requirements", {})),
         "effective_execution_schema": effective_block_schema,
         "effective_tunable_parameters": list(effective_parameter_keys),
         "agentic_authoring_mode": agentic_authoring_mode,
@@ -1592,6 +1740,11 @@ def _compile_skeleton_package_uncached(package: SkeletonPackage) -> CompileArtif
             "",
         ),
     }
+    if discovery_report is not None:
+        compiled_metadata["parameter_surface_discovery_report"] = dict(discovery_report)
+        compiled_metadata["parameter_surface_discovery_warnings"] = list(
+            discovery_warnings
+        )
     if warm_start_config is not None:
         compiled_metadata["warm_start"] = dict(warm_start_config)
     compiled_package = CompiledPackage(
@@ -1636,7 +1789,7 @@ def compile_skeleton_package(package: SkeletonPackage) -> CompileArtifacts:
         if package.runtime_capability_contract is not None
         else build_runtime_capability_contract(authored_package=package)
     )
-    package_payload = package.to_dict()
+    package_payload = _compile_observable_package_payload(package)
     cache_key = _compile_cache_key(
         package,
         package_payload=package_payload,
