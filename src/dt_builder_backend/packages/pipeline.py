@@ -40,6 +40,10 @@ from .compiler import (
 )
 from .components import synthesize_custom_components
 from .contracts import CompiledPackage, DesignBrief, EvaluationContract, SkeletonPackage
+from .discovery_requirements import (
+    DISCOVERY_DIAGNOSTIC_KEYS,
+    runtime_safe_requirements,
+)
 
 
 def load_baseline_kpis_from_attachments(
@@ -68,6 +72,36 @@ def load_baseline_kpis_from_attachments(
             continue
         return dict(normalize_kpi_keys(payload))
     return {}
+
+
+_DISCOVERY_STAGE0_METADATA_KEYS = frozenset(
+    {
+        *DISCOVERY_DIAGNOSTIC_KEYS,
+        "enabled_modules",
+        "enabled_capabilities",
+        "requested_capabilities",
+        "objectives",
+        "constraints",
+        "guardrails",
+        "evidence_summary_keys",
+        "scoring_intent",
+        "raw_requested_parameter_bounds",
+        "component_manifests",
+    }
+)
+
+
+def _stage0_benchmark_metadata(
+    *,
+    benchmark_metadata: Mapping[str, Any] | None,
+    requirements: Mapping[str, Any] | None,
+) -> Mapping[str, Any] | None:
+    metadata: dict[str, Any] = dict(benchmark_metadata or {})
+    for key, value in dict(requirements or {}).items():
+        if key not in _DISCOVERY_STAGE0_METADATA_KEYS or key in metadata:
+            continue
+        metadata[key] = value
+    return metadata or None
 
 
 def _positive_int(value: Any) -> int | None:
@@ -298,7 +332,10 @@ def run_request_native_stage1_pipeline(
         manifest_path=manifest_path,
         worker_cwd=getattr(worker_runtime, "runtime_root", None),
         verifier_cwd=getattr(active_verifier_runtime, "runtime_root", None),
-        benchmark_metadata=benchmark_metadata,
+        benchmark_metadata=_stage0_benchmark_metadata(
+            benchmark_metadata=benchmark_metadata,
+            requirements=requirements,
+        ),
     )
     intake = _hydrate_intake_evaluation_targets(
         intake=intake,
@@ -335,7 +372,7 @@ def run_request_native_stage1_pipeline(
             "enable_custom_runtime": bool(enable_custom_runtime),
             "orchestrator_worker": worker_runtime.worker_name,
             "verifier_worker": active_verifier_runtime.worker_name,
-            **dict(requirements or {}),
+            **runtime_safe_requirements(requirements),
         },
     )
     custom_components = (
@@ -375,7 +412,7 @@ def run_request_native_stage1_pipeline(
             "enable_custom_runtime": bool(enable_custom_runtime),
             "orchestrator_worker": worker_runtime.worker_name,
             "verifier_worker": active_verifier_runtime.worker_name,
-            **dict(requirements or {}),
+            **runtime_safe_requirements(requirements),
         },
     )
     synced_intake = IntakeArtifacts(
@@ -526,8 +563,10 @@ def run_stage2_package_pipeline(
     summarize_runner: Callable[[list[Any]], dict[str, Any]] = summarize_design_loop,
     compiler: Callable[[SkeletonPackage], CompileArtifacts] = compile_skeleton_package,
 ) -> Stage2PackagePipelineResult:
-    stage2_requirements = dict(compiled_package.runtime_requirements)
-    stage2_requirements.update(dict(extra_requirements or {}))
+    stage2_requirements = runtime_safe_requirements(
+        compiled_package.runtime_requirements
+    )
+    stage2_requirements.update(runtime_safe_requirements(extra_requirements))
     stage2_requirements["compiled_scoring_plan"] = dict(compiled_package.scoring_plan)
     stage2_requirements["compiled_custom_components"] = [
         dict(item) for item in compiled_package.custom_components

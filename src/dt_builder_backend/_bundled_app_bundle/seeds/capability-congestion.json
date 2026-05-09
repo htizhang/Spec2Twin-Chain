@@ -50,6 +50,35 @@
         0.1,
         5.0
       ]
+    },
+    "discovery": {
+      "objective_families": [
+        "congestion_breakdown",
+        "queue_depth_stability",
+        "latency_explosion",
+        "throughput"
+      ],
+      "runtime_metrics": [
+        "congestion_throughput_tps",
+        "congestion_queue_depth_txs",
+        "congestion_latency_ms",
+        "breakdown_threshold_tps"
+      ],
+      "guardrail_links": [
+        "throughput_floor",
+        "queue_depth_budget",
+        "latency_budget"
+      ],
+      "capability_tags": [
+        "congestion",
+        "mempool",
+        "peak_load",
+        "breakdown_curve"
+      ],
+      "provenance": {
+        "source": "capability-congestion",
+        "wave": "objective_parameter_surface_discovery_wave1"
+      }
     }
   },
   "prompt_notes": [

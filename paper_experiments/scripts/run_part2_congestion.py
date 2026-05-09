@@ -1,14 +1,26 @@
 from __future__ import annotations
 
+# ruff: noqa: E402 - script mode must add repo src/ before backend imports.
+
 import json
+import sys
 from pathlib import Path
 from typing import Any
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_SRC_ROOT = _REPO_ROOT / "src"
+if str(_SRC_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SRC_ROOT))
 
 from dt_builder_backend.congestion import (
     congestion_parameters_from_config,
     evaluate_fixture_pack,
     load_fixture_pack,
     validate_congestion_parameter_bounds,
+)
+from dt_builder_backend.methodology.parameter_surface import (
+    ObjectiveParameterSurfaceRequest,
+    discover_parameter_surface,
 )
 from dt_builder_backend.packages.parameter_admission import (
     build_parameter_admission_result,
@@ -24,6 +36,40 @@ PARAMETER_SURFACE = {
     "congestion_latency_sensitivity": [0.1, 5.0],
 }
 VALIDATED_PARAMETER_SURFACE = validate_congestion_parameter_bounds(PARAMETER_SURFACE)
+
+
+def _load_capability_seed() -> dict[str, Any]:
+    return json.loads(
+        (_REPO_ROOT / "app_bundle" / "seeds" / "capability-congestion.json").read_text(
+            encoding="utf-8"
+        )
+    )
+
+
+def _parameter_surface_discovery_report() -> dict[str, Any]:
+    return discover_parameter_surface(
+        ObjectiveParameterSurfaceRequest(
+            request_text=(
+                "Construct a congestion-regime mempool digital twin, calibrate "
+                "peak-load breakdown curves, and score throughput, queue-depth "
+                "stability, latency explosion, and computational cost."
+            ),
+            enabled_capabilities=("congestion",),
+            enabled_modules=("mempool", "network", "execution"),
+            scoring_intent={
+                "objectives": [
+                    {"name": "J_fit", "metric": "congestion_breakdown_fit"},
+                    {"name": "J_stab", "metric": "congestion_queue_depth_txs"},
+                    {"name": "J_cost", "metric": "runtime_seconds"},
+                ],
+                "primary_progress_metric": "congestion_breakdown_fit",
+            },
+            guardrails=("throughput_floor", "queue_depth_budget", "latency_budget"),
+            raw_requested_bounds=PARAMETER_SURFACE,
+            capability_seed_payloads=(_load_capability_seed(),),
+            discovery_mode="suggest",
+        )
+    ).to_dict()
 
 
 def run_part2_congestion(
@@ -71,7 +117,9 @@ def run_part2_congestion(
         "scenario_count": len(pack.fixtures),
         "scenario_ids": [fixture.scenario_id for fixture in pack.fixtures],
         "source_root": str(pack.source_root),
-        "reference_source": str(pack.reference_source) if pack.reference_source else None,
+        "reference_source": str(pack.reference_source)
+        if pack.reference_source
+        else None,
     }
     parameter_admission = build_parameter_admission_result(
         raw_requested_parameter_bounds=PARAMETER_SURFACE,
@@ -83,6 +131,7 @@ def run_part2_congestion(
         mode="admit",
         enable_custom_runtime=True,
     )
+    parameter_surface_discovery = _parameter_surface_discovery_report()
     architecture = {
         "architecture_name": "deterministic_congestion_breakdown_oracle",
         "target_system": "2.1a_congestion_regime_mempool_twin",
@@ -211,6 +260,7 @@ def run_part2_congestion(
         "request_pack": request_pack,
         "fixture_summary": fixture_summary,
         "parameter_admission_report": parameter_admission.to_dict(),
+        "parameter_surface_discovery_report": parameter_surface_discovery,
         "component_contract_report": component_contract_report,
         "congestion_architecture": architecture,
         "optimizer_summary": optimizer_summary,
@@ -223,7 +273,9 @@ def run_part2_congestion(
         path = out_dir / f"{name}.json"
         path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         manifest[name] = str(path)
-    (out_dir / "artifacts.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    (out_dir / "artifacts.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8"
+    )
     return manifest
 
 

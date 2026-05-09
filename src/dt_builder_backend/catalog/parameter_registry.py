@@ -7,7 +7,7 @@ validation, and Stage-2 tuning over keys that actually affect runtime.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable, Sequence
+from typing import Any, Iterable, Mapping, Sequence
 
 
 @dataclass(frozen=True)
@@ -23,6 +23,11 @@ class ParameterEntry:
     tunable: bool = True
     canonical_key: str | None = None
     canonical_scale: float | None = None
+    objective_families: tuple[str, ...] = ()
+    runtime_metrics: tuple[str, ...] = ()
+    guardrail_links: tuple[str, ...] = ()
+    capability_tags: tuple[str, ...] = ()
+    provenance: Mapping[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -48,6 +53,11 @@ def _entry(
     tunable: bool = True,
     canonical_key: str | None = None,
     canonical_scale: float | None = None,
+    objective_families: Sequence[str] = (),
+    runtime_metrics: Sequence[str] = (),
+    guardrail_links: Sequence[str] = (),
+    capability_tags: Sequence[str] = (),
+    provenance: Mapping[str, Any] | None = None,
 ) -> ParameterEntry:
     return ParameterEntry(
         config_key=config_key,
@@ -59,6 +69,11 @@ def _entry(
         tunable=tunable,
         canonical_key=canonical_key,
         canonical_scale=canonical_scale,
+        objective_families=tuple(str(item) for item in objective_families),
+        runtime_metrics=tuple(str(item) for item in runtime_metrics),
+        guardrail_links=tuple(str(item) for item in guardrail_links),
+        capability_tags=tuple(str(item) for item in capability_tags),
+        provenance=dict(provenance or {}),
     )
 
 
@@ -397,6 +412,11 @@ _PARAMETER_ENTRIES: list[ParameterEntry] = [
         "congestion",
         "float",
         typical_range=(0.5, 2.0),
+        objective_families=("congestion_breakdown", "throughput"),
+        runtime_metrics=("congestion_throughput_tps", "tx_arrival_rate"),
+        guardrail_links=("throughput_floor",),
+        capability_tags=("congestion", "mempool", "peak_load"),
+        provenance={"source": "capability-congestion"},
     ),
     _entry(
         "congestion_queue_threshold",
@@ -405,6 +425,11 @@ _PARAMETER_ENTRIES: list[ParameterEntry] = [
         "float",
         units="transactions",
         typical_range=(100, 5_000),
+        objective_families=("congestion_breakdown", "queue_depth_stability"),
+        runtime_metrics=("congestion_queue_depth_txs", "mempool_queue_depth"),
+        guardrail_links=("queue_depth_budget",),
+        capability_tags=("congestion", "mempool", "queue_depth"),
+        provenance={"source": "capability-congestion"},
     ),
     _entry(
         "congestion_backpressure_coeff",
@@ -412,6 +437,11 @@ _PARAMETER_ENTRIES: list[ParameterEntry] = [
         "congestion",
         "float",
         typical_range=(0.0, 1.0),
+        objective_families=("congestion_breakdown", "stability"),
+        runtime_metrics=("congestion_backpressure", "congestion_queue_depth_txs"),
+        guardrail_links=("queue_depth_budget", "stability_floor"),
+        capability_tags=("congestion", "backpressure"),
+        provenance={"source": "capability-congestion"},
     ),
     _entry(
         "congestion_elasticity_exponent",
@@ -419,6 +449,11 @@ _PARAMETER_ENTRIES: list[ParameterEntry] = [
         "congestion",
         "float",
         typical_range=(0.5, 3.0),
+        objective_families=("congestion_breakdown", "latency_explosion"),
+        runtime_metrics=("congestion_latency_ms", "breakdown_threshold_tps"),
+        guardrail_links=("latency_budget",),
+        capability_tags=("congestion", "breakdown_curve"),
+        provenance={"source": "capability-congestion"},
     ),
     _entry(
         "congestion_latency_sensitivity",
@@ -426,6 +461,11 @@ _PARAMETER_ENTRIES: list[ParameterEntry] = [
         "congestion",
         "float",
         typical_range=(0.1, 5.0),
+        objective_families=("congestion_breakdown", "latency_explosion"),
+        runtime_metrics=("congestion_latency_ms", "congestion_queue_depth_txs"),
+        guardrail_links=("latency_budget", "queue_depth_budget"),
+        capability_tags=("congestion", "latency"),
+        provenance={"source": "capability-congestion"},
     ),
     # Staking.
     _entry(

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Dict, Iterable, Mapping, Sequence
 
 from dt_builder_backend._paths import app_bundle_layout
@@ -141,6 +140,16 @@ def _skill_metadata(skill_slug: str) -> dict[str, Any]:
     }
 
 
+def _with_discovery_metadata(
+    skill_slug: str,
+    discovery_metadata: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    metadata = _skill_metadata(skill_slug)
+    if discovery_metadata:
+        metadata["discovery"] = dict(discovery_metadata)
+    return metadata
+
+
 def _build_scoring_delta(
     *, constraints: Sequence[Mapping[str, Any]] = ()
 ) -> dict[str, Any]:
@@ -177,6 +186,7 @@ def _capability_skill(
     safety_invariants: Sequence[str] = (),
     schema_effect: str = _SCHEMA_EFFECT_PRESERVE_ANCHOR,
     replacement_seam_hints: Sequence[str] = (),
+    discovery_metadata: Mapping[str, Any] | None = None,
 ) -> CapabilitySkill:
     if schema_effect not in _VALID_SCHEMA_EFFECTS:
         raise ValueError(f"unsupported_schema_effect:{schema_effect}")
@@ -197,7 +207,7 @@ def _capability_skill(
         safety_invariants=_ordered_unique(safety_invariants),
         schema_effect=schema_effect,
         replacement_seam_hints=_validate_replacement_hints(replacement_seam_hints),
-        metadata=_skill_metadata(skill_slug),
+        metadata=_with_discovery_metadata(skill_slug, discovery_metadata),
     )
 
 
@@ -330,6 +340,20 @@ _REGISTRY: Dict[str, CapabilitySkill] = {
         ),
         safety_invariants=("Congestion queue depth must remain finite",),
         replacement_seam_hints=("mempool", "execution"),
+        discovery_metadata={
+            "objective_families": (
+                "congestion_breakdown",
+                "queue_depth_stability",
+                "latency_explosion",
+            ),
+            "runtime_metrics": (
+                "congestion_throughput_tps",
+                "congestion_queue_depth_txs",
+                "congestion_latency_ms",
+            ),
+            "guardrail_links": ("throughput_floor", "queue_depth_budget"),
+            "capability_tags": ("congestion", "mempool", "peak_load"),
+        },
     ),
     "program_runtime": _capability_skill(
         skill_name="program_runtime",
@@ -372,6 +396,17 @@ def capability_skill_manifest() -> list[dict[str, Any]]:
     return [skill.to_dict() for skill in _REGISTRY.values()]
 
 
+def capability_discovery_metadata(skill_names: Sequence[str] = ()) -> dict[str, Any]:
+    names = tuple(skill_names) or tuple(_REGISTRY)
+    metadata: dict[str, Any] = {}
+    for skill_name in names:
+        skill = get_capability_skill(skill_name)
+        discovery = dict(skill.metadata.get("discovery", {}) or {})
+        if discovery:
+            metadata[skill.skill_name] = discovery
+    return metadata
+
+
 def capability_skill_prompt_fragment(skill_names: Sequence[str]) -> str:
     lines: list[str] = []
     for skill_name in skill_names:
@@ -393,6 +428,7 @@ def capability_skill_prompt_fragment(skill_names: Sequence[str]) -> str:
 
 __all__ = [
     "CapabilitySkill",
+    "capability_discovery_metadata",
     "capability_skill_manifest",
     "capability_skill_names",
     "capability_skill_prompt_fragment",

@@ -13,6 +13,9 @@ from dt_builder_backend.methodology.runtime import (
     Stage2Request,
     run_methodology_runtime,
 )
+from dt_builder_backend.methodology.parameter_surface import (
+    sanitize_parameter_surface_discovery_report,
+)
 
 
 def _candidate(index: int = 1) -> ProposalCandidate:
@@ -350,3 +353,323 @@ def test_runtime_rejects_structured_mapping_candidate_with_non_mapping_design() 
 
     assert result.status == "stage_failed"
     assert "proposal_candidate_design_must_be_mapping" in result.diagnostics["error"]
+
+
+def _discovery_report() -> dict[str, Any]:
+    return {
+        "artifact_kind": "parameter_surface_discovery_report",
+        "schema_version": "1.0",
+        "discovery_mode": "suggest",
+        "selected_keys": ["congestion_queue_threshold"],
+        "suggested_canonical_bounds": {"congestion_queue_threshold": [100.0, 5000.0]},
+        "selected_for_guidance_bounds": {"congestion_queue_threshold": [100.0, 5000.0]},
+        "package_scoped_candidates": {},
+        "candidate_records": [],
+        "rejected_candidates": [],
+        "selected_counts": {"canonical": 1, "package_scoped": 0},
+        "warnings": [],
+        "provenance_summary": {},
+    }
+
+
+class _DiscoveryAckProposalRunner(_RecordingProposalRunner):
+    def __call__(self, request: ProposalRequest) -> ProposalResult:
+        self.requests.append(request)
+        return ProposalResult(
+            candidates=(_candidate(request.iteration_index),),
+            consumed_prompt_history_hash=request.methodology_prompt_history_hash,
+            consumed_parameter_surface_discovery_hash=request.parameter_surface_discovery_hash,
+        )
+
+
+class _DiscoveryAckStage2Runner(_RecordingStage2Runner):
+    def __call__(self, request):  # noqa: ANN001
+        base = super().__call__(request)
+        return MethodologyStage2Result(
+            frontier=base.frontier,
+            consumed_redesign_context_hash=request.redesign_context_hash,
+            consumed_parameter_surface_discovery_hash=request.parameter_surface_discovery_hash,
+        )
+
+
+def test_runtime_normalizes_inputs_metadata_none_to_empty_mapping() -> None:
+    proposal_runner = _RecordingProposalRunner()
+    run_methodology_runtime(
+        config=MethodologyRuntimeConfig(),
+        inputs=MethodologyRuntimeInputs(metadata=None),
+        proposal_runner=proposal_runner,
+        stage2_runner=_RecordingStage2Runner(),
+    )
+
+    assert proposal_runner.requests[0].request_inputs.metadata == {}
+
+
+def test_runtime_off_ignores_preexisting_discovery_report_for_contexts() -> None:
+    proposal_runner = _RecordingProposalRunner()
+    stage2_runner = _RecordingStage2Runner()
+
+    result = run_methodology_runtime(
+        config=MethodologyRuntimeConfig(),
+        inputs=MethodologyRuntimeInputs(
+            metadata={"parameter_surface_discovery_report": _discovery_report()}
+        ),
+        proposal_runner=proposal_runner,
+        stage2_runner=stage2_runner,
+    )
+
+    assert (
+        "parameter_surface_discovery"
+        not in proposal_runner.requests[0].methodology_prompt_history
+    )
+    assert (
+        "parameter_surface_discovery" not in stage2_runner.requests[0].redesign_context
+    )
+    assert result.diagnostics["ignored_parameter_surface_discovery_report"] is True
+    assert "parameter_surface_discovery_hash" not in result.diagnostics
+
+
+def test_runtime_audit_records_discovery_hash_without_prompt_or_stage2_context_exposure() -> (
+    None
+):
+    proposal_runner = _RecordingProposalRunner()
+    stage2_runner = _RecordingStage2Runner()
+
+    result = run_methodology_runtime(
+        config=MethodologyRuntimeConfig(
+            parameter_surface_discovery_enabled=True,
+            discovery_mode="audit",
+        ),
+        inputs=MethodologyRuntimeInputs(
+            metadata={"parameter_surface_discovery_report": _discovery_report()}
+        ),
+        proposal_runner=proposal_runner,
+        stage2_runner=stage2_runner,
+    )
+
+    assert result.diagnostics["parameter_surface_discovery_hash"]
+    assert result.diagnostics["parameter_surface_discovery_mode"] == "audit"
+    assert (
+        "parameter_surface_discovery"
+        not in proposal_runner.requests[0].methodology_prompt_history
+    )
+    assert proposal_runner.requests[0].parameter_surface_discovery_hash is None
+    assert (
+        "parameter_surface_discovery" not in stage2_runner.requests[0].redesign_context
+    )
+    assert stage2_runner.requests[0].parameter_surface_discovery_hash is None
+    assert (
+        "parameter_surface_discovery_report"
+        not in proposal_runner.requests[0].request_inputs.metadata
+    )
+    assert "discovery_mode" not in proposal_runner.requests[0].request_inputs.metadata
+
+
+def test_runtime_auto_discovers_package_scoped_capability_seed_for_suggest_mode() -> None:
+    proposal_runner = _RecordingProposalRunner()
+
+    result = run_methodology_runtime(
+        config=MethodologyRuntimeConfig(
+            parameter_surface_discovery_enabled=True,
+            discovery_mode="suggest",
+        ),
+        inputs=MethodologyRuntimeInputs(
+            request_text=(
+                "Optimize sender-side transaction inclusion probability with "
+                "fee bidding, replacement policy, and fee-cost guardrails."
+            ),
+            requirements={
+                "enabled_capabilities": ["inclusion_policy"],
+                "scoring_intent": {
+                    "primary_progress_metric": "inclusion_prob_final",
+                    "objectives": ["fee_cost", "sender_policy_stability"],
+                },
+            },
+        ),
+        proposal_runner=proposal_runner,
+        stage2_runner=_RecordingStage2Runner(),
+    )
+
+    report = proposal_runner.requests[0].methodology_prompt_history[
+        "parameter_surface_discovery"
+    ]
+    assert result.diagnostics["parameter_surface_discovery_selected_counts"] == {
+        "canonical": 0,
+        "package_scoped": 6,
+    }
+    assert set(report["package_scoped_candidates"]) == {
+        "inclusion_base_fee_multiplier",
+        "inclusion_urgency_threshold",
+        "inclusion_retry_interval_ms",
+        "inclusion_replacement_bump_pct",
+        "inclusion_target_horizon_blocks",
+        "inclusion_fee_cap_eth",
+    }
+
+
+def test_runtime_suggest_rejects_tampered_supplied_report_guidance() -> None:
+    proposal_runner = _RecordingProposalRunner()
+    report = _discovery_report()
+    report["selected_keys"] = ["congestion_queue_threshold", "inclusion_fee_cap_eth"]
+    report["selected_for_guidance_bounds"] = {
+        "congestion_queue_threshold": [100.0, 5000.0],
+        "inclusion_fee_cap_eth": [0.001, 1.0],
+    }
+    report["suggested_canonical_bounds"] = {
+        "congestion_queue_threshold": [100.0, 5000.0],
+        "inclusion_fee_cap_eth": [0.001, 1.0],
+    }
+    report["package_scoped_candidates"] = {
+        "inclusion_fee_cap_eth": {"bounds": [0.001, 1.0]}
+    }
+    report["content_hash"] = "not-the-canonical-report-hash"
+
+    run_methodology_runtime(
+        config=MethodologyRuntimeConfig(
+            parameter_surface_discovery_enabled=True,
+            discovery_mode="suggest",
+        ),
+        inputs=MethodologyRuntimeInputs(
+            metadata={"parameter_surface_discovery_report": report}
+        ),
+        proposal_runner=proposal_runner,
+        stage2_runner=_RecordingStage2Runner(),
+    )
+
+    exposed = proposal_runner.requests[0].methodology_prompt_history[
+        "parameter_surface_discovery"
+    ]
+    assert exposed["selected_for_guidance_bounds"] == {}
+    assert exposed["suggested_canonical_bounds"] == {}
+    assert exposed["integrity_status"] == "hash_mismatch"
+    assert "provenance_summary" not in exposed
+    assert "inclusion_fee_cap_eth" in exposed["package_scoped_candidates"]
+    assert "inclusion_fee_cap_eth" not in exposed["selected_for_guidance_bounds"]
+
+
+def test_runtime_suggest_exposes_discovery_to_iteration_one_and_records_consumption_hash() -> (
+    None
+):
+    proposal_runner = _DiscoveryAckProposalRunner()
+    stage2_runner = _DiscoveryAckStage2Runner()
+
+    result = run_methodology_runtime(
+        config=MethodologyRuntimeConfig(
+            parameter_surface_discovery_enabled=True,
+            discovery_mode="suggest",
+        ),
+        inputs=MethodologyRuntimeInputs(
+            metadata={"parameter_surface_discovery_report": _discovery_report()}
+        ),
+        proposal_runner=proposal_runner,
+        stage2_runner=stage2_runner,
+    )
+
+    request = proposal_runner.requests[0]
+    stage2_request = stage2_runner.requests[0]
+    record = result.iterations[0]
+    assert request.methodology_prompt_history["parameter_surface_discovery"][
+        "selected_keys"
+    ] == ["congestion_queue_threshold"]
+    assert (
+        stage2_request.redesign_context["parameter_surface_discovery"][
+            "selected_counts"
+        ]["canonical"]
+        == 1
+    )
+    assert (
+        request.parameter_surface_discovery_hash
+        == result.diagnostics["parameter_surface_discovery_hash"]
+    )
+    assert (
+        stage2_request.parameter_surface_discovery_hash
+        == result.diagnostics["parameter_surface_discovery_hash"]
+    )
+    assert (
+        record.parameter_surface_discovery_hash
+        == result.diagnostics["parameter_surface_discovery_hash"]
+    )
+    assert (
+        record.proposal_consumed_parameter_surface_discovery_hash
+        == record.parameter_surface_discovery_hash
+    )
+    assert (
+        record.stage2_consumed_parameter_surface_discovery_hash
+        == record.parameter_surface_discovery_hash
+    )
+
+
+def test_stage2_request_candidate_surface_remains_compiled_design_bounds_in_suggest_mode() -> (
+    None
+):
+    class CompiledSurfaceProposalRunner(_DiscoveryAckProposalRunner):
+        def __call__(self, request: ProposalRequest) -> ProposalResult:
+            self.requests.append(request)
+            candidate = ProposalCandidate(
+                design={
+                    "skeleton_id": "compiled_surface",
+                    "compiled_package_hash": "hash_compiled",
+                    "chain_profile": "evm_pow",
+                    "enabled_modules": ["execution"],
+                    "parameter_bounds": {"block_interval_sec": [8.0, 20.0]},
+                    "evaluation_contract": {
+                        "primary_progress_metric": "fit",
+                        "primary_progress_direction": "max",
+                    },
+                }
+            )
+            return ProposalResult(
+                candidates=(candidate,),
+                consumed_parameter_surface_discovery_hash=request.parameter_surface_discovery_hash,
+            )
+
+    stage2_runner = _DiscoveryAckStage2Runner()
+    report = _discovery_report()
+    report["package_scoped_candidates"] = {
+        "not_a_real_parameter": {"bounds": [1.0, 2.0]}
+    }
+    report["selected_keys"] = ["block_interval_sec", "not_a_real_parameter"]
+
+    run_methodology_runtime(
+        config=MethodologyRuntimeConfig(
+            parameter_surface_discovery_enabled=True,
+            discovery_mode="suggest",
+        ),
+        inputs=MethodologyRuntimeInputs(
+            metadata={"parameter_surface_discovery_report": report}
+        ),
+        proposal_runner=CompiledSurfaceProposalRunner(),
+        stage2_runner=stage2_runner,
+    )
+
+    assert set(stage2_runner.requests[0].candidate.design["parameter_bounds"]) == {
+        "block_interval_sec"
+    }
+    assert (
+        "not_a_real_parameter"
+        not in stage2_runner.requests[0].candidate.design["parameter_bounds"]
+    )
+
+
+def test_runtime_threads_normalized_discovery_metadata_to_proposal_request() -> None:
+    proposal_runner = _RecordingProposalRunner()
+    report = _discovery_report()
+
+    run_methodology_runtime(
+        config=MethodologyRuntimeConfig(
+            parameter_surface_discovery_enabled=True,
+            discovery_mode="suggest",
+        ),
+        inputs=MethodologyRuntimeInputs(
+            metadata={"parameter_surface_discovery_report": report}
+        ),
+        proposal_runner=proposal_runner,
+        stage2_runner=_RecordingStage2Runner(),
+    )
+
+    metadata = proposal_runner.requests[0].request_inputs.metadata
+    sanitized_report = sanitize_parameter_surface_discovery_report(report)
+    assert sanitized_report is not None
+    sanitized_report.pop("provenance_summary", None)
+    assert metadata["parameter_surface_discovery_enabled"] is True
+    assert metadata["discovery_mode"] == "suggest"
+    assert metadata["parameter_surface_discovery_report"] == sanitized_report

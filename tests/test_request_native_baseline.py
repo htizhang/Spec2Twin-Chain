@@ -17,6 +17,7 @@ import pytest
 
 from dt_builder_backend.packages.pipeline import (
     load_baseline_kpis_from_attachments,
+    run_request_native_stage1_pipeline,
 )
 from tests.conftest import make_minimal_skeleton_package
 
@@ -189,6 +190,179 @@ def test_run_request_native_stage1_pipeline_threads_baseline_kpis(
             "baseline_kpis must be threaded from attachments into package_author "
             f"(saw {kwargs_baseline!r})"
         )
+
+
+def test_run_request_native_stage1_pipeline_threads_discovery_requirements_to_stage0() -> (
+    None
+):
+    from types import SimpleNamespace
+
+    captured: dict[str, dict] = {}
+    fake_intake = SimpleNamespace(
+        design_brief=SimpleNamespace(metadata={"compiled_skeleton_contract": {}}),
+        request_envelope=object(),
+        evidence_pack=object(),
+        problem_formulation=object(),
+        evaluation_contract=object(),
+    )
+
+    def fake_intake_runner(**kwargs):
+        captured["benchmark_metadata"] = dict(kwargs.get("benchmark_metadata") or {})
+        return fake_intake
+
+    def fake_skeleton_contract_from_design_brief(_brief):
+        return SimpleNamespace(metadata={}, chain_profile="evm_pow")
+
+    fake_authored_package = SimpleNamespace(
+        request_envelope=None,
+        evidence_pack=None,
+        problem_formulation=None,
+        evaluation_contract=None,
+        design_brief=None,
+        runtime_capability_contract=None,
+    )
+
+    class FakeRuntime:
+        worker_name = "test-worker"
+        bundle_paths = ()
+        bundle_manifest_path = None
+        client = object()
+        runtime_root = None
+
+    import dt_builder_backend.packages.compiler as compiler_module
+
+    original = compiler_module.skeleton_contract_from_design_brief
+    compiler_module.skeleton_contract_from_design_brief = (
+        fake_skeleton_contract_from_design_brief
+    )
+    try:
+        run_request_native_stage1_pipeline(
+            request_text="sender inclusion policy",
+            attachments=(),
+            manifest_path=None,
+            worker_runtime=FakeRuntime(),
+            requirements={
+                "parameter_surface_discovery_enabled": True,
+                "discovery_mode": "suggest",
+                "enabled_capabilities": ["inclusion_policy"],
+                "scoring_intent": {
+                    "primary_progress_metric": "inclusion_prob_final"
+                },
+            },
+            benchmark_metadata={"paper_experiment": "part2"},
+            intake_runner=fake_intake_runner,
+            component_synthesizer=lambda **_kwargs: tuple(),
+            package_author=lambda **_kwargs: fake_authored_package,
+            compiler=lambda _package: SimpleNamespace(compiled_package=object()),
+        )
+    finally:
+        compiler_module.skeleton_contract_from_design_brief = original
+
+    assert captured["benchmark_metadata"]["paper_experiment"] == "part2"
+    assert captured["benchmark_metadata"]["parameter_surface_discovery_enabled"] is True
+    assert captured["benchmark_metadata"]["discovery_mode"] == "suggest"
+    assert captured["benchmark_metadata"]["enabled_capabilities"] == [
+        "inclusion_policy"
+    ]
+    assert captured["benchmark_metadata"]["scoring_intent"][
+        "primary_progress_metric"
+    ] == "inclusion_prob_final"
+
+
+def test_run_request_native_stage1_pipeline_keeps_discovery_report_out_of_stage2_requirements() -> (
+    None
+):
+    from types import SimpleNamespace
+
+    captured: dict[str, dict] = {}
+    discovery_report = {
+        "artifact_kind": "parameter_surface_discovery_report",
+        "schema_version": "1.0",
+        "discovery_mode": "audit",
+        "selected_keys": [],
+        "suggested_canonical_bounds": {},
+        "selected_for_guidance_bounds": {},
+        "package_scoped_candidates": {},
+        "candidate_records": [],
+        "rejected_candidates": [],
+        "selected_counts": {"canonical": 0, "package_scoped": 0},
+        "warnings": [],
+        "provenance_summary": {},
+    }
+    fake_intake = SimpleNamespace(
+        design_brief=SimpleNamespace(metadata={"compiled_skeleton_contract": {}}),
+        request_envelope=object(),
+        evidence_pack=object(),
+        problem_formulation=object(),
+        evaluation_contract=object(),
+    )
+
+    def fake_skeleton_contract_from_design_brief(_brief):
+        return SimpleNamespace(metadata={}, chain_profile="evm_pow")
+
+    fake_authored_package = SimpleNamespace(
+        request_envelope=None,
+        evidence_pack=None,
+        problem_formulation=None,
+        evaluation_contract=None,
+        design_brief=None,
+        runtime_capability_contract=None,
+    )
+
+    def fake_package_author(**kwargs):
+        captured["package_author_requirements"] = dict(kwargs["requirements"])
+        return fake_authored_package
+
+    class FakeRuntime:
+        worker_name = "test-worker"
+        bundle_paths = ()
+        bundle_manifest_path = None
+        client = object()
+        runtime_root = None
+
+    import dt_builder_backend.packages.compiler as compiler_module
+
+    original = compiler_module.skeleton_contract_from_design_brief
+    compiler_module.skeleton_contract_from_design_brief = (
+        fake_skeleton_contract_from_design_brief
+    )
+    try:
+        run_request_native_stage1_pipeline(
+            request_text="sender inclusion policy",
+            attachments=(),
+            manifest_path=None,
+            worker_runtime=FakeRuntime(),
+            requirements={
+                "parameter_surface_discovery_enabled": True,
+                "discovery_mode": "audit",
+                "parameter_surface_discovery_report": discovery_report,
+                "max_ticks": 33,
+            },
+            intake_runner=lambda **_kwargs: fake_intake,
+            component_synthesizer=lambda **_kwargs: tuple(),
+            package_author=fake_package_author,
+            compiler=lambda _package: SimpleNamespace(
+                compiled_package=SimpleNamespace(
+                    runtime_requirements={
+                        "request_native": True,
+                        "parameter_surface_discovery_report": discovery_report,
+                    }
+                )
+            ),
+        )
+    finally:
+        compiler_module.skeleton_contract_from_design_brief = original
+
+    assert (
+        "parameter_surface_discovery_report"
+        not in captured["package_author_requirements"]
+    )
+    assert (
+        "parameter_surface_discovery_enabled"
+        not in captured["package_author_requirements"]
+    )
+    assert "discovery_mode" not in captured["package_author_requirements"]
+    assert captured["package_author_requirements"]["max_ticks"] == 33
 
 
 def test_run_request_native_stage1_pipeline_threads_duration_metadata(
