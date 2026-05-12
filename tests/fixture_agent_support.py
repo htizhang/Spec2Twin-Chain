@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from dt_builder_research.contracts import StructuredTurnResult
 
@@ -70,7 +70,7 @@ class FixtureAgent:
         *,
         thread_id: str,
         prompt_text: str,
-        output_schema: dict[str, Any],
+        output_schema: Mapping[str, Any],
         cwd: str,
         timeout_seconds: int = 900,
         stage: str = "worker_request",

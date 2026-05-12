@@ -132,7 +132,9 @@ def _normalized_capability_name(value: Any) -> str:
     return text
 
 
-def _capability_seed_aliases(seed: Mapping[str, Any], *, path: Path | None = None) -> set[str]:
+def _capability_seed_aliases(
+    seed: Mapping[str, Any], *, path: Path | None = None
+) -> set[str]:
     draft = dict(seed.get("draft_seed", {}) or {})
     aliases = {
         _normalized_capability_name(seed.get("name")),
@@ -428,7 +430,9 @@ def sanitize_parameter_surface_discovery_report(
     original_payload_without_hash = {
         key: value for key, value in raw.items() if key != "content_hash"
     }
-    mode = normalize_discovery_mode(discovery_mode or str(raw.get("discovery_mode", "")))
+    mode = normalize_discovery_mode(
+        discovery_mode or str(raw.get("discovery_mode", ""))
+    )
     suggested = _canonical_guidance_bounds(raw.get("suggested_canonical_bounds"))
     guidance = _canonical_guidance_bounds(raw.get("selected_for_guidance_bounds"))
     package_candidates = _package_scoped_candidates(
@@ -447,15 +451,12 @@ def sanitize_parameter_surface_discovery_report(
         else []
     )
     warnings = [
-        str(item)
-        for item in raw.get("warnings", []) or []
-        if str(item).strip()
+        str(item) for item in raw.get("warnings", []) or [] if str(item).strip()
     ]
     integrity_status = str(raw.get("integrity_status", "") or "").strip()
     hash_mismatch = bool(
-        expected_hash and expected_hash != stable_discovery_hash(
-            original_payload_without_hash
-        )
+        expected_hash
+        and expected_hash != stable_discovery_hash(original_payload_without_hash)
     )
     if hash_mismatch:
         warnings.append("invalid_parameter_surface_discovery_hash")

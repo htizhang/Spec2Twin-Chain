@@ -1,11 +1,22 @@
 from __future__ import annotations
 
+import inspect
 from types import SimpleNamespace
+from typing import Any
 
+from dt_builder_backend.experiment_runner import pipeline as runner_pipeline
 from dt_builder_backend.experiment_runner import (
     RequestNativeMethodologyInputs,
     run_request_native_methodology_iteration,
 )
+
+
+def test_request_native_methodology_iteration_is_packaged_runtime_adapter() -> None:
+    source = inspect.getsource(runner_pipeline.run_request_native_methodology_iteration)
+
+    assert "run_methodology_runtime(" in source
+    assert "proposal_runner=" in source
+    assert "stage2_runner=" in source
 
 
 def test_request_native_methodology_iteration_chains_stage1_and_stage2() -> None:
@@ -15,8 +26,8 @@ def test_request_native_methodology_iteration_chains_stage1_and_stage2() -> None
     runtime, and experiment-specific Stage-2 requirements; they should not each
     reimplement the canonical package-first pipeline choreography.
     """
-    stage1_calls: dict[str, object] = {}
-    stage2_calls: dict[str, object] = {}
+    stage1_calls: dict[str, Any] = {}
+    stage2_calls: dict[str, Any] = {}
 
     compiled_package = SimpleNamespace(
         baseline_kpis={"blocks": 33},
@@ -83,6 +94,7 @@ def test_request_native_methodology_iteration_chains_stage1_and_stage2() -> None
     assert stage2_calls["extra_requirements"] == {
         "max_ticks": 33,
         "enable_structural_feedback_loop": False,
+        "structural_feedback_use_llm": False,
         "duration_source": "adapter_trace_block_count",
     }
     assert stage2_calls["max_iterations"] == 2

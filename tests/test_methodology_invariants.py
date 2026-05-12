@@ -109,6 +109,25 @@ def test_iteration_advanced_accepts_top_k_selection_hash_change_alone() -> None:
     assert iteration_advanced(previous, current) is True
 
 
+def test_iteration_advanced_accepts_parameter_surface_change_with_consumed_history() -> (
+    None
+):
+    previous = _signal(candidate_parameter_surface_hash="surface-a")
+    ignored_history = _signal(
+        iteration_index=2,
+        candidate_parameter_surface_hash="surface-b",
+        prompt_history_consumed=False,
+    )
+    consumed_history = _signal(
+        iteration_index=2,
+        candidate_parameter_surface_hash="surface-b",
+        prompt_history_consumed=True,
+    )
+
+    assert iteration_advanced(previous, ignored_history) is False
+    assert iteration_advanced(previous, consumed_history) is True
+
+
 def test_iteration_advanced_accepts_redesign_event_only_with_consumed_history() -> None:
     previous = _signal()
     ignored_history = _signal(iteration_index=2, redesign_event_count=1)
@@ -147,7 +166,7 @@ def test_multi_iteration_runtime_marks_incomplete_when_archive_never_advances() 
     )
 
 
-def test_single_iteration_runtime_allows_no_redesign_context() -> None:
+def test_single_iteration_runtime_allows_no_methodology_feedback_context() -> None:
     result = run_methodology_runtime(
         config=MethodologyRuntimeConfig(algorithm_iterations=1),
         proposal_runner=_ProposalRunner(),
@@ -157,7 +176,7 @@ def test_single_iteration_runtime_allows_no_redesign_context() -> None:
     assert result.status == "complete"
 
 
-def test_multi_iteration_runtime_reports_complete_when_archive_and_redesign_context_advance() -> (
+def test_multi_iteration_runtime_reports_complete_when_archive_and_methodology_feedback_context_advance() -> (
     None
 ):
     result = run_methodology_runtime(

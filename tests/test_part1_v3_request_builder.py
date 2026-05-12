@@ -48,7 +48,9 @@ def _write_fixture(tmp_path: Path) -> tuple[Path, Path]:
             "enable_stage2_redesign": False,
         },
     }
-    (config_dir / "tiers.json").write_text(json.dumps(tiers, indent=2), encoding="utf-8")
+    (config_dir / "tiers.json").write_text(
+        json.dumps(tiers, indent=2), encoding="utf-8"
+    )
 
     source_run_root = tmp_path / "source" / "baseline" / "replay" / "seed_0"
     adapter_dir = source_run_root / "adapter"
@@ -75,7 +77,11 @@ def _write_fixture(tmp_path: Path) -> tuple[Path, Path]:
         json.dumps(
             {
                 "model": "ethereum",
-                "consensus": {"type": "proof_of_work", "interval_sec": 12.42, "block_propagation_delay_sec": 6.0},
+                "consensus": {
+                    "type": "proof_of_work",
+                    "interval_sec": 12.42,
+                    "block_propagation_delay_sec": 6.0,
+                },
                 "tx_model": {"rate": 20.0, "block_gas_limit": 8000000},
                 "raw": {"hasUncles": True, "Buncles": 2},
             },
@@ -113,7 +119,9 @@ def _write_fixture(tmp_path: Path) -> tuple[Path, Path]:
     )
     protocol_context_path = tmp_path / "config" / "part1" / "protocol_context.md"
     protocol_context_path.parent.mkdir(parents=True, exist_ok=True)
-    protocol_context_path.write_text("PoW-era fidelity boundary applies.", encoding="utf-8")
+    protocol_context_path.write_text(
+        "PoW-era fidelity boundary applies.", encoding="utf-8"
+    )
 
     config_path = config_dir / "baseline.json"
     config_path.write_text(
@@ -124,7 +132,15 @@ def _write_fixture(tmp_path: Path) -> tuple[Path, Path]:
                 "source_run_root": str(source_run_root),
                 "protocol_context_path": str(protocol_context_path),
                 "chain_profile": "evm_pow",
-                "required_modules": ["network", "mempool", "consensus", "execution", "mining", "state", "telemetry"],
+                "required_modules": [
+                    "network",
+                    "mempool",
+                    "consensus",
+                    "execution",
+                    "mining",
+                    "state",
+                    "telemetry",
+                ],
                 "domain_skills": [
                     "part1-evm-pow-calibration",
                     "blockchain-component-catalog",
@@ -202,6 +218,12 @@ def test_build_request_plan_t1_uses_minimal_request_surface(tmp_path: Path) -> N
     assert plan["config_id"] == "baseline"
     assert plan["tier"] == "T1"
     assert plan["candidate_budget"] == 1
+    assert plan["stage2_requirements"] == {
+        "duration_ticks": 33,
+        "max_ticks": 33,
+        "trace_block_count": 33,
+    }
+    assert "Stage 2 runtime horizon" in plan["request_text"]
     assert plan["enable_stage2_redesign"] is False
     assert plan["skill_names"] == []
     assert len(plan["attachments"]) == 3
@@ -210,7 +232,9 @@ def test_build_request_plan_t1_uses_minimal_request_surface(tmp_path: Path) -> N
     assert not (tmp_path / "request_t1" / "trace_summary.json").exists()
 
 
-def test_build_request_plan_t4_materializes_trace_summary_and_guidance(tmp_path: Path) -> None:
+def test_build_request_plan_t4_materializes_trace_summary_and_guidance(
+    tmp_path: Path,
+) -> None:
     config_path, _prior_run_root = _write_fixture(tmp_path)
 
     plan = request_builder.build_request_plan(
@@ -235,12 +259,16 @@ def test_build_request_plan_t4_materializes_trace_summary_and_guidance(tmp_path:
     assert "network_latency_ms" in plan["request_text"]
     assert "base_tx_per_tick" in plan["request_text"]
     assert "target around None" not in plan["request_text"]
-    trace_summary = json.loads((tmp_path / "request_t4" / "trace_summary.json").read_text(encoding="utf-8"))
+    trace_summary = json.loads(
+        (tmp_path / "request_t4" / "trace_summary.json").read_text(encoding="utf-8")
+    )
     assert trace_summary["block_count"] == 3
     assert trace_summary["tx_count_avg"] == 116.66666666666667
 
 
-def test_build_request_plan_t5_includes_prior_kpi_feedback_when_available(tmp_path: Path) -> None:
+def test_build_request_plan_t5_includes_prior_kpi_feedback_when_available(
+    tmp_path: Path,
+) -> None:
     config_path, prior_run_root = _write_fixture(tmp_path)
 
     plan = request_builder.build_request_plan(
@@ -255,7 +283,11 @@ def test_build_request_plan_t5_includes_prior_kpi_feedback_when_available(tmp_pa
     assert plan["tier"] == "T5"
     assert "Prior best KPI deltas" in plan["request_text"]
     assert (tmp_path / "request_t5" / "prior_kpi_feedback.json").is_file()
-    feedback = json.loads((tmp_path / "request_t5" / "prior_kpi_feedback.json").read_text(encoding="utf-8"))
+    feedback = json.loads(
+        (tmp_path / "request_t5" / "prior_kpi_feedback.json").read_text(
+            encoding="utf-8"
+        )
+    )
     assert feedback["fit_error_metrics_compared"] == 10
     assert feedback["kpi_delta"]["blocks"]["baseline"] == 33.0
     assert feedback["kpi_delta"]["blocks"]["candidate"] == 30.0

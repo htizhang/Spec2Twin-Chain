@@ -19,15 +19,17 @@ Also covers Algorithm 2 outer-loop wiring exposed by the Part 1 wrapper:
 
 from __future__ import annotations
 
+import json
+import tempfile
 from pathlib import Path
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
+from unittest.mock import MagicMock, patch
 
 from dt_builder_backend.runtime.engine.state import OrchestratorState
 from dt_builder_backend.runtime.handlers import execution as execution_handler
 from dt_builder_backend.runtime.handlers import mempool as mempool_handler
-
 from paper_experiments.scripts import run_part1_calibration as part1_runner
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _state(*, config: dict, runtime: dict) -> OrchestratorState:
@@ -191,10 +193,6 @@ def test_part1_wrapper_pins_max_ticks_to_adapter_duration() -> None:
     request-native skeleton's compiler default ``duration_ticks=100``, which
     produces a 3x window mismatch against ``baseline_kpis.json`` and inflates
     every count-based KPI in the fit metric."""
-    from unittest.mock import MagicMock, patch
-    from pathlib import Path
-    import tempfile, json
-
     captured: dict = {}
 
     def fake_run_stage1(*args, **kwargs):

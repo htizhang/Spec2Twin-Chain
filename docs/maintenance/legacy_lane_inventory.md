@@ -57,7 +57,7 @@ These CL rows are read-side decision points from the package/research compatibil
 | CL-10 | `src/dt_builder_backend/packages/authoring_contracts.py:823` | compatibility-lane allowance during scaffold merge | Still live; quarantine/measure before removal. |
 | CL-11 | `src/dt_builder_backend/packages/authoring_contracts.py:901` | compatibility-lane allowance for discrete choice merge | Still live; quarantine/measure before removal. |
 | CL-12 | `src/dt_builder_backend/packages/components.py:1300` | compatibility metadata read during custom-component synthesis | Still live; keep until component synthesis tests cover removal. |
-| CL-13 | `src/dt_builder_research/pipeline_compile.py:241` | request-native path explicitly marks `compatibility_lane=False` | Canonical non-legacy boundary retained as a comparison point while deletion is incomplete. |
+| CL-13 | `src/dt_builder_research/pipeline_compile.py:284` | request-native path explicitly marks `compatibility_lane=False` | Canonical non-legacy boundary retained as a comparison point while deletion is incomplete. |
 
 ## Compatibility writer/stamping surfaces tied to retained helpers
 
@@ -225,7 +225,7 @@ Current anchors after objective-aware parameter-surface discovery inserted compi
 | `src/dt_builder_backend/packages/scoring.py:856` | Compatibility/legacy read or write site tracked for retirement. |
 | `src/dt_builder_backend/packages/skeleton_decision_pilot.py:145` | Canonical non-legacy marker. |
 | `src/dt_builder_backend/packages/skeleton_decision_pilot.py:276` | Canonical non-legacy marker. |
-| `src/dt_builder_research/pipeline_compile.py:241` | Canonical non-legacy marker. |
+| `src/dt_builder_research/pipeline_compile.py:284` | Canonical non-legacy marker. |
 
 
 ## 2026-05-08 source-authority anchor refresh

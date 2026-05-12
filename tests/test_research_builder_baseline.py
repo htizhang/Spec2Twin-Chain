@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 from dt_builder_research.contracts import (
     AttachmentDescriptor,
@@ -123,7 +124,7 @@ def test_run_build_passes_resolved_baseline_kpis_to_stage2(
 ) -> None:
     baseline_payload = {"blocks": 100, "block_time_avg": 12.42, "tps": 20.0}
     baseline_path = _write_json(tmp_path / "baseline_kpis.json", baseline_payload)
-    captured: dict[str, object] = {}
+    captured: dict[str, Any] = {}
 
     def fake_compile(**kwargs):
         artifact = SimpleNamespace(
@@ -133,7 +134,9 @@ def test_run_build_passes_resolved_baseline_kpis_to_stage2(
         )
         return {
             "authored_package": SimpleNamespace(to_dict=lambda: {"candidate_index": 1}),
-            "compiled_artifacts": SimpleNamespace(compiled_package=artifact, compile_report={}),
+            "compiled_artifacts": SimpleNamespace(
+                compiled_package=artifact, compile_report={}
+            ),
             "compiled_skeleton": {"chain_profile": "evm_pow"},
             "design_brief": SimpleNamespace(to_dict=lambda: {}),
             "problem_formulation": SimpleNamespace(to_dict=lambda: {}),
@@ -208,3 +211,114 @@ def test_run_build_passes_resolved_baseline_kpis_to_stage2(
     )
 
     assert captured["baseline_kpis"] == baseline_payload
+
+
+def test_run_build_forwards_explicit_stage2_requirements_to_stage2(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    baseline_payload = {"blocks": 33, "tps": 9.3}
+    baseline_path = _write_json(tmp_path / "baseline_kpis.json", baseline_payload)
+    captured: dict[str, Any] = {}
+
+    def fake_compile(**kwargs):
+        captured["compile_runtime_requirements"] = dict(
+            kwargs.get("runtime_requirements") or {}
+        )
+        artifact = SimpleNamespace(
+            baseline_kpis=dict(baseline_payload),
+            content_hash="compiled-hash",
+            runtime_requirements={},
+            to_dict=lambda: {
+                "content_hash": "compiled-hash",
+                "baseline_kpis": dict(baseline_payload),
+            },
+        )
+        return {
+            "authored_package": SimpleNamespace(to_dict=lambda: {"candidate_index": 1}),
+            "compiled_artifacts": SimpleNamespace(
+                compiled_package=artifact, compile_report={}
+            ),
+            "compiled_skeleton": {"chain_profile": "evm_pow"},
+            "design_brief": SimpleNamespace(to_dict=lambda: {}),
+            "problem_formulation": SimpleNamespace(to_dict=lambda: {}),
+            "evaluation_contract": SimpleNamespace(to_dict=lambda: {}),
+            "request_envelope": SimpleNamespace(to_dict=lambda: {}),
+            "evidence_pack": SimpleNamespace(to_dict=lambda: {}),
+            "baseline_kpis": dict(baseline_payload),
+            "custom_components": tuple(),
+        }
+
+    def fake_stage2(**kwargs):
+        captured["extra_requirements"] = dict(kwargs.get("extra_requirements") or {})
+        return SimpleNamespace(
+            records=[],
+            summary={
+                "best_configuration": {"candidate_index": 1},
+                "primary_progress_direction": "min",
+            },
+            best_record=SimpleNamespace(best_configuration={"candidate_index": 1}),
+            best_simulation={
+                "dt_kpis": {"blocks": 33, "tps": 9.0},
+                "fit_error_metrics_compared": 2,
+            },
+            final_package=SimpleNamespace(revision=1),
+            package_revisions={1: SimpleNamespace(revision=1)},
+            final_compiled_artifacts=SimpleNamespace(
+                compiled_package=SimpleNamespace(
+                    baseline_kpis=dict(baseline_payload),
+                    content_hash="compiled-hash",
+                )
+            ),
+            final_compiled_package=SimpleNamespace(
+                baseline_kpis=dict(baseline_payload),
+                content_hash="compiled-hash",
+            ),
+        )
+
+    def fake_score_report(*, compiled_package, best_record, summary):
+        return {
+            "primary_progress_metric": "blocksim_fit_error",
+            "primary_progress_value": 0.1,
+            "accepted": True,
+            "constraint_ratio": 1.0,
+            "best_iteration_index": 1,
+            "objective_values": {"blocksim_fit_error": 0.1},
+            "derived_metrics": {},
+            "acceptance_details": {},
+        }
+
+    monkeypatch.setattr(
+        "dt_builder_research.pipeline._compile_package_from_skeleton_draft",
+        fake_compile,
+    )
+    monkeypatch.setattr(
+        "dt_builder_research.pipeline.run_stage2_package_pipeline",
+        fake_stage2,
+    )
+    monkeypatch.setattr(
+        "dt_builder_research.pipeline_ranking.build_score_report",
+        fake_score_report,
+    )
+
+    run_build(
+        request_text="Calibrate an Ethereum PoW mempool digital twin against BlockSim.",
+        attachments=(str(baseline_path),),
+        output_dir=str(tmp_path / "run"),
+        candidate_budget=1,
+        stage2_max_iterations=1,
+        stage2_requirements={
+            "duration_ticks": 33,
+            "max_ticks": 33,
+            "trace_block_count": 33,
+        },
+        repair_attempts=0,
+        enable_stage2_redesign=False,
+        agent=FixtureAgent.from_path(FIXTURE_PATH),
+    )
+
+    assert captured["compile_runtime_requirements"]["max_ticks"] == 33
+    assert captured["compile_runtime_requirements"]["duration_ticks"] == 33
+    assert captured["extra_requirements"]["max_ticks"] == 33
+    assert captured["extra_requirements"]["duration_ticks"] == 33
+    assert captured["extra_requirements"]["trace_block_count"] == 33

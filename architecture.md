@@ -4,7 +4,7 @@
 >
 > **Read order.** Start with §1–§3 for framing, then §4–§9 for the per-subsystem deep dives. §10–§12 cover cross-cutting surfaces (bundle, tests, CI). §13 is a brief reconciliation pointer for retired audit content; §14 is a quick operator reference; §15 is the open-issues + non-goals + paper-methodology gap register; §16 is the Spec2Twin-Chain methodology crosswalk.
 >
-> **Companion docs.** [`README.md`](./README.md) is the primary navigation surface. [`DESIGN.md`](./DESIGN.md) is the design-intent deep dive (this file is the *implementation* deep dive). The archived audit/provenance log now lives at [`docs/maintenance/architecture_audit_archive.md`](./docs/maintenance/architecture_audit_archive.md), not as a parallel authority at the root.
+> **Companion docs.** [`README.md`](./README.md) is the primary navigation surface. This file is the maintained implementation deep dive and [`METHODOLOGY.md`](./METHODOLOGY.md) is the frozen formal methodology target. Historical root-level planning/audit Markdown files were removed from the repo root; retained maintenance evidence lives under `docs/maintenance/`.
 >
 > **Phase 4–10 status note (2026-04-24 through 2026-04-28).** Phase 4 shipped executable bundle smoke on the current planning-with-files script surface, packaged `dt-engine`, a repo-local `.pre-commit-config.yaml`, default-off compile-cache / warm-start, and deterministic/telemetry-focused tests. Phase 5 graduated the bounded methodology path: run-scoped archive, archive-aware `top_k` utility selection, `--three-axis=always`, and `--committee-mode=advisory` on the no-flag research path. Phase 6 shipped bounded agentic authoring plus a deterministic MEV/PBS 2.2a slice: package-scoped custom-runtime admission now defaults to `admit` when custom runtime is enabled, rolls back to `off` with `--disable-custom-runtime`, and is hard-blocked if a caller explicitly requests non-`off` authoring without custom runtime. Phase 7 added a deterministic congestion/scaling 2.1a slice: synthetic high-load fixtures, a congestion evaluator/oracle, scoring/guardrails, harness/extraction scripts, a reusable congestion skill/agent/seed surface, and deterministic result artifacts. Phases 8–10 added deterministic inclusion-policy, adversarial joint-system, historical MEV/PBS, manifest 1.1.0, and paper-table-generator surfaces; those later additions are detailed in §4.2 and §16.4. B7 legacy-lane retirement remains partial (see `docs/maintenance/legacy_lane_retirement_log.md`), and public license selection is still owner-gated and deferred.
 
@@ -165,7 +165,7 @@ Trace-fit calibration is the default framing when an evaluation seed prefers `bl
 
 ### 2.1 Runtime topology and reproducibility boundaries
 
-The asset bundle (Layer 3) is fully unified: canonical `app_bundle/` and the packaged fallback `_bundled_app_bundle/` are kept identical by `scripts/sync_app_bundle.py`, and `_paths.app_bundle_root()` resolves them transparently in repo and wheel installs. The **runtime**, however, is three independent surfaces, only the deterministic-simulation one of which is fully hermetic in a Python wheel install:
+The asset bundle (Layer 3) is fully unified: canonical `app_bundle/` and the packaged fallback `_bundled_app_bundle/` are kept identical by `scripts/sync_app_bundle.py`, and `_paths.app_bundle_root()` resolves them transparently in repo and wheel installs. The **worker/runtime materialization** remains split across three surfaces, while the METHODOLOGY.md Algorithm-2 semantics are centralized in `dt_builder_backend.methodology`:
 
 | Runtime surface | Materialization | External dependency |
 |---|---|---|
@@ -504,7 +504,7 @@ return SetupArtifacts
 
 **Entry point:** `run_design_loop(skeleton_contract, *, baseline_kpis=None, requirements=None, max_iterations=1, seed=0, redesign_worker=None, redesign_context=None, authored_package=None, compiled_package=None, config: DesignLoopConfig|None=None) -> List[LoopIterationRecord]`. Inputs can be passed directly or bundled via `DesignLoopInputs`/`DesignLoopConfig`.
 
-**Typed inputs (2026-04-08 addition noted in DESIGN.md):** `DesignLoopInputs` and `DesignLoopConfig` dataclasses provide the preferred typed call path, while `run_design_loop(...)` still accepts legacy direct keyword arguments for compatibility. `LoopIterationRecord` captures `{index, best_objectives, best_configuration, constraints_satisfied, artifacts}`.
+**Typed inputs:** `DesignLoopInputs` and `DesignLoopConfig` dataclasses provide the preferred typed call path, while `run_design_loop(...)` still accepts legacy direct keyword arguments for compatibility. `LoopIterationRecord` captures `{index, best_objectives, best_configuration, constraints_satisfied, artifacts}`.
 
 **Per-iteration pipeline:**
 
@@ -536,7 +536,7 @@ if triggered:
 7. `minimum_iterations_before_redesign` gate
 8. `primary_metric_plateau` + `no_improvement_streak ≥ patience`
 
-**Research-layer posture.** `dt_builder_research.run_build` enables bounded Stage 2 redesign by default as a helper; the outer candidate loop retains primary structural ownership. This is the "architecturally bilevel" reading in `DESIGN.md` §Bilevel Interpretation.
+**Research-layer posture.** `dt_builder_research.run_build` can still use bounded Stage 2 redesign as a request-build repair helper; that helper is not the canonical packaged METHODOLOGY.md lower-level lane. The packaged methodology harness keeps lower-level Stage 2 fixed-architecture by forcing structural feedback off and passing Algorithm-2 feedback through an explicitly named methodology feedback context.
 
 ### 5.4 Shared helpers
 
@@ -850,7 +850,7 @@ Backend guarantee: **`dt_builder_backend.interfaces` never imports a concrete wo
 Two request-native programmatic surfaces live here; neither owns CLI parsing:
 
 - `run_build_pipeline(request_inputs, *, max_iterations=1, seed=0, redesign_context=None, worker_runtime=None, verifier_runtime=None) -> BuildPipelineResult` — notebook/script convenience API for a complete request-native build.
-- `run_request_native_methodology_iteration(RequestNativeMethodologyInputs(...)) -> RequestNativeMethodologyResult` — the lower-level methodology shell used by paper experiment adapters. It centralizes the invariant `run_request_native_stage1_pipeline` / `run_stage1_package_pipeline` → `run_stage2_package_pipeline` choreography while leaving experiment-specific request text, evidence attachments, objectives, constraints, worker tier, and archive policy to the adapter.
+- `run_request_native_methodology_iteration(RequestNativeMethodologyInputs(...)) -> RequestNativeMethodologyResult` — compatibility adapter for older paper wrappers. It now delegates through `run_methodology_runtime(...)` with one Algorithm-2 iteration, so it is no longer a separate Stage 1 → Stage 2 methodology lane.
 
 The important architectural distinction is: experiments can define different `R`, `E`, `J_R`, constraints, and runtime controls, but they should not each reimplement a divergent Stage 1 package-authoring → Stage 2 optimization shell.
 
@@ -970,14 +970,22 @@ Handlers primarily branch on `_profile_flag(profile, flag_name)` and may also co
 
 ### 8.7 Mixed-variable NSGA-II
 
-Entry point: `run_mixed_nsga2(skeleton_contract, baseline_kpis=..., requirements=..., seed=...)`. Two return shapes: the main dict form returns `{best_candidate, pareto_frontier, all_candidates, total_evaluations, summary}` (`mixed_nsga2.py:1016-1034`); the sequence-input **fast path** returns only `{best_candidate, pareto_frontier}` (`mixed_nsga2.py:843-851`). Corresponds to **Algorithm 1** ("Lower-Level Solver: NSGA-II for Fixed Architecture") in [`METHODOLOGY.md`](./METHODOLOGY.md) §2.2; see §16 below for the full crosswalk.
+Entry point: `run_mixed_nsga2(skeleton_contract, baseline_kpis=..., requirements=..., seed=...)`. Two return shapes: the main dict form returns `{best_candidate, pareto_frontier, all_candidates, total_evaluations, summary}`; the sequence-input **fast path** returns only `{best_candidate, pareto_frontier}`. Corresponds to **Algorithm 1** ("Lower-Level Solver: NSGA-II for Fixed Architecture") in [`METHODOLOGY.md`](./METHODOLOGY.md) §2.2; see §16 below for the full crosswalk.
 
 **Default parameters** (verified in `mixed_nsga2.py`):
-- `population_size = 12` (`mixed_nsga2.py:882`)
-- `max_generations = 3` via the `ga_generations` fallback (`mixed_nsga2.py:883-893`)
-- `sbx_eta = 20.0` (`mixed_nsga2.py:912`)
+- `population_size = 12`
+- `max_generations = 3` via the `ga_generations` fallback
+- `sbx_eta = 20.0`
 - `crossover_probability = 0.9`
 - `mutation_probability`, `categorical_mutation_probability`: from requirements, else polynomial mutation defaults
+
+**Stopping criteria.** The lower-level solver uses standard NSGA-II-style budget/convergence termination, not an absolute target-objective threshold:
+- Hard generation budget: `max_generations` (or `optimizer_generations` / `ga_generations` fallback).
+- Optional hard evaluation budget: `optimizer_max_evaluations`, `max_evaluations`, `n_max_evals`, or `n_max_eval`.
+- Optional convergence/plateau stop: `optimizer_convergence_patience` generations without improvement of the primary progress metric, with `optimizer_min_delta` as the improvement tolerance.
+- `fit_error_threshold`, `primary_progress_threshold`, and similarly named acceptance thresholds are **not** optimizer termination criteria. They belong to scoring/acceptance or redesign policy, while NSGA-II continues until its budget or convergence stop fires.
+
+The returned `summary` includes termination evidence: `stop_reason`, `generations_completed`, `evaluations_used`, `evaluation_budget`, and per-architecture `architecture_stop_summaries`. `builder.stage2.orchestrator.summarize_design_loop(...)` exposes the best iteration's `optimizer_summary` so Stage-2 artifacts can explain whether the inner loop stopped by generation budget, evaluation budget, plateau, or the single-evaluation path.
 
 **Per-architecture-candidate flow:**
 1. Parse LLM architecture candidates (up to `max_architecture_candidates`, default 16) — each is a patch-like architecture-candidate payload supplied through requirements or skeleton metadata.
@@ -1332,7 +1340,7 @@ The default 3.11 lane currently runs, in order:
 2. `actions/setup-python@v5` for Python 3.11
 3. `pip install -e '.[dev]' coverage`
 4. bounded `ruff check` / `black --check` over `.github/phase1-lint-files.txt`
-5. inline narrative-lint assertions over `README.md`, `DESIGN.md`, `CONTRIBUTING.md`, and the bundle-manifest notes
+5. inline narrative-lint assertions over `README.md`, `architecture.md`, `CONTRIBUTING.md`, and the bundle-manifest notes
 6. repo-local entrypoint smoke (`python run_builder.py --help`)
 7. bundle-sync verification (`python scripts/sync_app_bundle.py --check`)
 8. coverage/artifact directory setup under `build/` and `dist/`
@@ -1350,18 +1358,10 @@ The Python 3.12 default lane re-runs the bounded lint/format checks plus the str
 | File | Status | Role |
 |---|---|---|
 | `README.md` | Active | Primary navigation; CI-anchored strings |
-| `DESIGN.md` | Active | Architectural intent deep dive (companion to this doc) |
 | `CONTRIBUTING.md` | Active | Contributor workflow; repo-local `run_builder.py` path stays canonical; installed packages expose `dt-builder-research` + `dt-engine`; license deferred; Python >=3.11 |
-| `CUSTOM_RUNTIME_COMPONENTS_PLAN.md` | Historical | "Historical planning artifact" banner on L3-8; CI-enforced |
-| `DT_ENGINE_INDEPENDENCE_PLAN.md` | Historical | Same banner; migration complete |
-| `DETAILED_IDENTIFIED_ISSUES.md` | Audit (2026-04-16) | 12 issues; see §15.1 for current verdicts |
-| `EXTERNAL_REVIEW_VERIFICATION.md` | Audit (2026-04-16) | 8 external-review claims; 6 confirmed, 2 stale |
-| `findings.md` | Gitignored, active | 122 KB 10-phase exploration + Phase 11 corrections |
 | `architecture.md` | Active | Maintained implementation reference/commentary and methodology/code crosswalk; code/tests remain behavioral authority |
 | `METHODOLOGY.md` | Active | Formal Spec2Twin-Chain methodology reference |
 | `docs/maintenance/architecture_audit_archive.md` | Archived audit/provenance | Historical reconciliation notes; moved out of repo root in 2026-04-28 unification |
-| `findings-audit.md` | **Tracked** (confirmed via `git ls-files`) | 17 verdicts against live tree |
-| `progress.md`, `task_plan.md` | Gitignored, active | Session logs |
 | `docs/maintenance/high-value-risk-verification.md` (13.3 KB, 2026-04-17) | Audit | 8+ implementation updates, all confirmed or partially confirmed |
 | `docs/maintenance/deferred-risk-review.md` (9.5 KB, 2026-04-17) | Audit | 3 deferred-risk verdicts |
 | `docs/maintenance/deferred-risk-team-review.md` (10.8 KB, 2026-04-17) | Audit | Team re-verification of deferred-risk-review (same verdicts) |
@@ -1461,8 +1461,8 @@ Notable omissions: no `[tool.ruff.*]`, no `[tool.black.*]`, no `[tool.coverage.*
 | `dt-engine` | `dt_builder_backend.app.cli:main` | `dt-engine --help` or `python -m dt_builder_backend.app.cli` | **Yes** - packaged console script plus module-form entry |
 | `python -m dt_builder_research` | `dt_builder_research.__main__` → `cli:main` | `python -m dt_builder_research build ...` | Module-form entry via `src/dt_builder_research/__main__.py` (alternative to the `dt-builder-research` console script) |
 | `experiment_runner.run_build_pipeline` | `dt_builder_backend.experiment_runner` | `from ... import run_build_pipeline; run_build_pipeline(RequestBuildInputs(...))` | Programmatic API only |
-| `experiment_runner.run_methodology_runtime` | `dt_builder_backend.experiment_runner` | `from ... import run_methodology_runtime; run_methodology_runtime(...)` | Programmatic API only; contract-complete Algorithm-2 facade, not yet invoked by production callers |
-| `experiment_runner.run_request_native_methodology_iteration` | `dt_builder_backend.experiment_runner` | `from ... import RequestNativeMethodologyInputs, run_request_native_methodology_iteration` | Programmatic API only; used by paper adapters that already prepared request/evidence/config |
+| `experiment_runner.run_methodology_runtime` | `dt_builder_backend.experiment_runner` | `from ... import run_methodology_runtime; run_methodology_runtime(...)` | Programmatic API only; contract-complete Algorithm-2 facade, consumed by packaged methodology harness adapters, not yet wired into app/CLI production entry points |
+| `experiment_runner.run_request_native_methodology_iteration` | `dt_builder_backend.experiment_runner` | `from ... import RequestNativeMethodologyInputs, run_request_native_methodology_iteration` | Programmatic API only; compatibility adapter over `run_methodology_runtime(...)` for callers that already prepared request/evidence/config |
 | `FixtureAgent` (tests) | `tests/fixture_agent_support.py` | Injected as `WorkerClient` replacement via direct constructor | Deterministic offline path — used by `test_end_to_end_fixture.py` and `test_packaged_install.py` |
 
 ### 12.3 Two-tier bundle resolution
@@ -1562,7 +1562,7 @@ python3 scripts/sync_app_bundle.py --check   # should exit 0
 
 ## 15. Known issues, open follow-ups, and non-goals
 
-### 15.1 Active issues (from `DETAILED_IDENTIFIED_ISSUES.md` cross-checked against live tree)
+### 15.1 Active issues
 
 | # | Severity | Issue | Status against live tree |
 |---|---|---|---|
@@ -1570,17 +1570,17 @@ python3 scripts/sync_app_bundle.py --check   # should exit 0
 | H2 | HIGH | Normalization contracts user intent (unknown chain → `evm_pos`; empty modules → canonical 6; no numeric target → acceptance rules cleared). Not "silent" — written to `metadata["notes"]` | Confirmed — **by design**, codified in tests |
 | H3 | HIGH | `ProfileLoader` stale legacy path | **Refuted** by verification (loader has `parameter_overrides` fallback at `loader.py:184-197`) |
 | H6 | HIGH | cwd-sensitive bundle path resolution | **Mitigated** (`_paths.app_bundle_layout(__file__)` uses file-relative resolution) |
-| H7 / ISSUE-011 | MED-HIGH | Local validation overrides verifier failure | **Refuted** (2026-04-21 direct read, rechecked against `packages/components.py:1402-1495`) — verifier verdict is authoritative; line 1440 `{"verdict": "PASS"}` is a provisional dry-run placeholder used before the real verifier response is applied at lines 1477-1495, not an override. `DETAILED_IDENTIFIED_ISSUES.md #7` is stale. |
+| H7 / ISSUE-011 | MED-HIGH | Local validation overrides verifier failure | **Refuted** (2026-04-21 direct read, rechecked against `packages/components.py:1402-1495`) — verifier verdict is authoritative; line 1440 `{"verdict": "PASS"}` is a provisional dry-run placeholder used before the real verifier response is applied at lines 1477-1495, not an override. |
 | M1 | MED | Shipped `app_bundle/codex/config.toml` vs. app-server-generated isolated config drift | **Partially mitigated in Phase 1** — research-runtime still uses the generated config for turn behavior, but startup now reads shipped `required_min_version` and enforces app-server version preflight |
 | M2 | MED | Custom-component validator is hardened, not a true sandbox | Confirmed — explicit in `README.md` line 85 |
 | M3 | MED | Very large core functions (5 over 300 lines): `_register_all_kpis`, `_build_registry`, `optimize.run`, `_build_candidate_v2`, `run_build` | **Closed in Phase 1.** Current AST body-line counts are 28 / 8 / 47 / 20 / 46 respectively, and the limits are guarded by `tests/test_backend_catalog_registries.py` and `tests/test_pipeline.py`. |
 | M4 | MED | Asset verification gap is narrower, not closed: the current executable planning-with-files scripts and hook frontmatter are smoke-tested, but broader skill/runtime execution coverage is still incomplete | Open |
 | M5 | MED | No public LICENSE | Deferred by owner |
-| L1-L13 | LOW | Various (stale plan docs, missing seed/skill files, no coverage config, owner-gated license, etc.) | See `DETAILED_IDENTIFIED_ISSUES.md`. Pytest markers and `.pre-commit-config.yaml` now exist; coverage-config and license follow-ups still remain. |
+| L1-L13 | LOW | Various historical low-priority cleanup notes (missing seed/skill files, no coverage config, owner-gated license, etc.) | Historical root issue inventories were removed from the repo root; current actionable status is consolidated here and in `docs/maintenance/`. Pytest markers and `.pre-commit-config.yaml` now exist; coverage-config and license follow-ups still remain. |
 
 **Phase 1 as-built status.** For the finalized Phase 1 scope, see `revision_plans_4_21/phase_1_foundations.md` §0 (implementation status note), which records the normalized as-built source and the explicit defer of candidate/app-server concurrency to Phase 3.
 
-### 15.2 DESIGN.md remaining follow-ups
+### 15.2 Remaining follow-ups formerly tracked in the retired design note
 
 1. Add one gated live outer-loop smoke with `candidate_budget=2`.
 2. Incremental prompt-pack cleanup — move away from large `"\n\n".join(...)` toward smaller section builders.
@@ -1648,15 +1648,15 @@ subject to structural validity $\mathbb{I}_\text{ct}(d,\theta) = 1$ and dynamic 
 | $\mathcal{P}(\mathbf{J})$ | Pareto frontier mapping | `select_pareto_front(all_candidates, directions, max_size)` — returns non-dominated set | `optimization/pareto.py`, `optimization/mixed_nsga2.py` |
 | $\theta^*(d)$ | Best parameters for fixed architecture | `best_candidate` + `pareto_frontier` returned by `run_mixed_nsga2` | `optimization/mixed_nsga2.py` |
 | $\mathcal{P}_d^*$ | Local Pareto frontier for architecture $d$ | Per-call `pareto_frontier` `list[Dict[str, Any]]` from `run_mixed_nsga2` | `optimization/mixed_nsga2.py`, `optimization/pareto.py` |
-| $\mathcal{A}_\text{global}$ | **Global Pareto archive** persisted across upper-level iterations | Canonical first-class runtime state is now `ArchiveState` under the backend-owned methodology facade; this contract is complete but not yet invoked by production callers, and the research wrapper retains its bounded run-scoped archive contract for compatibility | `dt_builder_backend.methodology.archive`, `dt_builder_backend.methodology.runtime`, `dt_builder_research/pareto_archive.py` |
+| $\mathcal{A}_\text{global}$ | **Global Pareto archive** persisted across upper-level iterations | Canonical first-class runtime state is now `ArchiveState` under the backend-owned methodology facade; this contract is complete and can be consumed through the packaged experiment harness, while app/CLI production wiring remains a follow-up and the research wrapper retains its bounded run-scoped archive contract for compatibility | `dt_builder_backend.methodology.archive`, `dt_builder_backend.methodology.runtime`, `dt_builder_backend.methodology.experiment_harness`, `dt_builder_research/pareto_archive.py` |
 | $P_\text{LLM}(d \mid \mathfrak{S}, H_{t-1})$ | LLM proposal distribution for candidate architectures | Canonical runtime contract is typed as `ProposalRequest`/`ProposalCandidate`, carrying `methodology_prompt_history`, a `methodology_prompt_history_hash` acknowledgement target, and selected exemplars into the next upper-level proposal surface; the existing research path still uses `agent.run_structured_turn(prompt_pack, ...)` with `RequestPack + seeds + feedback_history + optional bounded archive exemplars` | `dt_builder_backend.methodology.runtime`, `dt_builder_research/app_server.py`, `dt_builder_research/prompts.py`, `dt_builder_research/pipeline.py` |
 | $H_t$ | Prompt history / learning trajectory | Canonical backend payload from `build_methodology_prompt_history(...)`, augmented by existing research `feedback_history: list[CandidateFeedbackSummary]` where the research wrapper remains in use | `dt_builder_backend.methodology.context`, `dt_builder_backend.methodology.runtime`, `dt_builder_research/pipeline.py:run_build`, `dt_builder_research/contracts.py:CandidateFeedbackSummary` |
 | $\mathcal{E}_t \subset \mathcal{A}_\text{global}$ | Top-K exemplars for in-context learning | Canonical deterministic top-K exemplar payload comes from the backend methodology archive/context facade; research prompts retain bounded archive-enabled exemplar injection for compatibility | `dt_builder_backend.methodology.archive`, `dt_builder_backend.methodology.context`, `dt_builder_research/pipeline.py`, `dt_builder_research/prompts.py` |
 | $U(d,\theta^*) = \sum_j w_j \tilde{J}_j$ | Scalarized utility for exemplar ranking | Implemented in bounded archive-enabled form for exemplar ranking and post-build `top_k` selection; the no-flag path now defaults to utility-based `top_k`, while universal hypervolume defaulting remains deferred | `dt_builder_research/pareto_archive.py`, `dt_builder_research/pipeline_ranking.py` |
 | $\mathfrak{S}$ | System specification (user request) | `request_text` + attachments → `RequestPack` (`normalized_problem, chain_family_candidates, requested_outcomes, evaluation_signals, ...`) | `dt_builder_research/pipeline_request.py` |
 | Schema validation step (Alg. 2, step 6 in [`METHODOLOGY.md`](./METHODOLOGY.md)) | Reject candidates failing $\mathbb{I}_\text{ct}$; feed back errors | Compile-repair loop in `_build_candidate_v2`: compile error → normalized feedback → next prompt attempt (up to `repair_attempts + 1`) | `dt_builder_research/pipeline.py` |
-| Alg. 1 (NSGA-II Lower-Level Solver) | Lower-level continuous-parameter solver for fixed architecture $d$ | `run_mixed_nsga2` | `optimization/mixed_nsga2.py` |
-| Alg. 2 (Spec2Twin-Chain Bi-Level Optimization Loop) | Full nested pipeline: upper-level LLM architecture proposal + lower-level NSGA-II refinement + global Pareto archive update | Canonical first-class backend facade: `run_methodology_runtime(...)` with explicit `algorithm_iterations`, `candidate_budget_per_iteration`, `stage2_max_iterations`, archive merge, top-K selection, `H_t`, redesign-context propagation, and optional objective-aware parameter-surface discovery handoff. Discovery is default-off; audit mode is diagnostics-only; suggest mode can expose registry-backed canonical guidance while Stage 2 still optimizes only compiled/admitted `SkeletonContract.parameter_bounds`. Runtime records include prompt/redesign-context input hashes plus runner ack hashes. This surface is contract-complete but not yet invoked by production callers; production wiring lands in a follow-up commit. Existing `run_request_native_methodology_iteration(...)` remains a compatibility single-iteration Stage 1 → Stage 2 shell, and `cli.main → run_build` remains the research wrapper path. | `dt_builder_backend.methodology.runtime`, `dt_builder_backend.methodology.parameter_surface`, `dt_builder_backend.experiment_runner`, end-to-end flow per §3 |
+| Alg. 1 (NSGA-II Lower-Level Solver) | Lower-level continuous-parameter solver for fixed architecture $d$ | `run_mixed_nsga2`, including constraint-domination, Pareto frontier selection, and standard generation/evaluation/convergence stopping rather than acceptance-threshold stopping | `optimization/mixed_nsga2.py` |
+| Alg. 2 (Spec2Twin-Chain Bi-Level Optimization Loop) | Full nested pipeline: upper-level LLM architecture proposal + lower-level NSGA-II refinement + global Pareto archive update | Canonical first-class backend facade: `run_methodology_runtime(...)` with explicit `algorithm_iterations`, `candidate_budget_per_iteration`, `lower_level_max_iterations`, archive merge, top-K selection, `H_t`, methodology-feedback-context propagation, and optional objective-aware parameter-surface discovery handoff. Discovery is default-off; audit mode is diagnostics-only; suggest mode can expose registry-backed canonical guidance while Stage 2 still optimizes only compiled/admitted `SkeletonContract.parameter_bounds`. Runtime records include prompt/methodology-feedback-context input hashes plus runner ack hashes. `MethodologyExperimentHarness` packages the reusable Stage 1/Stage 2 choreography, canonical `METHODOLOGY_RUNTIME_CONTEXT_JSON` prompt suffix, replay-worker shape, feedback/artifact utilities, and numeric surface projection so paper adapters define only experiment-specific evidence/objectives/hints; it explicitly disables Stage-2 structural feedback so architecture search remains in the outer Algorithm-2 loop. App/CLI production wiring remains a follow-up; existing `run_request_native_methodology_iteration(...)` is a compatibility adapter over the packaged runtime, and `cli.main → run_build` remains the research wrapper path. | `dt_builder_backend.methodology.runtime`, `dt_builder_backend.methodology.experiment_harness`, `dt_builder_backend.methodology.request_context`, `dt_builder_backend.methodology.feedback`, `dt_builder_backend.methodology.artifacts`, `dt_builder_backend.methodology.replay`, `dt_builder_backend.methodology.parameter_surface`, `dt_builder_backend.experiment_runner`, end-to-end flow per §3 |
 
 ### 16.3 Objective-axis coverage of shipped evaluation seeds
 
@@ -1676,7 +1676,7 @@ The repo now ships a dedicated three-axis seed and symbolic objective aliases, a
 
 `paper_experiments/experiments_bilevel_transformation.md` gives the broader mathematical reading: Part 1, 2.1a, 2.1b, 2.2a, and 2.2b can all be cast as bi-level instances by defining a target system `𝔖`, evidence `E`, architecture variables `d`, parameter surface `θ`, objectives `J_fit/J_stab/J_cost`, and guardrails `g_k`. The live repo should still be read more narrowly:
 
-- **Part 1** is executable through the BlockSim/EVM-PoW calibration surfaces and result-extraction scripts; its wrapper now prepares the BlockSim-specific request/evidence/config adapter inputs and delegates the invariant request-native Stage 1 → Stage 2 shell to `run_request_native_methodology_iteration`.
+- **Part 1** is executable through the BlockSim/EVM-PoW calibration surfaces and result-extraction scripts; its wrapper now prepares the BlockSim-specific request/evidence/config adapter inputs and delegates the invariant Algorithm-2 outer loop mechanics to `run_methodology_runtime(...)` through the packaged `MethodologyExperimentHarness`. BlockSim parsing, evidence-guided bounds, and KPI-specific revision hints remain paper-adapter responsibilities.
 - **2.1a congestion/scaling** now has a deterministic executable realization: synthetic high-load fixture pack, congestion evaluator/oracle, optimizer-visible congestion parameters, scoring plan, guardrails, harness, extraction script, deterministic result tree, and reusable congestion bundle assets. Historical gas-spike ingestion remains deferred.
 - **2.1b adversarial** now has a deterministic executable realization: adversarial joint-system fixture pack (5 canonical attack scenarios), joint-system evaluator + detection oracle, eight package-scoped adversarial parameters, J_fit/J_stab/J_cost scoring plan + five guardrails, two specialist agents + two phase-agnostic skills, harness emitting an attack-intensity-vs-detectability frontier table and stability-impact table, and a `hybrid_calibration_policy_twin` manifest entry. See the "Grounded Phase 9 adversarial joint-system pack + hybrid template" note in §4.2 and `docs/maintenance/phase_9_completion_log.md`.
 - **2.2a MEV/PBS** has a Phase 10 in-tree-complete executable realization: fixture pack, conflict graph, broadened policy family (`PolicyFamily` enum {`conflict_aware_greedy` default, `conflict_aware_exact_subset`, `conflict_aware_beam_search`}), runtime handler (greedy-only by design), scoring plan, 12-second wall-clock/cost objective, harness with `--policy-family` and `--historical-comparison` flags, extraction scripts, one gated live-Codex PASS artifact bundle, the Phase 10 `mev_pbs/dataset/` ingestion module (relay archive loader + historical comparison + schema), committed license-safe deterministic archive-shaped CI fixtures at `paper_experiments/config/part2_mev/historical/default/`, and the Phase 10 cross-experiment paper-table generator (`generate_paper_tables.py`) emitting Tables 1–5 from one command. Real licensed live-archive comparison is the **historical-evidence complete** tier and is achievable when an operator wires their own credentialed source via `DT_ENGINE_RUN_HISTORICAL_MEV_BOOST` + `DT_ENGINE_LIVE_MEV_ARCHIVE_PATH`. See the "Grounded Phase 10" note in §4.2 and `docs/maintenance/phase_10_completion_log.md`.
@@ -1696,9 +1696,9 @@ The LLM in the upper level serves as a **heuristic prior / "knowledgeable archit
 
 ### 16.6 Paper-vs-code delta summary (cross-reference to §15.5)
 
-The code implements the **structure** of the bi-level program in [`METHODOLOGY.md`](./METHODOLOGY.md) faithfully: (a) LLM-driven architectural candidate generation, (b) schema-validated compilation into an executable contract, (c) NSGA-II with constraint-domination on a conditional parameter space, (d) a backend-owned `dt_builder_backend.methodology` facade for archive / exemplar / `H_t` / redesign-context propagation plus the older run-scoped research archive wrapper, (e) a default-off objective-aware parameter-surface discovery service that remains advisory until compiler admission, (f) a graduated default-on three-axis rollout with explicit rollback modes, and (g) additive feedback-history-driven in-context learning. The remaining delta is now mostly about **boundedness and rollout scope**, not total absence:
+The code implements the **structure** of the bi-level program in [`METHODOLOGY.md`](./METHODOLOGY.md) faithfully: (a) LLM-driven architectural candidate generation, (b) schema-validated compilation into an executable contract, (c) NSGA-II with constraint-domination on a conditional parameter space, (d) a backend-owned `dt_builder_backend.methodology` facade for archive / exemplar / `H_t` / methodology-feedback-context propagation plus the older run-scoped research archive wrapper, (e) a default-off objective-aware parameter-surface discovery service that remains advisory until compiler admission, (f) a graduated default-on three-axis rollout with explicit rollback modes, and (g) additive feedback-history-driven in-context learning. The remaining delta is now mostly about **boundedness and rollout scope**, not total absence:
 
-1. **Archive / exemplar / frontier-aware selection are now first-class but still bounded**: the backend methodology facade owns the canonical Algorithm-2 archive/top-K/`H_t` contract, including hash-acknowledged prompt/redesign-context consumption and stalled-iteration rejection, while the research wrapper remains run-scoped and the utility-based `top_k` default is conservative by design.
+1. **Archive / exemplar / frontier-aware selection are now first-class but still bounded**: the backend methodology facade owns the canonical Algorithm-2 archive/top-K/`H_t` contract, including hash-acknowledged prompt/methodology-feedback-context consumption and stalled-iteration rejection, while the research wrapper remains run-scoped and the utility-based `top_k` default is conservative by design.
 2. **Three-axis is now the default no-flag path**, but explicit `off` / `opt_in` rollback modes remain and some profile/module sets still zero unsupported axes rather than fabricating them.
 3. **Compatibility gates remain narrow**: hypervolume is intentionally limited to compatible single-bucket 2D/3D cases with deterministic fallback.
 4. **Committee graduation stops at advisory**: `full` remains explicit-only, and the broader raw Phase 3 committee expansion is still deferred.
@@ -1706,8 +1706,8 @@ The code implements the **structure** of the bi-level program in [`METHODOLOGY.m
 6. **Objective-aware parameter-surface discovery is deterministic/advisory in Wave 1**: it can report and suggest registry-backed surfaces, and it can audit package-scoped candidates, but compiler/package admission remains the only path into optimizer-visible `parameter_bounds`.
 7. **Feedback-history remains additive** even when exemplar selection is enabled, rather than being replaced by a pure archive-selected memory surface.
 
-The DT compiler/package boundary, the mixed-variable NSGA-II (pop=12, gen=3, sbx_eta=20.0), the Deb (2002) constraint-domination rule, and the bounded author/verify loops are all faithful to the methodology's formulation.
+The DT compiler/package boundary, the mixed-variable NSGA-II (pop=12, gen=3, sbx_eta=20.0) with budget/convergence stopping, the Deb (2002) constraint-domination rule, and the bounded author/verify loops are all faithful to the methodology's formulation.
 
 ---
 
-*End of architecture.md. This file is the maintained implementation reference and crosswalk for the `dt_builder_research` repo; code/tests remain the behavioral authority. [`METHODOLOGY.md`](./METHODOLOGY.md) is the frozen formal methodology target; [`DESIGN.md`](./DESIGN.md) is the design-intent companion; per-phase implementation evidence lives in `docs/maintenance/`.*
+*End of architecture.md. This file is the maintained implementation reference and crosswalk for the `dt_builder_research` repo; code/tests remain the behavioral authority. [`METHODOLOGY.md`](./METHODOLOGY.md) is the frozen formal methodology target; per-phase implementation evidence lives in `docs/maintenance/`.*

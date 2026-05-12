@@ -74,14 +74,18 @@ def test_legacy_authoring_helpers_warn_and_preserve_compatibility_metadata(
             manifest_path="manifest.json",
         )
     assert structured_package.metadata["compatibility_lane"] is True
-    assert structured_package.request_envelope.metadata["compatibility_lane"] is True
+    structured_envelope = structured_package.request_envelope
+    assert structured_envelope is not None
+    assert structured_envelope.metadata["compatibility_lane"] is True
 
     with pytest.deprecated_call(match="legacy_optimize_skeleton_authoring_deprecated"):
         optimize_package = authored_package_from_skeleton_payload(
             skeleton_payload=package.skeleton_contract
         )
     assert optimize_package.metadata["compatibility_lane"] is True
-    assert optimize_package.request_envelope.metadata["compatibility_lane"] is True
+    optimize_envelope = optimize_package.request_envelope
+    assert optimize_envelope is not None
+    assert optimize_envelope.metadata["compatibility_lane"] is True
 
 
 def test_stage1_package_facade_matches_structured_pipeline_without_warning(
@@ -139,9 +143,11 @@ def test_request_native_skeleton_rehydration_avoids_compatibility_lane() -> None
 
     assert rehydrated.metadata.get("compatibility_lane", False) is False
     assert rehydrated.metadata["request_native"] is True
-    assert rehydrated.request_envelope.metadata["request_native"] is True
+    request_envelope = rehydrated.request_envelope
+    assert request_envelope is not None
+    assert request_envelope.metadata["request_native"] is True
     assert (
-        rehydrated.request_envelope.metadata["rehydrated_from_skeleton_contract"]
+        request_envelope.metadata["rehydrated_from_skeleton_contract"]
         is True
     )
 

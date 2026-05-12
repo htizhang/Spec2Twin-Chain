@@ -35,6 +35,23 @@ def _deterministic_candidate_evaluator(
     }
 
 
+def _fit_error_skeleton() -> SkeletonContract:
+    return SkeletonContract(
+        skeleton_id="fit-stop-s1",
+        chain_profile="bitcoin",
+        enabled_modules=[
+            "network",
+            "mempool",
+            "consensus",
+            "execution",
+            "state",
+            "telemetry",
+        ],
+        parameter_bounds={"network.latency_ms": (1.0, 2.0)},
+        objectives={"blocksim_fit_error": 1.0},
+    )
+
+
 def test_run_mixed_nsga2_selects_best_candidate_from_sequence_input() -> None:
     result = nsga2.run_mixed_nsga2(
         [
@@ -89,6 +106,221 @@ def test_run_mixed_nsga2_runs_minimal_skeleton_with_monkeypatched_evaluation(
 
     assert result["best_candidate"] is not None
     assert result["summary"]["optimizer_mode"] == "mixed_variable_nsga2"
+
+
+def test_run_mixed_nsga2_does_not_stop_on_absolute_objective_target() -> None:
+    calls = 0
+
+    def evaluator(config, **kwargs):
+        nonlocal calls
+        calls += 1
+        return {
+            "configuration": dict(config),
+            "score": 0.02,
+            "constraints_satisfied": True,
+            "violations": [],
+            "constraint_ratio": 1.0,
+            "objectives": {"blocksim_fit_error": 0.02},
+            "score_evaluation": {
+                "primary_progress_metric": "blocksim_fit_error",
+                "primary_progress_value": 0.02,
+                "constraint_ratio": 1.0,
+                "acceptance_passed": True,
+                "metric_values": {},
+            },
+        }
+
+    result = nsga2.run_mixed_nsga2(
+        _fit_error_skeleton(),
+        requirements={
+            "population_size": 4,
+            "max_generations": 2,
+            "optimizer_target_threshold": 0.05,
+            "_candidate_evaluator": evaluator,
+        },
+        seed=3,
+    )
+
+    assert result["summary"]["stop_reason"] == "max_generations"
+    assert "target_threshold" not in result["summary"]
+    assert result["summary"]["generations_completed"] == 2
+    assert result["summary"]["evaluation_budget"] == 12
+    assert result["total_evaluations"] == 12
+    assert calls == 12
+
+
+def test_run_mixed_nsga2_does_not_treat_stage2_fit_threshold_as_optimizer_target() -> (
+    None
+):
+    calls = 0
+
+    def evaluator(config, **kwargs):
+        nonlocal calls
+        calls += 1
+        return {
+            "configuration": dict(config),
+            "score": 0.02,
+            "constraints_satisfied": True,
+            "violations": [],
+            "constraint_ratio": 1.0,
+            "objectives": {"blocksim_fit_error": 0.02},
+        }
+
+    result = nsga2.run_mixed_nsga2(
+        _fit_error_skeleton(),
+        requirements={
+            "population_size": 4,
+            "max_generations": 2,
+            "fit_error_threshold": 0.05,
+            "_candidate_evaluator": evaluator,
+        },
+        seed=13,
+    )
+
+    assert result["summary"]["stop_reason"] == "max_generations"
+    assert "target_threshold" not in result["summary"]
+    assert result["summary"]["generations_completed"] == 2
+    assert result["summary"]["evaluation_budget"] == 12
+    assert result["total_evaluations"] == 12
+    assert calls == 12
+
+
+def test_run_mixed_nsga2_stops_inside_optimizer_when_frontier_plateaus() -> None:
+    calls = 0
+
+    def evaluator(config, **kwargs):
+        nonlocal calls
+        calls += 1
+        return {
+            "configuration": dict(config),
+            "score": 0.5,
+            "constraints_satisfied": True,
+            "violations": [],
+            "constraint_ratio": 1.0,
+            "objectives": {"blocksim_fit_error": 0.5},
+        }
+
+    result = nsga2.run_mixed_nsga2(
+        _fit_error_skeleton(),
+        requirements={
+            "population_size": 4,
+            "max_generations": 10,
+            "optimizer_convergence_patience": 2,
+            "optimizer_min_delta": 0.0,
+            "_candidate_evaluator": evaluator,
+        },
+        seed=5,
+    )
+
+    assert result["summary"]["stop_reason"] == "plateau"
+    assert result["summary"]["generations_completed"] == 2
+    assert result["summary"]["evaluation_budget"] == 44
+    assert result["total_evaluations"] == 12
+    assert calls == 12
+
+
+def test_run_mixed_nsga2_honors_standard_max_evaluations_stop() -> None:
+    calls = 0
+
+    def evaluator(config, **kwargs):
+        nonlocal calls
+        calls += 1
+        return {
+            "configuration": dict(config),
+            "score": 0.5,
+            "constraints_satisfied": True,
+            "violations": [],
+            "constraint_ratio": 1.0,
+            "objectives": {"blocksim_fit_error": 0.5},
+        }
+
+    result = nsga2.run_mixed_nsga2(
+        _fit_error_skeleton(),
+        requirements={
+            "population_size": 4,
+            "max_generations": 10,
+            "optimizer_max_evaluations": 12,
+            "_candidate_evaluator": evaluator,
+        },
+        seed=8,
+    )
+
+    assert result["summary"]["stop_reason"] == "max_evaluations"
+    assert result["summary"]["generations_completed"] == 2
+    assert result["summary"]["evaluation_budget"] == 12
+    assert result["total_evaluations"] == 12
+    assert calls == 12
+
+
+def test_run_mixed_nsga2_treats_max_evaluations_as_hard_initial_budget() -> None:
+    calls = 0
+
+    def evaluator(config, **kwargs):
+        nonlocal calls
+        calls += 1
+        return {
+            "configuration": dict(config),
+            "score": 0.5,
+            "constraints_satisfied": True,
+            "violations": [],
+            "constraint_ratio": 1.0,
+            "objectives": {"blocksim_fit_error": 0.5},
+        }
+
+    result = nsga2.run_mixed_nsga2(
+        _fit_error_skeleton(),
+        requirements={
+            "population_size": 4,
+            "max_generations": 10,
+            "optimizer_max_evaluations": 2,
+            "_candidate_evaluator": evaluator,
+        },
+        seed=8,
+    )
+
+    assert result["summary"]["stop_reason"] == "max_evaluations"
+    assert result["summary"]["generations_completed"] == 0
+    assert result["summary"]["evaluation_budget"] == 2
+    assert result["total_evaluations"] == 2
+    assert calls == 2
+
+
+def test_run_mixed_nsga2_applies_max_evaluations_across_architectures() -> None:
+    calls = 0
+
+    def evaluator(config, **kwargs):
+        nonlocal calls
+        calls += 1
+        return {
+            "configuration": dict(config),
+            "score": 0.5,
+            "constraints_satisfied": True,
+            "violations": [],
+            "constraint_ratio": 1.0,
+            "objectives": {"blocksim_fit_error": 0.5},
+        }
+
+    result = nsga2.run_mixed_nsga2(
+        _fit_error_skeleton(),
+        requirements={
+            "population_size": 4,
+            "max_generations": 10,
+            "optimizer_max_evaluations": 2,
+            "architecture_candidates": [
+                {"candidate_id": "arch-a", "parameter_overrides": {"x": 0.1}},
+                {"candidate_id": "arch-b", "parameter_overrides": {"x": 0.2}},
+            ],
+            "_candidate_evaluator": evaluator,
+        },
+        seed=8,
+    )
+
+    assert result["summary"]["stop_reason"] == "max_evaluations"
+    assert result["summary"]["evaluation_budget"] == 2
+    assert result["summary"]["evaluations_used"] == 2
+    assert result["summary"]["discrete_configurations"] == 1
+    assert result["total_evaluations"] == 2
+    assert calls == 2
 
 
 class _SerialProcessPool:

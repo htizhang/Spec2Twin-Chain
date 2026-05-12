@@ -30,7 +30,8 @@ implementation boundary only.
   packages with no discovery metadata.
 - `audit`: compute or carry `parameter_surface_discovery_report` as diagnostics
   only. The report must not enter Stage-0 prompts, proposal prompt history,
-  redesign context, skeleton inputs, runtime requirements, or optimizer inputs.
+  methodology feedback context, skeleton inputs, runtime requirements, or
+  optimizer inputs.
 - `suggest`: compute or carry the report and expose only registry-backed
   canonical suggestions as Stage-0 guidance when canonical evidence guidance is
   absent. Package-scoped candidates stay report-only until compiler admission.
@@ -41,8 +42,8 @@ implementation boundary only.
 ## Hash discipline
 
 Discovery hashes use the same canonical JSON SHA-256 protocol as methodology
-runtime prompt-history/redesign-context hashes. Do not introduce object-repr,
-stringified-dict, or unordered hashes for discovery payloads.
+runtime prompt-history/methodology-feedback-context hashes. Do not introduce
+object-repr, stringified-dict, or unordered hashes for discovery payloads.
 
 Runtime mode control is `metadata["discovery_mode"]`. The longer
 `parameter_surface_discovery_mode` key is a namespaced diagnostic emitted in

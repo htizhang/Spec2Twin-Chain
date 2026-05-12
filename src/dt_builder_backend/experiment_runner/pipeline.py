@@ -12,6 +12,11 @@ from dt_builder_backend.methodology import (
     MethodologyRuntimeConfig,
     MethodologyRuntimeInputs,
     MethodologyRuntimeResult,
+    MethodologyStage2Result,
+    ProposalCandidate,
+    ProposalRequest,
+    ProposalResult,
+    Stage2Request,
     run_methodology_runtime,
 )
 from dt_builder_backend.packages.pipeline import (
@@ -80,50 +85,116 @@ def run_request_native_methodology_iteration(
     stage1_runner: Callable[..., Any] = run_request_native_stage1_pipeline,
     stage2_runner: Callable[..., Any] = run_stage2_package_pipeline,
 ) -> RequestNativeMethodologyResult:
-    """Run the canonical single-iteration request-native Stage 1 -> Stage 2 experiment shell.
+    """Run a compatibility single-iteration adapter through the packaged runtime.
 
-    This intentionally stays thin: experiment adapters still decide what the
-    request means, which evidence/config files to attach, which objective vector
-    and constraints to use, and how to archive results. The shared function
-    centralizes the package-first execution choreography so each paper script
-    does not grow its own subtly different runtime.
+    New methodology experiments should prefer ``run_methodology_runtime`` plus
+    ``MethodologyExperimentHarness`` directly. This adapter preserves older
+    paper wrappers while routing the Stage 1 -> lower-level Stage 2 choreography
+    through the same packaged Algorithm-2 facade.
     """
     active_worker_runtime = request_inputs.worker_runtime
-    stage1_kwargs: Dict[str, Any] = {
-        "request_text": str(request_inputs.request_text),
-        "attachments": tuple(str(item) for item in request_inputs.attachments),
-        "manifest_path": request_inputs.manifest_path,
-        "worker_runtime": active_worker_runtime,
-        "requirements": dict(request_inputs.requirements or {}),
-        "baseline_kpis": (
+    stage1_pipeline: Any | None = None
+    stage2_pipeline: Any | None = None
+
+    def proposal_runner(request: ProposalRequest) -> ProposalResult:
+        nonlocal stage1_pipeline
+        stage1_kwargs: Dict[str, Any] = {
+            "request_text": str(request_inputs.request_text),
+            "attachments": tuple(str(item) for item in request_inputs.attachments),
+            "manifest_path": request_inputs.manifest_path,
+            "worker_runtime": active_worker_runtime,
+            "requirements": dict(request_inputs.requirements or {}),
+            "baseline_kpis": (
+                dict(request_inputs.baseline_kpis)
+                if request_inputs.baseline_kpis is not None
+                else None
+            ),
+            "agentic_authoring_mode": request_inputs.agentic_authoring_mode,
+            "enable_custom_runtime": bool(request_inputs.enable_custom_runtime),
+            "benchmark_metadata": dict(request_inputs.benchmark_metadata or {}),
+        }
+        if request_inputs.verifier_runtime is not None:
+            stage1_kwargs["verifier_runtime"] = request_inputs.verifier_runtime
+        stage1_result = stage1_runner(**stage1_kwargs)
+        stage1_pipeline = stage1_result
+        compiled_package = stage1_result.compiled_artifacts.compiled_package
+        return ProposalResult(
+            candidates=(
+                ProposalCandidate(
+                    design=dict(getattr(compiled_package, "skeleton_contract", {}) or {}),
+                    authored_package=stage1_result.authored_package,
+                    compiled_package=compiled_package,
+                    metadata={
+                        "compiled_scoring_plan": dict(
+                            getattr(compiled_package, "scoring_plan", {}) or {}
+                        )
+                    },
+                ),
+            ),
+            consumed_prompt_history_hash=request.methodology_prompt_history_hash,
+        )
+
+    def lower_level_runner(request: Stage2Request) -> MethodologyStage2Result:
+        nonlocal stage2_pipeline
+        if stage1_pipeline is None:
+            raise RuntimeError("stage1_pipeline_missing_before_stage2")
+        compiled_package = stage1_pipeline.compiled_artifacts.compiled_package
+        baseline_kpis = (
             dict(request_inputs.baseline_kpis)
             if request_inputs.baseline_kpis is not None
-            else None
-        ),
-        "agentic_authoring_mode": request_inputs.agentic_authoring_mode,
-        "enable_custom_runtime": bool(request_inputs.enable_custom_runtime),
-        "benchmark_metadata": dict(request_inputs.benchmark_metadata or {}),
-    }
-    if request_inputs.verifier_runtime is not None:
-        stage1_kwargs["verifier_runtime"] = request_inputs.verifier_runtime
-    stage1_pipeline = stage1_runner(**stage1_kwargs)
+            else dict(getattr(compiled_package, "baseline_kpis", {}) or {})
+        )
+        stage2_requirements = dict(request_inputs.stage2_requirements or {})
+        stage2_requirements["enable_structural_feedback_loop"] = False
+        stage2_requirements["structural_feedback_use_llm"] = False
+        stage2_pipeline = stage2_runner(
+            authored_package=stage1_pipeline.authored_package,
+            compiled_package=compiled_package,
+            baseline_kpis=baseline_kpis,
+            extra_requirements=stage2_requirements,
+            max_iterations=max(1, int(request.lower_level_max_iterations)),
+            seed=int(request.seed),
+            redesign_worker=None,
+            redesign_context={
+                **dict(request.methodology_feedback_context or {}),
+                **dict(request_inputs.redesign_context or {}),
+            },
+        )
+        return MethodologyStage2Result(
+            stage2=stage2_pipeline,
+            consumed_methodology_feedback_context_hash=(
+                request.methodology_feedback_context_hash
+            ),
+        )
 
-    compiled_package = stage1_pipeline.compiled_artifacts.compiled_package
-    baseline_kpis = (
-        dict(request_inputs.baseline_kpis)
-        if request_inputs.baseline_kpis is not None
-        else dict(getattr(compiled_package, "baseline_kpis", {}) or {})
+    runtime_result = run_methodology_runtime(
+        config=MethodologyRuntimeConfig(
+            algorithm_iterations=1,
+            candidate_budget_per_iteration=1,
+            lower_level_max_iterations=max(1, int(request_inputs.max_iterations)),
+            archive_enabled=False,
+            exemplars_enabled=False,
+            exemplar_top_k=0,
+            seed=int(request_inputs.seed),
+        ),
+        inputs=MethodologyRuntimeInputs(
+            request_text=str(request_inputs.request_text),
+            attachments=tuple(str(item) for item in request_inputs.attachments),
+            requirements=dict(request_inputs.requirements or {}),
+            baseline_kpis=(
+                dict(request_inputs.baseline_kpis)
+                if request_inputs.baseline_kpis is not None
+                else {}
+            ),
+            metadata=dict(request_inputs.benchmark_metadata or {}),
+        ),
+        proposal_runner=proposal_runner,
+        stage2_runner=lower_level_runner,
     )
-    stage2_pipeline = stage2_runner(
-        authored_package=stage1_pipeline.authored_package,
-        compiled_package=compiled_package,
-        baseline_kpis=baseline_kpis,
-        extra_requirements=dict(request_inputs.stage2_requirements or {}),
-        max_iterations=max(1, int(request_inputs.max_iterations)),
-        seed=int(request_inputs.seed),
-        redesign_worker=request_inputs.redesign_worker,
-        redesign_context=dict(request_inputs.redesign_context or {}),
-    )
+    if runtime_result.status == "stage_failed":
+        raise RuntimeError(str(runtime_result.diagnostics.get("error", "")))
+    if stage1_pipeline is None or stage2_pipeline is None:
+        raise RuntimeError("request_native_methodology_adapter_did_not_execute")
     return RequestNativeMethodologyResult(
         stage1=stage1_pipeline,
         stage2=stage2_pipeline,

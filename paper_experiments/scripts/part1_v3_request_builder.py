@@ -54,20 +54,64 @@ def _to_float(value: Any) -> float | None:
     return None
 
 
-def resolve_config_path(path_or_id: str | Path, *, config_dir: str | Path = DEFAULT_CONFIG_DIR) -> Path:
+def _to_positive_int(value: Any) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if value > 0 else None
+    if isinstance(value, float):
+        return int(value) if value > 0 and value.is_integer() else None
+    try:
+        parsed = int(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+    return parsed if parsed > 0 else None
+
+
+def _stage2_duration_requirements(
+    *,
+    adapter_metadata: Mapping[str, Any],
+    baseline_kpis: Mapping[str, Any],
+    trace_summary: Mapping[str, Any] | None,
+) -> dict[str, int]:
+    """Resolve the runtime horizon that Stage 2 must use for comparability."""
+    candidate_values = (
+        dict(adapter_metadata).get("trace_block_count"),
+        dict(baseline_kpis).get("blocks"),
+        dict(trace_summary or {}).get("block_count"),
+    )
+    for value in candidate_values:
+        duration_ticks = _to_positive_int(value)
+        if duration_ticks is None:
+            continue
+        return {
+            "duration_ticks": duration_ticks,
+            "max_ticks": duration_ticks,
+            "trace_block_count": duration_ticks,
+        }
+    return {}
+
+
+def resolve_config_path(
+    path_or_id: str | Path, *, config_dir: str | Path = DEFAULT_CONFIG_DIR
+) -> Path:
     raw = Path(str(path_or_id))
     if raw.suffix.lower() == ".json":
         return resolve_repo_path(raw)
     return resolve_repo_path(Path(config_dir) / f"{raw}.json")
 
 
-def load_tier_profiles(path: str | Path = DEFAULT_TIER_PATH) -> dict[str, dict[str, Any]]:
+def load_tier_profiles(
+    path: str | Path = DEFAULT_TIER_PATH,
+) -> dict[str, dict[str, Any]]:
     payload = read_json(resolve_repo_path(path))
     tiers = dict(payload.get("tiers", payload) or {})
     return {str(key): dict(value or {}) for key, value in tiers.items()}
 
 
-def load_experiment_config(path_or_id: str | Path, *, config_dir: str | Path = DEFAULT_CONFIG_DIR) -> dict[str, Any]:
+def load_experiment_config(
+    path_or_id: str | Path, *, config_dir: str | Path = DEFAULT_CONFIG_DIR
+) -> dict[str, Any]:
     config_path = resolve_config_path(path_or_id, config_dir=config_dir)
     config = read_json(config_path)
     config["_config_path"] = str(config_path.resolve())
@@ -97,13 +141,25 @@ def _trace_summary(trace_path: Path) -> dict[str, Any]:
         payload = json.loads(line)
         if isinstance(payload, Mapping):
             blocks.append(dict(payload))
-    timestamps = [float(item["block_timestamp"]) for item in blocks if _to_float(item.get("block_timestamp")) is not None]
-    tx_counts = [float(item["tx_count"]) for item in blocks if _to_float(item.get("tx_count")) is not None]
+    timestamps = [
+        float(item["block_timestamp"])
+        for item in blocks
+        if _to_float(item.get("block_timestamp")) is not None
+    ]
+    tx_counts = [
+        float(item["tx_count"])
+        for item in blocks
+        if _to_float(item.get("tx_count")) is not None
+    ]
     return {
         "block_count": len(blocks),
         "first_block_timestamp": min(timestamps) if timestamps else None,
         "last_block_timestamp": max(timestamps) if timestamps else None,
-        "observed_duration_sec": (max(timestamps) - min(timestamps)) if len(timestamps) >= 2 else 0.0 if timestamps else None,
+        "observed_duration_sec": (
+            (max(timestamps) - min(timestamps))
+            if len(timestamps) >= 2
+            else 0.0 if timestamps else None
+        ),
         "tx_count_avg": statistics.mean(tx_counts) if tx_counts else None,
     }
 
@@ -118,7 +174,9 @@ def _selected_candidate(run_manifest: Mapping[str, Any]) -> Mapping[str, Any]:
     return {}
 
 
-def _prior_feedback(prior_run_root: str | Path, baseline_kpis: Mapping[str, Any]) -> dict[str, Any] | None:
+def _prior_feedback(
+    prior_run_root: str | Path, baseline_kpis: Mapping[str, Any]
+) -> dict[str, Any] | None:
     root = resolve_repo_path(prior_run_root)
     best_simulation_path = root / "run" / "optimize" / "best_simulation.json"
     run_manifest_path = root / "run" / "run.json"
@@ -144,8 +202,12 @@ def _prior_feedback(prior_run_root: str | Path, baseline_kpis: Mapping[str, Any]
     selected_candidate = _selected_candidate(run_manifest)
     return {
         "source_run_root": str(root.resolve()),
-        "source_run_manifest_path": str(run_manifest_path.resolve()) if run_manifest_path.exists() else None,
-        "fit_error_metrics_compared": int(best_simulation.get("fit_error_metrics_compared", 0) or 0),
+        "source_run_manifest_path": (
+            str(run_manifest_path.resolve()) if run_manifest_path.exists() else None
+        ),
+        "fit_error_metrics_compared": int(
+            best_simulation.get("fit_error_metrics_compared", 0) or 0
+        ),
         "selected_seed_names": list(selected_candidate.get("seed_names", []) or []),
         "selected_skill_names": list(selected_candidate.get("skill_names", []) or []),
         "kpi_delta": kpi_delta,
@@ -171,7 +233,9 @@ def _kpi_lines(baseline_kpis: Mapping[str, Any]) -> list[str]:
     return lines
 
 
-def _parameter_guidance_lines(config: Mapping[str, Any], adapter_metadata: Mapping[str, Any]) -> list[str]:
+def _parameter_guidance_lines(
+    config: Mapping[str, Any], adapter_metadata: Mapping[str, Any]
+) -> list[str]:
     simulation = dict(adapter_metadata.get("simulation", {}) or {})
     keys = list(config.get("parameter_targets", []) or [])
     lines = ["Parameter-surface guidance (keep canonical runtime keys/units):"]
@@ -196,17 +260,54 @@ def _parameter_guidance_lines(config: Mapping[str, Any], adapter_metadata: Mappi
         mapping = _CANONICAL_PARAMETER_TARGETS.get(str(key))
         if mapping is None:
             if value is not None:
-                rendered = json.dumps(value, sort_keys=True) if isinstance(value, (dict, list)) else str(value)
+                rendered = (
+                    json.dumps(value, sort_keys=True)
+                    if isinstance(value, (dict, list))
+                    else str(value)
+                )
                 evidence_only.append(f"- {key}: evidence anchor {rendered}")
             continue
         canonical_key, units = mapping
         rendered_value = value
         if rendered_value is None:
             continue
-        rendered = json.dumps(rendered_value, sort_keys=True) if isinstance(rendered_value, (dict, list)) else str(rendered_value)
+        rendered = (
+            json.dumps(rendered_value, sort_keys=True)
+            if isinstance(rendered_value, (dict, list))
+            else str(rendered_value)
+        )
         lines.append(f"- {canonical_key}: target around {rendered} {units}".rstrip())
     if evidence_only:
-        lines.extend(["", "Evidence-only anchors (do not treat these as canonical runtime keys):", *evidence_only])
+        lines.extend(
+            [
+                "",
+                "Evidence-only anchors (do not treat these as canonical runtime keys):",
+                *evidence_only,
+            ]
+        )
+    return lines
+
+
+def _runtime_horizon_lines(
+    *,
+    stage2_requirements: Mapping[str, Any],
+    adapter_metadata: Mapping[str, Any],
+) -> list[str]:
+    max_ticks = _to_positive_int(dict(stage2_requirements).get("max_ticks"))
+    if max_ticks is None:
+        return []
+    sim_time_sec = _to_float(
+        dict(dict(adapter_metadata).get("simulation", {}) or {}).get("sim_time_sec")
+    )
+    lines = [
+        "",
+        "Stage 2 runtime horizon (hard requirement):",
+        f"- max_ticks = {max_ticks}",
+        f"- duration_ticks = {max_ticks}",
+        "- Treat this as an evaluation/runtime control, not as a tunable model parameter.",
+    ]
+    if sim_time_sec is not None:
+        lines.append(f"- reference_sim_time_sec = {_format_metric_value(sim_time_sec)}")
     return lines
 
 
@@ -279,7 +380,9 @@ def _outer_loop_lines(feedback: Mapping[str, Any]) -> list[str]:
         "- Reuse the prior best as context but continue authoring a fresh request-native candidate.",
     ]
     if selected_skill_names:
-        lines.append("- Previous best explicit skills: " + ", ".join(selected_skill_names))
+        lines.append(
+            "- Previous best explicit skills: " + ", ".join(selected_skill_names)
+        )
     return lines
 
 
@@ -293,10 +396,13 @@ def _request_text(
     adapter_metadata: Mapping[str, Any],
     protocol_context_text: str,
     trace_summary: Mapping[str, Any] | None,
+    stage2_requirements: Mapping[str, Any],
     tier_profile: Mapping[str, Any],
     prior_feedback: Mapping[str, Any] | None,
 ) -> str:
-    modules = ", ".join(str(item) for item in list(config.get("required_modules", []) or []))
+    modules = ", ".join(
+        str(item) for item in list(config.get("required_modules", []) or [])
+    )
     label = str(config.get("label", config.get("config_id", "part1_v3"))).strip()
     lines = [
         f"Part 1 v3 request-native calibration ({phase}, {tier}) for {label}.",
@@ -321,6 +427,12 @@ def _request_text(
         "",
     ]
     lines.extend(_kpi_lines(baseline_kpis))
+    lines.extend(
+        _runtime_horizon_lines(
+            stage2_requirements=stage2_requirements,
+            adapter_metadata=adapter_metadata,
+        )
+    )
     if bool(tier_profile.get("include_protocol_context", False)):
         lines.extend(
             [
@@ -340,7 +452,9 @@ def _request_text(
             ]
         )
     if bool(tier_profile.get("include_seed_guidance", False)):
-        suggested_seeds = ", ".join(str(item) for item in list(config.get("suggested_seed_names", []) or []))
+        suggested_seeds = ", ".join(
+            str(item) for item in list(config.get("suggested_seed_names", []) or [])
+        )
         lines.extend(
             [
                 "",
@@ -393,18 +507,34 @@ def build_request_plan(
     if bool(tier_profile.get("include_trace_summary", False)):
         trace_summary = _trace_summary(paths["trace"])
         if request_root is not None:
-            trace_summary_path = write_json(request_root / "trace_summary.json", trace_summary)
+            trace_summary_path = write_json(
+                request_root / "trace_summary.json", trace_summary
+            )
             attachments.append(str(trace_summary_path.resolve()))
     if bool(tier_profile.get("include_protocol_context", False)):
         attachments.append(str(paths["protocol_context"].resolve()))
 
     prior_feedback = None
-    if bool(tier_profile.get("include_prior_feedback", False)) and prior_run_root is not None:
+    if (
+        bool(tier_profile.get("include_prior_feedback", False))
+        and prior_run_root is not None
+    ):
         prior_feedback = _prior_feedback(prior_run_root, baseline_kpis)
         if prior_feedback is not None and request_root is not None:
-            prior_feedback_path = write_json(request_root / "prior_kpi_feedback.json", prior_feedback)
+            prior_feedback_path = write_json(
+                request_root / "prior_kpi_feedback.json", prior_feedback
+            )
 
-    protocol_context_text = paths["protocol_context"].read_text(encoding="utf-8") if paths["protocol_context"].exists() else ""
+    protocol_context_text = (
+        paths["protocol_context"].read_text(encoding="utf-8")
+        if paths["protocol_context"].exists()
+        else ""
+    )
+    stage2_requirements = _stage2_duration_requirements(
+        adapter_metadata=adapter_metadata,
+        baseline_kpis=baseline_kpis,
+        trace_summary=trace_summary,
+    )
     request_text = _request_text(
         config=config,
         tier=tier_name,
@@ -414,6 +544,7 @@ def build_request_plan(
         adapter_metadata=adapter_metadata,
         protocol_context_text=protocol_context_text,
         trace_summary=trace_summary,
+        stage2_requirements=stage2_requirements,
         tier_profile=tier_profile,
         prior_feedback=prior_feedback,
     )
@@ -434,22 +565,43 @@ def build_request_plan(
         "skill_names": skill_names,
         "candidate_budget": int(tier_profile.get("candidate_budget", 1) or 1),
         "stage2_max_iterations": int(tier_profile.get("stage2_max_iterations", 3) or 3),
+        "stage2_requirements": stage2_requirements,
         "repair_attempts": int(tier_profile.get("repair_attempts", 2) or 2),
         "reasoning_effort": str(tier_profile.get("reasoning_effort", "high")),
-        "enable_stage2_redesign": bool(tier_profile.get("enable_stage2_redesign", False)),
+        "enable_stage2_redesign": bool(
+            tier_profile.get("enable_stage2_redesign", False)
+        ),
         "model": str(config.get("model", DEFAULT_MODEL)),
         "source_run_root": str(paths["source_run_root"].resolve()),
-        "prior_run_root": str(resolve_repo_path(prior_run_root).resolve()) if prior_run_root is not None else None,
+        "prior_run_root": (
+            str(resolve_repo_path(prior_run_root).resolve())
+            if prior_run_root is not None
+            else None
+        ),
         "supporting_artifacts": {
-            "trace_summary_path": str(trace_summary_path.resolve()) if trace_summary_path is not None else None,
-            "prior_kpi_feedback_path": str(prior_feedback_path.resolve()) if prior_feedback_path is not None else None,
+            "trace_summary_path": (
+                str(trace_summary_path.resolve())
+                if trace_summary_path is not None
+                else None
+            ),
+            "prior_kpi_feedback_path": (
+                str(prior_feedback_path.resolve())
+                if prior_feedback_path is not None
+                else None
+            ),
         },
     }
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Build a tier-aware Part 1 v3 request-native request bundle.")
-    parser.add_argument("--config", required=True, help="Config id or path under paper_experiments/config/part1_v3")
+    parser = argparse.ArgumentParser(
+        description="Build a tier-aware Part 1 v3 request-native request bundle."
+    )
+    parser.add_argument(
+        "--config",
+        required=True,
+        help="Config id or path under paper_experiments/config/part1_v3",
+    )
     parser.add_argument("--tier", required=True, choices=TIER_ORDER)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--phase", default="exploratory")

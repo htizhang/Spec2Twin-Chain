@@ -24,7 +24,8 @@ def test_request_native_shell_remains_importable_or_has_explicit_deprecation() -
     assert callable(run_methodology_runtime)
     assert experiment_runner_methodology_runtime is run_methodology_runtime
     doc = inspect.getdoc(run_request_native_methodology_iteration) or ""
-    assert "single-iteration" in doc or "thin" in doc
+    assert "compatibility" in doc
+    assert "packaged runtime" in doc
 
 
 def test_backend_methodology_does_not_import_research_layer() -> None:

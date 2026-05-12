@@ -8,7 +8,7 @@ This repository has three primary layers:
 - **`src/dt_builder_backend/`** — the canonical backend/engine layer: typed contracts, package compilation, runtime-capability checks, deterministic runtime execution, evaluation/scoring, and Stage 2 optimization/redesign.
 - **`app_bundle/`** — shipped worker/reference assets: skills, settings, policies, seeds, and Codex agent configs used by local tooling and packaged fallback flows.
 
-`README.md` is the **primary navigation surface** for the repository. Use [`DESIGN.md`](./DESIGN.md) as the architectural deep dive once you know where the main entrypoints live.
+`README.md` is the **primary navigation surface** for the repository. Use [`architecture.md`](./architecture.md) as the maintained architectural deep dive and [`METHODOLOGY.md`](./METHODOLOGY.md) as the frozen formal methodology target.
 
 ## Repository map
 
@@ -63,7 +63,7 @@ Installed-package execution uses the bundled fallback assets shipped under
 8. The builder archives the candidate, summarizes Stage 2 feedback, and moves to the next candidate until the outer-loop budget is exhausted.
 9. The best candidate is mirrored back to the run root under `package/`, `optimize/`, and `deliverables/`.
 
-This workflow is documented in more depth in [`DESIGN.md`](./DESIGN.md).
+This workflow is documented in more depth in [`architecture.md`](./architecture.md).
 
 ## Deterministic local checks
 
@@ -95,13 +95,4 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for:
 - current license status
 - current containerization scope
 
-## Historical planning artifacts
-
-The repo keeps some older planning documents for historical context:
-
-- [`CUSTOM_RUNTIME_COMPONENTS_PLAN.md`](./CUSTOM_RUNTIME_COMPONENTS_PLAN.md)
-- [`DT_ENGINE_INDEPENDENCE_PLAN.md`](./DT_ENGINE_INDEPENDENCE_PLAN.md)
-
-They are **not** the current implementation source of truth. Prefer this
-`README.md`, [`DESIGN.md`](./DESIGN.md), and the current code when reconciling
-behavior.
+Root-level historical planning and audit Markdown files have been retired to keep the top-level documentation surface small. Current implementation guidance lives in this file, [`architecture.md`](./architecture.md), [`METHODOLOGY.md`](./METHODOLOGY.md), and focused records under `docs/maintenance/`.

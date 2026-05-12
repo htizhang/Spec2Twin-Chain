@@ -17,6 +17,7 @@ class ProgressSignal:
     redesign_event_count: int = 0
     package_reauthor_event_count: int = 0
     prompt_history_consumed: bool = False
+    candidate_parameter_surface_hash: str | None = None
 
 
 def iteration_advanced(previous: ProgressSignal, current: ProgressSignal) -> bool:
@@ -27,6 +28,12 @@ def iteration_advanced(previous: ProgressSignal, current: ProgressSignal) -> boo
         return True
     if current.top_k_selection_hash != previous.top_k_selection_hash:
         return True
+    if (
+        current.candidate_parameter_surface_hash
+        and current.candidate_parameter_surface_hash
+        != previous.candidate_parameter_surface_hash
+    ):
+        return bool(current.prompt_history_consumed)
     event_count = int(current.redesign_event_count) + int(
         current.package_reauthor_event_count
     )

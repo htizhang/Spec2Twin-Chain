@@ -14,7 +14,6 @@ from dt_builder_backend.methodology.parameter_surface import (
 )
 from dt_builder_backend.methodology.runtime import _stable_hash
 
-
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 _CONGESTION_KEYS = {
     "congestion_traffic_rate_multiplier",

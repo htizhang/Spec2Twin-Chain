@@ -16,6 +16,7 @@ from dt_builder_backend.methodology.runtime import (
 from dt_builder_backend.methodology.parameter_surface import (
     sanitize_parameter_surface_discovery_report,
 )
+from dt_builder_backend.packages.contracts import CompiledPackage, SkeletonPackage
 
 
 def _candidate(index: int = 1) -> ProposalCandidate:
@@ -91,7 +92,103 @@ class _AckingStage2Runner(_RecordingStage2Runner):
         base = super().__call__(request)
         return MethodologyStage2Result(
             frontier=base.frontier,
-            consumed_redesign_context_hash=request.redesign_context_hash,
+            consumed_methodology_feedback_context_hash=request.methodology_feedback_context_hash,
+        )
+
+
+class _FeedbackStage2Runner(_RecordingStage2Runner):
+    def __call__(self, request):  # noqa: ANN001
+        base = super().__call__(request)
+        return MethodologyStage2Result(
+            frontier=base.frontier,
+            feedback={
+                "kpi_residuals": {"block_time_avg": {"direction": "too_low"}},
+                "architecture_revision_hints": [
+                    "revise the timing mechanism exposed by the skeleton"
+                ],
+            },
+        )
+
+
+class _SurfaceChangingProposalRunner:
+    def __init__(self) -> None:
+        self.requests: list[ProposalRequest] = []
+
+    def __call__(self, request: ProposalRequest) -> ProposalResult:
+        self.requests.append(request)
+        low = float(request.iteration_index)
+        high = low + 1.0
+        return ProposalResult(
+            candidates=(
+                ProposalCandidate(
+                    design={
+                        "skeleton_id": "surface-search",
+                        "compiled_package_hash": f"surface-{request.iteration_index}",
+                        "chain_profile": "evm_pow",
+                        "enabled_modules": ["consensus", "execution"],
+                        "parameter_bounds": {"block_interval_sec": [low, high]},
+                        "discrete_choices": [
+                            {
+                                "component": "consensus",
+                                "parameter": "consensus_technique",
+                                "options": ["pow"],
+                            }
+                        ],
+                        "objectives": {"fit": 1.0},
+                        "evaluation_contract": {
+                            "primary_progress_metric": "fit",
+                            "primary_progress_direction": "max",
+                        },
+                    },
+                    metadata={"candidate_dir": f"surface_{request.iteration_index}"},
+                ),
+            ),
+            consumed_prompt_history_hash=request.methodology_prompt_history_hash,
+        )
+
+
+class _ExplicitSurfaceProjectionProposalRunner:
+    def __init__(self) -> None:
+        self.requests: list[ProposalRequest] = []
+
+    def __call__(self, request: ProposalRequest) -> ProposalResult:
+        self.requests.append(request)
+        stale_skeleton = {
+            "skeleton_id": "runtime_surface_projection",
+            "compiled_package_hash": "stale_hash",
+            "chain_profile": "evm_pow",
+            "enabled_modules": ["consensus", "execution"],
+            "parameter_bounds": {"block_interval_sec": [1.0, 2.0]},
+            "evaluation_contract": {
+                "primary_progress_metric": "fit",
+                "primary_progress_direction": "max",
+            },
+        }
+        admitted_surface = {
+            "parameter_bounds": {
+                "block_interval_sec": [10.0, 20.0],
+                "network_latency_ms": [1000.0, 3000.0],
+            }
+        }
+        return ProposalResult(
+            candidates=(
+                ProposalCandidate(
+                    design=stale_skeleton,
+                    authored_package=SkeletonPackage(
+                        artifact_kind="skeleton_package",
+                        skeleton_contract=dict(stale_skeleton),
+                    ),
+                    compiled_package=CompiledPackage(
+                        artifact_kind="compiled_package",
+                        skeleton_contract=dict(stale_skeleton),
+                    ),
+                    metadata={
+                        "candidate_dir": "surface_projection",
+                        "candidate_parameter_surface": admitted_surface,
+                    },
+                ),
+            ),
+            consumed_prompt_history_hash=request.methodology_prompt_history_hash,
         )
 
 
@@ -111,7 +208,17 @@ def test_proposal_runner_contract_is_typed_and_carries_h_t() -> None:
 
     assert is_dataclass(Stage2Request)
     stage2_request_fields = {field.name for field in fields(Stage2Request)}
-    assert {"redesign_context", "redesign_context_hash"}.issubset(stage2_request_fields)
+    assert {
+        "methodology_feedback_context",
+        "methodology_feedback_context_hash",
+        "lower_level_max_iterations",
+    }.issubset(stage2_request_fields)
+    assert "redesign_context" not in stage2_request_fields
+    assert "stage2_max_iterations" not in stage2_request_fields
+
+    assert is_dataclass(MethodologyStage2Result)
+    stage2_result_fields = {field.name for field in fields(MethodologyStage2Result)}
+    assert "feedback" in stage2_result_fields
 
 
 def test_request_dataclasses_preserve_previous_keyword_construction_without_hashes() -> (
@@ -128,16 +235,20 @@ def test_request_dataclasses_preserve_previous_keyword_construction_without_hash
         iteration_index=1,
         candidate_index=1,
         candidate=_candidate(1),
-        stage2_max_iterations=1,
+        lower_level_max_iterations=1,
         seed=0,
-        redesign_context={},
+        methodology_feedback_context={},
     )
 
     assert proposal_request.methodology_prompt_history_hash is None
-    assert stage2_request.redesign_context_hash is None
+    assert stage2_request.methodology_feedback_context_hash is None
 
 
 def test_runtime_separates_algorithm_iterations_from_stage2_iterations() -> None:
+    config_fields = {field.name for field in fields(MethodologyRuntimeConfig)}
+    assert "lower_level_max_iterations" in config_fields
+    assert "stage2_max_iterations" not in config_fields
+
     proposal_runner = _RecordingProposalRunner()
     stage2_runner = _RecordingStage2Runner()
 
@@ -145,7 +256,7 @@ def test_runtime_separates_algorithm_iterations_from_stage2_iterations() -> None
         config=MethodologyRuntimeConfig(
             algorithm_iterations=2,
             candidate_budget_per_iteration=1,
-            stage2_max_iterations=3,
+            lower_level_max_iterations=3,
         ),
         proposal_runner=proposal_runner,
         stage2_runner=stage2_runner,
@@ -153,7 +264,9 @@ def test_runtime_separates_algorithm_iterations_from_stage2_iterations() -> None
 
     assert result.status == "complete"
     assert len(stage2_runner.requests) == 2
-    assert [request.stage2_max_iterations for request in stage2_runner.requests] == [
+    assert [
+        request.lower_level_max_iterations for request in stage2_runner.requests
+    ] == [
         3,
         3,
     ]
@@ -206,7 +319,7 @@ def test_runtime_passes_h_t_to_next_upper_level_proposal_surface() -> None:
     assert second_request.methodology_exemplars["members"]
 
 
-def test_runtime_merges_frontier_and_builds_next_redesign_context() -> None:
+def test_runtime_merges_frontier_and_builds_next_methodology_feedback_context() -> None:
     stage2_runner = _RecordingStage2Runner()
 
     result = run_methodology_runtime(
@@ -216,13 +329,142 @@ def test_runtime_merges_frontier_and_builds_next_redesign_context() -> None:
     )
 
     assert result.archive_state.member_count == 2
-    second_context = stage2_runner.requests[1].redesign_context
+    second_context = stage2_runner.requests[1].methodology_feedback_context
     assert second_context["methodology_archive"]["member_count"] == 1
     assert second_context["methodology_exemplars"]["members"]
     assert second_context["methodology_prompt_history"]["iteration_index"] == 1
 
 
-def test_runtime_passes_top_k_context_to_later_stage2_redesign() -> None:
+def test_runtime_builds_generic_stage2_feedback_for_next_prompt_history() -> None:
+    proposal_runner = _RecordingProposalRunner()
+
+    run_methodology_runtime(
+        config=MethodologyRuntimeConfig(algorithm_iterations=2),
+        proposal_runner=proposal_runner,
+        stage2_runner=_RecordingStage2Runner(),
+    )
+
+    feedback = proposal_runner.requests[1].methodology_prompt_history[
+        "previous_feedback"
+    ]
+    assert feedback["source_iteration_index"] == 1
+    assert feedback["frontier_member_count"] == 1
+    assert feedback["best_member"]["primary_progress_metric"] == "fit"
+    assert feedback["best_member"]["primary_progress_direction"] == "max"
+    assert feedback["best_member"]["primary_progress_value"] == 0.6
+    assert feedback["best_member"]["objective_values"] == {"fit": 0.6, "risk": 0.9}
+    assert feedback["best_member"]["configuration_keys"] == ["block_interval_sec"]
+
+
+def test_runtime_threads_stage2_runner_feedback_to_next_contexts() -> None:
+    proposal_runner = _RecordingProposalRunner()
+    stage2_runner = _FeedbackStage2Runner()
+
+    run_methodology_runtime(
+        config=MethodologyRuntimeConfig(algorithm_iterations=2),
+        proposal_runner=proposal_runner,
+        stage2_runner=stage2_runner,
+    )
+
+    prompt_feedback = proposal_runner.requests[1].methodology_prompt_history[
+        "previous_feedback"
+    ]
+    redesign_feedback = stage2_runner.requests[1].methodology_feedback_context[
+        "methodology_prompt_history"
+    ]["previous_feedback"]
+    assert prompt_feedback["runner_feedback"] == {
+        "kpi_residuals": {"block_time_avg": {"direction": "too_low"}},
+        "architecture_revision_hints": [
+            "revise the timing mechanism exposed by the skeleton"
+        ],
+    }
+    assert redesign_feedback == prompt_feedback
+
+
+def test_runtime_promotes_candidate_parameter_surface_to_next_history() -> None:
+    proposal_runner = _SurfaceChangingProposalRunner()
+
+    result = run_methodology_runtime(
+        config=MethodologyRuntimeConfig(algorithm_iterations=2),
+        proposal_runner=proposal_runner,
+        stage2_runner=_RecordingStage2Runner(empty=True),
+    )
+
+    second_history = proposal_runner.requests[1].methodology_prompt_history
+    assert second_history["candidate_parameter_surface"] == {
+        "parameter_bounds": {"block_interval_sec": [1.0, 2.0]},
+        "discrete_choices": [
+            {
+                "component": "consensus",
+                "parameter": "consensus_technique",
+                "options": ["pow"],
+            }
+        ],
+        "objectives": {"fit": 1.0},
+        "primary_progress_metric": "fit",
+        "primary_progress_direction": "max",
+        "enabled_modules": ["consensus", "execution"],
+    }
+    assert second_history["candidate_parameter_surface_hash"]
+    assert (
+        second_history["candidate_parameter_surface_hash"]
+        == result.iterations[0].candidate_parameter_surface_hash
+    )
+    assert (
+        result.iterations[0].candidate_parameter_surface_hash
+        != result.iterations[1].candidate_parameter_surface_hash
+    )
+    assert result.status == "complete"
+
+
+def test_runtime_projects_explicit_candidate_surface_into_stage2_candidate() -> None:
+    stage2_runner = _RecordingStage2Runner()
+
+    result = run_methodology_runtime(
+        config=MethodologyRuntimeConfig(algorithm_iterations=1),
+        proposal_runner=_ExplicitSurfaceProjectionProposalRunner(),
+        stage2_runner=stage2_runner,
+    )
+
+    request = stage2_runner.requests[0]
+    bounds = request.candidate.design["parameter_bounds"]
+    assert bounds["block_interval_sec"] == [10.0, 20.0]
+    assert bounds["network_latency_ms"] == [1000.0, 3000.0]
+    assert result.iterations[0].candidate_parameter_surface == {
+        "parameter_bounds": {
+            "block_interval_sec": [10.0, 20.0],
+            "network_latency_ms": [1000.0, 3000.0],
+        },
+        "primary_progress_metric": "fit",
+        "primary_progress_direction": "max",
+        "enabled_modules": ["consensus", "execution"],
+    }
+
+
+def test_runtime_projects_explicit_candidate_surface_into_stage2_packages() -> None:
+    stage2_runner = _RecordingStage2Runner()
+
+    run_methodology_runtime(
+        config=MethodologyRuntimeConfig(algorithm_iterations=1),
+        proposal_runner=_ExplicitSurfaceProjectionProposalRunner(),
+        stage2_runner=stage2_runner,
+    )
+
+    candidate = stage2_runner.requests[0].candidate
+    authored_bounds = candidate.authored_package.skeleton_contract["parameter_bounds"]
+    compiled_bounds = candidate.compiled_package.skeleton_contract["parameter_bounds"]
+    assert authored_bounds["block_interval_sec"] == [10.0, 20.0]
+    assert authored_bounds["network_latency_ms"] == [1000.0, 3000.0]
+    assert compiled_bounds["block_interval_sec"] == [10.0, 20.0]
+    assert compiled_bounds["network_latency_ms"] == [1000.0, 3000.0]
+    assert candidate.metadata["runtime_admitted_parameter_surface"] == {
+        "source": "candidate_parameter_surface",
+        "parameter_count": 2,
+        "parameters": ["block_interval_sec", "network_latency_ms"],
+    }
+
+
+def test_runtime_passes_top_k_context_to_later_lower_level_feedback_context() -> None:
     stage2_runner = _RecordingStage2Runner()
 
     run_methodology_runtime(
@@ -231,7 +473,7 @@ def test_runtime_passes_top_k_context_to_later_stage2_redesign() -> None:
         stage2_runner=stage2_runner,
     )
 
-    second_context = stage2_runner.requests[1].redesign_context
+    second_context = stage2_runner.requests[1].methodology_feedback_context
     assert second_context["methodology_exemplars"]["top_k"] == 1
     assert second_context["methodology_exemplars"]["members"][0]["candidate_index"] == 1
 
@@ -245,9 +487,9 @@ def test_runtime_does_not_mark_prompt_history_consumed_without_runner_ack() -> N
 
     second_record = result.iterations[1]
     assert second_record.prompt_history_input_hash
-    assert second_record.redesign_context_input_hash
+    assert second_record.methodology_feedback_context_input_hash
     assert second_record.proposal_consumed_prompt_history_hash is None
-    assert second_record.stage2_consumed_redesign_context_hash is None
+    assert second_record.stage2_consumed_methodology_feedback_context_hash is None
     assert second_record.prompt_history_consumed is False
 
 
@@ -271,7 +513,7 @@ def test_runtime_records_proposal_prompt_history_ack_hash() -> None:
     )
 
 
-def test_runtime_records_stage2_redesign_context_ack_hash() -> None:
+def test_runtime_records_stage2_methodology_feedback_context_ack_hash() -> None:
     result = run_methodology_runtime(
         config=MethodologyRuntimeConfig(algorithm_iterations=2),
         proposal_runner=_RecordingProposalRunner(),
@@ -281,8 +523,8 @@ def test_runtime_records_stage2_redesign_context_ack_hash() -> None:
     second_record = result.iterations[1]
     assert second_record.prompt_history_consumed is True
     assert (
-        second_record.stage2_consumed_redesign_context_hash
-        == second_record.redesign_context_input_hash
+        second_record.stage2_consumed_methodology_feedback_context_hash
+        == second_record.methodology_feedback_context_input_hash
     )
 
 
@@ -298,15 +540,15 @@ def test_runtime_exposes_expected_ack_hashes_on_runner_requests() -> None:
 
     assert proposal_runner.requests[0].methodology_prompt_history_hash is None
     assert proposal_runner.requests[1].methodology_prompt_history_hash
-    assert stage2_runner.requests[0].redesign_context_hash is None
-    assert stage2_runner.requests[1].redesign_context_hash
+    assert stage2_runner.requests[0].methodology_feedback_context_hash is None
+    assert stage2_runner.requests[1].methodology_feedback_context_hash
     assert (
         proposal_runner.requests[1].methodology_prompt_history_hash
         == result.iterations[1].prompt_history_input_hash
     )
     assert (
-        stage2_runner.requests[1].redesign_context_hash
-        == result.iterations[1].redesign_context_input_hash
+        stage2_runner.requests[1].methodology_feedback_context_hash
+        == result.iterations[1].methodology_feedback_context_input_hash
     )
 
 
@@ -387,7 +629,7 @@ class _DiscoveryAckStage2Runner(_RecordingStage2Runner):
         base = super().__call__(request)
         return MethodologyStage2Result(
             frontier=base.frontier,
-            consumed_redesign_context_hash=request.redesign_context_hash,
+            consumed_methodology_feedback_context_hash=request.methodology_feedback_context_hash,
             consumed_parameter_surface_discovery_hash=request.parameter_surface_discovery_hash,
         )
 
@@ -422,7 +664,7 @@ def test_runtime_off_ignores_preexisting_discovery_report_for_contexts() -> None
         not in proposal_runner.requests[0].methodology_prompt_history
     )
     assert (
-        "parameter_surface_discovery" not in stage2_runner.requests[0].redesign_context
+        "parameter_surface_discovery" not in stage2_runner.requests[0].methodology_feedback_context
     )
     assert result.diagnostics["ignored_parameter_surface_discovery_report"] is True
     assert "parameter_surface_discovery_hash" not in result.diagnostics
@@ -454,17 +696,21 @@ def test_runtime_audit_records_discovery_hash_without_prompt_or_stage2_context_e
     )
     assert proposal_runner.requests[0].parameter_surface_discovery_hash is None
     assert (
-        "parameter_surface_discovery" not in stage2_runner.requests[0].redesign_context
+        "parameter_surface_discovery" not in stage2_runner.requests[0].methodology_feedback_context
     )
     assert stage2_runner.requests[0].parameter_surface_discovery_hash is None
+    proposal_metadata = proposal_runner.requests[0].request_inputs.metadata
+    assert proposal_metadata is not None
     assert (
         "parameter_surface_discovery_report"
-        not in proposal_runner.requests[0].request_inputs.metadata
+        not in proposal_metadata
     )
-    assert "discovery_mode" not in proposal_runner.requests[0].request_inputs.metadata
+    assert "discovery_mode" not in proposal_metadata
 
 
-def test_runtime_auto_discovers_package_scoped_capability_seed_for_suggest_mode() -> None:
+def test_runtime_auto_discovers_package_scoped_capability_seed_for_suggest_mode() -> (
+    None
+):
     proposal_runner = _RecordingProposalRunner()
 
     result = run_methodology_runtime(
@@ -571,7 +817,7 @@ def test_runtime_suggest_exposes_discovery_to_iteration_one_and_records_consumpt
         "selected_keys"
     ] == ["congestion_queue_threshold"]
     assert (
-        stage2_request.redesign_context["parameter_surface_discovery"][
+        stage2_request.methodology_feedback_context["parameter_surface_discovery"][
             "selected_counts"
         ]["canonical"]
         == 1
@@ -667,6 +913,7 @@ def test_runtime_threads_normalized_discovery_metadata_to_proposal_request() -> 
     )
 
     metadata = proposal_runner.requests[0].request_inputs.metadata
+    assert metadata is not None
     sanitized_report = sanitize_parameter_surface_discovery_report(report)
     assert sanitized_report is not None
     sanitized_report.pop("provenance_summary", None)

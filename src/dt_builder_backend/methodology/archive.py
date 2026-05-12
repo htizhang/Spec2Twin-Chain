@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field, fields, is_dataclass
 from typing import Any, Mapping, Sequence
 
-
 ObjectiveSignature = tuple[tuple[str, str], ...]
 
 

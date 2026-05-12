@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 from paper_experiments.scripts import run_part1_calibration as wrapper
 
@@ -149,8 +150,8 @@ def _write_adapter_outputs(adapter_dir: Path) -> dict[str, str | int | bool]:
 
 def test_run_part1_calibration_replay_mode_uses_request_native_stage1(tmp_path: Path, monkeypatch) -> None:
     config_path = _write_common_config(tmp_path)
-    stage1_calls: dict[str, object] = {}
-    stage2_calls: dict[str, object] = {}
+    stage1_calls: dict[str, Any] = {}
+    stage2_calls: dict[str, Any] = {}
 
     monkeypatch.setattr(wrapper, "run_adapter", lambda _config, output_dir: _write_adapter_outputs(Path(output_dir)))
     monkeypatch.setattr(wrapper, "write_authored_package", lambda package, destination: Path(destination).mkdir(parents=True, exist_ok=True))
@@ -276,7 +277,7 @@ def test_run_part1_calibration_replay_mode_uses_request_native_stage1(tmp_path: 
 
 def test_run_part1_calibration_author_mode_runs_preflight_and_worker_setup(tmp_path: Path, monkeypatch) -> None:
     config_path = _write_common_config(tmp_path)
-    calls: dict[str, object] = {}
+    calls: dict[str, Any] = {}
 
     monkeypatch.setattr(wrapper, "run_adapter", lambda _config, output_dir: _write_adapter_outputs(Path(output_dir)))
     monkeypatch.setattr(wrapper, "write_authored_package", lambda package, destination: Path(destination).mkdir(parents=True, exist_ok=True))

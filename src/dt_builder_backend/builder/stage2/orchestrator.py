@@ -203,7 +203,7 @@ def run_design_loop(
 
     registry = EvaluationRegistry()
     records: List[LoopIterationRecord] = []
-    feedback_history: List[Dict[str, Any]] = []
+    feedback_history: List[Mapping[str, Any]] = []
     resolved_redesign_context = dict(resolved_config.redesign_context or {})
     previous_primary_value: float | None = None
     previous_primary_metric: str | None = None
@@ -403,7 +403,9 @@ def run_design_loop(
                         bundle_manifest_path=resolved_redesign_context.get(
                             "bundle_manifest_path"
                         ),
-                        verifier_client=resolved_redesign_context.get("verifier_client"),
+                        verifier_client=resolved_redesign_context.get(
+                            "verifier_client"
+                        ),
                         verifier_name=str(
                             resolved_redesign_context.get("verifier_name")
                             or active_authored_package.metadata.get(
@@ -413,9 +415,9 @@ def run_design_loop(
                                 active_authored_package.design_brief.metadata.get(
                                     "verifier_worker"
                                 )
-                                    if active_authored_package.design_brief is not None
-                                    else ""
-                                )
+                                if active_authored_package.design_brief is not None
+                                else ""
+                            )
                             or resolved_redesign_context.get("worker_name")
                             or "codex"
                         ),
@@ -641,7 +643,8 @@ def summarize_design_loop(records: List[LoopIterationRecord]) -> Dict[str, Any]:
     comparable_records = [
         item
         for item in records
-        if str(item.optimization_output.get("primary_progress_metric", "")) == primary_metric
+        if str(item.optimization_output.get("primary_progress_metric", ""))
+        == primary_metric
     ] or records
     best = min(comparable_records, key=_sort_key)
     redesign_events = 0
@@ -660,6 +663,12 @@ def summarize_design_loop(records: List[LoopIterationRecord]) -> Dict[str, Any]:
         package_revision = record.package_revision_output.get("output_package_revision")
         if isinstance(package_revision, int):
             final_package_revision = package_revision
+    optimizer_result = best.optimization_output.get("optimization_result")
+    optimizer_summary = (
+        dict(optimizer_result.get("summary") or {})
+        if isinstance(optimizer_result, Mapping)
+        else {}
+    )
     return {
         "iterations": len(records),
         "best_iteration_index": best.index,
@@ -676,6 +685,7 @@ def summarize_design_loop(records: List[LoopIterationRecord]) -> Dict[str, Any]:
         "redesign_events": redesign_events,
         "final_skeleton_id": final_skeleton_id,
         "final_package_revision": final_package_revision,
+        "optimizer_summary": optimizer_summary,
     }
 
 

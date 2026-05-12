@@ -6,7 +6,7 @@ import copy
 from concurrent.futures import ProcessPoolExecutor
 import random
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, List, Mapping, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Sequence, Tuple, cast
 
 from dt_builder_backend.contracts.skeleton_contract import SkeletonContract
 from dt_builder_backend.evaluation.runner import evaluate_configuration
@@ -69,10 +69,10 @@ def _telemetry_writer(requirements: Mapping[str, Any]) -> TelemetryWriter | None
     return None
 
 
-def _candidate_evaluator(requirements: Mapping[str, Any]):
+def _candidate_evaluator(requirements: Mapping[str, Any]) -> Callable[..., Dict[str, Any]]:
     evaluator = requirements.get("_candidate_evaluator")
     if callable(evaluator):
-        return evaluator
+        return cast(Callable[..., Dict[str, Any]], evaluator)
     return _evaluate_candidate
 
 
@@ -503,6 +503,95 @@ def _requirement_float(
     return default
 
 
+def _requirement_int_alias(
+    requirements: Mapping[str, Any],
+    keys: Sequence[str],
+    default: int,
+) -> int:
+    for key in keys:
+        if key in requirements:
+            return _requirement_int(requirements, key, default)
+    return default
+
+
+def _primary_progress_contract(
+    requirements: Mapping[str, Any],
+    objective_weights: Mapping[str, Any],
+    directions: Mapping[str, str],
+) -> tuple[str, str]:
+    compiled_scoring_plan = requirements.get("compiled_scoring_plan")
+    if isinstance(compiled_scoring_plan, Mapping):
+        metric = str(
+            compiled_scoring_plan.get("primary_progress_metric", "blocksim_fit_error")
+        )
+        direction = str(
+            dict(compiled_scoring_plan.get("objective_directions", {}) or {}).get(
+                metric,
+                compiled_scoring_plan.get("primary_progress_direction", "min"),
+            )
+        )
+        return metric, direction
+    metric = next(iter(dict(objective_weights).keys()), "blocksim_fit_error")
+    return str(metric), str(dict(directions).get(metric, "min"))
+
+
+def _candidate_progress_value(
+    candidate: Mapping[str, Any],
+    *,
+    metric: str,
+) -> float | None:
+    score_evaluation = candidate.get("score_evaluation")
+    if isinstance(score_evaluation, Mapping):
+        primary_metric = str(
+            score_evaluation.get("primary_progress_metric", metric)
+        ).strip()
+        primary_value = score_evaluation.get("primary_progress_value")
+        if primary_metric == metric and isinstance(primary_value, (int, float)):
+            return float(primary_value)
+    objectives = candidate.get("objectives")
+    if isinstance(objectives, Mapping):
+        value = objectives.get(metric)
+        if isinstance(value, (int, float)):
+            return float(value)
+    return None
+
+
+def _best_progress_value(
+    candidates: Sequence[Mapping[str, Any]],
+    *,
+    metric: str,
+    direction: str,
+) -> float | None:
+    values = [
+        value
+        for value in (
+            _candidate_progress_value(candidate, metric=metric)
+            for candidate in candidates
+        )
+        if value is not None
+    ]
+    if not values:
+        return None
+    return max(values) if direction == "max" else min(values)
+
+
+def _progress_improved(
+    candidate: float | None,
+    previous: float | None,
+    *,
+    direction: str,
+    min_delta: float,
+) -> bool:
+    if candidate is None:
+        return False
+    if previous is None:
+        return True
+    delta = max(0.0, float(min_delta))
+    if direction == "max":
+        return candidate > previous + delta
+    return candidate < previous - delta
+
+
 def _genome_from_candidate(
     candidate: Mapping[str, Any],
     *,
@@ -679,7 +768,12 @@ def _optimize_discrete_configuration(
     parallel_genomes: int,
     warm_start_fraction: float = 0.0,
     warm_start_state: Mapping[str, Any] | None = None,
-) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, Any] | None]:
+) -> tuple[
+    List[Dict[str, Any]],
+    List[Dict[str, Any]],
+    Dict[str, Any] | None,
+    Dict[str, Any],
+]:
     if not skeleton.parameter_bounds and not discrete_choices:
         single = _evaluate_candidate(
             copy.deepcopy(dict(base_config)),
@@ -692,9 +786,46 @@ def _optimize_discrete_configuration(
             package_scoped_runtime=package_scoped_runtime,
             compiled_custom_components=compiled_custom_components,
         )
-        return [single], [single], None
+        return (
+            [single],
+            [single],
+            None,
+            {
+                "stop_reason": "single_evaluation",
+                "generations_completed": 0,
+                "max_generations": int(max_generations),
+                "evaluations_used": 1,
+                "evaluation_budget": 1,
+            },
+        )
 
     param_keys, ranges = _bounds_from_mapping(skeleton.parameter_bounds)
+    primary_metric, primary_direction = _primary_progress_contract(
+        requirements,
+        objective_weights,
+        directions,
+    )
+    convergence_patience = max(
+        0,
+        _requirement_int(requirements, "optimizer_convergence_patience", 0),
+    )
+    min_delta = max(
+        0.0,
+        _requirement_float(requirements, "optimizer_min_delta", 0.0),
+    )
+    max_evaluations = max(
+        0,
+        _requirement_int_alias(
+            requirements,
+            (
+                "optimizer_max_evaluations",
+                "max_evaluations",
+                "n_max_evals",
+                "n_max_eval",
+            ),
+            0,
+        ),
+    )
     warm_start_candidates = []
     if isinstance(warm_start_state, Mapping):
         warm_start_candidates = [
@@ -712,6 +843,8 @@ def _optimize_discrete_configuration(
         warm_start_candidates=warm_start_candidates,
         warm_start_fraction=warm_start_fraction,
     )
+    if max_evaluations > 0:
+        init_genomes = init_genomes[: max(1, min(len(init_genomes), max_evaluations))]
     population = _evaluate_genomes(
         init_genomes,
         base_config=base_config,
@@ -729,11 +862,26 @@ def _optimize_discrete_configuration(
         parallel_genomes=parallel_genomes,
     )
     all_evaluations = list(population)
+    generations_completed = 0
+    stop_reason = "max_generations"
+    best_progress_value = _best_progress_value(
+        all_evaluations,
+        metric=primary_metric,
+        direction=primary_direction,
+    )
+    no_improvement_generations = 0
 
     for _ in range(max_generations):
+        if max_evaluations > 0 and len(all_evaluations) >= max_evaluations:
+            stop_reason = "max_evaluations"
+            break
         _annotate_population(population, directions)
         offspring_genomes: List[Tuple[List[float], List[int]]] = []
-        while len(offspring_genomes) < population_size:
+        offspring_target_count = population_size
+        if max_evaluations > 0:
+            remaining_evaluations = max(0, max_evaluations - len(all_evaluations))
+            offspring_target_count = min(population_size, remaining_evaluations)
+        while len(offspring_genomes) < offspring_target_count:
             parent1 = _crowded_tournament(population, rng)
             parent2 = _crowded_tournament(population, rng)
             p1_cont, p1_cat = _genome_from_candidate(
@@ -792,9 +940,12 @@ def _optimize_discrete_configuration(
             )
 
             offspring_genomes.append((child1_cont, child1_cat))
-            if len(offspring_genomes) < population_size:
+            if len(offspring_genomes) < offspring_target_count:
                 offspring_genomes.append((child2_cont, child2_cat))
 
+        if not offspring_genomes:
+            stop_reason = "max_evaluations"
+            break
         offspring = _evaluate_genomes(
             offspring_genomes,
             base_config=base_config,
@@ -816,6 +967,31 @@ def _optimize_discrete_configuration(
         population = _environmental_selection(
             combined, population_size=population_size, directions=directions
         )
+        generations_completed += 1
+        current_best = _best_progress_value(
+            all_evaluations,
+            metric=primary_metric,
+            direction=primary_direction,
+        )
+        if _progress_improved(
+            current_best,
+            best_progress_value,
+            direction=primary_direction,
+            min_delta=min_delta,
+        ):
+            best_progress_value = current_best
+            no_improvement_generations = 0
+        else:
+            no_improvement_generations += 1
+        if max_evaluations > 0 and len(all_evaluations) >= max_evaluations:
+            stop_reason = "max_evaluations"
+            break
+        if (
+            convergence_patience > 0
+            and no_improvement_generations >= convergence_patience
+        ):
+            stop_reason = "plateau"
+            break
 
     _annotate_population(population, directions)
     warm_start_summary = None
@@ -829,7 +1005,30 @@ def _optimize_discrete_configuration(
             "applied_seed_count": int(applied_seed_count),
             "source": ("previous_frontier" if applied_seed_count > 0 else "cold_start"),
         }
-    return population, all_evaluations, warm_start_summary
+    return (
+        population,
+        all_evaluations,
+        warm_start_summary,
+        {
+            "stop_reason": stop_reason,
+            "generations_completed": int(generations_completed),
+            "max_generations": int(max_generations),
+            "progress_metric": primary_metric,
+            "progress_direction": primary_direction,
+            "best_progress_value": best_progress_value,
+            "convergence_patience": int(convergence_patience),
+            "min_delta": float(min_delta),
+            "evaluations_used": len(all_evaluations),
+            "evaluation_budget": (
+                min(
+                    int(max_evaluations),
+                    int(population_size) * (int(max_generations) + 1),
+                )
+                if max_evaluations > 0
+                else int(population_size) * (int(max_generations) + 1)
+            ),
+        },
+    )
 
 
 def run_mixed_nsga2(
@@ -890,6 +1089,19 @@ def run_mixed_nsga2(
                 "optimizer_generations",
                 _requirement_int(requirements, "ga_generations", 3),
             ),
+        ),
+    )
+    global_max_evaluations = max(
+        0,
+        _requirement_int_alias(
+            requirements,
+            (
+                "optimizer_max_evaluations",
+                "max_evaluations",
+                "n_max_evals",
+                "n_max_eval",
+            ),
+            0,
         ),
     )
     pareto_size = max(1, _requirement_int(requirements, "pareto_size", 20))
@@ -954,34 +1166,59 @@ def run_mixed_nsga2(
     final_population: List[Dict[str, Any]] = []
     total_discrete_configs = 0
     warm_start_summary: Dict[str, Any] | None = None
+    stop_summaries: List[Dict[str, Any]] = []
     for arch_idx, arch in enumerate(architecture_candidates):
+        if (
+            global_max_evaluations > 0
+            and len(all_candidates) >= global_max_evaluations
+        ):
+            break
+        arch_requirements = requirements
+        if global_max_evaluations > 0:
+            remaining_evaluations = max(
+                0, int(global_max_evaluations) - len(all_candidates)
+            )
+            if remaining_evaluations <= 0:
+                break
+            arch_requirements = {
+                **dict(requirements),
+                "optimizer_max_evaluations": remaining_evaluations,
+            }
         total_discrete_configs += 1
         local_rng = random.Random(rng.randint(0, 2**31 - 1) + (arch_idx * 100003))
-        pop, history, arch_warm_start_summary = _optimize_discrete_configuration(
-            arch.config,
-            discrete_choices,
-            architecture_candidate_id=arch.candidate_id,
-            skeleton=skeleton,
-            baseline_kpis=baseline_kpis,
-            requirements=requirements,
-            objective_weights=objective_weights,
-            directions=directions,
-            rng=local_rng,
-            population_size=population_size,
-            max_generations=max_generations,
-            crossover_probability=crossover_probability,
-            mutation_probability=mutation_probability,
-            categorical_mutation_probability=categorical_mutation_probability,
-            eta_c=eta_c,
-            eta_m=eta_m,
-            package_scoped_runtime=package_scoped_runtime,
-            compiled_custom_components=compiled_custom_components,
-            parallel_genomes=parallel_genomes,
-            warm_start_fraction=warm_start_fraction,
-            warm_start_state=warm_start_state,
+        pop, history, arch_warm_start_summary, arch_stop_summary = (
+            _optimize_discrete_configuration(
+                arch.config,
+                discrete_choices,
+                architecture_candidate_id=arch.candidate_id,
+                skeleton=skeleton,
+                baseline_kpis=baseline_kpis,
+                requirements=arch_requirements,
+                objective_weights=objective_weights,
+                directions=directions,
+                rng=local_rng,
+                population_size=population_size,
+                max_generations=max_generations,
+                crossover_probability=crossover_probability,
+                mutation_probability=mutation_probability,
+                categorical_mutation_probability=categorical_mutation_probability,
+                eta_c=eta_c,
+                eta_m=eta_m,
+                package_scoped_runtime=package_scoped_runtime,
+                compiled_custom_components=compiled_custom_components,
+                parallel_genomes=parallel_genomes,
+                warm_start_fraction=warm_start_fraction,
+                warm_start_state=warm_start_state,
+            )
         )
         final_population.extend(pop)
         all_candidates.extend(history)
+        stop_summaries.append(
+            {
+                **dict(arch_stop_summary),
+                "architecture_candidate_id": arch.candidate_id,
+            }
+        )
         if warm_start_summary is None and arch_warm_start_summary is not None:
             warm_start_summary = dict(arch_warm_start_summary)
 
@@ -1008,10 +1245,36 @@ def run_mixed_nsga2(
             command="stage2_optimizer",
             total_evaluations=len(all_candidates),
             architecture_candidates=len(architecture_candidates),
+            stop_reason=(
+                stop_summaries[0].get("stop_reason")
+                if len(stop_summaries) == 1
+                else "multiple_architecture_candidates"
+            ),
             best_candidate_id=str(
                 dict(best_candidate or {}).get("architecture_candidate_id", "default")
             ),
         )
+
+    aggregate_stop_reason = (
+        "max_evaluations"
+        if global_max_evaluations > 0
+        and len(all_candidates) >= global_max_evaluations
+        else (
+            str(stop_summaries[0].get("stop_reason"))
+            if len(stop_summaries) == 1
+            else "multiple_architecture_candidates"
+        )
+    )
+    generations_completed = (
+        max(int(item.get("generations_completed", 0)) for item in stop_summaries)
+        if stop_summaries
+        else 0
+    )
+    evaluation_budget = sum(
+        int(item.get("evaluation_budget", 0)) for item in stop_summaries
+    )
+    if global_max_evaluations > 0:
+        evaluation_budget = int(global_max_evaluations)
 
     result = {
         "best_candidate": best_candidate,
@@ -1031,6 +1294,11 @@ def run_mixed_nsga2(
             "optimizer_mode": "mixed_variable_nsga2",
             "simulation_lane": _simulation_lane(requirements),
             "parallel_genomes": parallel_genomes,
+            "stop_reason": aggregate_stop_reason,
+            "generations_completed": generations_completed,
+            "evaluations_used": len(all_candidates),
+            "evaluation_budget": evaluation_budget,
+            "architecture_stop_summaries": stop_summaries,
         },
     }
     if warm_start_summary is not None:

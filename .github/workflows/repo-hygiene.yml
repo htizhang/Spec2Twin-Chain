@@ -35,14 +35,10 @@ jobs:
           python - <<'PY'
           from pathlib import Path
 
-          stale_plan_docs = {
-              "CUSTOM_RUNTIME_COMPONENTS_PLAN.md": Path("CUSTOM_RUNTIME_COMPONENTS_PLAN.md").read_text(encoding="utf-8"),
-              "DT_ENGINE_INDEPENDENCE_PLAN.md": Path("DT_ENGINE_INDEPENDENCE_PLAN.md").read_text(encoding="utf-8"),
-          }
           readme = Path("README.md").read_text(encoding="utf-8")
-          design = Path("DESIGN.md").read_text(encoding="utf-8")
+          architecture = Path("architecture.md").read_text(encoding="utf-8")
           contributing = Path("CONTRIBUTING.md").read_text(encoding="utf-8")
-          combined = readme + "\n" + design + "\n" + contributing
+          combined = readme + "\n" + architecture + "\n" + contributing
 
           forbidden = [
               r"projects\dt_builder_research\run_builder.py",
@@ -70,9 +66,16 @@ jobs:
               if token not in combined:
                   raise SystemExit(f"required repo anchor missing from docs: {token}")
 
-          for path, text in stale_plan_docs.items():
-              if "Historical planning artifact" not in text:
-                  raise SystemExit(f"historical banner missing from: {path}")
+          allowed_root_markdown = {
+              "README.md",
+              "CONTRIBUTING.md",
+              "METHODOLOGY.md",
+              "architecture.md",
+          }
+          root_markdown = {path.name for path in Path(".").glob("*.md")}
+          unexpected = root_markdown - allowed_root_markdown
+          if unexpected:
+              raise SystemExit(f"unexpected root markdown files: {sorted(unexpected)}")
 
           worker_bundle = Path("app_bundle/manifests/worker_bundle.md").read_text(encoding="utf-8")
           if "generated config is authoritative for research-builder turns" not in worker_bundle:

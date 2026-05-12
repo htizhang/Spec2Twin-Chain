@@ -25,7 +25,10 @@ from dt_builder_backend.builder.stage2.orchestrator import (
     summarize_design_loop,
 )
 from dt_builder_backend.interfaces.contracts import WorkerResponse
-from dt_builder_backend.packages.compiler import compile_skeleton_package, revise_skeleton_package
+from dt_builder_backend.packages.compiler import (
+    compile_skeleton_package,
+    revise_skeleton_package,
+)
 from dt_builder_backend.packages.live_quality_benchmarks import (
     _deterministic_redesign_case,
     _load_request_pack_cases,
@@ -38,7 +41,9 @@ from tests.conftest import make_minimal_skeleton_package
 
 
 class _FakeWorkerClient:
-    def __init__(self, payload: dict[str, object] | None = None, *, session_id: str = ""):
+    def __init__(
+        self, payload: dict[str, object] | None = None, *, session_id: str = ""
+    ):
         self.payload = payload or {}
         self.session_id = session_id
         self.requests = []
@@ -55,23 +60,63 @@ class _FakeWorkerClient:
 
 
 @pytest.mark.parametrize(
-    ("feedback", "constraints_satisfied", "iteration_index", "max_iterations", "requirements", "expected"),
+    (
+        "feedback",
+        "constraints_satisfied",
+        "iteration_index",
+        "max_iterations",
+        "requirements",
+        "expected",
+    ),
     [
-        ({}, True, 1, 3, {"enable_structural_feedback_loop": False}, {"triggered": False, "reason": "feedback_loop_disabled"}),
-        ({}, True, 1, 3, {"enable_structural_feedback_loop": True, "force_structural_redesign": True}, {"triggered": True, "reason": "forced"}),
-        ({}, False, 1, 3, {"enable_structural_feedback_loop": True}, {"triggered": True, "reason": "constraint_failure"}),
+        (
+            {},
+            True,
+            1,
+            3,
+            {"enable_structural_feedback_loop": False},
+            {"triggered": False, "reason": "feedback_loop_disabled"},
+        ),
+        (
+            {},
+            True,
+            1,
+            3,
+            {
+                "enable_structural_feedback_loop": True,
+                "force_structural_redesign": True,
+            },
+            {"triggered": True, "reason": "forced"},
+        ),
+        (
+            {},
+            False,
+            1,
+            3,
+            {"enable_structural_feedback_loop": True},
+            {"triggered": True, "reason": "constraint_failure"},
+        ),
         (
             {"acceptance_passed": True},
             True,
             1,
             3,
             {
-                "compiled_scoring_plan": {"redesign_policy": {"enabled": True, "require_acceptance_failure": True}},
+                "compiled_scoring_plan": {
+                    "redesign_policy": {
+                        "enabled": True,
+                        "require_acceptance_failure": True,
+                    }
+                },
             },
             {"triggered": False, "reason": "acceptance_already_passed"},
         ),
         (
-            {"primary_progress_metric": "blocksim_fit_error", "primary_progress_value": 0.6, "no_improvement_streak": 2},
+            {
+                "primary_progress_metric": "blocksim_fit_error",
+                "primary_progress_value": 0.6,
+                "no_improvement_streak": 2,
+            },
             True,
             2,
             4,
@@ -83,7 +128,11 @@ class _FakeWorkerClient:
             {"triggered": True, "reason": "primary_metric_plateau"},
         ),
         (
-            {"primary_progress_metric": "blocksim_fit_error", "primary_progress_value": 0.6, "no_improvement_streak": 0},
+            {
+                "primary_progress_metric": "blocksim_fit_error",
+                "primary_progress_value": 0.6,
+                "no_improvement_streak": 0,
+            },
             True,
             1,
             4,
@@ -161,7 +210,9 @@ def test_redesign_skeleton_contract_noop_preserves_revision() -> None:
 
 def test_redesign_skeleton_contract_material_change_increments_revision() -> None:
     package = make_minimal_skeleton_package()
-    current_payload = dict(compile_skeleton_package(package).compiled_package.skeleton_contract)
+    current_payload = dict(
+        compile_skeleton_package(package).compiled_package.skeleton_contract
+    )
     current_payload["enabled_modules"] = ["network", "execution"]
     current = SkeletonContract.from_dict(current_payload)
     updated, artifact = redesign_skeleton_contract(
@@ -196,7 +247,11 @@ def test_revise_skeleton_package_rebuilds_problem_and_evaluation_contracts() -> 
         package,
         skeleton_contract=SkeletonContract.from_dict(skeleton_contract),
         iteration_index=1,
-        redesign_artifact={"reason": "forced", "input_skeleton_id": "s1", "output_skeleton_id": "s2"},
+        redesign_artifact={
+            "reason": "forced",
+            "input_skeleton_id": "s1",
+            "output_skeleton_id": "s2",
+        },
         feedback={"primary_progress_metric": "throughput"},
     )
     assert tuple(sorted(revised.problem_formulation.enabled_modules)) == (
@@ -204,12 +259,23 @@ def test_revise_skeleton_package_rebuilds_problem_and_evaluation_contracts() -> 
         "network",
     )
     assert revised.evaluation_contract.objective_ids
-    assert revised.scoring_spec.primary_progress_metric == revised.evaluation_contract.primary_progress_metric
-    assert revised.metadata["problem_formulation_hash"] == revised.problem_formulation.to_dict()["content_hash"]
-    assert revised.metadata["evaluation_contract_hash"] == revised.evaluation_contract.to_dict()["content_hash"]
+    assert (
+        revised.scoring_spec.primary_progress_metric
+        == revised.evaluation_contract.primary_progress_metric
+    )
+    assert (
+        revised.metadata["problem_formulation_hash"]
+        == revised.problem_formulation.to_dict()["content_hash"]
+    )
+    assert (
+        revised.metadata["evaluation_contract_hash"]
+        == revised.evaluation_contract.to_dict()["content_hash"]
+    )
 
 
-def test_reauthor_request_native_package_resumes_session_and_respects_contract(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_reauthor_request_native_package_resumes_session_and_respects_contract(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from dt_builder_backend.packages import redesign as redesign_pkg
 
     package = make_minimal_skeleton_package()
@@ -234,7 +300,13 @@ def test_reauthor_request_native_package_resumes_session_and_respects_contract(m
                 {
                     "gap_id": "evaluation_scoring_gap",
                     "scoring_updates": {
-                        "objectives": {"blocksim_fit_error": {"direction": "min", "weight": 1.0, "metric": "blocksim_fit_error"}},
+                        "objectives": {
+                            "blocksim_fit_error": {
+                                "direction": "min",
+                                "weight": 1.0,
+                                "metric": "blocksim_fit_error",
+                            }
+                        },
                         "primary_progress_metric": "blocksim_fit_error",
                     },
                 }
@@ -257,7 +329,11 @@ def test_reauthor_request_native_package_resumes_session_and_respects_contract(m
         verifier_client=worker,
         verifier_name="critic",
         iteration_index=1,
-        redesign_artifact={"reason": "forced", "input_skeleton_id": "s1", "output_skeleton_id": "s2"},
+        redesign_artifact={
+            "reason": "forced",
+            "input_skeleton_id": "s1",
+            "output_skeleton_id": "s2",
+        },
         feedback={"primary_progress_metric": "blocksim_fit_error"},
     )
     request = worker.requests[0]
@@ -268,9 +344,9 @@ def test_reauthor_request_native_package_resumes_session_and_respects_contract(m
     assert revised.metadata["redesign_intent_hash"]
 
 
-
-
-def test_package_reauthor_prompt_contains_methodology_context(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_package_reauthor_prompt_contains_methodology_context(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from dt_builder_backend.packages import redesign as redesign_pkg
 
     package = make_minimal_skeleton_package()
@@ -308,11 +384,18 @@ def test_package_reauthor_prompt_contains_methodology_context(monkeypatch: pytes
         verifier_client=worker,
         verifier_name="critic",
         iteration_index=1,
-        redesign_artifact={"reason": "forced", "input_skeleton_id": "s1", "output_skeleton_id": "s2"},
+        redesign_artifact={
+            "reason": "forced",
+            "input_skeleton_id": "s1",
+            "output_skeleton_id": "s2",
+        },
         feedback={"primary_progress_metric": "blocksim_fit_error"},
         methodology_context={
             "methodology_exemplars": {"members": [{"candidate_index": 1}]},
-            "methodology_prompt_history": {"iteration_index": 1, "archive_member_count": 1},
+            "methodology_prompt_history": {
+                "iteration_index": 1,
+                "archive_member_count": 1,
+            },
         },
     )
 
@@ -321,7 +404,10 @@ def test_package_reauthor_prompt_contains_methodology_context(monkeypatch: pytes
     assert "methodology_exemplars" in prompt
     assert "methodology_prompt_history" in prompt
 
-def test_run_design_loop_records_namespaced_artifacts(monkeypatch: pytest.MonkeyPatch) -> None:
+
+def test_run_design_loop_records_namespaced_artifacts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     package = make_minimal_skeleton_package()
     compiled = compile_skeleton_package(package).compiled_package
 
@@ -370,7 +456,63 @@ def test_run_design_loop_records_namespaced_artifacts(monkeypatch: pytest.Monkey
     assert "output_compiled_package_hash" in record.package_revision_output
 
 
-def test_run_design_loop_counts_noop_redesign_as_attempt_not_event(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_summarize_design_loop_exposes_inner_optimizer_stop_summary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    package = make_minimal_skeleton_package()
+    compiled = compile_skeleton_package(package).compiled_package
+
+    monkeypatch.setattr(
+        "dt_builder_backend.builder.stage2.orchestrator.run_mixed_nsga2",
+        lambda *args, **kwargs: {
+            "best_candidate": {
+                "objectives": {"blocksim_fit_error": 0.04},
+                "configuration": {"alpha": 1},
+                "score_evaluation": {
+                    "acceptance_active": False,
+                    "acceptance_passed": False,
+                    "constraint_ratio": 1.0,
+                    "metric_values": {"blocksim_fit_error": 0.04},
+                    "primary_progress_value": 0.04,
+                },
+                "simulation_results": {"dt_kpis": {"blocksim_fit_error": 0.04}},
+                "constraints_satisfied": True,
+            },
+            "total_evaluations": 320,
+            "pareto_frontier": [{"objectives": {"blocksim_fit_error": 0.04}}],
+            "summary": {
+                "stop_reason": "max_generations",
+                "generations_completed": 1,
+                "evaluations_used": 320,
+                "evaluation_budget": 12960,
+            },
+        },
+    )
+
+    records = run_design_loop(
+        compiled.skeleton_contract,
+        baseline_kpis={},
+        requirements={
+            "compiled_scoring_plan": dict(compiled.scoring_plan),
+            "enable_structural_feedback_loop": False,
+        },
+        max_iterations=1,
+        authored_package=package,
+        compiled_package=compiled,
+    )
+    summary = summarize_design_loop(records)
+
+    assert summary["optimizer_summary"] == {
+        "stop_reason": "max_generations",
+        "generations_completed": 1,
+        "evaluations_used": 320,
+        "evaluation_budget": 12960,
+    }
+
+
+def test_run_design_loop_counts_noop_redesign_as_attempt_not_event(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     package = make_minimal_skeleton_package()
     compiled = compile_skeleton_package(package).compiled_package
 
@@ -410,12 +552,16 @@ def test_run_design_loop_counts_noop_redesign_as_attempt_not_event(monkeypatch: 
                 "triggered": True,
                 "effective_change": False,
                 "reason": "forced",
-                "input_skeleton_id": current_skeleton.get("skeleton_id")
-                if isinstance(current_skeleton, dict)
-                else current_skeleton.skeleton_id,
-                "output_skeleton_id": current_skeleton.get("skeleton_id")
-                if isinstance(current_skeleton, dict)
-                else current_skeleton.skeleton_id,
+                "input_skeleton_id": (
+                    current_skeleton.get("skeleton_id")
+                    if isinstance(current_skeleton, dict)
+                    else current_skeleton.skeleton_id
+                ),
+                "output_skeleton_id": (
+                    current_skeleton.get("skeleton_id")
+                    if isinstance(current_skeleton, dict)
+                    else current_skeleton.skeleton_id
+                ),
             },
         ),
     )
@@ -476,7 +622,9 @@ def test_run_design_loop_accepts_inputs_and_config_dataclasses(
     assert records[0].best_objectives["blocksim_fit_error"] == 0.25
 
 
-def test_command_common_stage2_journals_consume_namespaced_artifacts(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_command_common_stage2_journals_consume_namespaced_artifacts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     package = make_minimal_skeleton_package()
     compiled = compile_skeleton_package(package).compiled_package
 
@@ -507,17 +655,25 @@ def test_command_common_stage2_journals_consume_namespaced_artifacts(monkeypatch
     monkeypatch.setattr(
         "dt_builder_backend.builder.stage2.orchestrator.redesign_skeleton_contract",
         lambda current_skeleton, **kwargs: (
-            current_skeleton if isinstance(current_skeleton, SkeletonContract) else SkeletonContract.from_dict(current_skeleton),
+            (
+                current_skeleton
+                if isinstance(current_skeleton, SkeletonContract)
+                else SkeletonContract.from_dict(current_skeleton)
+            ),
             {
                 "triggered": True,
                 "effective_change": False,
                 "reason": "forced",
-                "input_skeleton_id": current_skeleton.get("skeleton_id")
-                if isinstance(current_skeleton, dict)
-                else current_skeleton.skeleton_id,
-                "output_skeleton_id": current_skeleton.get("skeleton_id")
-                if isinstance(current_skeleton, dict)
-                else current_skeleton.skeleton_id,
+                "input_skeleton_id": (
+                    current_skeleton.get("skeleton_id")
+                    if isinstance(current_skeleton, dict)
+                    else current_skeleton.skeleton_id
+                ),
+                "output_skeleton_id": (
+                    current_skeleton.get("skeleton_id")
+                    if isinstance(current_skeleton, dict)
+                    else current_skeleton.skeleton_id
+                ),
             },
         ),
     )
@@ -552,7 +708,9 @@ def test_deterministic_redesign_case_reports_revision_hashes_and_journal() -> No
         cases = _load_request_pack_cases()
     except FileNotFoundError:
         pytest.skip("request-pack fixtures unavailable in this environment")
-    case = next(item for item in cases if item.case_id == "blocksim_request_native_pack")
+    case = next(
+        item for item in cases if item.case_id == "blocksim_request_native_pack"
+    )
     result = _deterministic_redesign_case(case)
     assert result["status"] == "ok"
     assert int(result["final_revision"]) >= int(result["initial_revision"])
@@ -670,7 +828,9 @@ def test_deterministic_tier7_request_pack_entrypoint_executes_from_committed_fix
 )
 def test_live_codex_primary_redesign_case_is_gated(tmp_path: Path) -> None:
     case = next(
-        item for item in _load_request_pack_cases() if item.case_id == "blocksim_request_native_pack"
+        item
+        for item in _load_request_pack_cases()
+        if item.case_id == "blocksim_request_native_pack"
     )
     result = _live_codex_primary_redesign_case(
         case,

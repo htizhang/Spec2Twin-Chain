@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import copy
+from dataclasses import dataclass, field, is_dataclass, replace
 from typing import Any, Callable, Mapping, Sequence
 
 from .archive import (
+    ArchiveMember,
     ArchiveState,
     build_archive_members,
     exemplar_payload,
@@ -13,9 +15,10 @@ from .archive import (
     merge_archive_state,
     new_archive_state,
 )
+from .bounds import numeric_bound_pair
 from .context import (
     build_methodology_prompt_history,
-    build_redesign_context_with_archive,
+    build_methodology_feedback_context_with_archive,
 )
 from .invariants import ProgressSignal, validate_methodology_progress
 from .hashing import stable_hash
@@ -33,7 +36,7 @@ class MethodologyRuntimeConfig:
 
     algorithm_iterations: int = 1
     candidate_budget_per_iteration: int = 1
-    stage2_max_iterations: int = 1
+    lower_level_max_iterations: int = 1
     archive_enabled: bool = True
     archive_strategy: str = "top_k"
     exemplars_enabled: bool = True
@@ -93,10 +96,10 @@ class Stage2Request:
     iteration_index: int
     candidate_index: int
     candidate: ProposalCandidate
-    stage2_max_iterations: int
+    lower_level_max_iterations: int
     seed: int
-    redesign_context: Mapping[str, Any]
-    redesign_context_hash: str | None = None
+    methodology_feedback_context: Mapping[str, Any]
+    methodology_feedback_context_hash: str | None = None
     parameter_surface_discovery_hash: str | None = None
 
 
@@ -108,7 +111,8 @@ class MethodologyStage2Result:
     stage2: Any | None = None
     redesign_event_count: int = 0
     package_reauthor_event_count: int = 0
-    consumed_redesign_context_hash: str | None = None
+    feedback: Mapping[str, Any] = field(default_factory=dict)
+    consumed_methodology_feedback_context_hash: str | None = None
     consumed_parameter_surface_discovery_hash: str | None = None
 
 
@@ -125,12 +129,14 @@ class MethodologyIterationRecord:
     prompt_history_consumed: bool = False
     prompt_history_input_hash: str | None = None
     proposal_consumed_prompt_history_hash: str | None = None
-    redesign_context_input_hash: str | None = None
-    stage2_consumed_redesign_context_hash: str | None = None
+    methodology_feedback_context_input_hash: str | None = None
+    stage2_consumed_methodology_feedback_context_hash: str | None = None
     parameter_surface_discovery_hash: str | None = None
     proposal_consumed_parameter_surface_discovery_hash: str | None = None
     stage2_consumed_parameter_surface_discovery_hash: str | None = None
-    redesign_context: Mapping[str, Any] = field(default_factory=dict)
+    candidate_parameter_surface_hash: str | None = None
+    candidate_parameter_surface: Mapping[str, Any] = field(default_factory=dict)
+    methodology_feedback_context: Mapping[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -230,7 +236,14 @@ def _normalize_stage2_result(result: Any) -> MethodologyStage2Result:
             package_reauthor_event_count=int(
                 result.get("package_reauthor_event_count", 0) or 0
             ),
-            consumed_redesign_context_hash=result.get("consumed_redesign_context_hash"),
+            feedback=(
+                dict(result.get("feedback", {}) or {})
+                if isinstance(result.get("feedback", {}), Mapping)
+                else {}
+            ),
+            consumed_methodology_feedback_context_hash=result.get(
+                "consumed_methodology_feedback_context_hash"
+            ),
             consumed_parameter_surface_discovery_hash=result.get(
                 "consumed_parameter_surface_discovery_hash"
             ),
@@ -244,12 +257,250 @@ def _normalize_stage2_result(result: Any) -> MethodologyStage2Result:
         package_reauthor_event_count=int(
             summary.get("package_reauthor_events", 0) or 0
         ),
-        consumed_redesign_context_hash=getattr(
-            result, "consumed_redesign_context_hash", None
+        consumed_methodology_feedback_context_hash=getattr(
+            result, "consumed_methodology_feedback_context_hash", None
         ),
         consumed_parameter_surface_discovery_hash=getattr(
             result, "consumed_parameter_surface_discovery_hash", None
         ),
+        feedback=(
+            dict(getattr(result, "feedback", {}) or {})
+            if isinstance(getattr(result, "feedback", {}), Mapping)
+            else {}
+        ),
+    )
+
+
+def _adjusted_primary_progress(member: ArchiveMember) -> float:
+    if member.primary_progress_value is None:
+        return float("-inf")
+    value = float(member.primary_progress_value)
+    return value if member.primary_progress_direction == "max" else -value
+
+
+def _best_feedback_member(
+    archive_members: Sequence[ArchiveMember],
+) -> ArchiveMember | None:
+    if not archive_members:
+        return None
+    return max(
+        archive_members,
+        key=lambda member: (
+            1 if member.constraints_satisfied else 0,
+            _adjusted_primary_progress(member),
+            int(member.candidate_index),
+            int(member.source_iteration_index or 0),
+            str(member.compiled_package_hash),
+        ),
+    )
+
+
+def _member_feedback_payload(member: ArchiveMember) -> dict[str, Any]:
+    return {
+        "candidate_index": int(member.candidate_index),
+        "source_iteration_index": (
+            int(member.source_iteration_index)
+            if member.source_iteration_index is not None
+            else None
+        ),
+        "skeleton_id": str(member.skeleton_id),
+        "chain_profile": str(member.chain_profile),
+        "enabled_modules": list(member.enabled_modules),
+        "objective_values": dict(member.objective_values),
+        "primary_progress_metric": str(member.primary_progress_metric),
+        "primary_progress_direction": str(member.primary_progress_direction),
+        "primary_progress_value": member.primary_progress_value,
+        "constraints_satisfied": bool(member.constraints_satisfied),
+        "constraint_ratio": member.constraint_ratio,
+        "violations": list(member.violations),
+        "configuration_keys": sorted(str(key) for key in member.configuration),
+    }
+
+
+def _build_stage2_feedback(
+    *,
+    iteration_index: int,
+    archive_members: Sequence[ArchiveMember],
+    stage2_result: MethodologyStage2Result,
+) -> dict[str, Any]:
+    feedback: dict[str, Any] = {
+        "source_iteration_index": int(iteration_index),
+        "frontier_member_count": len(archive_members),
+        "redesign_event_count": int(stage2_result.redesign_event_count),
+        "package_reauthor_event_count": int(stage2_result.package_reauthor_event_count),
+    }
+    best_member = _best_feedback_member(archive_members)
+    if best_member is not None:
+        feedback["best_member"] = _member_feedback_payload(best_member)
+    runner_feedback = dict(stage2_result.feedback or {})
+    if runner_feedback:
+        feedback["runner_feedback"] = runner_feedback
+    return feedback
+
+
+def _candidate_parameter_surface(candidate: ProposalCandidate) -> dict[str, Any]:
+    design = dict(candidate.design or {})
+    metadata = dict(candidate.metadata or {})
+    explicit_surface = metadata.get("candidate_parameter_surface")
+    if isinstance(explicit_surface, Mapping):
+        design = {**design, **dict(explicit_surface)}
+    evaluation_contract = dict(design.get("evaluation_contract", {}) or {})
+    raw_bounds = dict(design.get("parameter_bounds", {}) or {})
+    parameter_bounds = {
+        str(key): bounds
+        for key, value in sorted(raw_bounds.items())
+        if (bounds := numeric_bound_pair(value)) is not None
+    }
+    raw_choices = design.get("discrete_choices", []) or []
+    discrete_choices = [
+        {str(key): item[key] for key in sorted(item)}
+        for item in raw_choices
+        if isinstance(item, Mapping)
+    ]
+    surface: dict[str, Any] = {}
+    if parameter_bounds:
+        surface["parameter_bounds"] = parameter_bounds
+    if discrete_choices:
+        surface["discrete_choices"] = discrete_choices
+    objectives = dict(design.get("objectives", {}) or {})
+    if objectives:
+        surface["objectives"] = objectives
+    primary_metric = design.get("primary_progress_metric") or evaluation_contract.get(
+        "primary_progress_metric"
+    )
+    if primary_metric:
+        surface["primary_progress_metric"] = str(primary_metric)
+    primary_direction = design.get(
+        "primary_progress_direction"
+    ) or evaluation_contract.get("primary_progress_direction")
+    if primary_direction:
+        surface["primary_progress_direction"] = str(primary_direction)
+    enabled_modules = [
+        str(item)
+        for item in design.get("enabled_modules", []) or []
+        if str(item).strip()
+    ]
+    if enabled_modules:
+        surface["enabled_modules"] = enabled_modules
+    return surface
+
+
+def _project_surface_into_design(
+    design: Mapping[str, Any],
+    surface: Mapping[str, Any],
+) -> dict[str, Any]:
+    projected = copy.deepcopy(dict(design or {}))
+    bounds = surface.get("parameter_bounds")
+    if isinstance(bounds, Mapping):
+        merged_bounds = copy.deepcopy(dict(projected.get("parameter_bounds", {}) or {}))
+        merged_bounds.update(copy.deepcopy(dict(bounds)))
+        projected["parameter_bounds"] = merged_bounds
+    discrete_choices = surface.get("discrete_choices")
+    if isinstance(discrete_choices, Sequence) and not isinstance(
+        discrete_choices, (str, bytes)
+    ):
+        projected["discrete_choices"] = [
+            copy.deepcopy(dict(item))
+            for item in discrete_choices
+            if isinstance(item, Mapping)
+        ]
+    objectives = surface.get("objectives")
+    if isinstance(objectives, Mapping):
+        merged_objectives = copy.deepcopy(dict(projected.get("objectives", {}) or {}))
+        merged_objectives.update(copy.deepcopy(dict(objectives)))
+        projected["objectives"] = merged_objectives
+    for key in ("primary_progress_metric", "primary_progress_direction"):
+        if key in surface:
+            projected[key] = copy.deepcopy(surface[key])
+    enabled_modules = surface.get("enabled_modules")
+    if isinstance(enabled_modules, Sequence) and not isinstance(
+        enabled_modules, (str, bytes)
+    ):
+        projected["enabled_modules"] = [str(item) for item in enabled_modules]
+    return projected
+
+
+def _surface_projection_summary(surface: Mapping[str, Any]) -> dict[str, Any]:
+    bounds = dict(surface.get("parameter_bounds", {}) or {})
+    return {
+        "source": "candidate_parameter_surface",
+        "parameter_count": len(bounds),
+        "parameters": sorted(str(key) for key in bounds),
+    }
+
+
+def _with_recomputed_content_hash(package: Any) -> Any:
+    if not (is_dataclass(package) and not isinstance(package, type)):
+        return package
+    to_dict = getattr(package, "to_dict", None)
+    if not (callable(to_dict) and hasattr(package, "content_hash")):
+        return package
+    payload = to_dict()
+    content_hash = (
+        str(payload.get("content_hash", "")).strip()
+        if isinstance(payload, Mapping)
+        else ""
+    )
+    if not content_hash:
+        return package
+    return replace(package, content_hash=content_hash)
+
+
+def _project_surface_into_package(
+    package: Any,
+    *,
+    surface: Mapping[str, Any],
+    projection_summary: Mapping[str, Any],
+) -> Any:
+    if package is None:
+        return None
+    skeleton_contract = getattr(package, "skeleton_contract", None)
+    if not isinstance(skeleton_contract, Mapping):
+        return package
+    if not (is_dataclass(package) and not isinstance(package, type)):
+        return package
+
+    projected_skeleton = _project_surface_into_design(skeleton_contract, surface)
+    metadata = copy.deepcopy(dict(getattr(package, "metadata", {}) or {}))
+    metadata["runtime_admitted_parameter_surface"] = dict(projection_summary)
+    updates: dict[str, Any] = {
+        "skeleton_contract": projected_skeleton,
+        "metadata": metadata,
+    }
+    if hasattr(package, "runtime_requirements"):
+        runtime_requirements = copy.deepcopy(
+            dict(getattr(package, "runtime_requirements", {}) or {})
+        )
+        runtime_requirements["effective_tunable_parameters"] = sorted(
+            str(key)
+            for key in dict(projected_skeleton.get("parameter_bounds", {}) or {})
+        )
+        updates["runtime_requirements"] = runtime_requirements
+    return _with_recomputed_content_hash(replace(package, **updates))
+
+
+def _candidate_with_projected_parameter_surface(
+    candidate: ProposalCandidate,
+    surface: Mapping[str, Any],
+) -> ProposalCandidate:
+    if not surface:
+        return candidate
+    projection_summary = _surface_projection_summary(surface)
+    metadata = copy.deepcopy(dict(candidate.metadata or {}))
+    metadata["runtime_admitted_parameter_surface"] = projection_summary
+    return ProposalCandidate(
+        design=_project_surface_into_design(candidate.design, surface),
+        authored_package=_project_surface_into_package(
+            candidate.authored_package,
+            surface=surface,
+            projection_summary=projection_summary,
+        ),
+        compiled_package=_project_surface_into_package(
+            candidate.compiled_package,
+            surface=surface,
+            projection_summary=projection_summary,
+        ),
+        metadata=metadata,
     )
 
 
@@ -320,9 +571,11 @@ def _discovery_report_payload(
                 scoring_intent=(
                     metadata.get("scoring_intent")
                     if isinstance(metadata.get("scoring_intent"), Mapping)
-                    else requirements.get("scoring_intent")
-                    if isinstance(requirements.get("scoring_intent"), Mapping)
-                    else {}
+                    else (
+                        requirements.get("scoring_intent")
+                        if isinstance(requirements.get("scoring_intent"), Mapping)
+                        else {}
+                    )
                 ),
                 objectives=_sequence_from_mapping(
                     metadata.get("objectives"), requirements.get("objectives")
@@ -343,11 +596,13 @@ def _discovery_report_payload(
                     if isinstance(
                         metadata.get("raw_requested_parameter_bounds"), Mapping
                     )
-                    else requirements.get("raw_requested_parameter_bounds")
-                    if isinstance(
-                        requirements.get("raw_requested_parameter_bounds"), Mapping
+                    else (
+                        requirements.get("raw_requested_parameter_bounds")
+                        if isinstance(
+                            requirements.get("raw_requested_parameter_bounds"), Mapping
+                        )
+                        else {}
                     )
-                    else {}
                 ),
                 discovery_mode=mode,
                 custom_runtime_enabled=bool(
@@ -417,7 +672,7 @@ def run_methodology_runtime(
     proposal_runner: Callable[[ProposalRequest], Any],
     stage2_runner: Callable[[Stage2Request], Any],
 ) -> MethodologyRuntimeResult:
-    """Run a bounded, explicit Algorithm-2 archive/top-K/redesign loop."""
+    """Run a bounded, explicit Algorithm-2 archive/top-K feedback loop."""
     active_config = config or MethodologyRuntimeConfig()
     active_inputs = _normalize_inputs(inputs)
     candidate_budget = int(active_config.candidate_budget_per_iteration)
@@ -460,7 +715,7 @@ def run_methodology_runtime(
     )
     previous_prompt_history: Mapping[str, Any] = {}
     previous_exemplars: Mapping[str, Any] = {}
-    previous_redesign_context: Mapping[str, Any] = {}
+    previous_methodology_feedback_context: Mapping[str, Any] = {}
     records: list[MethodologyIterationRecord] = []
     progress_signals: list[ProgressSignal] = []
 
@@ -497,24 +752,39 @@ def run_methodology_runtime(
             if not proposal_result.candidates:
                 raise RuntimeError("proposal_runner_returned_no_candidates")
             candidate = proposal_result.candidates[0]
-            stage2_redesign_context = dict(previous_redesign_context)
+            candidate_parameter_surface = _candidate_parameter_surface(candidate)
+            candidate = _candidate_with_projected_parameter_surface(
+                candidate,
+                candidate_parameter_surface,
+            )
+            candidate_parameter_surface = _candidate_parameter_surface(candidate)
+            candidate_parameter_surface_hash = (
+                _stable_hash(candidate_parameter_surface)
+                if candidate_parameter_surface
+                else None
+            )
+            stage2_methodology_feedback_context = dict(
+                previous_methodology_feedback_context
+            )
             if expose_parameter_surface_discovery and parameter_surface_discovery:
-                stage2_redesign_context["parameter_surface_discovery"] = (
+                stage2_methodology_feedback_context["parameter_surface_discovery"] = (
                     _prompt_safe_discovery_report(parameter_surface_discovery)
                 )
-            stage2_redesign_context_hash = (
-                _stable_hash(stage2_redesign_context)
-                if stage2_redesign_context
+            stage2_methodology_feedback_context_hash = (
+                _stable_hash(stage2_methodology_feedback_context)
+                if stage2_methodology_feedback_context
                 else None
             )
             stage2_request = Stage2Request(
                 iteration_index=iteration_index,
                 candidate_index=1,
                 candidate=candidate,
-                stage2_max_iterations=max(1, int(active_config.stage2_max_iterations)),
+                lower_level_max_iterations=max(
+                    1, int(active_config.lower_level_max_iterations)
+                ),
                 seed=int(active_config.seed),
-                redesign_context=stage2_redesign_context,
-                redesign_context_hash=stage2_redesign_context_hash,
+                methodology_feedback_context=stage2_methodology_feedback_context,
+                methodology_feedback_context_hash=stage2_methodology_feedback_context_hash,
                 parameter_surface_discovery_hash=(
                     parameter_surface_discovery_hash
                     if expose_parameter_surface_discovery
@@ -522,7 +792,9 @@ def run_methodology_runtime(
                 ),
             )
             stage2_result = _normalize_stage2_result(stage2_runner(stage2_request))
-        except Exception as exc:  # noqa: BLE001 - stage runner failures become result state.
+        except (
+            Exception
+        ) as exc:  # noqa: BLE001 - stage runner failures become result state.
             return MethodologyRuntimeResult(
                 status="stage_failed",
                 archive_state=archive_state,
@@ -547,33 +819,41 @@ def run_methodology_runtime(
             archive_state,
             top_k=int(active_config.exemplar_top_k),
         )
+        stage2_feedback = _build_stage2_feedback(
+            iteration_index=iteration_index,
+            archive_members=archive_members,
+            stage2_result=stage2_result,
+        )
         prompt_history = build_methodology_prompt_history(
             iteration_index=iteration_index,
             archive_state=archive_state,
             selected_exemplars=selected_exemplars,
+            previous_feedback=stage2_feedback,
+            candidate_parameter_surface=candidate_parameter_surface,
+            candidate_parameter_surface_hash=candidate_parameter_surface_hash,
         )
         if expose_parameter_surface_discovery and parameter_surface_discovery:
             prompt_history["parameter_surface_discovery"] = dict(
                 parameter_surface_discovery
             )
-        redesign_context = build_redesign_context_with_archive(
+        methodology_feedback_context = build_methodology_feedback_context_with_archive(
             archive_state=archive_state,
             selected_exemplars=selected_exemplars,
             methodology_prompt_history=prompt_history,
         )
         if expose_parameter_surface_discovery and parameter_surface_discovery:
-            redesign_context["parameter_surface_discovery"] = dict(
+            methodology_feedback_context["parameter_surface_discovery"] = dict(
                 parameter_surface_discovery
             )
         archive_hash = _stable_hash(archive_state.to_dict())
         top_k_hash = _stable_hash(selected_exemplars)
         prompt_history_input_hash = proposal_request.methodology_prompt_history_hash
-        redesign_context_input_hash = stage2_request.redesign_context_hash
+        methodology_feedback_context_input_hash = stage2_request.methodology_feedback_context_hash
         proposal_consumed_prompt_history_hash = (
             proposal_result.consumed_prompt_history_hash
         )
-        stage2_consumed_redesign_context_hash = (
-            stage2_result.consumed_redesign_context_hash
+        stage2_consumed_methodology_feedback_context_hash = (
+            stage2_result.consumed_methodology_feedback_context_hash
         )
         proposal_consumed_parameter_surface_discovery_hash = (
             proposal_result.consumed_parameter_surface_discovery_hash
@@ -590,9 +870,9 @@ def run_methodology_runtime(
                     == prompt_history_input_hash
                 )
                 or (
-                    redesign_context_input_hash is not None
-                    and stage2_consumed_redesign_context_hash
-                    == redesign_context_input_hash
+                    methodology_feedback_context_input_hash is not None
+                    and stage2_consumed_methodology_feedback_context_hash
+                    == methodology_feedback_context_input_hash
                 )
             )
         )
@@ -610,9 +890,9 @@ def run_methodology_runtime(
             proposal_consumed_prompt_history_hash=(
                 proposal_consumed_prompt_history_hash
             ),
-            redesign_context_input_hash=redesign_context_input_hash,
-            stage2_consumed_redesign_context_hash=(
-                stage2_consumed_redesign_context_hash
+            methodology_feedback_context_input_hash=methodology_feedback_context_input_hash,
+            stage2_consumed_methodology_feedback_context_hash=(
+                stage2_consumed_methodology_feedback_context_hash
             ),
             parameter_surface_discovery_hash=(
                 parameter_surface_discovery_hash
@@ -625,7 +905,9 @@ def run_methodology_runtime(
             stage2_consumed_parameter_surface_discovery_hash=(
                 stage2_consumed_parameter_surface_discovery_hash
             ),
-            redesign_context=redesign_context,
+            candidate_parameter_surface_hash=candidate_parameter_surface_hash,
+            candidate_parameter_surface=candidate_parameter_surface,
+            methodology_feedback_context=methodology_feedback_context,
         )
         records.append(record)
         progress_signals.append(
@@ -637,11 +919,14 @@ def run_methodology_runtime(
                 redesign_event_count=record.redesign_event_count,
                 package_reauthor_event_count=record.package_reauthor_event_count,
                 prompt_history_consumed=record.prompt_history_consumed,
+                candidate_parameter_surface_hash=(
+                    record.candidate_parameter_surface_hash
+                ),
             )
         )
         previous_prompt_history = prompt_history
         previous_exemplars = selected_exemplars
-        previous_redesign_context = redesign_context
+        previous_methodology_feedback_context = methodology_feedback_context
 
     ok, reason = validate_methodology_progress(progress_signals)
     status = "complete" if ok else "methodology_incomplete"

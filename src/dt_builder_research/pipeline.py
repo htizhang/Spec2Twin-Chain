@@ -8,7 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import traceback
-from typing import Any, Mapping, Protocol, Sequence
+from typing import Any, Literal, Mapping, Protocol, Sequence, cast
 
 from .app_server import AppServerConfig, CodexAppServerAgent
 from .backend import project_root
@@ -23,6 +23,7 @@ from .contracts import (
     SeedTemplate,
     SkeletonDraft,
     SkeletonCandidateRecord,
+    StructuredTurnResult,
 )
 from .prompts import PromptManager
 from .run_ledger import CandidateLedger, RunLedger, utc_now_iso
@@ -91,7 +92,7 @@ class AgentSession(Protocol):
         skills: Sequence[SkillDefinition],
         cwd: str,
         timeout_seconds: int = 900,
-    ): ...
+    ) -> StructuredTurnResult: ...
 
     def run_raw_structured_turn(
         self,
@@ -102,7 +103,7 @@ class AgentSession(Protocol):
         cwd: str,
         timeout_seconds: int = 900,
         stage: str = "worker_request",
-    ): ...
+    ) -> StructuredTurnResult: ...
 
     def close(self) -> None: ...
 
@@ -170,6 +171,7 @@ class _CandidateBuildInputs:
     root: Path
     repair_attempts: int
     stage2_max_iterations: int
+    stage2_requirements: Mapping[str, Any]
     agentic_authoring_mode: str
     enable_custom_runtime: bool
     component_synthesis_workers: int
@@ -717,6 +719,7 @@ def _run_candidate_compile_loop(
     root: Path,
     repair_attempts: int,
     stage2_seed: int,
+    stage2_requirements: Mapping[str, Any],
     agentic_authoring_mode: str,
     enable_custom_runtime: bool,
     component_synthesis_workers: int,
@@ -792,6 +795,7 @@ def _run_candidate_compile_loop(
                 verifier_client=verifier_client,
                 verifier_name=verifier_name,
                 cwd=str(root),
+                runtime_requirements=stage2_requirements,
             )
         except Exception as exc:
             attempt, error_text, traceback_text = _record_candidate_compile_failure(
@@ -1137,6 +1141,7 @@ def _evaluate_candidate_stage2(
     ledger: CandidateLedger,
     root: Path,
     compile_state: _CandidateCompileState,
+    stage2_requirements: Mapping[str, Any],
     agentic_authoring_mode: str,
     enable_custom_runtime: bool,
     enable_stage2_redesign: bool,
@@ -1161,6 +1166,10 @@ def _evaluate_candidate_stage2(
             agentic_authoring_mode=agentic_authoring_mode,
         )
     )
+    extra_stage2_requirements = {
+        **dict(stage2_requirements or {}),
+        **dict(redesign_requirements or {}),
+    }
     try:
         stage2 = run_stage2_package_pipeline(
             authored_package=final_compile["authored_package"],
@@ -1170,7 +1179,7 @@ def _evaluate_candidate_stage2(
             seed=int(stage2_seed),
             redesign_worker=redesign_worker,
             redesign_context=redesign_context,
-            extra_requirements=redesign_requirements,
+            extra_requirements=extra_stage2_requirements,
         )
     except Exception as exc:
         return _stage2_failed_candidate_record(
@@ -1502,6 +1511,13 @@ def _resolve_active_agent(
 ) -> tuple[AgentSession, bool]:
     if agent is not None:
         return agent, False
+    auth_mode_text = str(auth_mode)
+    if auth_mode_text not in {"chatgpt", "api_key", "auto"}:
+        auth_mode_text = "chatgpt"
+    resolved_auth_mode = cast(
+        Literal["chatgpt", "api_key", "auto"],
+        auth_mode_text,
+    )
     return (
         CodexAppServerAgent(
             AppServerConfig(
@@ -1509,7 +1525,7 @@ def _resolve_active_agent(
                 reasoning_effort=str(reasoning_effort),
                 runtime_root=str(root / ".runtime"),
                 cwd=str(root),
-                auth_mode=str(auth_mode),
+                auth_mode=resolved_auth_mode,
             )
         ),
         True,
@@ -1680,6 +1696,7 @@ def _run_candidate_search_phase(
     request_phase: _RequestPhaseResult,
     candidate_budget: int,
     stage2_max_iterations: int,
+    stage2_requirements: Mapping[str, Any],
     seed: int,
     repair_attempts: int,
     agentic_authoring_mode: str,
@@ -1746,6 +1763,7 @@ def _run_candidate_search_phase(
             root=setup.root,
             repair_attempts=int(repair_attempts),
             stage2_max_iterations=int(stage2_max_iterations),
+            stage2_requirements=dict(stage2_requirements or {}),
             agentic_authoring_mode=str(agentic_authoring_mode),
             enable_custom_runtime=bool(enable_custom_runtime),
             component_synthesis_workers=int(component_synthesis_workers),
@@ -1988,7 +2006,10 @@ def _finalize_run_build(
     summarized_candidates = _summarize_candidates(
         candidates=candidates, winner_index=winner.candidate_index
     )
-    setup.ledger.set_candidates(summarized_candidates)
+    candidate_manifest_rows: list[Mapping[str, Any]] = [
+        dict(item) for item in summarized_candidates
+    ]
+    setup.ledger.set_candidates(candidate_manifest_rows)
     manifest_updates: dict[str, Any] = {
         "best_candidate_index": winner.candidate_index,
         "best_candidate_dir": winner.candidate_dir,
@@ -2123,6 +2144,7 @@ def _candidate_compile_loop_kwargs(
         "root": inputs.root,
         "repair_attempts": inputs.repair_attempts,
         "stage2_seed": stage2_seed,
+        "stage2_requirements": inputs.stage2_requirements,
         "agentic_authoring_mode": inputs.agentic_authoring_mode,
         "enable_custom_runtime": inputs.enable_custom_runtime,
         "component_synthesis_workers": inputs.component_synthesis_workers,
@@ -2157,6 +2179,7 @@ def _evaluate_candidate_from_compile_state(
         ledger=ledger,
         root=inputs.root,
         compile_state=compile_state,
+        stage2_requirements=inputs.stage2_requirements,
         agentic_authoring_mode=inputs.agentic_authoring_mode,
         enable_custom_runtime=inputs.enable_custom_runtime,
         enable_stage2_redesign=inputs.enable_stage2_redesign,
@@ -2198,6 +2221,7 @@ def _execute_run_build(
     skill_names: Sequence[str] | None,
     candidate_budget: int,
     stage2_max_iterations: int,
+    stage2_requirements: Mapping[str, Any],
     seed: int,
     repair_attempts: int,
     agentic_authoring_mode: str,
@@ -2249,6 +2273,7 @@ def _execute_run_build(
             request_phase=request_phase,
             candidate_budget=candidate_budget,
             stage2_max_iterations=stage2_max_iterations,
+            stage2_requirements=stage2_requirements,
             seed=seed,
             repair_attempts=repair_attempts,
             agentic_authoring_mode=agentic_authoring_mode,
@@ -2353,6 +2378,7 @@ def run_build(
     bench_output: str | None = None,
     candidate_budget: int = 1,
     stage2_max_iterations: int = 1,
+    stage2_requirements: Mapping[str, Any] | None = None,
     seed: int = 0,
     repair_attempts: int = 1,
     skill_names: Sequence[str] | None = None,
@@ -2406,6 +2432,7 @@ def run_build(
         skill_names=skill_names,
         candidate_budget=candidate_budget,
         stage2_max_iterations=stage2_max_iterations,
+        stage2_requirements=dict(stage2_requirements or {}),
         seed=seed,
         repair_attempts=repair_attempts,
         agentic_authoring_mode=resolved_agentic_authoring_mode,

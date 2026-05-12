@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 from .contracts import RequestPack, SkeletonDraft
 from dt_builder_backend.interfaces.contracts import WorkerClient
@@ -33,6 +33,48 @@ def _lineage_id(request_text: str, attachments: Sequence[str]) -> str:
         str(request_text),
         [str(Path(item).resolve()) for item in attachments],
     )
+
+
+def _positive_int(value: Any) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if value > 0 else None
+    if isinstance(value, float):
+        return int(value) if value > 0 and value.is_integer() else None
+    try:
+        parsed = int(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+    return parsed if parsed > 0 else None
+
+
+def _duration_ticks_from_requirements(
+    requirements: Mapping[str, Any] | None,
+) -> int | None:
+    payload = dict(requirements or {})
+    for key in ("max_ticks", "duration_ticks", "trace_block_count"):
+        duration_ticks = _positive_int(payload.get(key))
+        if duration_ticks is not None:
+            return duration_ticks
+    return None
+
+
+def _thread_duration_metadata(
+    *,
+    skeleton_contract: Any,
+    request_envelope: Any,
+    runtime_requirements: Mapping[str, Any] | None,
+) -> None:
+    duration_ticks = _duration_ticks_from_requirements(runtime_requirements)
+    if duration_ticks is None:
+        return
+    skeleton_contract.metadata["duration_ticks"] = duration_ticks
+    skeleton_contract.metadata["max_ticks"] = duration_ticks
+    request_metadata = getattr(request_envelope, "metadata", None)
+    if isinstance(request_metadata, dict):
+        request_metadata["duration_ticks"] = duration_ticks
+        request_metadata["max_ticks"] = duration_ticks
 
 
 def _request_envelope(
@@ -207,6 +249,7 @@ def _compile_package_from_skeleton_draft(
     verifier_client: WorkerClient | None = None,
     verifier_name: str = "codex_app_server",
     cwd: str | None = None,
+    runtime_requirements: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     lineage_id = _lineage_id(request_text, attachments)
     resolved_agentic_authoring_mode = (
@@ -245,6 +288,12 @@ def _compile_package_from_skeleton_draft(
         },
     )
     skeleton_contract = skeleton_contract_from_design_brief(design_brief)
+    runtime_requirement_payload = dict(runtime_requirements or {})
+    _thread_duration_metadata(
+        skeleton_contract=skeleton_contract,
+        request_envelope=request_envelope,
+        runtime_requirements=runtime_requirement_payload,
+    )
     package_requirements = {
         "request_native": True,
         "agent_mode": "research_app_server",
@@ -255,6 +304,7 @@ def _compile_package_from_skeleton_draft(
         "agentic_authoring_mode": resolved_agentic_authoring_mode,
         "enable_custom_runtime": bool(enable_custom_runtime),
         "selected_skills": list(selected_skills),
+        **runtime_requirement_payload,
     }
     provisional_package = authored_package_from_request_intake(
         request_envelope=request_envelope,

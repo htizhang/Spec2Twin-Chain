@@ -1,4 +1,4 @@
-"""Prompt-history and redesign-context helpers for the methodology runtime."""
+"""Prompt-history and feedback-context helpers for the methodology runtime."""
 
 from __future__ import annotations
 
@@ -17,6 +17,8 @@ def build_methodology_prompt_history(
     archive_state: ArchiveState,
     selected_exemplars: Mapping[str, Any],
     previous_feedback: Mapping[str, Any] | None = None,
+    candidate_parameter_surface: Mapping[str, Any] | None = None,
+    candidate_parameter_surface_hash: str | None = None,
 ) -> dict[str, Any]:
     """Build a prompt-safe Algorithm-2 history payload for the next iteration."""
     exemplar_payload = _jsonable_mapping(selected_exemplars)
@@ -28,7 +30,7 @@ def build_methodology_prompt_history(
             if len(non_empty) == 1
             else None
         )
-    return {
+    history = {
         "iteration_index": int(iteration_index),
         "archive_member_count": int(archive_state.member_count),
         "archive_bucket_count": int(archive_state.bucket_count),
@@ -37,16 +39,24 @@ def build_methodology_prompt_history(
         "fallback_reason": exemplar_payload.get("fallback_reason"),
         "previous_feedback": _jsonable_mapping(previous_feedback),
     }
+    surface = _jsonable_mapping(candidate_parameter_surface)
+    if surface:
+        history["candidate_parameter_surface"] = surface
+    if candidate_parameter_surface_hash:
+        history["candidate_parameter_surface_hash"] = str(
+            candidate_parameter_surface_hash
+        )
+    return history
 
 
-def build_redesign_context_with_archive(
+def build_methodology_feedback_context_with_archive(
     *,
     archive_state: ArchiveState,
     selected_exemplars: Mapping[str, Any],
     methodology_prompt_history: Mapping[str, Any],
     base_context: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Return a redesign context containing first-class methodology state."""
+    """Return lower-level feedback context containing first-class methodology state."""
     context = _jsonable_mapping(base_context)
     context.update(
         {
@@ -60,5 +70,5 @@ def build_redesign_context_with_archive(
 
 __all__ = [
     "build_methodology_prompt_history",
-    "build_redesign_context_with_archive",
+    "build_methodology_feedback_context_with_archive",
 ]

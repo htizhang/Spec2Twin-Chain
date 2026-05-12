@@ -8,9 +8,20 @@ import tomllib
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_repo_root_markdown_surface_is_intentional() -> None:
+    actual = {path.name for path in PROJECT_ROOT.glob("*.md")}
+
+    assert actual == {
+        "README.md",
+        "CONTRIBUTING.md",
+        "METHODOLOGY.md",
+        "architecture.md",
+    }
+
+
 def test_custom_runtime_docs_describe_guardrail_not_hardened_sandbox() -> None:
     readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
-    design = (PROJECT_ROOT / "DESIGN.md").read_text(encoding="utf-8")
+    architecture = (PROJECT_ROOT / "architecture.md").read_text(encoding="utf-8")
     validator = (
         PROJECT_ROOT
         / "src"
@@ -20,7 +31,7 @@ def test_custom_runtime_docs_describe_guardrail_not_hardened_sandbox() -> None:
         / "validator.py"
     ).read_text(encoding="utf-8")
 
-    combined = readme + "\n" + design + "\n" + validator
+    combined = readme + "\n" + architecture + "\n" + validator
     assert "not a hardened adversarial sandbox" in combined
     assert "guardrail" in combined
 
