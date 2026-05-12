@@ -146,10 +146,7 @@ def test_request_native_skeleton_rehydration_avoids_compatibility_lane() -> None
     request_envelope = rehydrated.request_envelope
     assert request_envelope is not None
     assert request_envelope.metadata["request_native"] is True
-    assert (
-        request_envelope.metadata["rehydrated_from_skeleton_contract"]
-        is True
-    )
+    assert request_envelope.metadata["rehydrated_from_skeleton_contract"] is True
 
     compiled = compile_skeleton_package(rehydrated)
     assert compiled.compiled_package.runtime_requirements["request_native"] is True

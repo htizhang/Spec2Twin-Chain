@@ -69,7 +69,9 @@ def _telemetry_writer(requirements: Mapping[str, Any]) -> TelemetryWriter | None
     return None
 
 
-def _candidate_evaluator(requirements: Mapping[str, Any]) -> Callable[..., Dict[str, Any]]:
+def _candidate_evaluator(
+    requirements: Mapping[str, Any],
+) -> Callable[..., Dict[str, Any]]:
     evaluator = requirements.get("_candidate_evaluator")
     if callable(evaluator):
         return cast(Callable[..., Dict[str, Any]], evaluator)
@@ -1168,10 +1170,7 @@ def run_mixed_nsga2(
     warm_start_summary: Dict[str, Any] | None = None
     stop_summaries: List[Dict[str, Any]] = []
     for arch_idx, arch in enumerate(architecture_candidates):
-        if (
-            global_max_evaluations > 0
-            and len(all_candidates) >= global_max_evaluations
-        ):
+        if global_max_evaluations > 0 and len(all_candidates) >= global_max_evaluations:
             break
         arch_requirements = requirements
         if global_max_evaluations > 0:
@@ -1257,8 +1256,7 @@ def run_mixed_nsga2(
 
     aggregate_stop_reason = (
         "max_evaluations"
-        if global_max_evaluations > 0
-        and len(all_candidates) >= global_max_evaluations
+        if global_max_evaluations > 0 and len(all_candidates) >= global_max_evaluations
         else (
             str(stop_summaries[0].get("stop_reason"))
             if len(stop_summaries) == 1
