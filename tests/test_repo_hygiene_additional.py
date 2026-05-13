@@ -49,11 +49,11 @@ def test_core_ownership_readmes_exist_and_share_boundary_sections() -> None:
 
 
 def test_core_ownership_readmes_label_cross_layer_non_ownership() -> None:
-    backend = _read("src/dt_builder_backend/README.md")
-    research = _read("src/dt_builder_research/README.md")
-    bundle = _read("app_bundle/README.md")
+    backend = _read("src/dt_builder_backend/README.md").lower()
+    research = _read("src/dt_builder_research/README.md").lower()
+    bundle = _read("app_bundle/README.md").lower()
 
-    assert "concrete Codex app-server orchestration" in backend
+    assert "concrete codex app-server orchestration" in backend
     assert "research-run ledgers" in backend
     assert "paper-specific experiment claims" in backend
     assert "hand-authored app-bundle source assets" in backend
