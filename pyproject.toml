@@ -54,6 +54,7 @@ dt_builder_backend = [
     "catalog/profiles/*.json",
     "catalog/spec/*.json",
     "catalog/spec/VERSION",
+    "_bundled_app_bundle/*.md",
     "_bundled_app_bundle/codex/*.toml",
     "_bundled_app_bundle/codex/agents/*.toml",
     "_bundled_app_bundle/manifests/*",

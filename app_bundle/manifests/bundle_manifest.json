@@ -9,6 +9,7 @@
     "codex": "app_bundle/codex"
   },
   "bundle_checksums": {
+    "app_bundle/README.md": "21f2062a76515cb4002eb4f6092ab45ae5f2a9dc7a4cdd8794297ae058cf5762",
     "app_bundle/codex/agents/adversarial_scenario_architect.toml": "af4fd4c0b158ebe5294e22ea5fb436e789c7b1c34acd45e7259a9be02ff9e30e",
     "app_bundle/codex/agents/architecture_critic.toml": "ee826d17119aded730cbb6b043bffc018ed504d1d11a322100a780c3b8ce59ae",
     "app_bundle/codex/agents/component_author.toml": "6786c422ddf0274f5498fa0209a0fe7f40b80418eb1ea64e33782f7b44e9b053",
