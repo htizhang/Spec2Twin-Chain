@@ -21,6 +21,14 @@ This repository has three primary layers:
 - `experiments/packs/` — committed benchmark/request fixtures; `experiments/packs/phase_e/*` are partial benchmark fixtures, not full authored `RequestPack`/`SkeletonDraft` artifacts
 - `tests/` — executable spec across orchestration, backend/runtime, redesign, and bundle drift
 
+## Core ownership READMEs
+
+For local ownership boundaries, use these short READMEs before deep-diving into `architecture.md`:
+
+- [`src/dt_builder_backend/README.md`](./src/dt_builder_backend/README.md) — backend contracts, compilation, runtime, optimization, and packaged methodology runtime.
+- [`src/dt_builder_research/README.md`](./src/dt_builder_research/README.md) — research-builder orchestration, Codex app-server turns, candidate loop, and run artifacts.
+- [`app_bundle/README.md`](./app_bundle/README.md) — canonical worker/reference assets mirrored into the packaged fallback bundle.
+
 ## Entry points
 
 ### Repo-local contributor path
