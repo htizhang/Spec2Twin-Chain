@@ -19,6 +19,65 @@ def test_repo_root_markdown_surface_is_intentional() -> None:
     }
 
 
+def _read(path: str) -> str:
+    return (PROJECT_ROOT / path).read_text(encoding="utf-8")
+
+
+def test_core_ownership_readmes_exist_and_share_boundary_sections() -> None:
+    required_sections = {
+        "## What this folder owns",
+        "## What this folder does not own",
+        "## Canonical entry points",
+        "## Important subfolders / files",
+        "## How this connects to METHODOLOGY.md",
+        "## How this connects to architecture.md",
+    }
+    readme_paths = [
+        "src/dt_builder_backend/README.md",
+        "src/dt_builder_research/README.md",
+        "app_bundle/README.md",
+    ]
+
+    for relative in readme_paths:
+        path = PROJECT_ROOT / relative
+        assert path.is_file(), relative
+        content = path.read_text(encoding="utf-8")
+        for section in required_sections:
+            assert section in content, f"{relative} missing {section}"
+        assert "METHODOLOGY.md" in content
+        assert "architecture.md" in content
+
+
+def test_core_ownership_readmes_label_cross_layer_non_ownership() -> None:
+    backend = _read("src/dt_builder_backend/README.md")
+    research = _read("src/dt_builder_research/README.md")
+    bundle = _read("app_bundle/README.md")
+
+    assert "concrete Codex app-server orchestration" in backend
+    assert "research-run ledgers" in backend
+    assert "paper-specific experiment claims" in backend
+    assert "hand-authored app-bundle source assets" in backend
+
+    assert "backend package compilation rules" in research
+    assert "deterministic runtime semantics" in research
+    assert "app-bundle source-of-truth assets" in research
+    assert "frozen formal methodology text" in research
+
+    assert "runtime execution logic" in bundle
+    assert "optimizer behavior" in bundle
+    assert "methodology semantics" in bundle
+    assert "paper result claims" in bundle
+
+
+def test_root_readme_links_core_ownership_readmes_without_expanding_root_docs() -> None:
+    readme = _read("README.md")
+
+    assert "## Core ownership READMEs" in readme
+    assert "src/dt_builder_backend/README.md" in readme
+    assert "src/dt_builder_research/README.md" in readme
+    assert "app_bundle/README.md" in readme
+
+
 def test_custom_runtime_docs_describe_guardrail_not_hardened_sandbox() -> None:
     readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
     architecture = (PROJECT_ROOT / "architecture.md").read_text(encoding="utf-8")
