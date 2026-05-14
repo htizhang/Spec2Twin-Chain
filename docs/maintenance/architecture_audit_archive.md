@@ -48,7 +48,7 @@ The live repo now also includes a **grounded bounded Phase 3 slice**, so parts o
 - candidate ledgers can now emit `committee/architecture_critic.json` (advisory) and `committee/redesign_diagnostician.json` (shadow-only legacy-trigger parity artifact), with safe-degrade behavior on turn failure;
 - custom-component synthesis is no longer fully synchronous: initial generation can fan out via `--component-synthesis-workers`, while verifier/finalization stays serial and parity-guarded.
 
-These changes **do not** mean the raw 2026-04-21 Phase 3 source plan landed in full. The live repo still reflects a grounded, bounded rollout rather than the complete 5-agent / 10-skill committee expansion described in `revision_plans_4_21/phase_3_three_axis_codex_expansion.md`. Read the findings below as a 2026-04-21 audit trail unless a later note in this file explicitly narrows or supersedes them.
+These changes **do not** mean the raw 2026-04-21 Phase 3 source plan landed in full. The live repo still reflects a grounded, bounded rollout rather than the complete 5-agent / 10-skill committee expansion preserved historically in `docs/maintenance/revision_plans_4_21_archive.md`. Read the findings below as a 2026-04-21 audit trail unless a later note in this file explicitly narrows or supersedes them.
 
 ## Post-Phase-5 implementation note (2026-04-23)
 

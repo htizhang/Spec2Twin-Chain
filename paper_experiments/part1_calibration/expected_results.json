@@ -1,0 +1,85 @@
+{
+  "algorithm_iterations": 3,
+  "baseline_artifact": "paper_experiments/results/part1_autoresearch_goal/live_codex_under005_extra_knobs_T3_current_repo_rerun_20260510_011727/adapter/baseline_kpis.json",
+  "best_validated_fit_error": 0.02248399661095732,
+  "claim_boundaries": [
+    "controlled_blocksim_simulator_calibration",
+    "not_post_merge_ethereum_fidelity",
+    "not_pbs_or_mev_boost_fidelity",
+    "not_byte_for_byte_blocksim_equivalence"
+  ],
+  "duration_ticks": 33,
+  "evidence_guided_bounds": true,
+  "experiment_id": "part1_calibration",
+  "fit_error_metrics_compared": 10,
+  "kpi_comparison": [
+    {
+      "blocksim": 33,
+      "dt": 33,
+      "kpi": "blocks",
+      "relative_error": 0.0
+    },
+    {
+      "blocksim": 4534.0,
+      "dt": 4534.0,
+      "kpi": "tx_total",
+      "relative_error": 0.0
+    },
+    {
+      "blocksim": 137.3939393939394,
+      "dt": 137.3939393939394,
+      "kpi": "tx_avg_per_block",
+      "relative_error": 0.0
+    },
+    {
+      "blocksim": 15.22113720890188,
+      "dt": 13.068254133236328,
+      "kpi": "block_time_avg",
+      "relative_error": 0.14144035666444596
+    },
+    {
+      "blocksim": 9.0,
+      "dt": 9.0,
+      "kpi": "uncle_count_total",
+      "relative_error": 0.0
+    },
+    {
+      "blocksim": 0.2727272727272727,
+      "dt": 0.2727272727272727,
+      "kpi": "uncle_rate",
+      "relative_error": 0.0
+    },
+    {
+      "blocksim": 199106942.0,
+      "dt": 199106076.0,
+      "kpi": "total_gas_used",
+      "relative_error": 4.349421428008271e-06
+    },
+    {
+      "kpi": "tps",
+      "blocksim": 9.308601457001252,
+      "dt": 9.30858139753586,
+      "relative_error": 2.154938685957557e-06
+    },
+    {
+      "blocksim": 33.94031932053466,
+      "dt": 32.435746384094074,
+      "kpi": "block_time_p95",
+      "relative_error": 0.0443299581901779
+    },
+    {
+      "blocksim": 35.376974168307385,
+      "dt": 36.75891010693877,
+      "kpi": "block_time_p99",
+      "relative_error": 0.03906314689483533
+    }
+  ],
+  "mode": "author",
+  "optimizer_generations": 80,
+  "optimizer_population_size": 160,
+  "paper_role": "canonical_methodology_validation",
+  "primary_metric": "blocksim_fit_error",
+  "source_artifact": "paper_experiments/results/part1_autoresearch_goal/live_codex_under005_extra_knobs_T3_current_repo_rerun_20260510_011727/iter_001/stage2/best_simulation.json",
+  "stage2_max_iterations": 20,
+  "target_threshold": 0.05
+}

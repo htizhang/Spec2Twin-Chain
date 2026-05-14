@@ -1,22 +1,5 @@
-Table 1: Part 1 calibration KPI comparison (baseline vs DT)
+Table 1: Part 1 BlockSim calibration result
 
-config_id | mode | seed | outer_iterations | top_k_exemplars | blocksim_fit_error | constraint_satisfaction_ratio | searched_parameter_count
-----------+------+------+------------------+-----------------+--------------------+-------------------------------+-------------------------
-baseline | author | 0 | 2 | 3 | 1.4113186818311987 | 1.0 | 9
-baseline | replay | 0 | 2 | 3 | 1.4186261437712626 | 1.0 | 9
-baseline | replay | 1 | 2 | 3 | 7.610156813340548 | 1.0 | 9
-baseline | replay | 2 | 2 | 3 | 1.6948602919666158 | 1.0 | 9
-baseline | replay | 3 | 2 | 3 | 1.400716584725663 | 1.0 | 9
-baseline | replay | 4 | 2 | 3 | 2.1991104782299336 | 1.0 | 9
-long_interval | author | 0 | 2 | 3 | 3.4758016406755106 | 1.0 | 9
-long_interval | replay | 0 | 2 | 3 | 3.3278288300787864 | 1.0 | 9
-long_interval | replay | 1 | 2 | 3 | 4.697448327424894 | 1.0 | 9
-long_interval | replay | 2 | 2 | 3 | 2.2246764568281283 | 1.0 | 9
-long_interval | replay | 3 | 2 | 3 | 1.9030558815785887 | 1.0 | 9
-long_interval | replay | 4 | 2 | 3 | 1.9290237612799146 | 1.0 | 9
-low_latency | author | 0 | 2 | 3 | 2.251802970255794 | 1.0 | 9
-low_latency | replay | 0 | 2 | 3 | 2.2084463330473203 | 1.0 | 9
-low_latency | replay | 1 | 2 | 3 | 3.401114047084892 | 1.0 | 9
-low_latency | replay | 2 | 2 | 3 | 2.235603535370655 | 1.0 | 9
-low_latency | replay | 3 | 2 | 3 | 1.3460429320002079 | 1.0 | 9
-low_latency | replay | 4 | 2 | 3 | 2.656614795209734 | 1.0 | 9
+run_label | mode | algorithm_iterations | stage2_max_iterations | optimizer_population_size | optimizer_generations | fit_error_metrics_compared | blocksim_fit_error | claim_boundary
+----------+------+----------------------+-----------------------+---------------------------+-----------------------+----------------------------+--------------------+---------------
+canonical_live_author_evidence_guided | author | 3 | 20 | 160 | 80 | 10 | 0.02248399661095732 | controlled_blocksim_simulator_calibration; not_post_merge_ethereum_fidelity; not_pbs_or_mev_boost_fidelity; not_byte_for_byte_blocksim_equivalence

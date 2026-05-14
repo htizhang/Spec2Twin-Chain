@@ -126,7 +126,7 @@ Both applications use the Part 1 mempool DT as their substrate, and both are val
 - **Interpretive scope guide (this doc):** `paper_experiments/experiments_scope.md`. When this document and other `paper_experiments/` docs disagree on scope interpretation, this document expresses the current reading, but `METHODOLOGY.md` and the email thread remain higher authority.
 - **Pre-reframing narrative (technical `file:line` content still useful, percentage estimates heuristic):** `paper_experiments/repo-capability-assessment.md` §0 / §3 / §5.
 - **Stable technical notes:** `paper_experiments/blocksim-integration-notes.md`.
-- **Run evidence:** `paper_experiments/paper_drafts/part1_results.md`.
+- **Run evidence:** `paper_experiments/part1_calibration/expected_results.json` and `paper_experiments/results/paper_tables/table_1_part1.json`.
 
 ---
 

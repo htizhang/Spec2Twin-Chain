@@ -28,7 +28,7 @@ Use this order when auditing or writing claims about Part 1:
 6. `paper_experiments/scripts/run_part1_calibration.py` — Part 1 adapter that prepares BlockSim request/evidence/config inputs for the shared request-native methodology runner.
 7. `paper_experiments/scripts/run_part1_sweep.py` and `extract_part1_results.py` — locked paper-results matrix and extraction layer.
 8. `docs/maintenance/phase_11_completion_log.md` — empirical diagnosis, fixes, attribution, and known limitations from the latest Part 1 fidelity pass.
-9. `paper_experiments/results/part1/*` and `paper_experiments/paper_drafts/part1_results.md` — current committed/working summary artifacts and narrative draft.
+9. `paper_experiments/part1_calibration/*` and `paper_experiments/results/paper_tables/table_1_part1.*` — current canonical paper-facing summary; `paper_experiments/paper_drafts/part1_results.md` is now only a legacy redirect.
 
 ## 3. Methodology mapping
 
@@ -234,7 +234,7 @@ Audit verdict:
 - `figures/` with refreshed fit and wall-clock plots.
 - `PROTOCOL.md`.
 
-The related paper-draft narrative lives separately at `paper_experiments/paper_drafts/part1_results.md`.
+The old paper-draft narrative path now contains only a redirect to `paper_experiments/part1_calibration/`; current paper claims should use `expected_results.json` and the regenerated Table 1 artifact.
 
 Extraction, plots, paper tables, and the draft can now be regenerated from the checked working tree's raw `runs/` artifacts.
 

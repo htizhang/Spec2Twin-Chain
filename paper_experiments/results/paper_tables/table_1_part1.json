@@ -1,200 +1,35 @@
 {
-  "table_id": "Table 1: Part 1 calibration KPI comparison (baseline vs DT)",
-  "experiment_id": "part1",
+  "table_id": "Table 1: Part 1 BlockSim calibration result",
+  "experiment_id": "part1_calibration",
   "columns": [
-    "config_id",
+    "run_label",
     "mode",
-    "seed",
-    "outer_iterations",
-    "top_k_exemplars",
+    "algorithm_iterations",
+    "stage2_max_iterations",
+    "optimizer_population_size",
+    "optimizer_generations",
+    "fit_error_metrics_compared",
     "blocksim_fit_error",
-    "constraint_satisfaction_ratio",
-    "searched_parameter_count"
+    "claim_boundary"
   ],
   "rows": [
     {
-      "config_id": "baseline",
+      "run_label": "canonical_live_author_evidence_guided",
       "mode": "author",
-      "seed": 0,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 1.4113186818311987,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "baseline",
-      "mode": "replay",
-      "seed": 0,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 1.4186261437712626,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "baseline",
-      "mode": "replay",
-      "seed": 1,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 7.610156813340548,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "baseline",
-      "mode": "replay",
-      "seed": 2,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 1.6948602919666158,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "baseline",
-      "mode": "replay",
-      "seed": 3,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 1.400716584725663,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "baseline",
-      "mode": "replay",
-      "seed": 4,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 2.1991104782299336,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "long_interval",
-      "mode": "author",
-      "seed": 0,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 3.4758016406755106,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "long_interval",
-      "mode": "replay",
-      "seed": 0,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 3.3278288300787864,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "long_interval",
-      "mode": "replay",
-      "seed": 1,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 4.697448327424894,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "long_interval",
-      "mode": "replay",
-      "seed": 2,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 2.2246764568281283,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "long_interval",
-      "mode": "replay",
-      "seed": 3,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 1.9030558815785887,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "long_interval",
-      "mode": "replay",
-      "seed": 4,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 1.9290237612799146,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "low_latency",
-      "mode": "author",
-      "seed": 0,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 2.251802970255794,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "low_latency",
-      "mode": "replay",
-      "seed": 0,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 2.2084463330473203,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "low_latency",
-      "mode": "replay",
-      "seed": 1,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 3.401114047084892,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "low_latency",
-      "mode": "replay",
-      "seed": 2,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 2.235603535370655,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "low_latency",
-      "mode": "replay",
-      "seed": 3,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 1.3460429320002079,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
-    },
-    {
-      "config_id": "low_latency",
-      "mode": "replay",
-      "seed": 4,
-      "outer_iterations": 2,
-      "top_k_exemplars": 3,
-      "blocksim_fit_error": 2.656614795209734,
-      "constraint_satisfaction_ratio": 1.0,
-      "searched_parameter_count": 9
+      "algorithm_iterations": 3,
+      "stage2_max_iterations": 20,
+      "optimizer_population_size": 160,
+      "optimizer_generations": 80,
+      "fit_error_metrics_compared": 10,
+      "blocksim_fit_error": 0.02248399661095732,
+      "claim_boundary": "controlled_blocksim_simulator_calibration; not_post_merge_ethereum_fidelity; not_pbs_or_mev_boost_fidelity; not_byte_for_byte_blocksim_equivalence"
     }
   ],
   "metadata": {
-    "result_root": "paper_experiments/results/part1",
+    "canonical_surface": "paper_experiments/part1_calibration",
+    "result_summary": "paper_experiments/part1_calibration/expected_results.json",
+    "source_artifact": "paper_experiments/results/part1_autoresearch_goal/live_codex_under005_extra_knobs_T3_current_repo_rerun_20260510_011727/iter_001/stage2/best_simulation.json",
+    "target_threshold": 0.05,
     "deterministic_fallback": true
   }
 }

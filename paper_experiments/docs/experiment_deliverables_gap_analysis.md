@@ -405,7 +405,8 @@ Verified present:
 - `paper_experiments/results/part1/`
 - `paper_experiments/results/part1_v2/`
 - `paper_experiments/results/part1_v3/`
-- `paper_experiments/paper_drafts/part1_results.md`
+- `paper_experiments/part1_calibration/expected_results.json`
+- `paper_experiments/paper_drafts/part1_results.md` (legacy redirect)
 - `paper_experiments/blocksim-integration-notes.md`
 - `paper_experiments/_external/`
 - `paper_experiments/config/part2_mev/`

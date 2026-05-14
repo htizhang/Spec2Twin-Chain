@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -34,7 +33,9 @@ def output_dir(tmp_path: Path) -> Path:
 
 
 def test_generate_paper_tables_emits_all_five_table_files(output_dir: Path) -> None:
-    tables = generate_paper_tables(manifest_path=DEFAULT_MANIFEST, output_dir=output_dir)
+    tables = generate_paper_tables(
+        manifest_path=DEFAULT_MANIFEST, output_dir=output_dir
+    )
     assert sorted(tables.keys()) == [1, 2, 3, 4, 5]
     for slot, table in tables.items():
         assert table.json_path.is_file(), f"slot {slot} json missing"
@@ -45,18 +46,31 @@ def test_generate_paper_tables_emits_all_five_table_files(output_dir: Path) -> N
 def test_generate_paper_tables_table1_part1_calibration_contains_required_fields(
     output_dir: Path,
 ) -> None:
-    tables = generate_paper_tables(manifest_path=DEFAULT_MANIFEST, output_dir=output_dir)
+    tables = generate_paper_tables(
+        manifest_path=DEFAULT_MANIFEST, output_dir=output_dir
+    )
     payload = json.loads(tables[1].json_path.read_text(encoding="utf-8"))
     assert "Part 1" in payload["table_id"]
-    assert payload["experiment_id"] == "part1"
+    assert payload["experiment_id"] == "part1_calibration"
     cols = set(payload["columns"])
-    assert {"config_id", "blocksim_fit_error", "outer_iterations", "top_k_exemplars"} <= cols
+    assert {
+        "run_label",
+        "blocksim_fit_error",
+        "algorithm_iterations",
+        "fit_error_metrics_compared",
+    } <= cols
+    assert min(float(row["blocksim_fit_error"]) for row in payload["rows"]) < 0.05
+    assert payload["metadata"]["source_artifact"].endswith(
+        "/iter_001/stage2/best_simulation.json"
+    )
 
 
 def test_generate_paper_tables_table2_congestion_breakdown_contains_required_fields(
     output_dir: Path,
 ) -> None:
-    tables = generate_paper_tables(manifest_path=DEFAULT_MANIFEST, output_dir=output_dir)
+    tables = generate_paper_tables(
+        manifest_path=DEFAULT_MANIFEST, output_dir=output_dir
+    )
     payload = json.loads(tables[2].json_path.read_text(encoding="utf-8"))
     assert payload["experiment_id"].startswith("part2_congestion")
     cols = set(payload["columns"])
@@ -66,7 +80,9 @@ def test_generate_paper_tables_table2_congestion_breakdown_contains_required_fie
 def test_generate_paper_tables_table3_adversarial_intensity_vs_detectability_contains_required_fields(
     output_dir: Path,
 ) -> None:
-    tables = generate_paper_tables(manifest_path=DEFAULT_MANIFEST, output_dir=output_dir)
+    tables = generate_paper_tables(
+        manifest_path=DEFAULT_MANIFEST, output_dir=output_dir
+    )
     payload = json.loads(tables[3].json_path.read_text(encoding="utf-8"))
     assert payload["experiment_id"] == "part2_adversarial"
     cols = set(payload["columns"])
@@ -76,7 +92,9 @@ def test_generate_paper_tables_table3_adversarial_intensity_vs_detectability_con
 def test_generate_paper_tables_table4_reward_vs_mev_boost_synthetic_rows_always_present(
     output_dir: Path,
 ) -> None:
-    tables = generate_paper_tables(manifest_path=DEFAULT_MANIFEST, output_dir=output_dir)
+    tables = generate_paper_tables(
+        manifest_path=DEFAULT_MANIFEST, output_dir=output_dir
+    )
     payload = json.loads(tables[4].json_path.read_text(encoding="utf-8"))
     synth = [r for r in payload["rows"] if r.get("row_kind") == "synthetic"]
     assert len(synth) >= 1, "Table 4 must always include synthetic rows"
@@ -86,7 +104,9 @@ def test_generate_paper_tables_table4_reward_vs_mev_boost_synthetic_rows_always_
 def test_generate_paper_tables_table4_archive_shaped_rows_present_from_committed_local_fixtures(
     output_dir: Path,
 ) -> None:
-    tables = generate_paper_tables(manifest_path=DEFAULT_MANIFEST, output_dir=output_dir)
+    tables = generate_paper_tables(
+        manifest_path=DEFAULT_MANIFEST, output_dir=output_dir
+    )
     payload = json.loads(tables[4].json_path.read_text(encoding="utf-8"))
     archive = [r for r in payload["rows"] if r.get("row_kind") == "archive_shaped"]
     assert (
@@ -98,7 +118,9 @@ def test_generate_paper_tables_table4_archive_shaped_rows_present_from_committed
 def test_generate_paper_tables_table4_historical_rows_absent_when_gate_unset(
     output_dir: Path,
 ) -> None:
-    tables = generate_paper_tables(manifest_path=DEFAULT_MANIFEST, output_dir=output_dir)
+    tables = generate_paper_tables(
+        manifest_path=DEFAULT_MANIFEST, output_dir=output_dir
+    )
     payload = json.loads(tables[4].json_path.read_text(encoding="utf-8"))
     live = [r for r in payload["rows"] if r.get("row_kind") == "live"]
     assert len(live) == 0
@@ -110,7 +132,9 @@ def test_generate_paper_tables_table4_historical_rows_absent_when_gate_set_but_d
     output_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv(GATE_ENV, "1")
-    tables = generate_paper_tables(manifest_path=DEFAULT_MANIFEST, output_dir=output_dir)
+    tables = generate_paper_tables(
+        manifest_path=DEFAULT_MANIFEST, output_dir=output_dir
+    )
     payload = json.loads(tables[4].json_path.read_text(encoding="utf-8"))
     live = [r for r in payload["rows"] if r.get("row_kind") == "live"]
     # No live_data_source is configured (Wave 0 deferred), so even with the gate
@@ -122,7 +146,9 @@ def test_generate_paper_tables_table4_historical_rows_absent_when_gate_set_but_d
 def test_generate_paper_tables_table5_fee_vs_inclusion_contains_required_fields(
     output_dir: Path,
 ) -> None:
-    tables = generate_paper_tables(manifest_path=DEFAULT_MANIFEST, output_dir=output_dir)
+    tables = generate_paper_tables(
+        manifest_path=DEFAULT_MANIFEST, output_dir=output_dir
+    )
     payload = json.loads(tables[5].json_path.read_text(encoding="utf-8"))
     assert payload["experiment_id"] == "part2_inclusion_2.2b"
     cols = set(payload["columns"])
@@ -173,11 +199,24 @@ def test_generate_paper_tables_missing_artifact_error_includes_artifact_path(
     """
     manifest = json.loads(DEFAULT_MANIFEST.read_text(encoding="utf-8"))
 
-    # Stage a minimal Part 1 result tree at tmp_path/paper_experiments/results/part1.
-    fake_part1 = tmp_path / "paper_experiments" / "results" / "part1"
+    # Stage a minimal canonical Part 1 result tree so the generator advances to slot 2.
+    fake_part1 = tmp_path / "paper_experiments" / "part1_calibration"
     fake_part1.mkdir(parents=True)
-    (fake_part1 / "sweep_results.json").write_text(
-        json.dumps({"runs": [{"config_id": "stub"}]}), encoding="utf-8"
+    (fake_part1 / "expected_results.json").write_text(
+        json.dumps(
+            {
+                "experiment_id": "part1_calibration",
+                "mode": "author",
+                "algorithm_iterations": 1,
+                "stage2_max_iterations": 1,
+                "optimizer_population_size": 2,
+                "optimizer_generations": 1,
+                "fit_error_metrics_compared": 10,
+                "best_validated_fit_error": 0.01,
+                "claim_boundaries": ["stub"],
+            }
+        ),
+        encoding="utf-8",
     )
 
     # Slot 2 result_root points at empty dir under tmp_path.
@@ -204,7 +243,9 @@ def test_generate_paper_tables_missing_artifact_error_includes_artifact_path(
 
 
 def test_generate_paper_tables_output_json_is_valid_json(output_dir: Path) -> None:
-    tables = generate_paper_tables(manifest_path=DEFAULT_MANIFEST, output_dir=output_dir)
+    tables = generate_paper_tables(
+        manifest_path=DEFAULT_MANIFEST, output_dir=output_dir
+    )
     for slot, table in tables.items():
         payload = json.loads(table.json_path.read_text(encoding="utf-8"))
         assert "rows" in payload

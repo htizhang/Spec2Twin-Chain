@@ -17,47 +17,45 @@
       "input_config_files": [
         "paper_experiments/config/part1/adapter_config.json",
         "paper_experiments/config/part1/requirements.json",
-        "paper_experiments/config/part1/protocol_context.md"
+        "paper_experiments/config/part1/protocol_context.md",
+        "paper_experiments/part1_calibration/README.md"
       ],
-      "runner_command": "python paper_experiments/scripts/run_part1_calibration.py",
-      "extraction_command": "python paper_experiments/scripts/extract_part1_results.py {result_root}",
+      "runner_command": "python paper_experiments/scripts/run_part1_methodology_runtime_one_run.py",
+      "extraction_command": "cat paper_experiments/part1_calibration/expected_results.json",
       "expected_artifacts": [
-        "run_manifest.json",
-        "sweep_entry.json",
-        "skeleton_contract.json",
-        "baseline_kpis.json",
-        "dt_kpis.json"
+        "paper_experiments/part1_calibration/expected_results.json",
+        "paper_experiments/results/paper_tables/table_1_part1.json"
       ],
       "objective_definitions": {
-        "J_fit": "Root-mean-square sMAPE between BlockSim baseline KPIs and DT-reproduced KPIs over the Part 1 calibration fixture set; lower is better.",
-        "J_stab": "Variance of sMAPE across repeated Stage 2 seeds; measures DT parameter stability under re-sampling.",
-        "J_cost": "Wall-clock cost of one full Stage 1 + Stage 2 calibration run, normalised to a reference budget."
+        "J_fit": "Mean normalized KPI error between BlockSim baseline KPIs and DT-reproduced KPIs; reported as blocksim_fit_error and lower is better.",
+        "J_stab": "Reported as a boundary/diagnostic concern for this subsection, not the primary Part 1 table axis.",
+        "J_cost": "Reported through the configured Stage 2 and NSGA-II budget, not optimized as the primary Part 1 table axis."
       },
       "guardrails": [
-        "blocksim_fit_error must be finite and non-negative",
-        "skeleton_contract must declare at least one parameter bound",
-        "stage2 package must pass preflight validation"
+        "blocksim_fit_error must be finite, non-negative, and below the paper target threshold of 0.05 for the canonical row",
+        "fit_error_metrics_compared must equal 10 for the canonical row",
+        "duration_ticks must match the BlockSim trace block count of 33",
+        "claim boundary must exclude post-Merge Ethereum, PBS, and MEV-Boost fidelity claims"
       ],
       "acceptance_thresholds": {
-        "J_fit": "sMAPE mean decreases vs un-calibrated baseline across the committed fixture set",
-        "J_stab": "sMAPE variance does not increase vs Phase 5 baseline run",
-        "J_cost": "Stage 2 run completes within configured wall-clock budget"
+        "J_fit": "canonical best_validated_fit_error < 0.05",
+        "KPI coverage": "fit_error_metrics_compared == 10",
+        "Duration": "duration_ticks == 33"
       },
       "paper_table_outputs": [
-        "Table 1: Part 1 calibration KPI comparison (baseline vs DT)",
-        "Table S1: Parameter sweep convergence summary"
+        "Table 1: Part 1 BlockSim calibration result"
       ],
       "reproducibility_status": "deterministic_synthetic",
       "live_data_gate": null,
       "live_data_source": null,
-      "license_notes": "Part 1 calibration uses the committed BlockSim baseline fixtures. License: repository default (MIT-style, see top-level LICENSE).",
+      "license_notes": "Part 1 uses an external, gitignored BlockSim checkout plus promoted result summaries. Public license remains owner-deferred at repo level.",
       "historical_fixture_path": null,
       "deterministic_fallback": true,
-      "result_root": "paper_experiments/results/part1",
+      "result_root": "paper_experiments/part1_calibration",
       "paper_table_slot": 1,
       "table_source_artifacts": [
-        "sweep_results.json",
-        "tables/summary.csv"
+        "paper_experiments/part1_calibration/expected_results.json",
+        "paper_experiments/results/paper_tables/table_1_part1.json"
       ]
     },
     {

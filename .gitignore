@@ -30,3 +30,8 @@ paper_experiments/_external/
 
 # Local isolated implementation worktrees
 .worktrees/
+
+# Local/ad-hoc Part 1 live rerun artifacts; promote summaries explicitly instead.
+paper_experiments/results/part1_autoresearch_goal/
+paper_experiments/results/part1_live_codex_current_repo/
+paper_experiments/results/part1_v3_refresh_*/

@@ -78,6 +78,13 @@ def test_root_readme_links_core_ownership_readmes_without_expanding_root_docs() 
     assert "app_bundle/README.md" in readme
 
 
+def test_retired_revision_plans_are_preserved_only_as_maintenance_note() -> None:
+    assert not (PROJECT_ROOT / "revision_plans_4_21").exists()
+    assert (
+        PROJECT_ROOT / "docs" / "maintenance" / "revision_plans_4_21_archive.md"
+    ).is_file()
+
+
 def test_custom_runtime_docs_describe_guardrail_not_hardened_sandbox() -> None:
     readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
     architecture = (PROJECT_ROOT / "architecture.md").read_text(encoding="utf-8")

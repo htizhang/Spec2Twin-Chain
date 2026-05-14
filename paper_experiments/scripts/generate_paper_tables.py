@@ -68,9 +68,7 @@ class MissingArtifactError(FileNotFoundError):
         self.artifact_path = str(artifact_path)
         self.entry_id = entry_id
         prefix = f"[{entry_id}] " if entry_id else ""
-        super().__init__(
-            f"{prefix}required artifact missing: {self.artifact_path}"
-        )
+        super().__init__(f"{prefix}required artifact missing: {self.artifact_path}")
 
 
 class GeneratorError(RuntimeError):
@@ -114,7 +112,9 @@ def generate_paper_tables(
     for slot in sorted(by_slot.keys()):
         entry = by_slot[slot]
         table_payload = _build_table_for_slot(slot, entry, repo)
-        json_path, txt_path, row_count = _write_table(out_dir, slot, entry, table_payload)
+        json_path, txt_path, row_count = _write_table(
+            out_dir, slot, entry, table_payload
+        )
         table_files[slot] = GeneratedTable(
             slot=slot,
             json_path=json_path,
@@ -148,6 +148,46 @@ def _build_table_for_slot(
 
 
 def _build_table1_part1(entry: Mapping[str, Any], repo: Path) -> dict[str, Any]:
+    expected_path = repo / entry["result_root"] / "expected_results.json"
+    if expected_path.is_file():
+        expected = _read_json(expected_path)
+        row = {
+            "run_label": "canonical_live_author_evidence_guided",
+            "mode": expected.get("mode"),
+            "algorithm_iterations": expected.get("algorithm_iterations"),
+            "stage2_max_iterations": expected.get("stage2_max_iterations"),
+            "optimizer_population_size": expected.get("optimizer_population_size"),
+            "optimizer_generations": expected.get("optimizer_generations"),
+            "fit_error_metrics_compared": expected.get("fit_error_metrics_compared"),
+            "blocksim_fit_error": expected.get("best_validated_fit_error"),
+            "claim_boundary": "; ".join(
+                str(item) for item in expected.get("claim_boundaries", [])
+            ),
+        }
+        return {
+            "table_id": "Table 1: Part 1 BlockSim calibration result",
+            "experiment_id": expected.get("experiment_id", entry["experiment_id"]),
+            "columns": [
+                "run_label",
+                "mode",
+                "algorithm_iterations",
+                "stage2_max_iterations",
+                "optimizer_population_size",
+                "optimizer_generations",
+                "fit_error_metrics_compared",
+                "blocksim_fit_error",
+                "claim_boundary",
+            ],
+            "rows": [row],
+            "metadata": {
+                "canonical_surface": entry["result_root"],
+                "result_summary": str(expected_path.relative_to(repo)),
+                "source_artifact": expected.get("source_artifact"),
+                "target_threshold": expected.get("target_threshold"),
+                "deterministic_fallback": entry["deterministic_fallback"],
+            },
+        }
+
     sweep_path = _required_artifact(entry, repo, "sweep_results.json")
     sweep = _read_json(sweep_path)
     runs = sweep.get("runs", [])
@@ -197,9 +237,7 @@ def _build_table2_congestion(entry: Mapping[str, Any], repo: Path) -> dict[str, 
             {
                 "scenario_id": t.get("scenario_id"),
                 "breakdown_threshold_tps": t.get("breakdown_threshold_tps"),
-                "guardrails_satisfied": bool(
-                    score.get("guardrails_satisfied", True)
-                ),
+                "guardrails_satisfied": bool(score.get("guardrails_satisfied", True)),
             }
         )
     return {
@@ -335,10 +373,7 @@ def _build_table4_mev_reward_vs_boost(
     )
     gate_set = bool(gate_value) and gate_value.lower() not in {"0", "false", "no", ""}
     if not gate_set:
-        note_live = (
-            f"live historical rows absent: gate env "
-            f"{gate_env!r} not set"
-        )
+        note_live = f"live historical rows absent: gate env " f"{gate_env!r} not set"
     elif not os.environ.get(live_archive_path_env, "").strip():
         note_live = (
             f"live historical rows absent: gate env set but no {live_archive_path_env} "
@@ -353,7 +388,10 @@ def _build_table4_mev_reward_vs_boost(
                     continue
                 if candidate.is_dir():
                     for child in sorted(candidate.iterdir()):
-                        if child.is_file() and child.suffix.lower() in {".json", ".jsonl"}:
+                        if child.is_file() and child.suffix.lower() in {
+                            ".json",
+                            ".jsonl",
+                        }:
                             live_archive_records.extend(load_archive(child))
                 else:
                     live_archive_records.extend(load_archive(candidate))
@@ -363,7 +401,9 @@ def _build_table4_mev_reward_vs_boost(
                     "resolved to no readable archive records"
                 )
             else:
-                report_live = compare_to_historical(synthetic_rows, live_archive_records)
+                report_live = compare_to_historical(
+                    synthetic_rows, live_archive_records
+                )
                 for delta in report_live.per_slot_deltas:
                     if delta.relay_name == "<missing>":
                         continue

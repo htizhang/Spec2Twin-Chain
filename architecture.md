@@ -177,8 +177,8 @@ This asymmetry shapes paper-experiment reproducibility (`paper_experiments/`):
 
 | Paper-experiment class | Runtime tier needed | External deps |
 |---|---|---|
-| Part 1 / Part 1 v3 calibration — replay tier | Request-native replay worker + deterministic simulation | None |
-| Part 1 / Part 1 v3 calibration — live author tier | Backend worker (Codex) + deterministic simulation | `codex` CLI + auth; opt-in/credential-bearing |
+| Part 1 calibration — replay tier | Packaged methodology runtime + request-native replay worker + deterministic simulation | None |
+| Part 1 calibration — live author tier | Packaged methodology runtime + backend worker (Codex) + deterministic simulation | `codex` CLI + auth; opt-in/credential-bearing |
 | 2.1a congestion | Deterministic simulation | None |
 | 2.1b adversarial joint-system | Deterministic simulation | None |
 | 2.2a MEV/PBS — deterministic synthetic tier | Deterministic simulation | None |
@@ -186,7 +186,7 @@ This asymmetry shapes paper-experiment reproducibility (`paper_experiments/`):
 | 2.2b inclusion | Deterministic simulation | None |
 | Phase 6 live MEV authoring evidence | Research app-server | `codex` CLI + ChatGPT auth or `CODEX_API_KEY` |
 
-The default reproducibility tier for every shipped paper-experiment pack is **deterministic synthetic**: re-running its harness script (e.g., `paper_experiments/scripts/run_part2_*.py`) against the committed fixtures requires only the wheel install and produces byte-identical artifacts modulo `completion_metadata.timestamp`. Live-LLM and live-archive tiers are opt-in behind env gates (`DT_ENGINE_RUN_REAL_LLM_TESTS`, `DT_RUN_LIVE_REDESIGN_TESTS`, `DT_ENGINE_RUN_HISTORICAL_MEV_BOOST`, `DT_ENGINE_RUN_PHASE6_MEV_LIVE_TESTS`) and are non-default by design.
+The default reproducibility tier for every shipped paper-experiment pack is **deterministic synthetic**: re-running its harness script (e.g., `paper_experiments/scripts/run_part2_*.py`) against the committed fixtures requires only the wheel install and produces byte-identical artifacts modulo `completion_metadata.timestamp`. Part 1 is the exception only in its paper-facing summary: the canonical subsection now reads the validated methodology-runtime result from `paper_experiments/part1_calibration/expected_results.json`, while older v2/v3/sweep result roots remain provenance rather than table sources. Live-LLM and live-archive tiers are opt-in behind env gates (`DT_ENGINE_RUN_REAL_LLM_TESTS`, `DT_RUN_LIVE_REDESIGN_TESTS`, `DT_ENGINE_RUN_HISTORICAL_MEV_BOOST`, `DT_ENGINE_RUN_PHASE6_MEV_LIVE_TESTS`) and are non-default by design.
 
 Per-experiment reproducibility metadata lives in `paper_experiments/manifest.json` (schema 1.1.0): `reproducibility_status`, `deterministic_fallback`, `live_data_source`, `historical_fixture_path`. §16.4 has the per-class executable-status detail.
 
@@ -467,7 +467,7 @@ Converts unstructured request text + attachments into structured artifacts.
 
 Two paths feed into Stage 1:
 
-- **Request-native path** (used by `dt_builder_research` pipeline, request-native CLI, and the Part 1 paper wrapper): Stage 0 → authored package → `compile_skeleton_package`. Deterministic Stage 1 is skipped.
+- **Request-native path** (used by `dt_builder_research` pipeline, request-native CLI, and the Part 1 methodology-runtime paper adapter): Stage 0 → authored package → `compile_skeleton_package`. Deterministic Stage 1 is skipped.
 - **Structured path** (used by `dt-engine build --manifest ...` with an `InputBundle`): deterministic Stage 1 with perception → design → safety nodes.
 
 **Entry point (structured):** `run_stage1_setup(inputs: InputBundle, worker_client=None) -> SetupArtifacts` (`stage1/orchestrator.py:22-118`).
@@ -1176,7 +1176,7 @@ Ships 5 shell/Python scripts (`init-session.{sh,ps1}`, `check-complete.{sh,ps1}`
 
 ### 10.1 Size and composition
 
-**131 `tests/test_*.py` files, 747 top-level AST test functions** in the current tree. Pytest item count is higher because parametrization expands several suites; `pytest --collect-only -q tests` currently collects 816 items in the local dev environment. The Part 1 / Part 1 v3 simulation suite, request-native behavioral suite, Phase 5 archive/three-axis suite, Phase 6 MEV/PBS/agentic-authoring suite, Phase 7 congestion/scaling suite, Phase 8/9/10 inclusion / adversarial / historical-MEV suites, and the backend methodology-runtime suites were the major additions.
+**142 `tests/test_*.py` files, 864 top-level AST test functions** in the current tree. Pytest item count is higher because parametrization expands several suites; `pytest --collect-only -q tests` currently collects 934 items in the local dev environment. The Part 1 calibration simulation suite, request-native behavioral suite, Phase 5 archive/three-axis suite, Phase 6 MEV/PBS/agentic-authoring suite, Phase 7 congestion/scaling suite, Phase 8/9/10 inclusion / adversarial / historical-MEV suites, and the backend methodology-runtime suites were the major additions.
 
 ### 10.2 Categories and highlights
 
@@ -1248,7 +1248,7 @@ safe while preventing the live-test surface from drifting outside CI coverage.
 
 `.github/workflows/repo-hygiene.yml` runs one default Python 3.11 coverage slice, one Python 3.12 default slice, one live-Codex contract/smoke lane, and three opt-in Python 3.11 marker lanes.
 
-**Default Python 3.11 strict-marker regression slice (14 files, 129 collected tests in the current tree):**
+**Default Python 3.11 strict-marker regression slice (14 files, 134 collected tests in the current tree):**
 ```
 pytest --strict-markers -q \
   tests/test_wheel_contents.py \
@@ -1269,7 +1269,7 @@ pytest --strict-markers -q \
 
 The Python 3.12 default lane runs a similar strict-marker slice without coverage/artifact upload. The live-Codex contract lane first proves default CI does not run credential-bearing live tests, then runs the live smoke subset only when credentials and a Codex CLI are present. Additional Python 3.11 lanes isolate telemetry-flag, parallel-genome, and live-gated concurrency markers.
 
-**CI coverage scope.** The default 3.11 slice currently covers 14 of 131 `tests/test_*.py` files (≈11%) and 129 collected pytest items, against a full-suite collect of 816 items in the current local test environment. That is enough for packaging/bundle/core regression smoke, not whole-repo proof; many deterministic suites remain local-only unless explicitly run.
+**CI coverage scope.** The default 3.11 slice currently covers 14 of 142 `tests/test_*.py` files (≈10%) and 134 collected pytest items, against a full-suite collect of 934 items in the current local test environment. That is enough for packaging/bundle/core regression smoke, not whole-repo proof; many deterministic suites remain local-only unless explicitly run.
 
 ### 10.9 Design invariants encoded in tests (top-of-mind)
 
@@ -1578,7 +1578,7 @@ python3 scripts/sync_app_bundle.py --check   # should exit 0
 | M5 | MED | No public LICENSE | Deferred by owner |
 | L1-L13 | LOW | Various historical low-priority cleanup notes (missing seed/skill files, no coverage config, owner-gated license, etc.) | Historical root issue inventories were removed from the repo root; current actionable status is consolidated here and in `docs/maintenance/`. Pytest markers and `.pre-commit-config.yaml` now exist; coverage-config and license follow-ups still remain. |
 
-**Phase 1 as-built status.** For the finalized Phase 1 scope, see `revision_plans_4_21/phase_1_foundations.md` §0 (implementation status note), which records the normalized as-built source and the explicit defer of candidate/app-server concurrency to Phase 3.
+**Phase 1 as-built status.** For the finalized Phase 1 scope, see `docs/maintenance/revision_plans_4_21_archive.md`, which preserves the normalized as-built source note and the explicit defer of candidate/app-server concurrency from the completed Phase 1 scope.
 
 ### 15.2 Remaining follow-ups formerly tracked in the retired design note
 
@@ -1676,7 +1676,7 @@ The repo now ships a dedicated three-axis seed and symbolic objective aliases, a
 
 `paper_experiments/experiments_bilevel_transformation.md` gives the broader mathematical reading: Part 1, 2.1a, 2.1b, 2.2a, and 2.2b can all be cast as bi-level instances by defining a target system `𝔖`, evidence `E`, architecture variables `d`, parameter surface `θ`, objectives `J_fit/J_stab/J_cost`, and guardrails `g_k`. The live repo should still be read more narrowly:
 
-- **Part 1** is executable through the BlockSim/EVM-PoW calibration surfaces and result-extraction scripts; its wrapper now prepares the BlockSim-specific request/evidence/config adapter inputs and delegates the invariant Algorithm-2 outer loop mechanics to `run_methodology_runtime(...)` through the packaged `MethodologyExperimentHarness`. BlockSim parsing, evidence-guided bounds, and KPI-specific revision hints remain paper-adapter responsibilities.
+- **Part 1** is executable through the BlockSim/EVM-PoW calibration surface. The paper-facing canonical surface is `paper_experiments/part1_calibration/`: it records the validated `<0.05` `blocksim_fit_error` result, KPI comparison, claim boundaries, and legacy inventory. The live runner is `paper_experiments/scripts/run_part1_methodology_runtime_one_run.py`, which prepares BlockSim-specific request/evidence/config adapter inputs and delegates the invariant Algorithm-2 outer-loop mechanics to `run_methodology_runtime(...)` through the packaged `MethodologyExperimentHarness`. BlockSim parsing, evidence-guided bounds, and KPI-specific revision hints remain paper-adapter responsibilities; older v2/v3/sweep outputs are provenance, not canonical paper tables.
 - **2.1a congestion/scaling** now has a deterministic executable realization: synthetic high-load fixture pack, congestion evaluator/oracle, optimizer-visible congestion parameters, scoring plan, guardrails, harness, extraction script, deterministic result tree, and reusable congestion bundle assets. Historical gas-spike ingestion remains deferred.
 - **2.1b adversarial** now has a deterministic executable realization: adversarial joint-system fixture pack (5 canonical attack scenarios), joint-system evaluator + detection oracle, eight package-scoped adversarial parameters, J_fit/J_stab/J_cost scoring plan + five guardrails, two specialist agents + two phase-agnostic skills, harness emitting an attack-intensity-vs-detectability frontier table and stability-impact table, and a `hybrid_calibration_policy_twin` manifest entry. See the "Grounded Phase 9 adversarial joint-system pack + hybrid template" note in §4.2 and `docs/maintenance/phase_9_completion_log.md`.
 - **2.2a MEV/PBS** has a Phase 10 in-tree-complete executable realization: fixture pack, conflict graph, broadened policy family (`PolicyFamily` enum {`conflict_aware_greedy` default, `conflict_aware_exact_subset`, `conflict_aware_beam_search`}), runtime handler (greedy-only by design), scoring plan, 12-second wall-clock/cost objective, harness with `--policy-family` and `--historical-comparison` flags, extraction scripts, one gated live-Codex PASS artifact bundle, the Phase 10 `mev_pbs/dataset/` ingestion module (relay archive loader + historical comparison + schema), committed license-safe deterministic archive-shaped CI fixtures at `paper_experiments/config/part2_mev/historical/default/`, and the Phase 10 cross-experiment paper-table generator (`generate_paper_tables.py`) emitting Tables 1–5 from one command. Real licensed live-archive comparison is the **historical-evidence complete** tier and is achievable when an operator wires their own credentialed source via `DT_ENGINE_RUN_HISTORICAL_MEV_BOOST` + `DT_ENGINE_LIVE_MEV_ARCHIVE_PATH`. See the "Grounded Phase 10" note in §4.2 and `docs/maintenance/phase_10_completion_log.md`.
