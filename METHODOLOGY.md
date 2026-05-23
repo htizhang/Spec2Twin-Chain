@@ -1,6 +1,6 @@
 # Spec2Twin-Chain Methodology
 
-> This document is the methodology reference for the `dt_builder_research` repository. It is derived from the Methodology section of the associated INFORMS IJDS manuscript. `architecture.md` is the implementation-side companion and references this document when it needs to cross-walk between mathematical notation and code.
+> This document is the methodology reference for the `Spec2Twin-Chain` repository. It is derived from the Methodology section of the associated INFORMS IJDS manuscript. `architecture.md` is the implementation-side companion and references this document when it needs to cross-walk between mathematical notation and code.
 
 Spec2Twin-Chain operates as a **builder** for blockchain digital twins rather than a single, fixed twin instance. The construction of a digital twin is supported by solving an optimization problem. Section 1 presents the formulation of digital twin construction as a hierarchical optimization problem. Section 2 then proposes to solve this optimization using a bi-level strategy where a Large Language Model (LLM) manages discrete architectural decisions and a simulation-based optimizer refines continuous parameters.
 
