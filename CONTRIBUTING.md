@@ -3,7 +3,7 @@
 ## Canonical docs
 
 - [`README.md`](./README.md) is the primary navigation surface for the repository.
-- [`DESIGN.md`](./DESIGN.md) is the architectural deep dive.
+- [`architecture.md`](./architecture.md) is the architectural deep dive.
 
 When updating docs, prefer tightening those two files before adding new top-level documents.
 

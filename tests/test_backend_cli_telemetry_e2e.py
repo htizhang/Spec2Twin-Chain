@@ -3,8 +3,6 @@ from __future__ import annotations
 import json
 from argparse import Namespace
 from pathlib import Path
-import subprocess
-import sys
 
 import pytest
 
@@ -136,17 +134,6 @@ def test_optimize_command_telemetry_summarizes_compile_cache_reuse(
     assert summary["compile_cache"]["hits"] >= 1
     assert summary["compile_cache"]["clears"] >= 1
 
-    replay_result = subprocess.run(
-        [sys.executable, "bench/replay.py", str(out_dir / "bench")],
-        cwd=str(Path(__file__).resolve().parents[1]),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert replay_result.returncode == 0, replay_result.stderr
-    replay_payload = json.loads(replay_result.stdout)
-    assert replay_payload["compile_cache"]["hits"] >= 1
-
 
 @pytest.mark.phase1_telemetry_flag_on
 def test_optimize_command_telemetry_emits_warm_start_summary(tmp_path: Path) -> None:
@@ -191,14 +178,3 @@ def test_optimize_command_telemetry_emits_warm_start_summary(tmp_path: Path) -> 
     assert summary["warm_start"]["max_fraction"] == 0.5
     assert "previous_frontier" in summary["warm_start"]["sources"]
     assert summary["warm_start"]["total_requested_seed_count"] >= 0
-
-    replay_result = subprocess.run(
-        [sys.executable, "bench/replay.py", str(out_dir / "bench")],
-        cwd=str(Path(__file__).resolve().parents[1]),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert replay_result.returncode == 0, replay_result.stderr
-    replay_payload = json.loads(replay_result.stdout)
-    assert replay_payload["warm_start"]["max_fraction"] == 0.5

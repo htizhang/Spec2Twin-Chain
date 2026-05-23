@@ -254,6 +254,17 @@ def test_default_ci_includes_live_codex_contract_job() -> None:
     assert "tests/test_app_server_live.py" in workflow
 
 
+def test_phase1_lint_manifest_references_existing_paths() -> None:
+    manifest = PROJECT_ROOT / ".github" / "phase1-lint-files.txt"
+    missing = [
+        relative
+        for relative in manifest.read_text(encoding="utf-8").splitlines()
+        if relative.strip() and not (PROJECT_ROOT / relative).is_file()
+    ]
+
+    assert missing == []
+
+
 def test_repo_hygiene_workflow_references_existing_test_files() -> None:
     workflow = (PROJECT_ROOT / ".github" / "workflows" / "repo-hygiene.yml").read_text(
         encoding="utf-8"

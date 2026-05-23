@@ -10,7 +10,6 @@ src/dt_builder_backend/packages/pipeline.py
 src/dt_builder_research/app_server.py
 src/dt_builder_research/cli.py
 src/dt_builder_research/pipeline.py
-bench/replay.py
 tests/test_optimization_nsga2.py
 tests/test_backend_catalog_registries.py
 tests/test_pipeline.py
