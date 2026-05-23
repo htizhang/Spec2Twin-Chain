@@ -1,0 +1,94 @@
+{
+  "architecture_name": "adaptive_urgency_cost_balanced_dt_v3",
+  "candidate_index": 1,
+  "candidate_role": "adaptive_urgency_cost_balanced",
+  "candidate_role_instruction": "adapt fee premium to congestion while minimizing overpayment after reliability is feasible",
+  "chain_profile": "evm_eip1559_synthetic_inclusion",
+  "compiled_package_hash": "8ba0830a8f990de195ed7eb57cc537f7b9548b823e9a9726909efd979a9d7289",
+  "components": {
+    "cap_enforcer": "Absolute fee-cap guard to prevent conservative-baseline style overpayment during transient spikes",
+    "fee_oracle": "DT-calibrated EIP-1559 fee selector that scales base-fee premium with inferred congestion and remaining horizon slack",
+    "replacement_manager": "Bounded replacement bump controller used only after urgency trigger or missed progress against target horizon",
+    "retry_scheduler": "Slow-to-moderate retry cadence aligned to multi-block horizon control rather than aggressive per-slot rebroadcasting",
+    "telemetry_loop": "Mempool, propagation, execution, and inclusion telemetry feedback used to update urgency state deterministically under fixture conditions",
+    "urgency_gate": "Thresholded urgency controller that preserves low-premium bidding until inclusion reliability begins to degrade"
+  },
+  "enabled_modules": [
+    "mempool",
+    "network",
+    "execution",
+    "telemetry"
+  ],
+  "feedback_consumed": true,
+  "feedback_response": "Use adaptive_urgency and narrow the search around the stable frontier defined by candidate_04 rather than broadening into faster-retry or low-threshold settings. Previous feedback shows the lowest J_cost among guardrail-satisfying candidates came from high urgency thresholds around 0.77, retry intervals around 45-50 seconds, replacement bumps around 18-21%, and target horizons around 7.5-7.9 blocks. In response to the archive, this architecture intentionally biases optimization toward that stable cost-efficient basin while preserving enough cap headroom to absorb congestion without defaulting to a conservative high-fee baseline.",
+  "guardrails": [
+    "Keep all optimizer-visible parameters inside the declared bounds and retain policy_family as adaptive_urgency.",
+    "Prefer no replacement before urgency threshold unless projected inclusion falls behind the target horizon.",
+    "Reject low-threshold fast-retry regimes that improved fit slightly but increased instability or cost, as seen in the more aggressive exemplar.",
+    "Maintain a long-horizon inclusion target near the upper end of the allowed range to minimize overpayment once reliability is already feasible.",
+    "Treat results as deterministic fixture-pack sender-policy outcomes only; do not infer live-chain adversarial evidence."
+  ],
+  "iteration_index": 3,
+  "objective_directions": {
+    "J_cost": "min",
+    "J_fit": "min",
+    "J_stab": "min"
+  },
+  "objectives": {
+    "J_cost": 0.01,
+    "J_fit": 1.0,
+    "J_stab": 1.0
+  },
+  "parameter_bounds": {
+    "inclusion_base_fee_multiplier": [
+      1.2,
+      1.35
+    ],
+    "inclusion_fee_cap_eth": [
+      0.085,
+      0.095
+    ],
+    "inclusion_replacement_bump_pct": [
+      18.0,
+      24.0
+    ],
+    "inclusion_retry_interval_ms": [
+      40000.0,
+      55000.0
+    ],
+    "inclusion_target_horizon_blocks": [
+      7.3,
+      8.0
+    ],
+    "inclusion_urgency_threshold": [
+      0.72,
+      0.82
+    ]
+  },
+  "policy_family": "adaptive_urgency",
+  "primary_progress_direction": "min",
+  "primary_progress_metric": "J_cost",
+  "proposal_mode": "codex",
+  "runtime_metric_keys": [
+    "min_inclusion_prob_at_horizon",
+    "mean_inclusion_prob_at_horizon",
+    "target_horizon_satisfied_rate",
+    "replacement_invalid_count_total",
+    "optimized_fee_paid_gwei",
+    "optimized_overpayment_gwei",
+    "conservative_baseline_fee_paid_gwei",
+    "conservative_baseline_overpayment_gwei",
+    "naive_baseline_min_inclusion_prob_at_horizon",
+    "inclusion_reference_ks_distance_mean"
+  ],
+  "selected_candidate_index": 1,
+  "selected_iteration": 3,
+  "selected_skill_names": [
+    "inclusion-policy-twin",
+    "blockchain-mempool-modeling",
+    "evaluation-normalization"
+  ],
+  "strategy_rationale": "The best archived members converge on the same pattern: modest base-fee multiplier, high but rarely exercised fee cap, conservative replacement bump, long retry interval, long target horizon, and a high urgency threshold. That shape matches the requested role because it delays premium escalation until congestion materially threatens the horizon, which preserves inclusion feasibility while avoiding the cost and stability penalty of always-on aggressive rebidding. Compared with the aggressive low-threshold exemplar, the selected region keeps nearly identical fit while materially lowering J_cost and eliminating J_stab drift.",
+  "substrate": "calibrated_ethereum_mempool_dt",
+  "target_system": "sender_side_inclusion_policy_application"
+}

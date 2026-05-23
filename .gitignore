@@ -14,10 +14,8 @@ __pycache__/
 build/
 dist/
 runs/
-
-# Paper-result evidence packs that intentionally include raw run artifacts.
-!paper_experiments/results/part1/runs/
-!paper_experiments/results/part1/runs/**
+bench/
+projects/
 
 # Local planning scratch files
 /findings.md
@@ -25,13 +23,99 @@ runs/
 /task_plan.md
 /Spec2DT-chain/
 
-# External experiment dependencies
-paper_experiments/_external/
+# Curated paper-experiment publication boundary.
+# Default: keep local experiment workspaces, configs, raw runs, decision docs,
+# and intermediate artifacts out of Git. Promote paper-facing results/scripts explicitly below.
+paper_experiments/**
+!paper_experiments/
+!paper_experiments/part1_calibration/
+!paper_experiments/part2_1a_congestion/
+!paper_experiments/part2_1b_adversarial/
+!paper_experiments/part2_2a_mev_12s/
+!paper_experiments/part2_2b_inclusion/
+!paper_experiments/tables/
+!paper_experiments/part1_calibration/tables/
+!paper_experiments/scripts/
+!paper_experiments/scripts/README.md
+!paper_experiments/scripts/__init__.py
+!paper_experiments/scripts/analysis_metrics.py
+!paper_experiments/scripts/blocksim_adapter.py
+!paper_experiments/scripts/plot_part2_2b_inner_frontier.py
+!paper_experiments/part1_calibration/scripts/
+!paper_experiments/part1_calibration/scripts/*.py
+!paper_experiments/part2_1a_congestion/scripts/
+!paper_experiments/part2_1a_congestion/scripts/*.py
+!paper_experiments/part2_1b_adversarial/scripts/
+!paper_experiments/part2_1b_adversarial/scripts/*.py
+!paper_experiments/part2_2a_mev_12s/scripts/
+!paper_experiments/part2_2a_mev_12s/scripts/*.py
+!paper_experiments/part2_2b_inclusion/scripts/
+!paper_experiments/part2_2b_inclusion/scripts/*.py
+!paper_experiments/part2_1a_congestion/results/
+!paper_experiments/part2_1b_adversarial/results/
+!paper_experiments/part2_2a_mev_12s/results/
+!paper_experiments/part2_2b_inclusion/results/
+!paper_experiments/part2_1a_congestion/results/live_codex_high_budget_v2/
+!paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest/
+!paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed/
+!paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/
+!paper_experiments/part1_calibration/README.md
+!paper_experiments/part1_calibration/expected_results.json
+!paper_experiments/part1_calibration/feedback_recovery_ablation.json
+!paper_experiments/part1_calibration/progressive_feedback_ablation.json
+!paper_experiments/part1_calibration/tables/table_1_part1.json
+!paper_experiments/part1_calibration/tables/table_1_part1.txt
+!paper_experiments/part2_results_for_paper.md
+!paper_experiments/tables/part2_summary_results.json
+!paper_experiments/tables/part2_summary_results.txt
+!paper_experiments/part2_1a_congestion/README.md
+!paper_experiments/part2_1a_congestion/results/live_codex_high_budget_v2/acceptance_checklist.json
+!paper_experiments/part2_1a_congestion/results/live_codex_high_budget_v2/breakdown_curve_table.json
+!paper_experiments/part2_1a_congestion/results/live_codex_high_budget_v2/calibrated_parameters.json
+!paper_experiments/part2_1a_congestion/results/live_codex_high_budget_v2/candidate_architecture.json
+!paper_experiments/part2_1a_congestion/results/live_codex_high_budget_v2/high_budget_v2_assessment.json
+!paper_experiments/part2_1a_congestion/results/live_codex_high_budget_v2/optimizer_summary.json
+!paper_experiments/part2_1a_congestion/results/live_codex_high_budget_v2/paper_table_congestion.json
+!paper_experiments/part2_1a_congestion/results/live_codex_high_budget_v2/score_report.json
+!paper_experiments/part2_1b_adversarial/README.md
+!paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest/acceptance_checklist.json
+!paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest/attack_frontier_table.json
+!paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest/calibrated_parameters.json
+!paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest/candidate_architecture.json
+!paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest/detection_oracle_report.json
+!paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest/fingerprint_report.json
+!paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest/optimizer_summary.json
+!paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest/paper_table_adversarial.json
+!paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest/resolution_assessment.json
+!paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest/resolution_target.json
+!paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest/score_report.json
+!paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest/stability_impact_table.json
+!paper_experiments/part2_2a_mev_12s/README.md
+!paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed/acceptance_checklist.json
+!paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed/calibrated_parameters.json
+!paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed/candidate_architecture.json
+!paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed/conflict_resolution_report.json
+!paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed/high_budget_objective_fixed_assessment.json
+!paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed/mev_boost_comparison.json
+!paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed/optimizer_summary.json
+!paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed/paper_table_mev_12s.json
+!paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed/resolution_target.json
+!paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed/score_report.json
+!paper_experiments/part2_2b_inclusion/README.md
+!paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/acceptance_checklist.json
+!paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/calibrated_parameters.json
+!paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/candidate_architecture.json
+!paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/inclusion_comparison_report.json
+!paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/inner_optimization_frontier.json
+!paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/part22b_inner_optimization_frontier.pdf
+!paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/part22b_inner_optimization_frontier.png
+!paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/optimizer_summary.json
+!paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/paper_table_inclusion.json
+!paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/paper_table_inclusion.txt
+!paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/resolution_target.json
+!paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/score_report.json
 
 # Local isolated implementation worktrees
 .worktrees/
 
-# Local/ad-hoc Part 1 live rerun artifacts; promote summaries explicitly instead.
-paper_experiments/results/part1_autoresearch_goal/
-paper_experiments/results/part1_live_codex_current_repo/
-paper_experiments/results/part1_v3_refresh_*/
+.firecrawl

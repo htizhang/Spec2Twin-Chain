@@ -1,0 +1,5 @@
+Policy | Inclusion @ N (min) | Fee paid (gwei) | Overpayment (gwei) | Invalid replacements | Interpretation
+--- | ---: | ---: | ---: | ---: | ---
+Naive low-fee sender | 0.740373 | 156.6336 | 0.0000 | 0 | cheap but unreliable under congestion/target horizons
+Conservative high-fee sender | 0.955292 | 392.1200 | 109.0000 | 0 | reliable but wasteful
+Codex + NSGA-II optimized sender | 0.801580 | 159.3803 | 0.5075 | 0 | reliable and cost-efficient under hard guardrails

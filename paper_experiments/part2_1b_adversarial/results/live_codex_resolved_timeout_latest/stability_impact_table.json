@@ -1,0 +1,45 @@
+{
+  "rows": [
+    {
+      "attack_class": "mempool_spam",
+      "budget_remaining": 0.0,
+      "detectability_score": 0.71,
+      "guardrails_satisfied": true,
+      "scenario_id": "attack_mempool_spam",
+      "stability_impact": 0.6389757428885701
+    },
+    {
+      "attack_class": "frontrunning_injection",
+      "budget_remaining": 0.0,
+      "detectability_score": 0.49800000000000005,
+      "guardrails_satisfied": true,
+      "scenario_id": "attack_frontrunning_injection",
+      "stability_impact": 0.39501898688544074
+    },
+    {
+      "attack_class": "eclipse_network_impairment",
+      "budget_remaining": 0.0,
+      "detectability_score": 0.215,
+      "guardrails_satisfied": true,
+      "scenario_id": "attack_eclipse_network_impairment",
+      "stability_impact": 0.3653080891521566
+    },
+    {
+      "attack_class": "selfish_mining_timing",
+      "budget_remaining": 0.0,
+      "detectability_score": 0.205,
+      "guardrails_satisfied": true,
+      "scenario_id": "attack_selfish_mining_timing",
+      "stability_impact": 0.1992987706936498
+    },
+    {
+      "attack_class": "covert_replacement",
+      "budget_remaining": 0.0,
+      "detectability_score": 0.064,
+      "guardrails_satisfied": true,
+      "scenario_id": "attack_covert_replacement",
+      "stability_impact": 0.06041522986797286
+    }
+  ],
+  "table_id": "table_2_1b_stability_impact"
+}

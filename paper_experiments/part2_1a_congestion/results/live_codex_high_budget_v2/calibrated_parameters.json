@@ -1,0 +1,76 @@
+{
+  "best_configuration": {
+    "congestion_backpressure_coeff": 0.624413477406091,
+    "congestion_elasticity_exponent": 1.686164975655858,
+    "congestion_latency_sensitivity": 0.1510693520179051,
+    "congestion_queue_threshold": 1750.521902649628,
+    "congestion_traffic_rate_multiplier": 1.0
+  },
+  "optimizer": {
+    "architecture_candidates": 1,
+    "architecture_stop_summaries": [
+      {
+        "architecture_candidate_id": "default",
+        "best_progress_value": 0.0,
+        "convergence_patience": 30,
+        "evaluation_budget": 77120,
+        "evaluations_used": 9920,
+        "generations_completed": 30,
+        "max_generations": 240,
+        "min_delta": 1e-09,
+        "progress_direction": "min",
+        "progress_metric": "J_fit",
+        "stop_reason": "plateau"
+      }
+    ],
+    "categorical_mutation_probability": null,
+    "crossover_probability": 0.9,
+    "discrete_configurations": 1,
+    "discrete_variables": 0,
+    "evaluation_budget": 77120,
+    "evaluations_used": 9920,
+    "generations_completed": 30,
+    "max_generations": 240,
+    "mutation_probability": null,
+    "objective_directions": {
+      "J_cost": "min",
+      "J_fit": "min",
+      "J_stab": "min"
+    },
+    "optimizer_mode": "mixed_variable_nsga2",
+    "parallel_genomes": 1,
+    "population_size": 320,
+    "simulation_lane": "core",
+    "stop_reason": "plateau",
+    "warm_start": {
+      "applied_seed_count": 1,
+      "available_seed_count": 1,
+      "fraction": 0.5,
+      "requested_seed_count": 160,
+      "source": "previous_frontier"
+    }
+  },
+  "parameter_bounds": {
+    "congestion_backpressure_coeff": [
+      0.0,
+      1.0
+    ],
+    "congestion_elasticity_exponent": [
+      0.5,
+      3.0
+    ],
+    "congestion_latency_sensitivity": [
+      0.1,
+      5.0
+    ],
+    "congestion_queue_threshold": [
+      100.0,
+      5000.0
+    ],
+    "congestion_traffic_rate_multiplier": [
+      0.5,
+      2.0
+    ]
+  },
+  "pareto_frontier_size": 12
+}

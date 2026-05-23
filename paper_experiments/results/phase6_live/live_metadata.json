@@ -1,8 +1,0 @@
-{
-  "worker": "codex",
-  "runtime_root": "/var/folders/43/tqz3p9917txcqclgmqnvcpn80000gq/T/dt_engine_worker_runtime/codex-yuszb1go",
-  "bundle_manifest_path": "/private/var/folders/43/tqz3p9917txcqclgmqnvcpn80000gq/T/dt_engine_worker_runtime/codex-yuszb1go/.dt_worker/bundle_manifest.json",
-  "model_contract": "gpt-5.4",
-  "attempt_count": 1,
-  "elapsed_seconds": null
-}

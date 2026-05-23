@@ -1,0 +1,5 @@
+{
+  "J_fit_max": 0.1,
+  "fingerprint_match_rate_min": 0.4,
+  "interpretation": "resolved controlled synthetic target: low profile-fit residual plus nonzero strict fingerprint recovery under all guardrails"
+}

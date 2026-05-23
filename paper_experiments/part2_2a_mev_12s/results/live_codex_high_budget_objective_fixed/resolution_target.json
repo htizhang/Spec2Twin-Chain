@@ -1,0 +1,9 @@
+{
+  "J_fit_max": 0.02,
+  "interpretation": "controlled MEV/PBS target: recover the reference profitable bundle set inside the 12-second proposer window with no invalid conflicts",
+  "invalid_conflict_count_max": 0,
+  "mev_capture_rate_min": 1.0,
+  "reward_delta_eth_min": 0.0,
+  "valid_block_required": true,
+  "wall_clock_ms_max": 12000
+}

@@ -1,0 +1,29 @@
+{
+  "caption": "Controlled Part 2.2b sender-side inclusion optimization result.",
+  "rows": [
+    {
+      "fee_paid_gwei": 156.6336,
+      "inclusion_at_N_min": 0.740373314844831,
+      "interpretation": "cheap but unreliable under congestion/target horizons",
+      "invalid_replacements": 0,
+      "overpayment_gwei": 0.0,
+      "policy": "Naive low-fee sender"
+    },
+    {
+      "fee_paid_gwei": 392.12,
+      "inclusion_at_N_min": 0.9552916593491413,
+      "interpretation": "reliable but wasteful",
+      "invalid_replacements": 0,
+      "overpayment_gwei": 109.0,
+      "policy": "Conservative high-fee sender"
+    },
+    {
+      "fee_paid_gwei": 159.38027647426355,
+      "inclusion_at_N_min": 0.8015797298480881,
+      "interpretation": "reliable and cost-efficient under hard guardrails",
+      "invalid_replacements": 0,
+      "overpayment_gwei": 0.5074830509913468,
+      "policy": "Codex + NSGA-II optimized sender"
+    }
+  ]
+}

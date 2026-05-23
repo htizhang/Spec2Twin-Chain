@@ -1,0 +1,10 @@
+{
+  "capture_rate_target": true,
+  "conflict_report_emitted": true,
+  "constraints_satisfied": true,
+  "no_invalid_conflicts": true,
+  "positive_reward_delta": true,
+  "real_codex_no_fallback_if_requested": true,
+  "valid_block": true,
+  "wall_clock_within_12s": true
+}

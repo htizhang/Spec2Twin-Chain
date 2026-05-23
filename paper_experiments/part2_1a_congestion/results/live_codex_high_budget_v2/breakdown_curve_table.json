@@ -1,0 +1,214 @@
+{
+  "experiment_id": "2.1a_congestion_scaling",
+  "rows": [
+    {
+      "backpressure_signal": 0.0,
+      "eviction_rate": 0.0,
+      "latency_ms": 120.0,
+      "queue_depth_txs": 0.0,
+      "scenario_id": "peak_load_tps_spike",
+      "throughput_tps": 48.0,
+      "tick": 0
+    },
+    {
+      "backpressure_signal": 0.0,
+      "eviction_rate": 0.0,
+      "latency_ms": 125.0,
+      "queue_depth_txs": 0.0,
+      "scenario_id": "peak_load_tps_spike",
+      "throughput_tps": 65.0,
+      "tick": 1
+    },
+    {
+      "backpressure_signal": 0.007134,
+      "eviction_rate": 0.0,
+      "latency_ms": 135.01024,
+      "queue_depth_txs": 19.34367,
+      "scenario_id": "peak_load_tps_spike",
+      "throughput_tps": 72.0,
+      "tick": 2
+    },
+    {
+      "backpressure_signal": 0.021525,
+      "eviction_rate": 0.0,
+      "latency_ms": 145.06979,
+      "queue_depth_txs": 57.868333,
+      "scenario_id": "peak_load_tps_spike",
+      "throughput_tps": 74.0,
+      "tick": 3
+    },
+    {
+      "backpressure_signal": 0.030629,
+      "eviction_rate": 0.0,
+      "latency_ms": 142.124902,
+      "queue_depth_txs": 82.744139,
+      "scenario_id": "peak_load_tps_spike",
+      "throughput_tps": 74.0,
+      "tick": 4
+    },
+    {
+      "backpressure_signal": 0.030585,
+      "eviction_rate": 0.0,
+      "latency_ms": 130.115782,
+      "queue_depth_txs": 83.358506,
+      "scenario_id": "peak_load_tps_spike",
+      "throughput_tps": 75.0,
+      "tick": 5
+    },
+    {
+      "backpressure_signal": 0.024384,
+      "eviction_rate": 0.0,
+      "latency_ms": 122.074979,
+      "queue_depth_txs": 66.895492,
+      "scenario_id": "peak_load_tps_spike",
+      "throughput_tps": 75.0,
+      "tick": 6
+    },
+    {
+      "backpressure_signal": 0.0,
+      "eviction_rate": 0.0,
+      "latency_ms": 118.0,
+      "queue_depth_txs": 0.0,
+      "scenario_id": "gas_spike_trace",
+      "throughput_tps": 45.0,
+      "tick": 0
+    },
+    {
+      "backpressure_signal": 0.0,
+      "eviction_rate": 0.0,
+      "latency_ms": 138.6,
+      "queue_depth_txs": 0.0,
+      "scenario_id": "gas_spike_trace",
+      "throughput_tps": 58.0,
+      "tick": 1
+    },
+    {
+      "backpressure_signal": 0.009142,
+      "eviction_rate": 0.0,
+      "latency_ms": 183.621369,
+      "queue_depth_txs": 24.934828,
+      "scenario_id": "gas_spike_trace",
+      "throughput_tps": 50.37037,
+      "tick": 2
+    },
+    {
+      "backpressure_signal": 0.022495,
+      "eviction_rate": 0.0,
+      "latency_ms": 232.623047,
+      "queue_depth_txs": 61.219274,
+      "scenario_id": "gas_spike_trace",
+      "throughput_tps": 43.870968,
+      "tick": 3
+    },
+    {
+      "backpressure_signal": 0.029575,
+      "eviction_rate": 0.0,
+      "latency_ms": 184.755742,
+      "queue_depth_txs": 80.723056,
+      "scenario_id": "gas_spike_trace",
+      "throughput_tps": 52.307692,
+      "tick": 4
+    },
+    {
+      "backpressure_signal": 0.025669,
+      "eviction_rate": 0.0,
+      "latency_ms": 132.388883,
+      "queue_depth_txs": 70.523707,
+      "scenario_id": "gas_spike_trace",
+      "throughput_tps": 64.761905,
+      "tick": 5
+    },
+    {
+      "backpressure_signal": 0.016595,
+      "eviction_rate": 0.0,
+      "latency_ms": 118.038277,
+      "queue_depth_txs": 45.793524,
+      "scenario_id": "gas_spike_trace",
+      "throughput_tps": 68.0,
+      "tick": 6
+    },
+    {
+      "backpressure_signal": 0.0,
+      "eviction_rate": 0.0,
+      "latency_ms": 130.0,
+      "queue_depth_txs": 0.0,
+      "scenario_id": "throughput_collapse",
+      "throughput_tps": 62.0,
+      "tick": 0
+    },
+    {
+      "backpressure_signal": 0.00693,
+      "eviction_rate": 0.0,
+      "latency_ms": 152.261025,
+      "queue_depth_txs": 18.818714,
+      "scenario_id": "throughput_collapse",
+      "throughput_tps": 68.571429,
+      "tick": 1
+    },
+    {
+      "backpressure_signal": 0.029898,
+      "eviction_rate": 0.0,
+      "latency_ms": 199.366335,
+      "queue_depth_txs": 80.230925,
+      "scenario_id": "throughput_collapse",
+      "throughput_tps": 55.0,
+      "tick": 2
+    },
+    {
+      "backpressure_signal": 0.063945,
+      "eviction_rate": 0.0,
+      "latency_ms": 257.261134,
+      "queue_depth_txs": 170.187755,
+      "scenario_id": "throughput_collapse",
+      "throughput_tps": 42.962963,
+      "tick": 3
+    },
+    {
+      "backpressure_signal": 0.093852,
+      "eviction_rate": 0.0,
+      "latency_ms": 258.864224,
+      "queue_depth_txs": 250.346962,
+      "scenario_id": "throughput_collapse",
+      "throughput_tps": 43.076923,
+      "tick": 4
+    },
+    {
+      "backpressure_signal": 0.107879,
+      "eviction_rate": 0.0,
+      "latency_ms": 201.567016,
+      "queue_depth_txs": 290.998789,
+      "scenario_id": "throughput_collapse",
+      "throughput_tps": 53.913043,
+      "tick": 5
+    },
+    {
+      "backpressure_signal": 0.107367,
+      "eviction_rate": 0.0,
+      "latency_ms": 149.093933,
+      "queue_depth_txs": 292.409456,
+      "scenario_id": "throughput_collapse",
+      "throughput_tps": 70.0,
+      "tick": 6
+    }
+  ],
+  "scenario_thresholds": [
+    {
+      "breakdown_threshold_tps": 92.0,
+      "max_queue_depth_txs": 83.358506,
+      "min_throughput_tps": 48.0,
+      "scenario_id": "peak_load_tps_spike"
+    },
+    {
+      "breakdown_threshold_tps": 76.0,
+      "max_queue_depth_txs": 80.723056,
+      "min_throughput_tps": 43.870968,
+      "scenario_id": "gas_spike_trace"
+    },
+    {
+      "breakdown_threshold_tps": 88.0,
+      "max_queue_depth_txs": 292.409456,
+      "min_throughput_tps": 42.962963,
+      "scenario_id": "throughput_collapse"
+    }
+  ]
+}

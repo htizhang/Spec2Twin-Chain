@@ -1,7 +1,0 @@
-# Part 2.2b Sender-Inclusion Policy Request
-
-Construct a sender-side fee and timing policy twin for Ethereum-style EIP-1559 transaction inclusion. Use the committed synthetic inclusion scenarios as evidence, formulate optimizer-visible sender-policy parameters, and evaluate inclusion probability over N blocks, total fee paid, overpayment, invalid replacement count, and target-horizon satisfaction under deterministic guardrails.
-
-The target system is a sender-policy system containing fee-bidding logic, replacement and resubmission logic, urgency and target-horizon logic, and optional congestion-aware response. The substrate is the calibrated Part 1 mempool digital twin. The upper-level decision is policy architecture selection (static versus adaptive fee rule, single-shot versus replacement strategy, urgency-tier architecture). The lower-level parameters are fee-curve coefficients, minimum bump percentages, retry intervals, urgency thresholds, and target inclusion horizon settings.
-
-Optimize J_fit (distance between achieved inclusion-probability curve and the reference baseline), J_stab (variance of inclusion probability across congestion regimes), and J_cost (fee paid plus overpayment penalty plus replacement overhead plus computational sweep cost) subject to the guardrails: minimum inclusion probability over N blocks, fee budget cap, no invalid replacement behavior, and positive integer target horizon within fixture range.

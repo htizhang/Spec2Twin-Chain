@@ -1,0 +1,82 @@
+{
+  "attack_classes": [
+    "covert_replacement",
+    "eclipse_network_impairment",
+    "frontrunning_injection",
+    "mempool_spam",
+    "selfish_mining_timing"
+  ],
+  "report_id": "part2_1b_attack_fingerprints",
+  "rows": [
+    {
+      "anomaly_score": 0.71,
+      "attack_channel": "tx_pool",
+      "attack_class": "mempool_spam",
+      "covertness_estimate": 0.014500000000000002,
+      "detection_consistent": true,
+      "detection_latency_blocks": 1,
+      "fingerprint_match": true,
+      "peak_disruption_block": 3,
+      "profile_shape": "oscillating_or_recovering",
+      "rate_of_change_signature": "abrupt",
+      "scenario_id": "attack_mempool_spam",
+      "summary": "mempool_spam on tx_pool: shape=oscillating_or_recovering, peak_block=3, latency=1, covertness=0.015"
+    },
+    {
+      "anomaly_score": 0.49800000000000005,
+      "attack_channel": "block_candidate",
+      "attack_class": "frontrunning_injection",
+      "covertness_estimate": 0.2008,
+      "detection_consistent": true,
+      "detection_latency_blocks": 2,
+      "fingerprint_match": true,
+      "peak_disruption_block": 4,
+      "profile_shape": "oscillating_or_recovering",
+      "rate_of_change_signature": "recovery_or_oscillation",
+      "scenario_id": "attack_frontrunning_injection",
+      "summary": "frontrunning_injection on block_candidate: shape=oscillating_or_recovering, peak_block=4, latency=2, covertness=0.201"
+    },
+    {
+      "anomaly_score": 0.215,
+      "attack_channel": "peer_network",
+      "attack_class": "eclipse_network_impairment",
+      "covertness_estimate": 0.4317500000000001,
+      "detection_consistent": true,
+      "detection_latency_blocks": 10,
+      "fingerprint_match": false,
+      "peak_disruption_block": 9,
+      "profile_shape": "slow_rise",
+      "rate_of_change_signature": "monotone_rise",
+      "scenario_id": "attack_eclipse_network_impairment",
+      "summary": "eclipse_network_impairment on peer_network: shape=slow_rise, peak_block=9, latency=10, covertness=0.432"
+    },
+    {
+      "anomaly_score": 0.205,
+      "attack_channel": "validator_timing",
+      "attack_class": "selfish_mining_timing",
+      "covertness_estimate": 0.5724,
+      "detection_consistent": true,
+      "detection_latency_blocks": 10,
+      "fingerprint_match": false,
+      "peak_disruption_block": 8,
+      "profile_shape": "slow_rise",
+      "rate_of_change_signature": "recovery_or_oscillation",
+      "scenario_id": "attack_selfish_mining_timing",
+      "summary": "selfish_mining_timing on validator_timing: shape=slow_rise, peak_block=8, latency=10, covertness=0.572"
+    },
+    {
+      "anomaly_score": 0.064,
+      "attack_channel": "replacement_stream",
+      "attack_class": "covert_replacement",
+      "covertness_estimate": 0.85176,
+      "detection_consistent": true,
+      "detection_latency_blocks": 10,
+      "fingerprint_match": false,
+      "peak_disruption_block": 9,
+      "profile_shape": "slow_rise",
+      "rate_of_change_signature": "recovery_or_oscillation",
+      "scenario_id": "attack_covert_replacement",
+      "summary": "covert_replacement on replacement_stream: shape=slow_rise, peak_block=9, latency=10, covertness=0.852"
+    }
+  ]
+}

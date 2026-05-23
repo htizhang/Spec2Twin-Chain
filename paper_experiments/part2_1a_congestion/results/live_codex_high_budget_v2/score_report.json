@@ -1,0 +1,37 @@
+{
+  "constraint_ratio": 1.0,
+  "constraints_satisfied": true,
+  "objective_directions": {
+    "J_cost": "min",
+    "J_fit": "min",
+    "J_stab": "min"
+  },
+  "objective_values": {
+    "J_cost": 84.456491,
+    "J_fit": 0.0,
+    "J_stab": 1254.4252680588122
+  },
+  "objective_weights": {
+    "J_cost": 0.25,
+    "J_fit": 1.0,
+    "J_stab": 0.75
+  },
+  "primary_progress_direction": "min",
+  "primary_progress_metric": "J_fit",
+  "primary_progress_value": 0.0,
+  "runtime_metrics": {
+    "congestion_backpressure_signal": 0.107879,
+    "congestion_breakdown_threshold_tps": 76.0,
+    "congestion_cost_ms": 84.456491,
+    "congestion_diverged": false,
+    "congestion_eviction_rate": 0.0,
+    "congestion_guardrails_satisfied": true,
+    "congestion_latency_ms": 258.864224,
+    "congestion_latency_oscillation_variance": 1254.4252680588122,
+    "congestion_queue_depth_txs": 292.409456,
+    "congestion_rms_throughput_error": 0.0,
+    "congestion_scenario_count": 3,
+    "congestion_throughput_tps": 42.962963
+  },
+  "violations": []
+}

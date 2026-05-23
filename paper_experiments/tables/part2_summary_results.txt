@@ -1,0 +1,19 @@
+Part 2 paper-facing summary results
+Generated from current repository artifacts on 2026-05-18
+
+Part 2 results are controlled downstream applications of a calibrated digital twin using prepared experiment packs. They demonstrate request-native packaged-methodology workflow, Codex-authored upper-level candidate proposals, and lower-level NSGA-II optimization on synthetic/fixture objectives. They are not claims of live Ethereum deployment, real-world attack validation, or MEV-Boost superiority.
+
+Part | Preferred artifact                                                                | Codex proposals | Fallbacks | Main objectives                                     | Key result                                             | Paper claim boundary
+-----+-----------------------------------------------------------------------------------+-----------------+-----------+-----------------------------------------------------+--------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+2.1a | paper_experiments/part2_1a_congestion/results/live_codex_high_budget_v2           | 32              | 0         | J_fit=0, J_stab=1254.43, J_cost=84.4565             | threshold=76.0 TPS; throughput_err=0.0; divergence=0.0 | The workflow finds a guardrail-satisfying congestion policy that exactly meets the throughput target in the fixture and keeps divergence/eviction at zero.
+2.1b | paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest | 6               | 0         | J_fit=0, J_stab=0.331803, J_cost=169.192            | profile_fit=0.0; fingerprint=0.4; guardrails=0.0       | The workflow produces a controlled adversarial-DT configuration with exact profile fit and no guardrail violations, while partially matching strict class fingerprints.
+2.2a | paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed | 24              | 0         | J_fit=0, J_stab=0, J_cost=4200                      | capture=1.0; reward_delta=1.6575 ETH; wall=4200.0 ms   | After correcting the objective direction, the workflow reaches the fixture optimum: full MEV capture, valid block construction, zero instability, and sub-12s wall time.
+2.2b | paper_experiments/part2_2b_inclusion/results/live_codex_high_budget               | 24              | 0         | J_fit=0.00664031, J_stab=0.00533907, J_cost=159.888 | min_inclusion=0.8016; fee=159.3803 gwei                | The workflow finds a fee policy that crosses the target minimum inclusion probability while paying far less than the conservative baseline and adding only small overpayment.
+
+Codex proposal definition: A Codex proposal is one upper-level LLM-authored candidate architecture/policy/skeleton within Algorithm-2-style search. In these Part 2 runs, proposal_count = algorithm_iterations * candidate_budget_per_iteration. It does not include raw user-request processing calls because the Part 2 experiment packs are prepared by the harness.
+
+Do not claim:
+- Do not claim live Ethereum deployment.
+- Do not claim real-world adversarial attack validation for 2.1b.
+- Do not claim MEV-Boost superiority for 2.2a.
+- Do not describe Codex proposal counts as all LLM calls in the end-to-end request pipeline.

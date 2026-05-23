@@ -1,44 +1,37 @@
-# Part 1 calibration
+# Part 1 Calibration Artifact
 
-This is the canonical paper-facing surface for Part 1. It keeps the subsection simple: Part 1 validates that the packaged methodology runtime can build and calibrate a BlockSim-grounded Ethereum-PoW mempool digital twin.
+This directory is the tracked, paper-facing evidence bundle for the Part 1 BlockSim/EVM-PoW calibration study. It is intentionally **not** a full raw experiment workspace in the public Git index. Local adapter configs, raw Codex runs, legacy sweeps, and provenance notes remain available only in the local research workspace. The current runner and verifier scripts are tracked under `scripts/` for provenance.
 
-## Paper subsection role
+## Paper role
 
-Part 1 is the methodology-validation experiment. The input is a natural-language request plus BlockSim-derived evidence: simulator configuration, trace summaries, and baseline KPIs. Codex authors the DT skeleton/package; NSGA-II calibrates continuous parameters; the packaged methodology runtime owns the invariant Algorithm-2 outer-loop mechanics.
+Part 1 validates the core Spec2Twin-Chain construction workflow: a natural-language request and BlockSim-derived evidence define the target mempool system; the upper level proposes a digital-twin structure; and the lower-level optimizer calibrates the architecture-conditioned parameter surface against KPI evidence.
 
-## Canonical claim
+The paper-facing claim is deliberately narrow:
 
-The expected paper claim is intentionally narrow:
+> With sufficient BlockSim evidence, the builder recovers a calibrated mempool digital twin with aggregate `blocksim_fit_error < 0.05` over 10 comparable KPIs.
 
-> With sufficient BlockSim evidence, the builder recovers a calibrated DT with `blocksim_fit_error < 0.05` over 10 comparable KPIs.
+This supports controlled simulator-level calibration. It does not claim post-Merge Ethereum fidelity, PBS/MEV-Boost fidelity, or byte-for-byte BlockSim equivalence.
 
-This validates controlled simulator-level calibration. It is not a post-Merge Ethereum, PBS, MEV-Boost, or byte-for-byte BlockSim equivalence claim.
+## Tracked artifacts
 
-## Canonical command
+| File | Role |
+|---|---|
+| `expected_results.json` | Main paper-facing Part 1 calibration summary. |
+| `feedback_recovery_ablation.json` | Ablation showing recovery when a weak initial request receives full diagnostic feedback. |
+| `progressive_feedback_ablation.json` | Ablation showing gradual recovery under intentionally throttled feedback. |
+| `tables/table_1_part1.json` | Machine-readable Table 1 source. |
+| `tables/table_1_part1.txt` | Plain-text Table 1 source. |
+| `README.md` | Human-readable interpretation and artifact boundary. |
+| `scripts/` | Current runner and verifier scripts used for the paper-facing Part 1 evidence. |
 
-The current canonical runner is still stored under `paper_experiments/scripts/`; this folder is the clean paper-facing index over that implementation surface.
+## Main result and ablations
 
-```bash
-python paper_experiments/scripts/run_part1_methodology_runtime_one_run.py \
-  --config paper_experiments/config/part1/adapter_config.json \
-  --output-dir paper_experiments/results/part1_autoresearch_goal/<run-name> \
-  --mode author \
-  --algorithm-iterations 3 \
-  --stage2-max-iterations 20 \
-  --optimizer-population-size 160 \
-  --optimizer-generations 80
-```
+| Study | Input condition | Outer iterations | Best fit | Best iteration | Interpretation |
+|---|---|---:|---:|---:|---|
+| Main calibration | Full BlockSim evidence + evidence-guided bounds | 3 | `0.02248399661095732` | 1 | Sufficient evidence solves the calibration immediately. |
+| Feedback-recovery ablation | Downgraded request, no evidence-guided bounds, full diagnostics after first iteration | 4 | `0.022484011614998193` | 4 | Rich feedback recovers from under-specification. |
+| Progressive-feedback ablation | Downgraded request, no evidence-guided bounds, staged feedback curriculum | 6 | `0.02248581721528521` | 5 | Recovery appears gradually when diagnostic feedback is delayed. |
 
-For a local deterministic/replay check, replace `--mode author` with `--mode replay`.
+## Artifact boundary
 
-## Expected result
-
-The expected result is summarized in [`expected_results.json`](./expected_results.json). The paper table should report one compact result row plus a KPI comparison, not the historical sweep matrix.
-
-Recommended subsection takeaway:
-
-> Part 1 shows that the LLM-authored architecture plus NSGA-II lower-level calibration can match BlockSim evidence below the 5% aggregate KPI-error target; residual error is concentrated mostly in timing KPIs.
-
-## Where old material went
-
-Historical scripts, sweeps, v2/v3 refreshes, and local live reruns remain outside this clean index for provenance. See [`legacy_inventory.md`](./legacy_inventory.md) before treating an older Part 1 path as canonical.
+The tracked files are the stable paper evidence. Raw run directories, local adapter configs, legacy results, and design/provenance notes are intentionally excluded from GitHub preparation to avoid uploading intermediate, unreported, or environment-specific material. The tracked `scripts/` folder keeps only the current runner and result verifiers.

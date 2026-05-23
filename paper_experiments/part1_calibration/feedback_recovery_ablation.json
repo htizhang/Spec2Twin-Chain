@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "experiment_id": "part1_feedback_recovery_ablation",
+  "paper_role": "outer_loop_feedback_recovery_ablation",
+  "created_at_local": "2026-05-16T17:42:00-07:00",
+  "objective": "Show that the packaged METHODOLOGY.md Algorithm-2 outer loop can improve Part 1 when initial input is deliberately under-specified but later feedback is available.",
+  "full_evidence_control": {
+    "source_summary": "paper_experiments/part1_calibration/expected_results.json",
+    "mode": "author",
+    "request_detail_profile": "full",
+    "evidence_guided_bounds": true,
+    "algorithm_iterations": 3,
+    "stage2_max_iterations": 20,
+    "optimizer_population_size": 160,
+    "optimizer_generations": 80,
+    "best_iteration_index": 1,
+    "best_fit_error": 0.02248399661095732,
+    "interpretation": "Full evidence was sufficient; the first authored candidate was already best."
+  },
+  "partial_evidence_feedback_recovery": {
+    "raw_run_root": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003",
+    "mode": "author",
+    "real_llm_worker": true,
+    "worker": {
+      "model": "gpt-5.4",
+      "name": "codex",
+      "reasoning_effort": "high",
+      "selected_skill_names": [
+        "reference-family-evm-pow",
+        "blockchain-mempool-modeling",
+        "blockchain-component-catalog",
+        "capability-program-runtime",
+        "evaluation-normalization"
+      ]
+    },
+    "pipeline_surface": "methodology_runtime",
+    "runtime_status": "complete",
+    "runtime_diagnostics": {
+      "candidate_budget_per_iteration": 1,
+      "parameter_surface_discovery_mode": "off"
+    },
+    "request_detail_profile": "diagnostic_downgraded",
+    "hiding_strategy": [
+      "diagnostic_downgraded request text omits direct mechanism checklist and parameter-bound hints",
+      "no_evidence_guided_bounds keeps the first-iteration search surface on static Part 1 requirements",
+      "later iterations receive KPI residuals, architecture revision hints, archive/top-K context, and feedback hashes through packaged methodology runtime history"
+    ],
+    "algorithm_iterations": 4,
+    "top_k_exemplars": 3,
+    "stage2_max_iterations": 20,
+    "optimizer_population_size": 160,
+    "optimizer_generations": 80,
+    "duration_ticks": 33,
+    "evidence_guided_bounds": false,
+    "initial_fit_error": 0.30078621948627965,
+    "best_fit_error": 0.022484011614998193,
+    "best_iteration_index": 4,
+    "fit_error_absolute_reduction": 0.27830220787128146,
+    "fit_error_relative_reduction": 0.9252491964113276,
+    "best_iteration_after_first": true,
+    "iteration_progress": [
+      {
+        "iteration_index": 1,
+        "fit_error": 0.30078621948627965,
+        "fit_error_metrics_compared": 10,
+        "prompt_history_input_hash": null,
+        "methodology_feedback_context_input_hash": null,
+        "stage2_consumed_methodology_feedback_context_hash": null,
+        "feedback_consumed_by_stage2": false,
+        "proposal_request_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_001/proposal_request.json",
+        "stage1_skeleton_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_001/stage1/skeleton_contract.json",
+        "stage2_feedback_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_001/stage2/stage2_feedback.json",
+        "best_simulation_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_001/stage2/best_simulation.json",
+        "dominant_kpi_residuals": [
+          {
+            "kpi": "uncle_rate",
+            "relative_delta": 1.1111111111111114,
+            "direction": "too_high"
+          },
+          {
+            "kpi": "uncle_count_total",
+            "relative_delta": 1.1111111111111112,
+            "direction": "too_high"
+          },
+          {
+            "kpi": "tps",
+            "relative_delta": 0.31053074047830587,
+            "direction": "too_high"
+          }
+        ],
+        "architecture_revision_hints": [
+          "block_time_avg is too_low; revise block_interval_sec / PoW timing exposure before copying the prior skeleton.",
+          "transaction throughput residuals remain; revise base_tx_per_tick, execution_tx_multiplier, gas_per_tx, and block_gas_limit exposure.",
+          "total_gas_used is too_low; check gas_per_tx and block_gas_limit parameterization against the BlockSim target.",
+          "uncle_rate is too_high; revise network_latency_ms, propagation delay, and stale/uncle pressure semantics."
+        ],
+        "request_has_methodology_context": true
+      },
+      {
+        "iteration_index": 2,
+        "fit_error": 0.02252042647716271,
+        "fit_error_metrics_compared": 10,
+        "prompt_history_input_hash": "d91e257d59aeb2d17aaf9a7cf6b7f80ad023d4d718a899891cb4e87be8de932f",
+        "methodology_feedback_context_input_hash": "df6ddeec2bbbe50c20030a9957db26c9fa0a56f2a35dde6b194db18bf7572163",
+        "stage2_consumed_methodology_feedback_context_hash": "df6ddeec2bbbe50c20030a9957db26c9fa0a56f2a35dde6b194db18bf7572163",
+        "feedback_consumed_by_stage2": true,
+        "proposal_request_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_002/proposal_request.json",
+        "stage1_skeleton_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_002/stage1/skeleton_contract.json",
+        "stage2_feedback_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_002/stage2/stage2_feedback.json",
+        "best_simulation_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_002/stage2/best_simulation.json",
+        "dominant_kpi_residuals": [
+          {
+            "kpi": "block_time_avg",
+            "relative_delta": -0.14117931446448367,
+            "direction": "too_low"
+          },
+          {
+            "kpi": "block_time_p95",
+            "relative_delta": -0.04403938989700413,
+            "direction": "too_low"
+          },
+          {
+            "kpi": "block_time_p99",
+            "relative_delta": 0.03937907058385383,
+            "direction": "too_high"
+          }
+        ],
+        "architecture_revision_hints": [
+          "block_time_avg is too_low; revise block_interval_sec / PoW timing exposure before copying the prior skeleton.",
+          "total_gas_used is too_low; check gas_per_tx and block_gas_limit parameterization against the BlockSim target."
+        ],
+        "request_has_methodology_context": true
+      },
+      {
+        "iteration_index": 3,
+        "fit_error": 0.023280271256161097,
+        "fit_error_metrics_compared": 10,
+        "prompt_history_input_hash": "3ab79f340c24aea00e4c438016bbeb7e34ecc5084d70634e0a64bd98fc951702",
+        "methodology_feedback_context_input_hash": "ec43dabeab13726860f7fd127ec455a7b9f4c730acb2269077ddbbbff7281679",
+        "stage2_consumed_methodology_feedback_context_hash": "ec43dabeab13726860f7fd127ec455a7b9f4c730acb2269077ddbbbff7281679",
+        "feedback_consumed_by_stage2": true,
+        "proposal_request_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_003/proposal_request.json",
+        "stage1_skeleton_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_003/stage1/skeleton_contract.json",
+        "stage2_feedback_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_003/stage2/stage2_feedback.json",
+        "best_simulation_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_003/stage2/best_simulation.json",
+        "dominant_kpi_residuals": [
+          {
+            "kpi": "block_time_avg",
+            "relative_delta": -0.14390388547157024,
+            "direction": "too_low"
+          },
+          {
+            "kpi": "block_time_p95",
+            "relative_delta": -0.047072133059890296,
+            "direction": "too_low"
+          },
+          {
+            "kpi": "block_time_p99",
+            "relative_delta": 0.0360816860089596,
+            "direction": "too_high"
+          }
+        ],
+        "architecture_revision_hints": [
+          "block_time_avg is too_low; revise block_interval_sec / PoW timing exposure before copying the prior skeleton.",
+          "transaction throughput residuals remain; revise base_tx_per_tick, execution_tx_multiplier, gas_per_tx, and block_gas_limit exposure.",
+          "total_gas_used is too_low; check gas_per_tx and block_gas_limit parameterization against the BlockSim target."
+        ],
+        "request_has_methodology_context": true
+      },
+      {
+        "iteration_index": 4,
+        "fit_error": 0.022484011614998193,
+        "fit_error_metrics_compared": 10,
+        "prompt_history_input_hash": "f95ef6b09c911eaea06b90706d10d52cd52f95515a7db946511490e3f8c1bbd8",
+        "methodology_feedback_context_input_hash": "d87061dece6ffb9f30dbebd5b4154386ea4475e1096414a8ca151bab43f0c172",
+        "stage2_consumed_methodology_feedback_context_hash": "d87061dece6ffb9f30dbebd5b4154386ea4475e1096414a8ca151bab43f0c172",
+        "feedback_consumed_by_stage2": true,
+        "proposal_request_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_004/proposal_request.json",
+        "stage1_skeleton_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_004/stage1/skeleton_contract.json",
+        "stage2_feedback_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_004/stage2/stage2_feedback.json",
+        "best_simulation_path": "paper_experiments/results/part1_autoresearch_goal/feedback_recovery_diagnostic_T4_fixedruntime_20260516_173003/iter_004/stage2/best_simulation.json",
+        "dominant_kpi_residuals": [
+          {
+            "kpi": "block_time_avg",
+            "relative_delta": -0.14143978370588106,
+            "direction": "too_low"
+          },
+          {
+            "kpi": "block_time_p95",
+            "relative_delta": -0.044329320425125475,
+            "direction": "too_low"
+          },
+          {
+            "kpi": "block_time_p99",
+            "relative_delta": 0.039063840312157906,
+            "direction": "too_high"
+          }
+        ],
+        "architecture_revision_hints": [
+          "block_time_avg is too_low; revise block_interval_sec / PoW timing exposure before copying the prior skeleton.",
+          "total_gas_used is too_low; check gas_per_tx and block_gas_limit parameterization against the BlockSim target."
+        ],
+        "request_has_methodology_context": true
+      }
+    ]
+  },
+  "paper_interpretation": [
+    "The full-evidence condition validates that a well-specified request can be solved in the first outer iteration.",
+    "The partial-evidence condition starts worse but uses feedback from iteration 1 to recover below the 0.05 target in later outer iterations.",
+    "The ablation supports the limited claim that outer-loop feedback helps when the initial upper-level request omits mechanism/bound guidance; it does not prove every Part 1 run needs multiple outer iterations."
+  ],
+  "claim_boundaries": [
+    "controlled_blocksim_simulator_calibration",
+    "not_post_merge_ethereum_fidelity",
+    "not_pbs_or_mev_boost_fidelity",
+    "not_byte_for_byte_blocksim_equivalence"
+  ]
+}

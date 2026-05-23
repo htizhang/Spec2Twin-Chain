@@ -1,0 +1,130 @@
+{
+  "decision": "replace_preferred_for_slight_stability_and_cost_improvement",
+  "desired_result_status": {
+    "cost_improved": true,
+    "must_preserve_targets_met": true,
+    "stability_improved": true
+  },
+  "experiment": "part2_1a_congestion",
+  "new_result": {
+    "archive_member_count": [
+      30,
+      51,
+      63,
+      80,
+      93,
+      109,
+      118,
+      124
+    ],
+    "constraints_satisfied": true,
+    "fallback_count": 0,
+    "objectives": {
+      "J_cost": 84.456491,
+      "J_fit": 0.0,
+      "J_stab": 1254.4252680588122
+    },
+    "path": "paper_experiments/part2_1a_congestion/results/live_codex_high_budget_v2",
+    "prompt_history_consumed": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "proposal_count": 32,
+    "proposal_mode": "codex",
+    "runtime": {
+      "algorithm_iterations": 8,
+      "candidate_budget_per_iteration": 4,
+      "lower_level_max_iterations": 100,
+      "lower_level_optimizer": "mixed_variable_nsga2",
+      "max_evaluations": null,
+      "max_generations": 240,
+      "optimizer_convergence_patience": 30,
+      "optimizer_min_delta": 1e-09,
+      "population_size": 320,
+      "seed": 241
+    },
+    "runtime_metrics": {
+      "congestion_backpressure_signal": 0.107879,
+      "congestion_breakdown_threshold_tps": 76.0,
+      "congestion_cost_ms": 84.456491,
+      "congestion_diverged": false,
+      "congestion_eviction_rate": 0.0,
+      "congestion_guardrails_satisfied": true,
+      "congestion_latency_ms": 258.864224,
+      "congestion_latency_oscillation_variance": 1254.4252680588122,
+      "congestion_queue_depth_txs": 292.409456,
+      "congestion_rms_throughput_error": 0.0,
+      "congestion_scenario_count": 3,
+      "congestion_throughput_tps": 42.962963
+    },
+    "runtime_status": "complete",
+    "violations": []
+  },
+  "previous_preferred": {
+    "archive_member_count": [
+      26,
+      50,
+      57,
+      74,
+      86,
+      105,
+      119,
+      123
+    ],
+    "constraints_satisfied": true,
+    "fallback_count": 0,
+    "objectives": {
+      "J_cost": 84.459716,
+      "J_fit": 0.0,
+      "J_stab": 1254.656455307257
+    },
+    "path": "paper_experiments/part2_1a_congestion/results/live_codex_improved_latest",
+    "prompt_history_consumed": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "proposal_count": 24,
+    "proposal_mode": "codex",
+    "runtime": {
+      "algorithm_iterations": 8,
+      "candidate_budget_per_iteration": 3,
+      "lower_level_max_iterations": 80,
+      "lower_level_optimizer": "mixed_variable_nsga2",
+      "max_evaluations": null,
+      "max_generations": 200,
+      "optimizer_convergence_patience": 20,
+      "optimizer_min_delta": 1e-09,
+      "population_size": 256,
+      "seed": 141
+    },
+    "runtime_metrics": {
+      "congestion_backpressure_signal": 0.102194,
+      "congestion_breakdown_threshold_tps": 76.0,
+      "congestion_cost_ms": 84.459716,
+      "congestion_diverged": false,
+      "congestion_eviction_rate": 0.0,
+      "congestion_guardrails_satisfied": true,
+      "congestion_latency_ms": 258.891151,
+      "congestion_latency_oscillation_variance": 1254.656455307257,
+      "congestion_queue_depth_txs": 294.890651,
+      "congestion_rms_throughput_error": 0.0,
+      "congestion_scenario_count": 3,
+      "congestion_throughput_tps": 42.962963
+    },
+    "runtime_status": "complete",
+    "violations": []
+  },
+  "why": "The new run preserves exact throughput fit, guardrails, real Codex/no-fallback evidence, and slightly lowers both J_stab and J_cost relative to live_codex_improved_latest."
+}

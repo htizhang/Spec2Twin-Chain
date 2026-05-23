@@ -1,0 +1,99 @@
+{
+  "architecture_name": "Fit-Preserving Ethereum Mempool Congestion Regime Twin",
+  "bottleneck_hypothesis": "The dominant congestion mechanism is a queue-mediated service-compression loop: elevated arrivals build backlog, backlog intensifies fee competition and latency, and the combined pressure reduces effective inclusion capacity enough to create an onset knee, a saturated low-efficiency region, and a delayed recovery branch. Genuine congestion should therefore show coherent ordering among arrival surge, queue growth, latency rise, service deficit, eviction pressure, and throughput loss, while unrealistic numerical oscillation would show rapid throughput or latency swings without sustained backlog causality.",
+  "candidate_index": 4,
+  "candidate_role": "fit_focused",
+  "candidate_role_instruction": "prioritize preserving the previous zero throughput-fit error while keeping admitted bounds optimizer-visible",
+  "chain_profile": "evm_pow",
+  "compiled_package_hash": "843f239da336cecba68e10674977d4e1fdd446837637186f22cc5bfaffdd559b",
+  "components": {
+    "backpressure": "Use latency-coupled backpressure that converts queue occupancy and delay growth into gradual admission compression rather than hard clipping. congestion_backpressure_coeff sets feedback gain, congestion_elasticity_exponent shapes the onset-to-saturation curvature, and congestion_latency_sensitivity governs how strongly delay feeds back into pressure and effective admission restraint. The controller should preserve monotone congestion onset, bounded saturation, and damped recovery so the lower-level NSGA-II calibrator can search stability-improving settings without sacrificing fit.",
+    "bottleneck": "Represent the bottleneck as effective service-capacity compression under sustained backlog, where fee competition and latency growth reduce realized inclusion capacity after congestion is established. Throughput collapse should appear as a service-deficit region caused by persistent overload, not arbitrary demand truncation. The bottleneck layer should support interpretable separation among arrival surge, queue saturation, eviction pressure, fee-gated admission pressure, and service compression so breakdown evidence is paper-facing and causal.",
+    "load_profile": "Use an arrival-rate regime driver anchored to the provided peak-load congestion fixtures, with explicit normal, onset, saturated, and recovery phases. Shape the stress profile as smooth ramps into elevated-arrival plateaus followed by a controlled recovery tail so throughput-collapse knees, hysteresis, and breakdown frontiers emerge from sustained overload rather than discontinuous forcing. congestion_traffic_rate_multiplier scales the full offered-load envelope while preserving phase ordering and dwell structure to protect the previously achieved zero throughput-fit error.",
+    "queue": "Model the mempool as a finite queue with bounded admission, bounded drain, and explicit eviction pressure near hard occupancy limits. congestion_queue_threshold remains the optimizer-visible onset control for when backlog begins to amplify delay, fee competition, and admission stress. Queue dynamics should be smooth, backlog-causal, and drain-limited in recovery so observed instability is attributable to real congestion accumulation instead of numerical ringing.",
+    "telemetry": "Emit regime-labeled telemetry for offered load, admitted load, confirmed throughput, queue depth, eviction activity, latency, backpressure signal, effective service capacity, service deficit, and recovery slope. Telemetry must support paper-facing breakdown curves, conservative breakdown-threshold reporting, bottleneck explanation, and stability diagnostics that distinguish genuine congestion stress from unrealistic numerical oscillation while preserving normal, onset, saturated, and recovery labels."
+  },
+  "enabled_modules": [
+    "arrival_rate_regime_driver",
+    "gas_fee_competition_gate",
+    "finite_mempool_queue",
+    "latency_coupled_backpressure",
+    "effective_service_capacity_bottleneck",
+    "regime_transition_labeler",
+    "guardrail_monitor",
+    "breakdown_curve_reporter",
+    "nsga2_parameter_calibration_interface"
+  ],
+  "feedback_consumed": true,
+  "feedback_response": "Iteration 8 candidate 4 keeps the fixed candidate-4 module set and the full admitted parameter interface optimizer-visible, because the previous run already achieved J_fit = 0.0 and the fit-focused role must preserve that zero throughput-fit error. Relative to the prior result summary of J_stab = 1613.7229534327032, conservative breakdown threshold = 76 TPS, and stop_reason = plateau after 288 evaluations, this architecture shifts upper-level emphasis toward smoother causal congestion structure, richer breakdown frontiers, and stronger bottleneck evidence without tightening or numerically hand-tuning the admitted bounds. The lower-level NSGA-II calibrator should optimize every parameter in parameter_bounds over the fixed design and report J_fit, J_stab, and J_cost separately rather than as a collapsed score.",
+  "guardrails": [
+    "Enforce the throughput floor as a hard feasibility condition across normal, onset, saturated, and recovery regimes.",
+    "Treat the queue-depth budget as a hard stability budget; sustained backlog beyond the admitted budget is infeasible even if throughput fit remains perfect.",
+    "Reject any simulation with divergence, non-finite state, runaway backlog, or persistent self-excited oscillation unsupported by queue and latency causality.",
+    "Require smooth enough regime transitions that breakdown knees and throughput-collapse regions reflect congestion structure rather than solver instability or discontinuous forcing."
+  ],
+  "improvement_context_enabled": true,
+  "iteration_index": 8,
+  "objective_directions": {
+    "J_cost": "min",
+    "J_fit": "min",
+    "J_stab": "min"
+  },
+  "objectives": {
+    "J_cost": 0.25,
+    "J_fit": 1.0,
+    "J_stab": 0.75
+  },
+  "parameter_bounds": {
+    "congestion_backpressure_coeff": [
+      0.275,
+      0.625
+    ],
+    "congestion_elasticity_exponent": [
+      0.8125,
+      1.6875
+    ],
+    "congestion_latency_sensitivity": [
+      0.14249999999999996,
+      1.8575
+    ],
+    "congestion_queue_threshold": [
+      100.0,
+      1757.5
+    ],
+    "congestion_traffic_rate_multiplier": [
+      0.7375,
+      1.2625
+    ]
+  },
+  "primary_progress_direction": "min",
+  "primary_progress_metric": "J_fit",
+  "proposal_mode": "codex",
+  "runtime_metric_keys": [
+    "congestion_throughput_tps",
+    "congestion_latency_ms",
+    "congestion_queue_depth_txs",
+    "congestion_backpressure_signal",
+    "congestion_eviction_rate",
+    "congestion_rms_throughput_error",
+    "congestion_latency_oscillation_variance",
+    "congestion_cost_ms",
+    "congestion_diverged"
+  ],
+  "selected_candidate_index": 4,
+  "selected_iteration": 8,
+  "selected_skill_names": [
+    "congestion-regime-modeling",
+    "blockchain-mempool-modeling",
+    "evaluation-normalization",
+    "blockchain-component-catalog"
+  ],
+  "target_system": "congestion_regime_mempool_twin",
+  "telemetry_plan": [
+    "Report breakdown curves for offered load versus admitted load, confirmed throughput, queue depth, latency, and eviction activity with normal, onset, saturated, and recovery labels preserved.",
+    "Publish aligned time-series traces for queue depth, backpressure signal, latency, effective service capacity, service deficit, fee-gated admission pressure, and throughput so bottleneck ordering is directly visible.",
+    "Extract conservative breakdown-threshold markers from throughput slope change, queue-growth acceleration, sustained service-deficit onset, and recovery-branch separation to expose hysteresis.",
+    "Track stability diagnostics over fixed-load windows, including throughput variance, latency variance, queue variance, sign-change frequency, and recovery settling behavior, to separate real congestion stress from numerical artifact.",
+    "Require the fixed-design NSGA-II lower-level calibrator to return calibrated parameters together with J_fit, J_stab, and J_cost as separate outputs for every accepted frontier member."
+  ]
+}

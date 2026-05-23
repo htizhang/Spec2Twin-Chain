@@ -1,0 +1,478 @@
+{
+  "expected_paper_result_shape": {
+    "early_score_only_phase": "iterations 1-2 remain high (>0.25)",
+    "full_feedback_phase": "iteration 5 recovers below 0.05",
+    "observed_fit_errors": [
+      0.30078621948627965,
+      0.3009019726993956,
+      0.09244009795473303,
+      0.09233616094973852,
+      0.02248581721528521,
+      0.02275336033796651
+    ],
+    "partial_residual_phase": "iterations 3-4 improve to an intermediate band (~0.09)"
+  },
+  "experiment_id": "part1_progressive_feedback_ablation",
+  "objective": "Stress-test whether the packaged Algorithm-2 runtime can recover gradually when Stage-2 feedback is intentionally throttled across outer iterations.",
+  "paper_role": "progressive_feedback_stress_test",
+  "progressive_feedback_run": {
+    "algorithm_iterations": 6,
+    "best_fit_error": 0.02248581721528521,
+    "best_iteration_after_first": true,
+    "best_iteration_index": 5,
+    "duration_ticks": 33,
+    "evidence_guided_bounds": false,
+    "feedback_curriculum": "progressive",
+    "feedback_curriculum_schedule": [
+      {
+        "effect": "iteration 2 sees score-only feedback; no parameter-surface adaptation",
+        "released_after_iteration": "score_only",
+        "source_iteration": 1
+      },
+      {
+        "effect": "iteration 3 sees one KPI residual and admits only linked parameters",
+        "released_after_iteration": "top_1_residual",
+        "source_iteration": 2
+      },
+      {
+        "effect": "iteration 4 sees three KPI residuals and revision hints",
+        "released_after_iteration": "top_3_residuals_with_hints",
+        "source_iteration": 3
+      },
+      {
+        "effect": "iteration 5 sees full diagnostic feedback and full evidence-guided surface",
+        "released_after_iteration": "full",
+        "source_iteration": 4
+      }
+    ],
+    "fit_error_absolute_reduction": 0.27830040227099445,
+    "fit_error_relative_reduction": 0.9252431934757872,
+    "initial_fit_error": 0.30078621948627965,
+    "iteration_progress": [
+      {
+        "architecture_revision_hints": [],
+        "best_simulation_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_001/stage2/best_simulation.json",
+        "dominant_kpi_residuals": [],
+        "feedback_consumed_by_stage2": false,
+        "feedback_curriculum_level": "score_only",
+        "fit_error": 0.30078621948627965,
+        "fit_error_metrics_compared": 10,
+        "iteration_index": 1,
+        "methodology_feedback_context_input_hash": null,
+        "methodology_surface_adaptation": null,
+        "prompt_history_input_hash": null,
+        "proposal_request_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_001/proposal_request.json",
+        "released_kpi_residuals": [],
+        "released_signal_count": 0,
+        "stage1_skeleton_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_001/stage1/skeleton_contract.json",
+        "stage2_consumed_methodology_feedback_context_hash": null,
+        "stage2_feedback_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_001/stage2/stage2_feedback.json",
+        "withheld_signal_count": 14
+      },
+      {
+        "architecture_revision_hints": [],
+        "best_simulation_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_002/stage2/best_simulation.json",
+        "dominant_kpi_residuals": [
+          {
+            "absolute_delta": 0.3030303030303031,
+            "absolute_relative_delta": 1.1111111111111114,
+            "direction": "too_high",
+            "kpi": "uncle_rate",
+            "observed": 0.5757575757575758,
+            "relative_delta": 1.1111111111111114,
+            "target": 0.2727272727272727
+          }
+        ],
+        "feedback_consumed_by_stage2": true,
+        "feedback_curriculum_level": "top_1_residual",
+        "fit_error": 0.3009019726993956,
+        "fit_error_metrics_compared": 10,
+        "iteration_index": 2,
+        "methodology_feedback_context_input_hash": "f403b6411d6400f174c0dd6f5c274175c105eedf8b9e40904a35c7cd8d87ddbd",
+        "methodology_surface_adaptation": null,
+        "prompt_history_input_hash": "6add3aa248d676cde11b61685b733b626b0a27b7d2eb587cefa4c1ae32579325",
+        "proposal_request_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_002/proposal_request.json",
+        "released_kpi_residuals": [
+          "uncle_rate"
+        ],
+        "released_signal_count": 1,
+        "stage1_skeleton_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_002/stage1/skeleton_contract.json",
+        "stage2_consumed_methodology_feedback_context_hash": "f403b6411d6400f174c0dd6f5c274175c105eedf8b9e40904a35c7cd8d87ddbd",
+        "stage2_feedback_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_002/stage2/stage2_feedback.json",
+        "withheld_signal_count": 13
+      },
+      {
+        "architecture_revision_hints": [
+          "block_time_avg is too_low; revise block_interval_sec / PoW timing exposure before copying the prior skeleton.",
+          "transaction throughput residuals remain; revise base_tx_per_tick, execution_tx_multiplier, gas_per_tx, and block_gas_limit exposure.",
+          "total_gas_used is too_high; check gas_per_tx and block_gas_limit parameterization against the BlockSim target."
+        ],
+        "best_simulation_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_003/stage2/best_simulation.json",
+        "dominant_kpi_residuals": [
+          {
+            "absolute_delta": -4.147376264900485,
+            "absolute_relative_delta": 0.2724747965923957,
+            "direction": "too_low",
+            "kpi": "block_time_avg",
+            "observed": 11.073760944001394,
+            "relative_delta": -0.2724747965923957,
+            "target": 15.22113720890188
+          },
+          {
+            "absolute_delta": 0.06060606060606061,
+            "absolute_relative_delta": 0.22222222222222224,
+            "direction": "too_high",
+            "kpi": "uncle_rate",
+            "observed": 0.3333333333333333,
+            "relative_delta": 0.22222222222222224,
+            "target": 0.2727272727272727
+          },
+          {
+            "absolute_delta": 2.0,
+            "absolute_relative_delta": 0.2222222222222222,
+            "direction": "too_high",
+            "kpi": "uncle_count_total",
+            "observed": 11.0,
+            "relative_delta": 0.2222222222222222,
+            "target": 9.0
+          }
+        ],
+        "feedback_consumed_by_stage2": true,
+        "feedback_curriculum_level": "top_3_residuals_with_hints",
+        "fit_error": 0.09244009795473303,
+        "fit_error_metrics_compared": 10,
+        "iteration_index": 3,
+        "methodology_feedback_context_input_hash": "340cfdedb3d0da97da69859a4c5db54626a7837a139b7c61a8f2642cb76a8621",
+        "methodology_surface_adaptation": {
+          "admitted_parameter_keys": [
+            "network_latency_ms"
+          ],
+          "feedback_curriculum": "progressive",
+          "feedback_curriculum_level": "top_1_residual",
+          "feedback_fit_error": 0.3009019726993956,
+          "feedback_metrics_compared": 10,
+          "iteration_index": 3,
+          "previous_candidate_parameter_surface_hash": "bdd8f9322accee24a0a76eacfaf888d07205f14e3f1025ea1abd4482ff42e747",
+          "source": "previous_stage2_feedback"
+        },
+        "prompt_history_input_hash": "8b350b453483330caa02ca13cab3c1b0b70d5b76e84b35089c09699b24d8f61f",
+        "proposal_request_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_003/proposal_request.json",
+        "released_kpi_residuals": [
+          "block_time_avg",
+          "uncle_count_total",
+          "uncle_rate"
+        ],
+        "released_signal_count": 6,
+        "stage1_skeleton_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_003/stage1/skeleton_contract.json",
+        "stage2_consumed_methodology_feedback_context_hash": "340cfdedb3d0da97da69859a4c5db54626a7837a139b7c61a8f2642cb76a8621",
+        "stage2_feedback_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_003/stage2/stage2_feedback.json",
+        "withheld_signal_count": 8
+      },
+      {
+        "architecture_revision_hints": [
+          "block_time_avg is too_low; revise block_interval_sec / PoW timing exposure before copying the prior skeleton.",
+          "transaction throughput residuals remain; revise base_tx_per_tick, execution_tx_multiplier, gas_per_tx, and block_gas_limit exposure.",
+          "total_gas_used is too_high; check gas_per_tx and block_gas_limit parameterization against the BlockSim target.",
+          "uncle_rate is too_high; revise network_latency_ms, propagation delay, and stale/uncle pressure semantics."
+        ],
+        "best_simulation_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_004/stage2/best_simulation.json",
+        "dominant_kpi_residuals": [
+          {
+            "absolute_delta": -4.148846628785629,
+            "absolute_relative_delta": 0.27257139672581304,
+            "direction": "too_low",
+            "kpi": "block_time_avg",
+            "observed": 11.07229058011625,
+            "relative_delta": -0.27257139672581304,
+            "target": 15.22113720890188
+          },
+          {
+            "absolute_delta": 0.06060606060606061,
+            "absolute_relative_delta": 0.22222222222222224,
+            "direction": "too_high",
+            "kpi": "uncle_rate",
+            "observed": 0.3333333333333333,
+            "relative_delta": 0.22222222222222224,
+            "target": 0.2727272727272727
+          },
+          {
+            "absolute_delta": 2.0,
+            "absolute_relative_delta": 0.2222222222222222,
+            "direction": "too_high",
+            "kpi": "uncle_count_total",
+            "observed": 11.0,
+            "relative_delta": 0.2222222222222222,
+            "target": 9.0
+          },
+          {
+            "absolute_delta": 4.410994165638456,
+            "absolute_relative_delta": 0.12468545627031224,
+            "direction": "too_high",
+            "kpi": "block_time_p99",
+            "observed": 39.78796833394584,
+            "relative_delta": 0.12468545627031224,
+            "target": 35.376974168307385
+          },
+          {
+            "absolute_delta": 0.7044198617533812,
+            "absolute_relative_delta": 0.07567408111812197,
+            "direction": "too_high",
+            "kpi": "tps",
+            "observed": 10.013021318754634,
+            "relative_delta": 0.07567408111812197,
+            "target": 9.308601457001252
+          }
+        ],
+        "feedback_consumed_by_stage2": true,
+        "feedback_curriculum_level": "full",
+        "fit_error": 0.09233616094973852,
+        "fit_error_metrics_compared": 10,
+        "iteration_index": 4,
+        "methodology_feedback_context_input_hash": "35765f4d32c018c269d8e8dddb3705ad066549567928b28fec6b0c8741d80bd0",
+        "methodology_surface_adaptation": {
+          "admitted_parameter_keys": [
+            "block_interval_sec",
+            "network_latency_ms"
+          ],
+          "feedback_curriculum": "progressive",
+          "feedback_curriculum_level": "top_3_residuals_with_hints",
+          "feedback_fit_error": 0.09244009795473303,
+          "feedback_metrics_compared": 10,
+          "iteration_index": 4,
+          "previous_candidate_parameter_surface_hash": "32b9edb23317aa6fb983fe1b9260ce32aa802fc9d7218a84a49b7f42493e93eb",
+          "source": "previous_stage2_feedback"
+        },
+        "prompt_history_input_hash": "1049dd9d94b191cfa70b33f8108d0610a7ff32987b18c76d9fffedd669f77957",
+        "proposal_request_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_004/proposal_request.json",
+        "released_kpi_residuals": [
+          "block_time_avg",
+          "block_time_p95",
+          "block_time_p99",
+          "blocks",
+          "total_gas_used",
+          "tps",
+          "tx_avg_per_block",
+          "tx_total",
+          "uncle_count_total",
+          "uncle_rate"
+        ],
+        "released_signal_count": 10,
+        "stage1_skeleton_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_004/stage1/skeleton_contract.json",
+        "stage2_consumed_methodology_feedback_context_hash": "35765f4d32c018c269d8e8dddb3705ad066549567928b28fec6b0c8741d80bd0",
+        "stage2_feedback_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_004/stage2/stage2_feedback.json",
+        "withheld_signal_count": null
+      },
+      {
+        "architecture_revision_hints": [
+          "block_time_avg is too_low; revise block_interval_sec / PoW timing exposure before copying the prior skeleton.",
+          "total_gas_used is too_high; check gas_per_tx and block_gas_limit parameterization against the BlockSim target."
+        ],
+        "best_simulation_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_005/stage2/best_simulation.json",
+        "dominant_kpi_residuals": [
+          {
+            "absolute_delta": -2.152642814743853,
+            "absolute_relative_delta": 0.1414245719751418,
+            "direction": "too_low",
+            "kpi": "block_time_avg",
+            "observed": 13.068494394158026,
+            "relative_delta": -0.1414245719751418,
+            "target": 15.22113720890188
+          },
+          {
+            "absolute_delta": -1.5039766025888852,
+            "absolute_relative_delta": 0.04431238811825042,
+            "direction": "too_low",
+            "kpi": "block_time_p95",
+            "observed": 32.43634271794578,
+            "relative_delta": -0.04431238811825042,
+            "target": 33.94031932053466
+          },
+          {
+            "absolute_delta": 1.3826117542019105,
+            "absolute_relative_delta": 0.03908225015582393,
+            "direction": "too_high",
+            "kpi": "block_time_p99",
+            "observed": 36.759585922509295,
+            "relative_delta": 0.03908225015582393,
+            "target": 35.376974168307385
+          },
+          {
+            "absolute_delta": -0.00019119534981903996,
+            "absolute_relative_delta": 2.053964289933551e-05,
+            "direction": "too_low",
+            "kpi": "tps",
+            "observed": 9.308410261651433,
+            "relative_delta": -2.053964289933551e-05,
+            "target": 9.308601457001252
+          },
+          {
+            "absolute_delta": 3668.0,
+            "absolute_relative_delta": 1.8422260736644732e-05,
+            "direction": "too_high",
+            "kpi": "total_gas_used",
+            "observed": 199110610.0,
+            "relative_delta": 1.8422260736644732e-05,
+            "target": 199106942.0
+          }
+        ],
+        "feedback_consumed_by_stage2": true,
+        "feedback_curriculum_level": "full",
+        "fit_error": 0.02248581721528521,
+        "fit_error_metrics_compared": 10,
+        "iteration_index": 5,
+        "methodology_feedback_context_input_hash": "8c5706e0e0f9fd8ebbaee1302ce5c96a3e989fc5b7e05fafa2c413a2d2e4809e",
+        "methodology_surface_adaptation": {
+          "admitted_parameter_keys": null,
+          "feedback_curriculum": "progressive",
+          "feedback_curriculum_level": "full",
+          "feedback_fit_error": 0.09233616094973852,
+          "feedback_metrics_compared": 10,
+          "iteration_index": 5,
+          "previous_candidate_parameter_surface_hash": "3234a9e8a6c57d47aaeaa571d5ce8e2e47b296033f60482a463b4930b0c04ded",
+          "source": "previous_stage2_feedback"
+        },
+        "prompt_history_input_hash": "615282b5ab268dc3577b5aa4b457f734576c808177c66f59c3bae032390c045f",
+        "proposal_request_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_005/proposal_request.json",
+        "released_kpi_residuals": [
+          "block_time_avg",
+          "block_time_p95",
+          "block_time_p99",
+          "blocks",
+          "total_gas_used",
+          "tps",
+          "tx_avg_per_block",
+          "tx_total",
+          "uncle_count_total",
+          "uncle_rate"
+        ],
+        "released_signal_count": 10,
+        "stage1_skeleton_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_005/stage1/skeleton_contract.json",
+        "stage2_consumed_methodology_feedback_context_hash": "8c5706e0e0f9fd8ebbaee1302ce5c96a3e989fc5b7e05fafa2c413a2d2e4809e",
+        "stage2_feedback_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_005/stage2/stage2_feedback.json",
+        "withheld_signal_count": null
+      },
+      {
+        "architecture_revision_hints": [
+          "block_time_avg is too_low; revise block_interval_sec / PoW timing exposure before copying the prior skeleton.",
+          "total_gas_used is too_low; check gas_per_tx and block_gas_limit parameterization against the BlockSim target."
+        ],
+        "best_simulation_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_006/stage2/best_simulation.json",
+        "dominant_kpi_residuals": [
+          {
+            "absolute_delta": -2.152963234540765,
+            "absolute_relative_delta": 0.14144562295132806,
+            "direction": "too_low",
+            "kpi": "block_time_avg",
+            "observed": 13.068173974361114,
+            "relative_delta": -0.14144562295132806,
+            "target": 15.22113720890188
+          },
+          {
+            "absolute_delta": -1.5047718928520766,
+            "absolute_relative_delta": 0.04433582013890056,
+            "direction": "too_low",
+            "kpi": "block_time_p95",
+            "observed": 32.435547427682586,
+            "relative_delta": -0.04433582013890056,
+            "target": 33.94031932053466
+          },
+          {
+            "absolute_delta": 1.3817104645276146,
+            "absolute_relative_delta": 0.039056773424263794,
+            "direction": "too_high",
+            "kpi": "block_time_p99",
+            "observed": 36.758684632835,
+            "relative_delta": 0.039056773424263794,
+            "target": 35.376974168307385
+          },
+          {
+            "absolute_delta": -535878.0,
+            "absolute_relative_delta": 0.0026914079168570628,
+            "direction": "too_low",
+            "kpi": "total_gas_used",
+            "observed": 198571064.0,
+            "relative_delta": -0.0026914079168570628,
+            "target": 199106942.0
+          },
+          {
+            "absolute_delta": 3.7038444087755806e-05,
+            "absolute_relative_delta": 3.978948315581626e-06,
+            "direction": "too_high",
+            "kpi": "tps",
+            "observed": 9.30863849544534,
+            "relative_delta": 3.978948315581626e-06,
+            "target": 9.308601457001252
+          }
+        ],
+        "feedback_consumed_by_stage2": true,
+        "feedback_curriculum_level": "full",
+        "fit_error": 0.02275336033796651,
+        "fit_error_metrics_compared": 10,
+        "iteration_index": 6,
+        "methodology_feedback_context_input_hash": "12a05f415463072e3fa71937ccbef67acaa79ff26f2d21e449be9e35a4c4e202",
+        "methodology_surface_adaptation": {
+          "admitted_parameter_keys": null,
+          "feedback_curriculum": "progressive",
+          "feedback_curriculum_level": "full",
+          "feedback_fit_error": 0.02248581721528521,
+          "feedback_metrics_compared": 10,
+          "iteration_index": 6,
+          "previous_candidate_parameter_surface_hash": "8a33eff4a5314e9a4773fe3a0e9746e6fd8d125127cb030c132b17fce0eaac69",
+          "source": "previous_stage2_feedback"
+        },
+        "prompt_history_input_hash": "50867bdba3a838dc84dbfcbbc8284a1ebe57b2e858efce75be8d8d0a32a71e98",
+        "proposal_request_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_006/proposal_request.json",
+        "released_kpi_residuals": [
+          "block_time_avg",
+          "block_time_p95",
+          "block_time_p99",
+          "blocks",
+          "total_gas_used",
+          "tps",
+          "tx_avg_per_block",
+          "tx_total",
+          "uncle_count_total",
+          "uncle_rate"
+        ],
+        "released_signal_count": 10,
+        "stage1_skeleton_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_006/stage1/skeleton_contract.json",
+        "stage2_consumed_methodology_feedback_context_hash": "12a05f415463072e3fa71937ccbef67acaa79ff26f2d21e449be9e35a4c4e202",
+        "stage2_feedback_path": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631/iter_006/stage2/stage2_feedback.json",
+        "withheld_signal_count": null
+      }
+    ],
+    "mode": "author",
+    "one_step_recovery": false,
+    "optimizer_generations": 80,
+    "optimizer_population_size": 160,
+    "pipeline_surface": "methodology_runtime",
+    "raw_run_root": "paper_experiments/results/part1_autoresearch_goal/progressive_feedback_author_T6_fixedruntime_20260516_182631",
+    "real_llm_worker": true,
+    "request_detail_profile": "diagnostic_downgraded",
+    "runtime_diagnostics": {
+      "candidate_budget_per_iteration": 1,
+      "parameter_surface_discovery_mode": "off"
+    },
+    "runtime_status": "complete",
+    "stage2_max_iterations": 20,
+    "top_k_exemplars": 3,
+    "worker": {
+      "model": "gpt-5.4",
+      "name": "codex",
+      "reasoning_effort": "high",
+      "selected_skill_names": [
+        "reference-family-evm-pow",
+        "blockchain-mempool-modeling",
+        "blockchain-component-catalog",
+        "capability-program-runtime",
+        "evaluation-normalization"
+      ]
+    }
+  },
+  "raw_runtime_result_status": "complete",
+  "relationship_to_main_part1_claim": {
+    "fast_feedback_recovery_summary": "paper_experiments/part1_calibration/feedback_recovery_ablation.json",
+    "interpretation": "This is an ablation/stress test, not the main calibration claim. It intentionally delays diagnostic information to create a multi-step feedback-recovery curve.",
+    "main_control_summary": "paper_experiments/part1_calibration/expected_results.json"
+  }
+}

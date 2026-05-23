@@ -177,11 +177,6 @@ def test_legacy_lane_inventory_tracks_current_phase1_surfaces() -> None:
             1,
         ),
         (
-            "paper_experiments/scripts/run_part1_calibration.py",
-            "stage1_runner=run_stage1_package_pipeline,",
-            1,
-        ),
-        (
             "src/dt_builder_backend/packages/compiler.py",
             "def authored_package_from_skeleton_contract(",
             1,
@@ -263,11 +258,6 @@ def test_legacy_lane_inventory_tracks_current_phase1_surfaces() -> None:
         line_number = matched_lines[occurrence - 1]
         assert f"{relative_path}:{line_number}" in inventory
 
-    part1_source = Path("paper_experiments/scripts/run_part1_calibration.py").read_text(
-        encoding="utf-8"
-    )
-    assert "run_structured_stage1_pipeline(" not in part1_source
-
 
 def test_no_direct_structured_stage1_callers_outside_facade() -> None:
     allowed = {
@@ -281,7 +271,7 @@ def test_no_direct_structured_stage1_callers_outside_facade() -> None:
         ),
     }
     matches: list[tuple[str, str]] = []
-    for root in ("src", "paper_experiments/scripts"):
+    for root in ("src",):
         for path in (PROJECT_ROOT / root).rglob("*.py"):
             relative_path = path.relative_to(PROJECT_ROOT).as_posix()
             if "__pycache__" in path.parts:

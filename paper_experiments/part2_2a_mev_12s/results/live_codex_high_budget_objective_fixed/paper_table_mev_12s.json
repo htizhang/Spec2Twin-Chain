@@ -1,0 +1,19 @@
+{
+  "caption": "Controlled Part 2.2a MEV-in-12s application result.",
+  "rows": [
+    {
+      "J_fit": 0.0,
+      "capture_rate": 1.0,
+      "constraints_satisfied": true,
+      "invalid_conflict_count": 0,
+      "policy_family": "conflict_aware_exact_subset",
+      "reward_delta_eth": 1.6575000000000002,
+      "selected_bundles": [
+        "bundle_alpha",
+        "bundle_beta"
+      ],
+      "valid_block": true,
+      "wall_clock_ms": 4200.0
+    }
+  ]
+}

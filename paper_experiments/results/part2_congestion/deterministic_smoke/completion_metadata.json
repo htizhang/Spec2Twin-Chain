@@ -1,8 +1,0 @@
-{
-  "mode": "deterministic_replay",
-  "experiment_id": "2.1a_congestion_scaling",
-  "agentic_authoring_mode": "admit",
-  "enable_custom_runtime": true,
-  "status": "ok",
-  "historical_data_used": false
-}

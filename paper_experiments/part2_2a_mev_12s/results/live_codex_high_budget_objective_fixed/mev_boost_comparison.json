@@ -1,0 +1,8 @@
+{
+  "baseline_value_eth": 2.4,
+  "capture_rate": 1.0,
+  "captured_value_eth": 4.0575,
+  "claim_boundary": "synthetic/archive-shaped fixture only; no live relay superiority claim",
+  "comparison_mode": "controlled_synthetic_mev_boost_like_reference",
+  "reward_delta_eth": 1.6575000000000002
+}

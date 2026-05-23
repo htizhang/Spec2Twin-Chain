@@ -1,0 +1,57 @@
+{
+  "items": [
+    {
+      "name": "uses_packaged_methodology_runtime",
+      "passed": true
+    },
+    {
+      "name": "selected_skills_runtime_discoverable",
+      "passed": true
+    },
+    {
+      "name": "all_five_attack_classes_present",
+      "passed": true
+    },
+    {
+      "name": "architecture_has_adversarial_components",
+      "passed": true
+    },
+    {
+      "name": "optimizer_visible_adversarial_surface",
+      "passed": true
+    },
+    {
+      "name": "reports_J_fit_J_stab_J_cost",
+      "passed": true
+    },
+    {
+      "name": "guardrails_satisfied",
+      "passed": true
+    },
+    {
+      "name": "emits_attack_frontier",
+      "passed": true
+    },
+    {
+      "name": "emits_fingerprint_report",
+      "passed": true
+    },
+    {
+      "name": "emits_detection_oracle_report",
+      "passed": true
+    },
+    {
+      "name": "emits_paper_table",
+      "passed": true
+    },
+    {
+      "name": "outer_feedback_present_for_multi_iteration",
+      "passed": true
+    },
+    {
+      "name": "no_paper_specific_skill_added",
+      "passed": true
+    }
+  ],
+  "status": "pass"
+}

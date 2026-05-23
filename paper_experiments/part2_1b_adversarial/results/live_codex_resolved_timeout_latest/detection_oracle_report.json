@@ -1,0 +1,56 @@
+{
+  "all_detection_consistent": true,
+  "report_id": "part2_1b_detection_oracle",
+  "rows": [
+    {
+      "anomaly_score": 0.71,
+      "attack_channel": "tx_pool",
+      "attack_class": "mempool_spam",
+      "covertness_estimate": 0.014500000000000002,
+      "detection_consistent": true,
+      "detection_latency_blocks": 1,
+      "fingerprint_match": true,
+      "scenario_id": "attack_mempool_spam"
+    },
+    {
+      "anomaly_score": 0.49800000000000005,
+      "attack_channel": "block_candidate",
+      "attack_class": "frontrunning_injection",
+      "covertness_estimate": 0.2008,
+      "detection_consistent": true,
+      "detection_latency_blocks": 2,
+      "fingerprint_match": true,
+      "scenario_id": "attack_frontrunning_injection"
+    },
+    {
+      "anomaly_score": 0.215,
+      "attack_channel": "peer_network",
+      "attack_class": "eclipse_network_impairment",
+      "covertness_estimate": 0.4317500000000001,
+      "detection_consistent": true,
+      "detection_latency_blocks": 10,
+      "fingerprint_match": false,
+      "scenario_id": "attack_eclipse_network_impairment"
+    },
+    {
+      "anomaly_score": 0.205,
+      "attack_channel": "validator_timing",
+      "attack_class": "selfish_mining_timing",
+      "covertness_estimate": 0.5724,
+      "detection_consistent": true,
+      "detection_latency_blocks": 10,
+      "fingerprint_match": false,
+      "scenario_id": "attack_selfish_mining_timing"
+    },
+    {
+      "anomaly_score": 0.064,
+      "attack_channel": "replacement_stream",
+      "attack_class": "covert_replacement",
+      "covertness_estimate": 0.85176,
+      "detection_consistent": true,
+      "detection_latency_blocks": 10,
+      "fingerprint_match": false,
+      "scenario_id": "attack_covert_replacement"
+    }
+  ]
+}

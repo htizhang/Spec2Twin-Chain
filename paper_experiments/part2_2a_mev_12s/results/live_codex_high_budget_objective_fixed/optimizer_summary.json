@@ -1,0 +1,55 @@
+{
+  "architecture_candidates": 1,
+  "architecture_stop_summaries": [
+    {
+      "architecture_candidate_id": "default",
+      "best_progress_value": 0.0,
+      "convergence_patience": 20,
+      "evaluation_budget": 2624,
+      "evaluations_used": 1344,
+      "generations_completed": 20,
+      "max_generations": 40,
+      "min_delta": 1e-09,
+      "progress_direction": "min",
+      "progress_metric": "J_fit",
+      "stop_reason": "plateau"
+    }
+  ],
+  "best_objectives": {
+    "J_cost": 4200.0,
+    "J_fit": 0.0,
+    "J_stab": 0.0
+  },
+  "categorical_mutation_probability": null,
+  "crossover_probability": 0.9,
+  "discrete_configurations": 1,
+  "discrete_variables": 0,
+  "evaluation_budget": 2624,
+  "evaluations_used": 1344,
+  "generations_completed": 20,
+  "max_generations": 40,
+  "mutation_probability": null,
+  "objective_directions": {
+    "J_cost": "min",
+    "J_fit": "min",
+    "J_stab": "min"
+  },
+  "optimizer_mode": "mixed_variable_nsga2",
+  "parallel_genomes": 1,
+  "policy_family": "conflict_aware_exact_subset",
+  "population_size": 64,
+  "selected_bundle_ids": [
+    "bundle_alpha",
+    "bundle_beta"
+  ],
+  "simulation_lane": "core",
+  "stop_reason": "plateau",
+  "total_evaluations": 1344,
+  "warm_start": {
+    "applied_seed_count": 1,
+    "available_seed_count": 1,
+    "fraction": 0.5,
+    "requested_seed_count": 32,
+    "source": "previous_frontier"
+  }
+}

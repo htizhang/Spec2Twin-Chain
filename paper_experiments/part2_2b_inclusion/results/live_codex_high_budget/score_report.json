@@ -1,0 +1,36 @@
+{
+  "constraints_satisfied": true,
+  "objective_directions": {
+    "J_cost": "min",
+    "J_fit": "min",
+    "J_stab": "min"
+  },
+  "objective_values": {
+    "J_cost": 159.8877595252549,
+    "J_fit": 0.006640311199757158,
+    "J_stab": 0.005339071627713565
+  },
+  "objective_weights": {
+    "J_cost": 0.01,
+    "J_fit": 1.0,
+    "J_stab": 1.0
+  },
+  "primary_progress_direction": "min",
+  "primary_progress_metric": "J_cost",
+  "primary_progress_value": 159.8877595252549,
+  "runtime_metrics": {
+    "conservative_baseline_fee_paid_gwei": 392.12,
+    "conservative_baseline_overpayment_gwei": 109.0,
+    "inclusion_reference_ks_distance_mean": 0.6640311199757158,
+    "mean_inclusion_prob_at_horizon": 0.9086920483480021,
+    "min_inclusion_prob_at_horizon": 0.8015797298480881,
+    "naive_baseline_fee_paid_gwei": 156.6336,
+    "naive_baseline_min_inclusion_prob_at_horizon": 0.740373314844831,
+    "naive_baseline_overpayment_gwei": 0.0,
+    "optimized_fee_paid_gwei": 159.38027647426355,
+    "optimized_overpayment_gwei": 0.5074830509913468,
+    "replacement_invalid_count_total": 0,
+    "target_horizon_satisfied_rate": 1.0
+  },
+  "violations": []
+}

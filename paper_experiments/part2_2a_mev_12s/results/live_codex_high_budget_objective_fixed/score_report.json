@@ -1,0 +1,38 @@
+{
+  "constraints_satisfied": true,
+  "objective_directions": {
+    "J_cost": "min",
+    "J_fit": "min",
+    "J_stab": "min"
+  },
+  "objective_values": {
+    "J_cost": 4200.0,
+    "J_fit": 0.0,
+    "J_stab": 0.0
+  },
+  "objective_weights": {
+    "J_cost": 0.25,
+    "J_fit": 1.0,
+    "J_stab": 0.75
+  },
+  "primary_progress_direction": "min",
+  "primary_progress_metric": "J_fit",
+  "primary_progress_value": 0.0,
+  "runtime_metrics": {
+    "candidate_txs": 5,
+    "mev_available_value": 4.0575,
+    "mev_baseline_value": 2.4,
+    "mev_bundle_conflicts_resolved": 0,
+    "mev_bundle_conflicts_seen": 0,
+    "mev_capture_rate": 1.0,
+    "mev_captured_value": 4.0575,
+    "mev_external_block_submission_count": 0,
+    "mev_invalid_conflict_count": 0,
+    "mev_reward_delta": 1.6575000000000002,
+    "mev_risk_cap_breaches": 0,
+    "mev_timeout_used": false,
+    "mev_valid_block": true,
+    "mev_wall_clock_ms": 4200
+  },
+  "violations": []
+}

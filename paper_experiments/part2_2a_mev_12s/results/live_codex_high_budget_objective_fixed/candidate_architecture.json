@@ -1,0 +1,115 @@
+{
+  "architecture_name": "Deterministic Conflict-Exact Subset Builder",
+  "candidate_index": 1,
+  "candidate_role": "exact_reference_focused",
+  "candidate_role_instruction": "prioritize exact conflict-free reference capture for the small synthetic slot",
+  "chain_profile": "evm_pos_pbs_synthetic",
+  "compiled_package_hash": "ab2f4040832dfe328a50fa9020902c12e6f0f0c764bd098ca8f13dbb6eaf76d3",
+  "components": {
+    "adjusted_value_scorer": "Score each feasible subset with gross MEV minus risk discount and latency penalty, while retaining a surrogate fee weight so value ranking stays stable when gross MEV is close.",
+    "candidate_intake": "Load the deterministic slot fixture, cap evaluation to the highest-value private/public bundle candidates, and preserve bundle-level latency, gas, conflict keys, and risk-discount metadata exactly as archived.",
+    "conflict_index": "Build a strict conflict map over bundle conflict_keys so mutually incompatible bundles are excluded rather than softened during subset construction.",
+    "deterministic_tie_breaker": "Break equal-score ties by higher adjusted value, then lower latency, then lexicographic bundle ordering to keep outputs reproducible across archive replays.",
+    "exact_subset_solver": "Enumerate feasible conflict-free bundle subsets up to a bounded candidate count and choose the highest adjusted-value subset under the slot time budget.",
+    "timeout_controller": "Reserve explicit wall-clock slack and fall back to the best completed feasible subset before the 12-second application deadline."
+  },
+  "enabled_modules": [
+    "mempool",
+    "network",
+    "execution",
+    "telemetry"
+  ],
+  "feedback_consumed": true,
+  "feedback_response": "The prior methodology context provides no discovered parameter surface and no exemplars, so the architecture narrows bounds from first principles using only the deterministic fixture. The recommended family stays conflict_aware_exact_subset because the synthetic slot is intentionally small, the role prioritizes exact conflict-free reference capture, and the archived reference outcome already demonstrates that exact subset reasoning is the mechanism that recovers the higher reward.",
+  "guardrails": [
+    "Reject any subset containing overlapping conflict_keys.",
+    "Do not evaluate more than the configured candidate limit; preserve deterministic ordering when truncating.",
+    "Require adjusted subset latency plus reserve to remain inside the application budget; otherwise emit the best earlier feasible subset.",
+    "Apply archived risk discounts before final scoring and disallow configurations that need live relay or live mempool data.",
+    "Use exact subset search as the primary path; only degrade to already-computed best feasible subset, not to a non-conflict-aware single-bundle heuristic."
+  ],
+  "iteration_index": 1,
+  "objective_directions": {
+    "J_cost": "min",
+    "J_fit": "min",
+    "J_stab": "min"
+  },
+  "objectives": {
+    "J_cost": 0.25,
+    "J_fit": 1.0,
+    "J_stab": 0.75
+  },
+  "parameter_bounds": {
+    "mev_beam_search_depth": [
+      2.0,
+      8.0
+    ],
+    "mev_beam_search_width": [
+      2.0,
+      8.0
+    ],
+    "mev_candidate_bundle_limit": [
+      4.0,
+      8.0
+    ],
+    "mev_conflict_penalty": [
+      0.0,
+      1.0
+    ],
+    "mev_exact_subset_max_n": [
+      4.0,
+      6.0
+    ],
+    "mev_latency_penalty_weight": [
+      0.1,
+      0.6
+    ],
+    "mev_risk_cap_bps": [
+      200.0,
+      600.0
+    ],
+    "mev_search_budget_ms": [
+      2500.0,
+      4500.0
+    ],
+    "mev_surrogate_fee_weight": [
+      0.75,
+      1.25
+    ],
+    "mev_timeout_reserve_ms": [
+      500.0,
+      1500.0
+    ]
+  },
+  "policy_family": "conflict_aware_exact_subset",
+  "primary_progress_direction": "min",
+  "primary_progress_metric": "J_fit",
+  "proposal_mode": "codex",
+  "runtime_metric_keys": [
+    "candidate_txs",
+    "mev_available_value",
+    "mev_captured_value",
+    "mev_capture_rate",
+    "mev_baseline_value",
+    "mev_reward_delta",
+    "mev_bundle_conflicts_seen",
+    "mev_bundle_conflicts_resolved",
+    "mev_invalid_conflict_count",
+    "mev_risk_cap_breaches",
+    "mev_wall_clock_ms",
+    "mev_timeout_used",
+    "mev_valid_block"
+  ],
+  "selected_candidate_index": 1,
+  "selected_iteration": 1,
+  "selected_skill_names": [
+    "mev-policy-twin",
+    "blockchain-mev-pbs",
+    "capability-mev-pbs",
+    "blockchain-mempool-modeling",
+    "evaluation-normalization"
+  ],
+  "strategy_rationale": "The fixture is a small synthetic slot with 4 candidate bundles and a 5000 ms slot-level build budget, which makes exact conflict-aware subset search the right architecture for an exact_reference_focused role. In the archive, the baseline single-bundle pick captures 2.4 ETH via bundle_alpha, while the conflict-aware exact subset reference captures 4.0575 ETH by combining bundle_alpha and bundle_beta after the archived 250 bps risk discount on bundle_beta and the additional 300 ms latency perturbation, for a total archived latency of 4200 ms. That combination is conflict-free because alpha conflicts with gamma, not beta. Exact subset search therefore directly matches the reference objective: recover materially higher MEV than greedy single-bundle selection while still fitting inside the deterministic time budget with explicit reserve.",
+  "substrate": "calibrated_ethereum_mempool_dt",
+  "target_system": "validator_side_mev_12s_policy_application"
+}

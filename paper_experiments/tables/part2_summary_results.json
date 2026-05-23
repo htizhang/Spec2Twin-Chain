@@ -1,0 +1,173 @@
+{
+  "schema_version": "1.0",
+  "generated_from": "current repository artifacts",
+  "date": "2026-05-18",
+  "claim_boundary": "Part 2 results are controlled downstream applications of a calibrated digital twin using prepared experiment packs. They demonstrate request-native packaged-methodology workflow, Codex-authored upper-level candidate proposals, and lower-level NSGA-II optimization on synthetic/fixture objectives. They are not claims of live Ethereum deployment, real-world attack validation, or MEV-Boost superiority.",
+  "codex_proposal_definition": "A Codex proposal is one upper-level LLM-authored candidate architecture/policy/skeleton within Algorithm-2-style search. In these Part 2 runs, proposal_count = algorithm_iterations * candidate_budget_per_iteration. It does not include raw user-request processing calls because the Part 2 experiment packs are prepared by the harness.",
+  "results": [
+    {
+      "part": "2.1a",
+      "name": "Congestion control / throughput-latency policy twin",
+      "preferred_artifact": "paper_experiments/part2_1a_congestion/results/live_codex_high_budget_v2",
+      "objective_values": {
+        "J_fit": 0.0,
+        "J_stab": 1254.4252680588122,
+        "J_cost": 84.456491
+      },
+      "key_metrics": {
+        "recommended_threshold_tps": 76.0,
+        "throughput_target_error": 0.0,
+        "average_latency_ms": 258.864224,
+        "average_queue_depth": 292.409456,
+        "divergence_count": 0.0,
+        "eviction_rate": 0.0,
+        "guardrails_satisfied": true
+      },
+      "runtime_evidence": {
+        "algorithm_iterations": 8,
+        "candidate_budget_per_iteration": 4,
+        "upper_level_codex_proposals": 32,
+        "worker_fallbacks": 0,
+        "lower_level_max_iterations": 100,
+        "population_size": 320,
+        "max_generations": 240,
+        "optimizer_convergence_patience": 30,
+        "optimizer_min_delta": 1e-09,
+        "seed": 241
+      },
+      "paper_claim": "The workflow finds a guardrail-satisfying congestion policy that exactly meets the throughput target in the fixture and keeps divergence/eviction at zero.",
+      "caveat": "Synthetic congestion fixture; the latency/queue terms are fixture-level stability/cost signals, not production-chain measurements."
+    },
+    {
+      "part": "2.1b",
+      "name": "Adversarial stress / attack-class policy twin",
+      "preferred_artifact": "paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest",
+      "objective_values": {
+        "J_fit": 0.0,
+        "J_stab": 0.33180336389755805,
+        "J_cost": 169.19183206904623
+      },
+      "key_metrics": {
+        "profile_fit_error": 0.0,
+        "fingerprint_match_rate": 0.4,
+        "guardrail_violations": 0.0,
+        "recovery_disruption_score": 0.33180336389755805,
+        "detectability_score": 0.3384,
+        "detection_latency_seconds": 6.6
+      },
+      "runtime_evidence": {
+        "algorithm_iterations": 2,
+        "candidate_budget_per_iteration": 3,
+        "upper_level_codex_proposals": 6,
+        "worker_fallbacks": 0,
+        "lower_level_max_iterations": 60,
+        "population_size": 160,
+        "max_generations": 100,
+        "seed": 251
+      },
+      "paper_claim": "The workflow produces a controlled adversarial-DT configuration with exact profile fit and no guardrail violations, while partially matching strict class fingerprints.",
+      "caveat": "Do not present as final real-world attack-class validation. The strict fingerprint match plateaued at 0.4 even with high-budget probes."
+    },
+    {
+      "part": "2.2a",
+      "name": "12-second MEV-style block-building policy twin",
+      "preferred_artifact": "paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed",
+      "objective_values": {
+        "J_fit": 0.0,
+        "J_stab": 0.0,
+        "J_cost": 4200.0
+      },
+      "key_metrics": {
+        "mev_capture_rate": 1.0,
+        "reward_delta_eth": 1.6575000000000002,
+        "captured_reward_eth": 4.0575,
+        "baseline_reward_eth": 2.4,
+        "valid_block": true,
+        "invalid_conflicts": 0.0,
+        "wall_time_ms": 4200.0,
+        "timeout": false,
+        "slot_budget_ms": 12000.0
+      },
+      "runtime_evidence": {
+        "algorithm_iterations": 6,
+        "candidate_budget_per_iteration": 4,
+        "upper_level_codex_proposals": 24,
+        "worker_fallbacks": 0,
+        "lower_level_max_iterations": 40,
+        "population_size": 64,
+        "max_generations": 40,
+        "optimizer_convergence_patience": 20,
+        "seed": 73
+      },
+      "paper_claim": "After correcting the objective direction, the workflow reaches the fixture optimum: full MEV capture, valid block construction, zero instability, and sub-12s wall time.",
+      "caveat": "Fixture comparison only. The 4200 ms latency is a reference-outcome plateau in the synthetic harness, not proof of live MEV-Boost dominance."
+    },
+    {
+      "part": "2.2b",
+      "name": "Transaction-inclusion fee policy twin",
+      "preferred_artifact": "paper_experiments/part2_2b_inclusion/results/live_codex_high_budget",
+      "objective_values": {
+        "J_fit": 0.006640311199757158,
+        "J_stab": 0.005339071627713565,
+        "J_cost": 159.8877595252549
+      },
+      "key_metrics": {
+        "min_inclusion_probability_at_horizon": 0.8015797298480881,
+        "mean_inclusion_probability_at_horizon": 0.9086920483480021,
+        "optimized_fee_paid_gwei": 159.38027647426355,
+        "optimized_overpayment_gwei": 0.5074830509913468,
+        "naive_baseline_min_inclusion_probability_at_horizon": 0.740373314844831,
+        "naive_baseline_fee_paid_gwei": 156.6336,
+        "conservative_baseline_fee_paid_gwei": 392.12,
+        "conservative_baseline_overpayment_gwei": 109.0
+      },
+      "runtime_evidence": {
+        "algorithm_iterations": 6,
+        "candidate_budget_per_iteration": 4,
+        "upper_level_codex_proposals": 24,
+        "worker_fallbacks": 0,
+        "lower_level_max_iterations": 30,
+        "population_size": 48,
+        "max_generations": 30,
+        "optimizer_convergence_patience": 4,
+        "seed": 43
+      },
+      "paper_claim": "The workflow finds a fee policy that crosses the target minimum inclusion probability while paying far less than the conservative baseline and adding only small overpayment.",
+      "caveat": "Synthetic inclusion model; useful for controlled bilevel workflow evidence, not a live fee-market guarantee."
+    }
+  ],
+  "appendix_results": [
+    {
+      "part": "2.1b",
+      "artifact": "paper_experiments/part2_1b_adversarial/results/live_codex_high_budget_v2",
+      "purpose": "High-budget plateau check",
+      "objective_values": {
+        "J_fit": 0.0,
+        "J_stab": 0.33180336389755805,
+        "J_cost": 204.55134194254634
+      },
+      "upper_level_codex_proposals": 16,
+      "worker_fallbacks": 0,
+      "interpretation": "More proposals did not improve fingerprint/stability and increased cost; not preferred."
+    },
+    {
+      "part": "2.1b",
+      "artifact": "paper_experiments/part2_1b_adversarial/results/live_codex_high_budget_v2_seed251_probe",
+      "purpose": "Seed-controlled plateau check",
+      "objective_values": {
+        "J_fit": 0.0,
+        "J_stab": 0.33180336389755805,
+        "J_cost": 169.19183206904623
+      },
+      "upper_level_codex_proposals": 8,
+      "worker_fallbacks": 0,
+      "interpretation": "Reproduces preferred objective values with extra candidates, supporting plateau diagnosis."
+    }
+  ],
+  "do_not_claim": [
+    "Do not claim live Ethereum deployment.",
+    "Do not claim real-world adversarial attack validation for 2.1b.",
+    "Do not claim MEV-Boost superiority for 2.2a.",
+    "Do not describe Codex proposal counts as all LLM calls in the end-to-end request pipeline."
+  ]
+}

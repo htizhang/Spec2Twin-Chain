@@ -1,7 +1,0 @@
-{
-  "mode": "deterministic_replay",
-  "agentic_authoring_mode": "admit",
-  "enable_custom_runtime": true,
-  "slot_id": "slot_2_2a_reference_0001",
-  "status": "ok"
-}

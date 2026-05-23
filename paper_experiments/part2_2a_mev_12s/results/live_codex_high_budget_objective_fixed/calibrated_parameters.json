@@ -1,0 +1,135 @@
+{
+  "best_configuration": {
+    "chain_profile": "evm_pos_pbs_synthetic",
+    "components": {
+      "mev_beam_search_depth": 8.0,
+      "mev_beam_search_width": 8.0,
+      "mev_candidate_bundle_limit": 16.0,
+      "mev_conflict_penalty": 1.0,
+      "mev_exact_subset_max_n": 8.0,
+      "mev_latency_penalty_weight": 0.0,
+      "mev_risk_cap_bps": 1500.0,
+      "mev_search_budget_ms": 12000.0,
+      "mev_surrogate_fee_weight": 1.0,
+      "mev_timeout_reserve_ms": 0.0
+    },
+    "enabled_modules": [
+      "execution",
+      "mempool",
+      "network",
+      "telemetry"
+    ],
+    "mev_beam_search_depth": 8.0,
+    "mev_beam_search_width": 8.0,
+    "mev_candidate_bundle_limit": 16.0,
+    "mev_conflict_penalty": 1.0,
+    "mev_exact_subset_max_n": 8.0,
+    "mev_latency_penalty_weight": 0.0,
+    "mev_risk_cap_bps": 1500.0,
+    "mev_search_budget_ms": 12000.0,
+    "mev_surrogate_fee_weight": 1.0,
+    "mev_timeout_reserve_ms": 0.0,
+    "modules": {
+      "execution": {
+        "enabled": true
+      },
+      "mempool": {
+        "enabled": true
+      },
+      "network": {
+        "enabled": true
+      },
+      "telemetry": {
+        "enabled": true
+      }
+    },
+    "policy_family": "conflict_aware_exact_subset"
+  },
+  "optimizer": {
+    "architecture_candidates": 1,
+    "architecture_stop_summaries": [
+      {
+        "architecture_candidate_id": "default",
+        "best_progress_value": 0.0,
+        "convergence_patience": 20,
+        "evaluation_budget": 2624,
+        "evaluations_used": 1344,
+        "generations_completed": 20,
+        "max_generations": 40,
+        "min_delta": 1e-09,
+        "progress_direction": "min",
+        "progress_metric": "J_fit",
+        "stop_reason": "plateau"
+      }
+    ],
+    "categorical_mutation_probability": null,
+    "crossover_probability": 0.9,
+    "discrete_configurations": 1,
+    "discrete_variables": 0,
+    "evaluation_budget": 2624,
+    "evaluations_used": 1344,
+    "generations_completed": 20,
+    "max_generations": 40,
+    "mutation_probability": null,
+    "objective_directions": {
+      "J_cost": "min",
+      "J_fit": "min",
+      "J_stab": "min"
+    },
+    "optimizer_mode": "mixed_variable_nsga2",
+    "parallel_genomes": 1,
+    "population_size": 64,
+    "simulation_lane": "core",
+    "stop_reason": "plateau",
+    "warm_start": {
+      "applied_seed_count": 1,
+      "available_seed_count": 1,
+      "fraction": 0.5,
+      "requested_seed_count": 32,
+      "source": "previous_frontier"
+    }
+  },
+  "parameter_bounds": {
+    "mev_beam_search_depth": [
+      2.0,
+      8.0
+    ],
+    "mev_beam_search_width": [
+      2.0,
+      8.0
+    ],
+    "mev_candidate_bundle_limit": [
+      1.0,
+      16.0
+    ],
+    "mev_conflict_penalty": [
+      0.0,
+      5.0
+    ],
+    "mev_exact_subset_max_n": [
+      4.0,
+      8.0
+    ],
+    "mev_latency_penalty_weight": [
+      0.0,
+      2.0
+    ],
+    "mev_risk_cap_bps": [
+      0.0,
+      1500.0
+    ],
+    "mev_search_budget_ms": [
+      1000.0,
+      12000.0
+    ],
+    "mev_surrogate_fee_weight": [
+      0.25,
+      2.0
+    ],
+    "mev_timeout_reserve_ms": [
+      0.0,
+      3000.0
+    ]
+  },
+  "pareto_frontier_size": 16
+}

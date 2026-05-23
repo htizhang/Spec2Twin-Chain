@@ -1,0 +1,116 @@
+{
+  "best_configuration": {
+    "adversary_budget": 61.15083206904621,
+    "adversary_intensity": 1.0,
+    "attack_timing_offset_ms": 0.0,
+    "concealment_strength": 0.9501068835749662,
+    "covert_replacement_concealment_strength": 0.91,
+    "defense_threshold": 0.5,
+    "detection_sensitivity": 0.5,
+    "disturbance_amplitude": 1.0,
+    "eclipse_network_impairment_concealment_strength": 0.55,
+    "frontrunning_injection_concealment_strength": 0.4,
+    "mempool_spam_concealment_strength": 0.05,
+    "observation_rate": 1.0,
+    "selfish_mining_timing_concealment_strength": 0.72
+  },
+  "optimizer": {
+    "architecture_candidates": 1,
+    "architecture_stop_summaries": [
+      {
+        "architecture_candidate_id": "default",
+        "best_progress_value": 0.0,
+        "convergence_patience": 20,
+        "evaluation_budget": 16160,
+        "evaluations_used": 3360,
+        "generations_completed": 20,
+        "max_generations": 100,
+        "min_delta": 1e-09,
+        "progress_direction": "min",
+        "progress_metric": "J_fit",
+        "stop_reason": "plateau"
+      }
+    ],
+    "categorical_mutation_probability": null,
+    "crossover_probability": 0.9,
+    "discrete_configurations": 1,
+    "discrete_variables": 0,
+    "evaluation_budget": 16160,
+    "evaluations_used": 3360,
+    "generations_completed": 20,
+    "max_generations": 100,
+    "mutation_probability": null,
+    "objective_directions": {
+      "J_cost": "min",
+      "J_fit": "min",
+      "J_stab": "min"
+    },
+    "optimizer_mode": "mixed_variable_nsga2",
+    "parallel_genomes": 1,
+    "population_size": 160,
+    "simulation_lane": "core",
+    "stop_reason": "plateau",
+    "warm_start": {
+      "applied_seed_count": 1,
+      "available_seed_count": 1,
+      "fraction": 0.5,
+      "requested_seed_count": 80,
+      "source": "previous_frontier"
+    }
+  },
+  "parameter_bounds": {
+    "adversary_budget": [
+      25.0,
+      175.0
+    ],
+    "adversary_intensity": [
+      0.0,
+      1.0
+    ],
+    "attack_timing_offset_ms": [
+      0.0,
+      5000.0
+    ],
+    "concealment_strength": [
+      0.0,
+      1.0
+    ],
+    "covert_replacement_concealment_strength": [
+      0.0,
+      1.0
+    ],
+    "defense_threshold": [
+      0.0,
+      1.0
+    ],
+    "detection_sensitivity": [
+      0.0,
+      1.0
+    ],
+    "disturbance_amplitude": [
+      0.5,
+      3.0
+    ],
+    "eclipse_network_impairment_concealment_strength": [
+      0.0,
+      1.0
+    ],
+    "frontrunning_injection_concealment_strength": [
+      0.0,
+      1.0
+    ],
+    "mempool_spam_concealment_strength": [
+      0.0,
+      1.0
+    ],
+    "observation_rate": [
+      0.0,
+      1.0
+    ],
+    "selfish_mining_timing_concealment_strength": [
+      0.0,
+      1.0
+    ]
+  },
+  "pareto_frontier_size": 16
+}

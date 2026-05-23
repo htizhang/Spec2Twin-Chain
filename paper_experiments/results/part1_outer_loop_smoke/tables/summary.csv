@@ -1,2 +1,0 @@
-config_id,mode,n_runs,mean_blocksim_fit_error,std_blocksim_fit_error,mean_smape,std_smape,mean_wall_clock_sec,mean_fit_error_metrics_compared
-baseline_outer_loop_smoke,replay,1,0.3379501634617773,0.0,0.2672908931679647,0.0,46.84081237501232,10.0

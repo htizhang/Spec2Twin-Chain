@@ -1,0 +1,22 @@
+{
+  "conflicts_resolved": 0,
+  "conflicts_seen": 0,
+  "considered_bundle_ids": [
+    "bundle_alpha",
+    "bundle_beta",
+    "bundle_gamma",
+    "bundle_delta"
+  ],
+  "invalid_conflict_count": 0,
+  "policy_family": "conflict_aware_exact_subset",
+  "policy_name": "conflict_aware_exact_subset",
+  "rejected_bundle_ids": [
+    "bundle_gamma",
+    "bundle_delta"
+  ],
+  "selected_bundle_ids": [
+    "bundle_alpha",
+    "bundle_beta"
+  ],
+  "valid_block": true
+}

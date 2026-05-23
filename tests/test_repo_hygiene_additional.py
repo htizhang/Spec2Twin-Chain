@@ -9,7 +9,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_repo_root_markdown_surface_is_intentional() -> None:
-    actual = {path.name for path in PROJECT_ROOT.glob("*.md")}
+    local_planning_files = {"findings.md", "progress.md", "task_plan.md"}
+    actual = {
+        path.name
+        for path in PROJECT_ROOT.glob("*.md")
+        if path.name not in local_planning_files
+    }
 
     assert actual == {
         "README.md",
@@ -129,6 +134,44 @@ def test_license_blocker_remains_explicitly_documented() -> None:
     assert "deferred pending owner decision" in contributing
 
 
+def test_contributing_points_to_existing_architecture_doc() -> None:
+    contributing = (PROJECT_ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+
+    assert "architecture.md" in contributing
+    assert "DESIGN.md" not in contributing
+
+
+def test_paper_experiments_are_curated_public_artifacts() -> None:
+    gitignore = _read(".gitignore")
+    part2_summary = _read("paper_experiments/part2_results_for_paper.md")
+
+    assert "paper_experiments/**" in gitignore
+    assert "!paper_experiments/part2_results_for_paper.md" in gitignore
+    assert "!paper_experiments/part2_2b_inclusion/README.md" in gitignore
+    assert "paper_experiments/docs/" not in gitignore
+
+    preferred_roots = {
+        "paper_experiments/part2_1a_congestion/results/live_codex_high_budget_v2",
+        "paper_experiments/part2_1b_adversarial/results/live_codex_resolved_timeout_latest",
+        "paper_experiments/part2_2a_mev_12s/results/live_codex_high_budget_objective_fixed",
+        "paper_experiments/part2_2b_inclusion/results/live_codex_high_budget",
+    }
+    for root in preferred_roots:
+        assert root in part2_summary
+
+    readme_paths = [
+        "paper_experiments/part1_calibration/README.md",
+        "paper_experiments/part2_1a_congestion/README.md",
+        "paper_experiments/part2_1b_adversarial/README.md",
+        "paper_experiments/part2_2a_mev_12s/README.md",
+        "paper_experiments/part2_2b_inclusion/README.md",
+    ]
+    for relative in readme_paths:
+        readme = _read(relative)
+        assert "paper-facing evidence bundle" in readme
+        assert "intentionally" in readme and "excluded" in readme
+
+
 def test_pyproject_registers_asset_exec_marker() -> None:
     pyproject = tomllib.loads(
         (PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8")
@@ -209,7 +252,30 @@ def test_default_ci_includes_live_codex_contract_job() -> None:
     assert "CODEX_API_KEY" in workflow
     assert "DT_ENGINE_RUN_APP_SERVER_LIVE_TESTS" in workflow
     assert "tests/test_app_server_live.py" in workflow
-    assert "tests/test_phase7_live_llm_congestion.py" in workflow
+
+
+def test_repo_hygiene_workflow_references_existing_test_files() -> None:
+    workflow = (PROJECT_ROOT / ".github" / "workflows" / "repo-hygiene.yml").read_text(
+        encoding="utf-8"
+    )
+    test_refs = sorted(set(re.findall(r"tests/[A-Za-z0-9_./-]+\.py", workflow)))
+
+    missing = [
+        relative_path
+        for relative_path in test_refs
+        if not (PROJECT_ROOT / relative_path).is_file()
+    ]
+
+    assert missing == []
+
+
+def test_repo_hygiene_runs_prompt_schema_snapshot_tests() -> None:
+    workflow = (PROJECT_ROOT / ".github" / "workflows" / "repo-hygiene.yml").read_text(
+        encoding="utf-8"
+    )
+
+    assert "tests/test_prompts.py" in workflow
+    assert "tests/test_prompt_schema_snapshots.py" in workflow
 
 
 def test_app_server_live_suite_covers_full_builder_flow() -> None:

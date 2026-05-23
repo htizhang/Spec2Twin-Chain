@@ -1,1 +1,1 @@
-"""Paper experiment helper scripts."""
+"""Shared helpers for paper-facing experiment scripts."""

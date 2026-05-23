@@ -1,0 +1,889 @@
+{
+  "artifact_id": "part2_2b_inner_optimization_frontier",
+  "description": "Paper-facing extract for the manuscript lower-level optimization frontier figure in Part 2.2b.",
+  "source_artifacts": {
+    "local_full_runtime_archive": "paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/runtime_result.json",
+    "tracked_score_report": "paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/score_report.json",
+    "tracked_optimizer_summary": "paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/optimizer_summary.json",
+    "tracked_calibrated_parameters": "paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/calibrated_parameters.json"
+  },
+  "provenance_note": "The plotted archive points were extracted from archive_state.buckets[0].members in the local runtime_result.json. The full runtime_result tree remains intentionally excluded from the public artifact set; this compact extract records the figure-relevant objective triples, multiplicities, selected policy, and optimizer counts.",
+  "archive_member_count": 29,
+  "unique_objective_point_count": 13,
+  "optimizer": {
+    "optimizer_mode": "mixed_variable_nsga2",
+    "population_size": 48,
+    "evaluation_budget": 1488,
+    "evaluations_used": 288,
+    "generations_completed": 5,
+    "stop_reason": "plateau",
+    "objective_directions": {
+      "J_cost": "min",
+      "J_fit": "min",
+      "J_stab": "min"
+    }
+  },
+  "reported_policy": {
+    "objective_values": {
+      "J_cost": 159.8877595252549,
+      "J_fit": 0.006640311199757158,
+      "J_stab": 0.005339071627713565
+    },
+    "runtime_metrics": {
+      "min_inclusion_prob_at_horizon": 0.8015797298480881,
+      "optimized_fee_paid_gwei": 159.38027647426355,
+      "optimized_overpayment_gwei": 0.5074830509913468,
+      "replacement_invalid_count_total": 0
+    },
+    "best_configuration": {
+      "chain_profile": "evm_eip1559_synthetic_inclusion",
+      "components": {
+        "inclusion_base_fee_multiplier": 1.2507483050991346,
+        "inclusion_fee_cap_eth": 0.09380084737298691,
+        "inclusion_replacement_bump_pct": 18.38333509166362,
+        "inclusion_retry_interval_ms": 50475.81294637454,
+        "inclusion_target_horizon_blocks": 6.592028765550505,
+        "inclusion_urgency_threshold": 0.7532667833134317
+      },
+      "enabled_modules": [
+        "execution",
+        "mempool",
+        "network",
+        "telemetry"
+      ],
+      "inclusion_base_fee_multiplier": 1.2507483050991346,
+      "inclusion_fee_cap_eth": 0.09380084737298691,
+      "inclusion_replacement_bump_pct": 18.38333509166362,
+      "inclusion_retry_interval_ms": 50475.81294637454,
+      "inclusion_target_horizon_blocks": 6.592028765550505,
+      "inclusion_urgency_threshold": 0.7532667833134317,
+      "modules": {
+        "execution": {
+          "enabled": true
+        },
+        "mempool": {
+          "enabled": true
+        },
+        "network": {
+          "enabled": true
+        },
+        "telemetry": {
+          "enabled": true
+        }
+      },
+      "policy_family": "adaptive_urgency"
+    }
+  },
+  "archive_members": [
+    {
+      "archive_entry_index": 1,
+      "source_iteration_index": 2,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 177.7612738420101,
+        "J_fit": 0.006605623394489335,
+        "J_stab": 0.006323721831191143
+      },
+      "primary_progress_value": 177.7612738420101,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0313036303154628,
+        "inclusion_fee_cap_eth": 0.06997910679768567,
+        "inclusion_replacement_bump_pct": 25.228734787021725,
+        "inclusion_retry_interval_ms": 4352.062159777195,
+        "inclusion_target_horizon_blocks": 7.372246633047392,
+        "inclusion_urgency_threshold": 0.06713543357734482
+      }
+    },
+    {
+      "archive_entry_index": 2,
+      "source_iteration_index": 2,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 178.75625370159025,
+        "J_fit": 0.006634238379577304,
+        "J_stab": 0.006156374908630036
+      },
+      "primary_progress_value": 178.75625370159025,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0370761268727713,
+        "inclusion_fee_cap_eth": 0.06816086801157636,
+        "inclusion_replacement_bump_pct": 25.228734787021725,
+        "inclusion_retry_interval_ms": 4352.062159777195,
+        "inclusion_target_horizon_blocks": 7.178146161859102,
+        "inclusion_urgency_threshold": 0.06713543357734482
+      }
+    },
+    {
+      "archive_entry_index": 3,
+      "source_iteration_index": 2,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 178.75625370159025,
+        "J_fit": 0.006634238379577304,
+        "J_stab": 0.006156374908630036
+      },
+      "primary_progress_value": 178.75625370159025,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0370761268727713,
+        "inclusion_fee_cap_eth": 0.06816086801157636,
+        "inclusion_replacement_bump_pct": 25.228734787021725,
+        "inclusion_retry_interval_ms": 8931.055003246656,
+        "inclusion_target_horizon_blocks": 7.178146161859102,
+        "inclusion_urgency_threshold": 0.06713543357734482
+      }
+    },
+    {
+      "archive_entry_index": 4,
+      "source_iteration_index": 2,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 178.75625370159025,
+        "J_fit": 0.006634238379577304,
+        "J_stab": 0.006156374908630036
+      },
+      "primary_progress_value": 178.75625370159025,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0370761268727713,
+        "inclusion_fee_cap_eth": 0.06997910679768567,
+        "inclusion_replacement_bump_pct": 25.228734787021725,
+        "inclusion_retry_interval_ms": 4352.062159777195,
+        "inclusion_target_horizon_blocks": 7.178146161859102,
+        "inclusion_urgency_threshold": 0.06713543357734482
+      }
+    },
+    {
+      "archive_entry_index": 5,
+      "source_iteration_index": 2,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 178.75625370159025,
+        "J_fit": 0.006634238379577304,
+        "J_stab": 0.006156374908630036
+      },
+      "primary_progress_value": 178.75625370159025,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0370761268727713,
+        "inclusion_fee_cap_eth": 0.005109220087984506,
+        "inclusion_replacement_bump_pct": 25.228734787021725,
+        "inclusion_retry_interval_ms": 4352.062159777195,
+        "inclusion_target_horizon_blocks": 7.178146161859102,
+        "inclusion_urgency_threshold": 0.06713543357734482
+      }
+    },
+    {
+      "archive_entry_index": 6,
+      "source_iteration_index": 2,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 178.75625370159025,
+        "J_fit": 0.006634238379577304,
+        "J_stab": 0.006156374908630036
+      },
+      "primary_progress_value": 178.75625370159025,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0370761268727713,
+        "inclusion_fee_cap_eth": 0.06816086801157636,
+        "inclusion_replacement_bump_pct": 25.228734787021725,
+        "inclusion_retry_interval_ms": 4290.199783749564,
+        "inclusion_target_horizon_blocks": 7.397093064845754,
+        "inclusion_urgency_threshold": 0.06713543357734482
+      }
+    },
+    {
+      "archive_entry_index": 7,
+      "source_iteration_index": 2,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 178.75625370159025,
+        "J_fit": 0.006634238379577304,
+        "J_stab": 0.006156374908630036
+      },
+      "primary_progress_value": 178.75625370159025,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0370761268727713,
+        "inclusion_fee_cap_eth": 0.06816086801157636,
+        "inclusion_replacement_bump_pct": 25.228734787021725,
+        "inclusion_retry_interval_ms": 7216.281428999567,
+        "inclusion_target_horizon_blocks": 7.178146161859102,
+        "inclusion_urgency_threshold": 0.06713543357734482
+      }
+    },
+    {
+      "archive_entry_index": 8,
+      "source_iteration_index": 2,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 178.75625370159025,
+        "J_fit": 0.006634238379577304,
+        "J_stab": 0.006156374908630036
+      },
+      "primary_progress_value": 178.75625370159025,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0370761268727713,
+        "inclusion_fee_cap_eth": 0.004689215545952134,
+        "inclusion_replacement_bump_pct": 25.228734787021725,
+        "inclusion_retry_interval_ms": 4352.062159777195,
+        "inclusion_target_horizon_blocks": 7.178146161859102,
+        "inclusion_urgency_threshold": 0.06713543357734482
+      }
+    },
+    {
+      "archive_entry_index": 9,
+      "source_iteration_index": 3,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 159.8877595252549,
+        "J_fit": 0.006640311199757158,
+        "J_stab": 0.005339071627713565
+      },
+      "primary_progress_value": 159.8877595252549,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.2507483050991346,
+        "inclusion_fee_cap_eth": 0.09380084737298691,
+        "inclusion_replacement_bump_pct": 18.38333509166362,
+        "inclusion_retry_interval_ms": 50475.81294637454,
+        "inclusion_target_horizon_blocks": 6.592028765550505,
+        "inclusion_urgency_threshold": 0.7532667833134317
+      }
+    },
+    {
+      "archive_entry_index": 10,
+      "source_iteration_index": 3,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 159.8877595252549,
+        "J_fit": 0.006640311199757158,
+        "J_stab": 0.005339071627713565
+      },
+      "primary_progress_value": 159.8877595252549,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.2507483050991346,
+        "inclusion_fee_cap_eth": 0.09380084737298691,
+        "inclusion_replacement_bump_pct": 18.38333509166362,
+        "inclusion_retry_interval_ms": 45817.974675459656,
+        "inclusion_target_horizon_blocks": 6.592028765550505,
+        "inclusion_urgency_threshold": 0.7532667833134317
+      }
+    },
+    {
+      "archive_entry_index": 11,
+      "source_iteration_index": 5,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 159.90691408835187,
+        "J_fit": 0.006641157186386362,
+        "J_stab": 0.0
+      },
+      "primary_progress_value": 159.90691408835187,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.25070213319398,
+        "inclusion_fee_cap_eth": 0.0013689176172571131,
+        "inclusion_replacement_bump_pct": 18.383194211488604,
+        "inclusion_retry_interval_ms": 35908.73450995883,
+        "inclusion_target_horizon_blocks": 7.591867589563961,
+        "inclusion_urgency_threshold": 0.7565903705487043
+      }
+    },
+    {
+      "archive_entry_index": 12,
+      "source_iteration_index": 5,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 159.90691408835187,
+        "J_fit": 0.006641157186386362,
+        "J_stab": 0.0
+      },
+      "primary_progress_value": 159.90691408835187,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.25070213319398,
+        "inclusion_fee_cap_eth": 0.04359727539383738,
+        "inclusion_replacement_bump_pct": 18.383194211488604,
+        "inclusion_retry_interval_ms": 36726.6473218737,
+        "inclusion_target_horizon_blocks": 7.591867589563961,
+        "inclusion_urgency_threshold": 0.7565903705487043
+      }
+    },
+    {
+      "archive_entry_index": 13,
+      "source_iteration_index": 5,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 159.90691408835187,
+        "J_fit": 0.006641157186386362,
+        "J_stab": 0.0
+      },
+      "primary_progress_value": 159.90691408835187,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.25070213319398,
+        "inclusion_fee_cap_eth": 0.008371373987977451,
+        "inclusion_replacement_bump_pct": 18.383194211488604,
+        "inclusion_retry_interval_ms": 36726.6473218737,
+        "inclusion_target_horizon_blocks": 7.591867589563961,
+        "inclusion_urgency_threshold": 0.7565903705487043
+      }
+    },
+    {
+      "archive_entry_index": 14,
+      "source_iteration_index": 5,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 159.90691408835187,
+        "J_fit": 0.006641157186386362,
+        "J_stab": 0.0
+      },
+      "primary_progress_value": 159.90691408835187,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.25070213319398,
+        "inclusion_fee_cap_eth": 0.0017369137660346078,
+        "inclusion_replacement_bump_pct": 18.383194211488604,
+        "inclusion_retry_interval_ms": 35897.63289099272,
+        "inclusion_target_horizon_blocks": 7.603755890372382,
+        "inclusion_urgency_threshold": 0.7565903705487043
+      }
+    },
+    {
+      "archive_entry_index": 15,
+      "source_iteration_index": 5,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 159.90691408835187,
+        "J_fit": 0.006641157186386362,
+        "J_stab": 0.0
+      },
+      "primary_progress_value": 159.90691408835187,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.25070213319398,
+        "inclusion_fee_cap_eth": 0.00841335834228024,
+        "inclusion_replacement_bump_pct": 18.383194211488604,
+        "inclusion_retry_interval_ms": 35897.63289099272,
+        "inclusion_target_horizon_blocks": 7.603755890372382,
+        "inclusion_urgency_threshold": 0.7565903705487043
+      }
+    },
+    {
+      "archive_entry_index": 16,
+      "source_iteration_index": 5,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 159.96469949270397,
+        "J_fit": 0.006640326078803639,
+        "J_stab": 0.00530488376086129
+      },
+      "primary_progress_value": 159.96469949270397,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.2524918037261463,
+        "inclusion_fee_cap_eth": 0.0016137558418014176,
+        "inclusion_replacement_bump_pct": 18.383194211488604,
+        "inclusion_retry_interval_ms": 37385.5874871205,
+        "inclusion_target_horizon_blocks": 6.784220523113439,
+        "inclusion_urgency_threshold": 0.732323265825536
+      }
+    },
+    {
+      "archive_entry_index": 17,
+      "source_iteration_index": 5,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 159.96473766675615,
+        "J_fit": 0.006640326471995986,
+        "J_stab": 0.00530487639101016
+      },
+      "primary_progress_value": 159.96473766675615,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.2524918037261463,
+        "inclusion_fee_cap_eth": 0.012468073996186047,
+        "inclusion_replacement_bump_pct": 18.38321666796017,
+        "inclusion_retry_interval_ms": 37407.17951625118,
+        "inclusion_target_horizon_blocks": 6.784220523113439,
+        "inclusion_urgency_threshold": 0.732323265825536
+      }
+    },
+    {
+      "archive_entry_index": 18,
+      "source_iteration_index": 5,
+      "candidate_index": 1,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 159.96645570247685,
+        "J_fit": 0.006640344167141332,
+        "J_stab": 0.0053045447094757
+      },
+      "primary_progress_value": 159.96645570247685,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.2524918037261463,
+        "inclusion_fee_cap_eth": 0.0010315466854958278,
+        "inclusion_replacement_bump_pct": 18.38422732116785,
+        "inclusion_retry_interval_ms": 37385.5874871205,
+        "inclusion_target_horizon_blocks": 6.784220523113439,
+        "inclusion_urgency_threshold": 0.732323265825536
+      }
+    },
+    {
+      "archive_entry_index": 19,
+      "source_iteration_index": 6,
+      "candidate_index": 2,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 173.82150253689582,
+        "J_fit": 0.0066382264341013,
+        "J_stab": 0.0
+      },
+      "primary_progress_value": 173.82150253689582,
+      "configuration": {
+        "policy_family": "static_cost_balanced",
+        "inclusion_base_fee_multiplier": 1.0300589200796564,
+        "inclusion_fee_cap_eth": 0.061718799293592363,
+        "inclusion_replacement_bump_pct": 43.46537849134095,
+        "inclusion_retry_interval_ms": 54389.070668713815,
+        "inclusion_target_horizon_blocks": 7.500549286079306,
+        "inclusion_urgency_threshold": 0.06631531764469933
+      }
+    },
+    {
+      "archive_entry_index": 20,
+      "source_iteration_index": 6,
+      "candidate_index": 2,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 173.82150253689582,
+        "J_fit": 0.0066382264341013,
+        "J_stab": 0.0
+      },
+      "primary_progress_value": 173.82150253689582,
+      "configuration": {
+        "policy_family": "static_cost_balanced",
+        "inclusion_base_fee_multiplier": 1.0300589200796564,
+        "inclusion_fee_cap_eth": 0.061718799293592363,
+        "inclusion_replacement_bump_pct": 43.46537849134095,
+        "inclusion_retry_interval_ms": 54389.070668713815,
+        "inclusion_target_horizon_blocks": 7.500549286079306,
+        "inclusion_urgency_threshold": 0.06631531764469933
+      }
+    },
+    {
+      "archive_entry_index": 21,
+      "source_iteration_index": 5,
+      "candidate_index": 3,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 164.08215676031787,
+        "J_fit": 0.006618532081425401,
+        "J_stab": 0.007023324632969508
+      },
+      "primary_progress_value": 164.08215676031787,
+      "configuration": {
+        "policy_family": "replacement_aware",
+        "inclusion_base_fee_multiplier": 1.0759317576083527,
+        "inclusion_fee_cap_eth": 0.02430182615951135,
+        "inclusion_replacement_bump_pct": 18.742140908988034,
+        "inclusion_retry_interval_ms": 32517.110205163717,
+        "inclusion_target_horizon_blocks": 6.660328751398673,
+        "inclusion_urgency_threshold": 0.2586996852543369
+      }
+    },
+    {
+      "archive_entry_index": 22,
+      "source_iteration_index": 4,
+      "candidate_index": 4,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 159.90691408835187,
+        "J_fit": 0.006641157186386362,
+        "J_stab": 0.0
+      },
+      "primary_progress_value": 159.90691408835187,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.25070213319398,
+        "inclusion_fee_cap_eth": 0.0013689176172571131,
+        "inclusion_replacement_bump_pct": 18.383194211488604,
+        "inclusion_retry_interval_ms": 35908.73450995883,
+        "inclusion_target_horizon_blocks": 7.591867589563961,
+        "inclusion_urgency_threshold": 0.7565903705487043
+      }
+    },
+    {
+      "archive_entry_index": 23,
+      "source_iteration_index": 6,
+      "candidate_index": 4,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 173.08161723463036,
+        "J_fit": 0.0066407929883536285,
+        "J_stab": 0.0
+      },
+      "primary_progress_value": 173.08161723463036,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0330341358896928,
+        "inclusion_fee_cap_eth": 0.06113818614860213,
+        "inclusion_replacement_bump_pct": 42.63206697520326,
+        "inclusion_retry_interval_ms": 54389.070668713815,
+        "inclusion_target_horizon_blocks": 7.9730877022377715,
+        "inclusion_urgency_threshold": 0.036015157376210555
+      }
+    },
+    {
+      "archive_entry_index": 24,
+      "source_iteration_index": 6,
+      "candidate_index": 4,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 173.08161723463036,
+        "J_fit": 0.0066407929883536285,
+        "J_stab": 0.0
+      },
+      "primary_progress_value": 173.08161723463036,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0330341358896928,
+        "inclusion_fee_cap_eth": 0.06113818614860213,
+        "inclusion_replacement_bump_pct": 42.63206697520326,
+        "inclusion_retry_interval_ms": 54389.070668713815,
+        "inclusion_target_horizon_blocks": 7.9730877022377715,
+        "inclusion_urgency_threshold": 0.036015157376210555
+      }
+    },
+    {
+      "archive_entry_index": 25,
+      "source_iteration_index": 6,
+      "candidate_index": 4,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 173.08161723463036,
+        "J_fit": 0.0066407929883536285,
+        "J_stab": 0.0
+      },
+      "primary_progress_value": 173.08161723463036,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0330341358896928,
+        "inclusion_fee_cap_eth": 0.06113818614860213,
+        "inclusion_replacement_bump_pct": 42.63206697520326,
+        "inclusion_retry_interval_ms": 43734.30360918889,
+        "inclusion_target_horizon_blocks": 7.9730877022377715,
+        "inclusion_urgency_threshold": 0.036015157376210555
+      }
+    },
+    {
+      "archive_entry_index": 26,
+      "source_iteration_index": 6,
+      "candidate_index": 4,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 177.22900875253097,
+        "J_fit": 0.006635631389330458,
+        "J_stab": 0.006799468329725333
+      },
+      "primary_progress_value": 177.22900875253097,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0313289338553469,
+        "inclusion_fee_cap_eth": 0.08074543778951705,
+        "inclusion_replacement_bump_pct": 24.332272098107765,
+        "inclusion_retry_interval_ms": 54187.930047233436,
+        "inclusion_target_horizon_blocks": 6.553935039932908,
+        "inclusion_urgency_threshold": 0.32994785703162194
+      }
+    },
+    {
+      "archive_entry_index": 27,
+      "source_iteration_index": 6,
+      "candidate_index": 4,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 179.34870153646995,
+        "J_fit": 0.006627593252954612,
+        "J_stab": 0.0
+      },
+      "primary_progress_value": 179.34870153646995,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.031393067980535,
+        "inclusion_fee_cap_eth": 0.061718799293592363,
+        "inclusion_replacement_bump_pct": 25.65572881908479,
+        "inclusion_retry_interval_ms": 54389.070668713815,
+        "inclusion_target_horizon_blocks": 7.984800459343251,
+        "inclusion_urgency_threshold": 0.07363036676623086
+      }
+    },
+    {
+      "archive_entry_index": 28,
+      "source_iteration_index": 6,
+      "candidate_index": 4,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 179.33754926830585,
+        "J_fit": 0.006627273402359562,
+        "J_stab": 0.006100512609510611
+      },
+      "primary_progress_value": 179.33754926830585,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0313289338553469,
+        "inclusion_fee_cap_eth": 0.061718799293592363,
+        "inclusion_replacement_bump_pct": 25.65572881908479,
+        "inclusion_retry_interval_ms": 54389.070668713815,
+        "inclusion_target_horizon_blocks": 6.553935039932908,
+        "inclusion_urgency_threshold": 0.07363036676623086
+      }
+    },
+    {
+      "archive_entry_index": 29,
+      "source_iteration_index": 6,
+      "candidate_index": 4,
+      "constraints_satisfied": true,
+      "objective_values": {
+        "J_cost": 179.33754926830585,
+        "J_fit": 0.006627273402359562,
+        "J_stab": 0.006100512609510611
+      },
+      "primary_progress_value": 179.33754926830585,
+      "configuration": {
+        "policy_family": "adaptive_urgency",
+        "inclusion_base_fee_multiplier": 1.0313289338553469,
+        "inclusion_fee_cap_eth": 0.061718799293592363,
+        "inclusion_replacement_bump_pct": 25.65572881908479,
+        "inclusion_retry_interval_ms": 54280.48965717262,
+        "inclusion_target_horizon_blocks": 6.554132638183947,
+        "inclusion_urgency_threshold": 0.07363036676623086
+      }
+    }
+  ],
+  "unique_objective_points": [
+    {
+      "objective_values": {
+        "J_cost": 177.7612738420101,
+        "J_fit": 0.006605623394489335,
+        "J_stab": 0.006323721831191143
+      },
+      "duplicate_count": 1,
+      "archive_entry_indices": [
+        1
+      ],
+      "source_iteration_indices": [
+        2
+      ]
+    },
+    {
+      "objective_values": {
+        "J_cost": 178.75625370159025,
+        "J_fit": 0.006634238379577304,
+        "J_stab": 0.006156374908630036
+      },
+      "duplicate_count": 7,
+      "archive_entry_indices": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "source_iteration_indices": [
+        2
+      ]
+    },
+    {
+      "objective_values": {
+        "J_cost": 159.8877595252549,
+        "J_fit": 0.006640311199757158,
+        "J_stab": 0.005339071627713565
+      },
+      "duplicate_count": 2,
+      "archive_entry_indices": [
+        9,
+        10
+      ],
+      "source_iteration_indices": [
+        3
+      ]
+    },
+    {
+      "objective_values": {
+        "J_cost": 159.90691408835187,
+        "J_fit": 0.006641157186386362,
+        "J_stab": 0.0
+      },
+      "duplicate_count": 6,
+      "archive_entry_indices": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        22
+      ],
+      "source_iteration_indices": [
+        5,
+        4
+      ]
+    },
+    {
+      "objective_values": {
+        "J_cost": 159.96469949270397,
+        "J_fit": 0.006640326078803639,
+        "J_stab": 0.00530488376086129
+      },
+      "duplicate_count": 1,
+      "archive_entry_indices": [
+        16
+      ],
+      "source_iteration_indices": [
+        5
+      ]
+    },
+    {
+      "objective_values": {
+        "J_cost": 159.96473766675615,
+        "J_fit": 0.006640326471995986,
+        "J_stab": 0.00530487639101016
+      },
+      "duplicate_count": 1,
+      "archive_entry_indices": [
+        17
+      ],
+      "source_iteration_indices": [
+        5
+      ]
+    },
+    {
+      "objective_values": {
+        "J_cost": 159.96645570247685,
+        "J_fit": 0.006640344167141332,
+        "J_stab": 0.0053045447094757
+      },
+      "duplicate_count": 1,
+      "archive_entry_indices": [
+        18
+      ],
+      "source_iteration_indices": [
+        5
+      ]
+    },
+    {
+      "objective_values": {
+        "J_cost": 173.82150253689582,
+        "J_fit": 0.0066382264341013,
+        "J_stab": 0.0
+      },
+      "duplicate_count": 2,
+      "archive_entry_indices": [
+        19,
+        20
+      ],
+      "source_iteration_indices": [
+        6
+      ]
+    },
+    {
+      "objective_values": {
+        "J_cost": 164.08215676031787,
+        "J_fit": 0.006618532081425401,
+        "J_stab": 0.007023324632969508
+      },
+      "duplicate_count": 1,
+      "archive_entry_indices": [
+        21
+      ],
+      "source_iteration_indices": [
+        5
+      ]
+    },
+    {
+      "objective_values": {
+        "J_cost": 173.08161723463036,
+        "J_fit": 0.0066407929883536285,
+        "J_stab": 0.0
+      },
+      "duplicate_count": 3,
+      "archive_entry_indices": [
+        23,
+        24,
+        25
+      ],
+      "source_iteration_indices": [
+        6
+      ]
+    },
+    {
+      "objective_values": {
+        "J_cost": 177.22900875253097,
+        "J_fit": 0.006635631389330458,
+        "J_stab": 0.006799468329725333
+      },
+      "duplicate_count": 1,
+      "archive_entry_indices": [
+        26
+      ],
+      "source_iteration_indices": [
+        6
+      ]
+    },
+    {
+      "objective_values": {
+        "J_cost": 179.34870153646995,
+        "J_fit": 0.006627593252954612,
+        "J_stab": 0.0
+      },
+      "duplicate_count": 1,
+      "archive_entry_indices": [
+        27
+      ],
+      "source_iteration_indices": [
+        6
+      ]
+    },
+    {
+      "objective_values": {
+        "J_cost": 179.33754926830585,
+        "J_fit": 0.006627273402359562,
+        "J_stab": 0.006100512609510611
+      },
+      "duplicate_count": 2,
+      "archive_entry_indices": [
+        28,
+        29
+      ],
+      "source_iteration_indices": [
+        6
+      ]
+    }
+  ]
+}

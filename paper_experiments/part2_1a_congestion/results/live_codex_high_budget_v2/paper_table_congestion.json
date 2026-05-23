@@ -1,0 +1,15 @@
+{
+  "rows": [
+    {
+      "J_cost": 84.456491,
+      "J_fit": 0.0,
+      "J_stab": 1254.4252680588122,
+      "architecture": "load/queue/backpressure/bottleneck/telemetry",
+      "breakdown_threshold_tps": 76.0,
+      "guardrails_satisfied": true,
+      "run_label": "packaged_runtime_congestion_latest",
+      "target_system": "congestion_regime_mempool_twin"
+    }
+  ],
+  "table_id": "table_2_1a_congestion"
+}
