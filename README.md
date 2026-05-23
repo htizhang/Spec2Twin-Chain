@@ -1,6 +1,6 @@
-# DT Builder Research
+# Spec2Twin-Chain
 
-`dt_builder_research` is an app-server-first research builder for blockchain digital twins.
+`Spec2Twin-Chain` is an app-server-first research builder for blockchain digital twins.
 
 This repository has three primary layers:
 
