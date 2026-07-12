@@ -1,0 +1,72 @@
+{
+  "columns": [
+    "policy",
+    "J_operational",
+    "mean_inclusion_probability",
+    "mean_fee_paid_gwei",
+    "accepted_updates_per_day",
+    "optimizer_launches_per_day"
+  ],
+  "rows": [
+    {
+      "J_operational": 0.09742423467095188,
+      "L_fee": 0.27310997607243137,
+      "L_reliability": 0.014416037943396647,
+      "L_stability": 0.05041613986902877,
+      "accepted_updates_per_day": 0.0,
+      "invalid_replacement_count": 0,
+      "mean_fee_paid_gwei": 29.70043553708271,
+      "mean_inclusion_probability": 0.937035980567781,
+      "mean_overpayment_gwei": 0.16617899796835217,
+      "minimum_inclusion_probability": 0.7746762575144966,
+      "optimizer_launches_per_day": 0.0,
+      "policy": "never_update",
+      "target_horizon_satisfaction_rate": 0.9765625
+    },
+    {
+      "J_operational": 0.09498466602817257,
+      "L_fee": 0.28077471097719137,
+      "L_reliability": 0.008064759117026818,
+      "L_stability": 0.042110901471002715,
+      "accepted_updates_per_day": 1.4375,
+      "invalid_replacement_count": 0,
+      "mean_fee_paid_gwei": 30.56841269319366,
+      "mean_inclusion_probability": 0.9439550803867414,
+      "mean_overpayment_gwei": 0.2534386268857441,
+      "minimum_inclusion_probability": 0.7994001834152575,
+      "optimizer_launches_per_day": 1.625,
+      "policy": "rule_based_gsmp_selective",
+      "target_horizon_satisfaction_rate": 0.9869791666666666
+    },
+    {
+      "J_operational": 0.09962367528787665,
+      "L_fee": 0.2691604947418193,
+      "L_reliability": 0.021838042441042205,
+      "L_stability": 0.04576402348505093,
+      "accepted_updates_per_day": 15.1875,
+      "invalid_replacement_count": 0,
+      "mean_fee_paid_gwei": 30.770516770493938,
+      "mean_inclusion_probability": 0.9342315732457575,
+      "mean_overpayment_gwei": 0.17493563634496634,
+      "minimum_inclusion_probability": 0.7945716297744028,
+      "optimizer_launches_per_day": 24.0,
+      "policy": "always_update",
+      "target_horizon_satisfaction_rate": 0.9479166666666666
+    },
+    {
+      "J_operational": 0.09240594396150284,
+      "L_fee": 0.275573285475601,
+      "L_reliability": 0.006804187210022593,
+      "L_stability": 0.039944369022067515,
+      "accepted_updates_per_day": 1.0625,
+      "invalid_replacement_count": 0,
+      "mean_fee_paid_gwei": 30.772542034906518,
+      "mean_inclusion_probability": 0.9410531010065745,
+      "mean_overpayment_gwei": 0.21821392245941443,
+      "minimum_inclusion_probability": 0.7994001834152575,
+      "optimizer_launches_per_day": 1.0625,
+      "policy": "llm_gsmp_selective",
+      "target_horizon_satisfaction_rate": 0.9895833333333334
+    }
+  ]
+}

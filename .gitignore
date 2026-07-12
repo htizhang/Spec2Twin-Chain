@@ -114,6 +114,18 @@ paper_experiments/**
 !paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/paper_table_inclusion.txt
 !paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/resolution_target.json
 !paper_experiments/part2_2b_inclusion/results/live_codex_high_budget/score_report.json
+!paper_experiments/part2_3_gsmp_update/
+!paper_experiments/part2_3_gsmp_update/README.md
+!paper_experiments/part2_3_gsmp_update/config/
+!paper_experiments/part2_3_gsmp_update/config/dynamic_path_spec.json
+!paper_experiments/part2_3_gsmp_update/config/experiment_spec.json
+!paper_experiments/part2_3_gsmp_update/scripts/
+!paper_experiments/part2_3_gsmp_update/scripts/run_mempool_inclusion_policy_update.py
+!paper_experiments/part2_3_gsmp_update/scripts/verify_mempool_inclusion_policy_update.py
+!paper_experiments/part2_3_gsmp_update/results/
+!paper_experiments/part2_3_gsmp_update/results/live_codex_locked/
+!paper_experiments/part2_3_gsmp_update/results/live_codex_locked/paper_table_mempool_inclusion_policy_update.json
+!paper_experiments/part2_3_gsmp_update/results/live_codex_locked/score_report.json
 
 # Local isolated implementation worktrees
 .worktrees/

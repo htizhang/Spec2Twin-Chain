@@ -1,0 +1,188 @@
+{
+  "claim_boundary": "controlled dynamic Part 2.2b extension; no universal GSMP optimality and no live Ethereum deployment claim",
+  "experiment_id": "part2_3_mempool_inclusion_policy_update",
+  "llm_action_counts": {
+    "fast_update": 16,
+    "full_update": 1,
+    "keep": 367
+  },
+  "llm_mode": "codex",
+  "paired_comparisons": {
+    "always_update": {
+      "ci95": [
+        0.0038656883751770903,
+        0.010569774277570505
+      ],
+      "ci95_excludes_zero_in_llm_direction": true,
+      "llm_directionally_better": true,
+      "mean_difference": 0.007217731326373798,
+      "paired_differences_comparator_minus_llm": [
+        0.00644757654132147,
+        0.011478813362859469,
+        0.0026562510261337186,
+        0.006351084066861218,
+        0.0018001977947600944,
+        0.007611956992148491,
+        0.013736115019383904,
+        0.007659855807522015
+      ]
+    },
+    "never_update": {
+      "ci95": [
+        0.0028086463227952664,
+        0.007227935096102799
+      ],
+      "ci95_excludes_zero_in_llm_direction": true,
+      "llm_directionally_better": true,
+      "mean_difference": 0.005018290709449032,
+      "paired_differences_comparator_minus_llm": [
+        0.002640151771716462,
+        0.006539015032176437,
+        0.0024274662439329603,
+        0.0033562093271401056,
+        0.0028660113070065746,
+        0.00671767162030544,
+        0.0057448470608346125,
+        0.009854953312479667
+      ]
+    },
+    "rule_based_gsmp_selective": {
+      "ci95": [
+        0.0009383628437919847,
+        0.004219081289547452
+      ],
+      "ci95_excludes_zero_in_llm_direction": true,
+      "llm_directionally_better": true,
+      "mean_difference": 0.0025787220666697187,
+      "paired_differences_comparator_minus_llm": [
+        0.0006287434325204372,
+        0.0019286733280422519,
+        0.000788369586388088,
+        0.004405714807244901,
+        0.00034311442764524414,
+        0.005588102926599253,
+        0.003981691740218368,
+        0.0029653662846992057
+      ]
+    }
+  },
+  "policy_scores": {
+    "always_update": {
+      "J_operational": 0.09962367528787665,
+      "L_fee": 0.2691604947418193,
+      "L_reliability": 0.021838042441042205,
+      "L_stability": 0.04576402348505093,
+      "accepted_updates_per_day": 15.1875,
+      "invalid_replacement_count": 0,
+      "mean_fee_paid_gwei": 30.770516770493938,
+      "mean_inclusion_probability": 0.9342315732457575,
+      "mean_overpayment_gwei": 0.17493563634496634,
+      "minimum_inclusion_probability": 0.7945716297744028,
+      "optimizer_launches_per_day": 24.0,
+      "per_seed_J_operational": [
+        0.09731080902508055,
+        0.10168974819758024,
+        0.09277543143230406,
+        0.1010224093496351,
+        0.09529856077112897,
+        0.09994874550908818,
+        0.1042616924089643,
+        0.10468200560923174
+      ],
+      "target_horizon_satisfaction_rate": 0.9479166666666666
+    },
+    "llm_gsmp_selective": {
+      "J_operational": 0.09240594396150284,
+      "L_fee": 0.275573285475601,
+      "L_reliability": 0.006804187210022593,
+      "L_stability": 0.039944369022067515,
+      "accepted_updates_per_day": 1.0625,
+      "invalid_replacement_count": 0,
+      "mean_fee_paid_gwei": 30.772542034906518,
+      "mean_inclusion_probability": 0.9410531010065745,
+      "mean_overpayment_gwei": 0.21821392245941443,
+      "minimum_inclusion_probability": 0.7994001834152575,
+      "optimizer_launches_per_day": 1.0625,
+      "per_seed_J_operational": [
+        0.09086323248375908,
+        0.09021093483472077,
+        0.09011918040617034,
+        0.09467132528277389,
+        0.09349836297636888,
+        0.09233678851693969,
+        0.09052557738958039,
+        0.09702214980170973
+      ],
+      "target_horizon_satisfaction_rate": 0.9895833333333334
+    },
+    "never_update": {
+      "J_operational": 0.09742423467095188,
+      "L_fee": 0.27310997607243137,
+      "L_reliability": 0.014416037943396647,
+      "L_stability": 0.05041613986902877,
+      "accepted_updates_per_day": 0.0,
+      "invalid_replacement_count": 0,
+      "mean_fee_paid_gwei": 29.70043553708271,
+      "mean_inclusion_probability": 0.937035980567781,
+      "mean_overpayment_gwei": 0.16617899796835217,
+      "minimum_inclusion_probability": 0.7746762575144966,
+      "optimizer_launches_per_day": 0.0,
+      "per_seed_J_operational": [
+        0.09350338425547554,
+        0.09674994986689721,
+        0.0925466466501033,
+        0.098027534609914,
+        0.09636437428337545,
+        0.09905446013724513,
+        0.096270424450415,
+        0.1068771031141894
+      ],
+      "target_horizon_satisfaction_rate": 0.9765625
+    },
+    "rule_based_gsmp_selective": {
+      "J_operational": 0.09498466602817257,
+      "L_fee": 0.28077471097719137,
+      "L_reliability": 0.008064759117026818,
+      "L_stability": 0.042110901471002715,
+      "accepted_updates_per_day": 1.4375,
+      "invalid_replacement_count": 0,
+      "mean_fee_paid_gwei": 30.56841269319366,
+      "mean_inclusion_probability": 0.9439550803867414,
+      "mean_overpayment_gwei": 0.2534386268857441,
+      "minimum_inclusion_probability": 0.7994001834152575,
+      "optimizer_launches_per_day": 1.625,
+      "per_seed_J_operational": [
+        0.09149197591627951,
+        0.09213960816276302,
+        0.09090754999255843,
+        0.09907704009001879,
+        0.09384147740401412,
+        0.09792489144353894,
+        0.09450726912979876,
+        0.09998751608640893
+      ],
+      "target_horizon_satisfaction_rate": 0.9869791666666666
+    }
+  },
+  "protocol_evidence": {
+    "common_random_numbers_verified": true,
+    "daily_review_supersedes_hourly": true,
+    "future_path_exposed_to_optimizer": false,
+    "hidden_period_labels_exposed_to_controllers": false,
+    "llm_review_count": 384,
+    "locked_test_seeds": [
+      307,
+      311,
+      313,
+      317,
+      331,
+      337,
+      347,
+      349
+    ],
+    "objective_includes_update_cost": false,
+    "real_worker_invoked_at_every_llm_review": true,
+    "reviews_per_seed": 48,
+    "worker_sessions_unique": true
+  }
+}

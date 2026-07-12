@@ -1,0 +1,115 @@
+{
+  "experiment_id": "part2_3_mempool_inclusion_policy_update",
+  "fixture_pack_path": "paper_experiments/config/part2_inclusion/fixture_pack.json",
+  "horizon_hours": 48,
+  "periods": [
+    {
+      "end_hour": 2,
+      "label": "stable",
+      "scenario_cycle": [
+        "low_congestion"
+      ],
+      "start_hour": 1
+    },
+    {
+      "end_hour": 5,
+      "label": "temporary_shock",
+      "scenario_cycle": [
+        "replacement"
+      ],
+      "start_hour": 3
+    },
+    {
+      "end_hour": 8,
+      "label": "stable",
+      "scenario_cycle": [
+        "low_congestion"
+      ],
+      "start_hour": 6
+    },
+    {
+      "end_hour": 11,
+      "label": "temporary_shock",
+      "scenario_cycle": [
+        "replacement"
+      ],
+      "start_hour": 9
+    },
+    {
+      "end_hour": 14,
+      "label": "stable",
+      "scenario_cycle": [
+        "low_congestion"
+      ],
+      "start_hour": 12
+    },
+    {
+      "end_hour": 17,
+      "label": "temporary_shock",
+      "scenario_cycle": [
+        "replacement"
+      ],
+      "start_hour": 15
+    },
+    {
+      "end_hour": 20,
+      "label": "stable",
+      "scenario_cycle": [
+        "low_congestion"
+      ],
+      "start_hour": 18
+    },
+    {
+      "end_hour": 40,
+      "label": "persistent_change",
+      "scenario_cycle": [
+        "high_congestion",
+        "target_horizon",
+        "fee_spike"
+      ],
+      "start_hour": 21
+    },
+    {
+      "end_hour": 48,
+      "label": "recovery",
+      "scenario_cycle": [
+        "low_congestion"
+      ],
+      "start_hour": 41
+    }
+  ],
+  "review_clocks": {
+    "daily_period_hours": 24,
+    "daily_supersedes_hourly": true,
+    "hourly_period_hours": 1
+  },
+  "schema_version": "1.0.0",
+  "seed_splits": {
+    "locked_test": [
+      307,
+      311,
+      313,
+      317,
+      331,
+      337,
+      347,
+      349
+    ]
+  },
+  "stochastic_variation": {
+    "base_fee_multiplicative_sigma": 0.035,
+    "period_base_fee_scale": {
+      "persistent_change": 1.08,
+      "recovery": 0.98,
+      "stable": 1.0,
+      "temporary_shock": 1.1
+    },
+    "period_pressure_shift": {
+      "persistent_change": 0.25,
+      "recovery": -0.01,
+      "stable": 0.0,
+      "temporary_shock": 0.1
+    },
+    "pressure_additive_sigma": 0.012
+  }
+}
