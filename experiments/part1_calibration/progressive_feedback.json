@@ -1,0 +1,58 @@
+{
+  "kind": "bilevel",
+  "task": {
+    "name": "calibration",
+    "evidence": "evidence.json",
+    "horizon": 33,
+    "seed": 0,
+    "experiment_ranges": {
+      "block_interval_sec": [10.0, 16.0],
+      "base_tx_per_tick": [150.0, 320.0],
+      "mempool_max_size": [2048, 8192],
+      "block_gas_limit": [6000000, 12000000],
+      "gas_per_tx": [21000, 500000],
+      "network_latency_ms": [3000.0, 9000.0],
+      "block_size_bytes": [90001, 30000000],
+      "bytes_per_tx": [100, 2000],
+      "execution_tx_multiplier": [0.1, 5.0],
+      "execution_jitter": [0.0, 0.5]
+    }
+  },
+  "proposer": {
+    "name": "codex",
+    "model": "gpt-5.4",
+    "reasoning_effort": "high",
+    "profile": null,
+    "timeout_seconds": 900
+  },
+  "bilevel": {
+    "request": "Calibrate a digital twin from the supplied KPI evidence while diagnostic feedback becomes progressively more visible.",
+    "iterations": 6,
+    "candidates_per_iteration": 1,
+    "feedback_visibility": [
+      "none",
+      "score_only",
+      "score_only",
+      "score_only",
+      "full",
+      "full"
+    ],
+    "utility_weights": {
+      "fit_error": 1.0
+    },
+    "feedback_top_k": 3,
+    "base_seed": 0,
+    "nsga2": {
+      "population_size": 160,
+      "max_generations": 80,
+      "max_evaluations": 12960,
+      "plateau_patience": 12,
+      "minimum_improvement": 0.0,
+      "crossover_probability": 0.9,
+      "mutation_probability": "one_over_dimension",
+      "categorical_mutation_probability": "one_over_dimension",
+      "crossover_eta": 20.0,
+      "mutation_eta": 20.0
+    }
+  }
+}

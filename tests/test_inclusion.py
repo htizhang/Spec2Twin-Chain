@@ -19,10 +19,8 @@ def _json(relative_path: str) -> dict[str, object]:
 
 
 def _scenarios():
-    names = _json("config.json")["scenarios"]
-    return load_inclusion_scenarios(
-        tuple(EXPERIMENT / "fixtures" / name for name in names)
-    )
+    names = _json("config.json")["task"]["scenarios"]
+    return load_inclusion_scenarios(tuple(EXPERIMENT / name for name in names))
 
 
 def _parameters(configuration: dict[str, object]) -> dict[str, float]:
@@ -92,15 +90,15 @@ def test_inclusion_archive_members_recompute_their_committed_objectives() -> Non
 
 
 def test_inclusion_scenarios_load_in_original_pack_order() -> None:
-    names = _json("config.json")["scenarios"]
+    names = _json("config.json")["task"]["scenarios"]
     scenarios = _scenarios()
 
     assert names == [
-        "inclusion_scenario_low_congestion.json",
-        "inclusion_scenario_high_congestion.json",
-        "inclusion_scenario_fee_spike.json",
-        "inclusion_scenario_replacement.json",
-        "inclusion_scenario_target_horizon.json",
+        "fixtures/inclusion_scenario_low_congestion.json",
+        "fixtures/inclusion_scenario_high_congestion.json",
+        "fixtures/inclusion_scenario_fee_spike.json",
+        "fixtures/inclusion_scenario_replacement.json",
+        "fixtures/inclusion_scenario_target_horizon.json",
     ]
     assert [scenario.scenario_class for scenario in scenarios] == [
         "low_congestion",

@@ -1,5 +1,45 @@
 {
-  "scenarios": [
-    "slot_2_2a_reference_0001.json"
-  ]
+  "kind": "bilevel",
+  "task": {
+    "name": "mev",
+    "scenarios": [
+      "fixtures/slot_2_2a_reference_0001.json"
+    ],
+    "experiment_ranges": {
+      "mev_search_budget_ms": [1000.0, 12000.0],
+      "mev_timeout_reserve_ms": [0.0, 3000.0]
+    }
+  },
+  "proposer": {
+    "name": "codex",
+    "model": "gpt-5.4",
+    "reasoning_effort": "high",
+    "profile": null,
+    "timeout_seconds": 900
+  },
+  "bilevel": {
+    "request": "Construct an exact conflict-aware block-building policy that captures the fixture value within its time budget.",
+    "iterations": 6,
+    "candidates_per_iteration": 4,
+    "feedback_visibility": ["full", "full", "full", "full", "full", "full"],
+    "utility_weights": {
+      "J_fit": 1.0,
+      "J_stab": 0.75,
+      "J_cost": 0.25
+    },
+    "feedback_top_k": 3,
+    "base_seed": 73,
+    "nsga2": {
+      "population_size": 64,
+      "max_generations": 40,
+      "max_evaluations": 2624,
+      "plateau_patience": 20,
+      "minimum_improvement": 1e-9,
+      "crossover_probability": 0.9,
+      "mutation_probability": "one_over_dimension",
+      "categorical_mutation_probability": "one_over_dimension",
+      "crossover_eta": 20.0,
+      "mutation_eta": 20.0
+    }
+  }
 }

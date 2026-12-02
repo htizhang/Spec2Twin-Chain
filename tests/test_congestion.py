@@ -18,10 +18,8 @@ def _json(relative_path: str) -> dict[str, object]:
 
 
 def _scenarios():
-    names = _json("config.json")["scenarios"]
-    return load_congestion_scenarios(
-        tuple(EXPERIMENT / "fixtures" / name for name in names)
-    )
+    names = _json("config.json")["task"]["scenarios"]
+    return load_congestion_scenarios(tuple(EXPERIMENT / name for name in names))
 
 
 def test_congestion_selected_configuration_reproduces_committed_results() -> None:
@@ -54,16 +52,16 @@ def test_congestion_selected_configuration_reproduces_committed_results() -> Non
 
 
 def test_congestion_scenarios_load_in_original_pack_order() -> None:
-    scenario_names = _json("config.json")["scenarios"]
+    scenario_names = _json("config.json")["task"]["scenarios"]
     scenarios = _scenarios()
 
     assert tuple(scenario_names) == (
-        "peak_load_tps_spike.json",
-        "gas_spike_trace.json",
-        "throughput_collapse.json",
+        "fixtures/peak_load_tps_spike.json",
+        "fixtures/gas_spike_trace.json",
+        "fixtures/throughput_collapse.json",
     )
     assert tuple(item.scenario_id for item in scenarios) == tuple(
-        name.removesuffix(".json") for name in scenario_names
+        Path(name).stem for name in scenario_names
     )
 
 

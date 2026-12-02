@@ -1,9 +1,51 @@
 {
-  "scenarios": [
-    "inclusion_scenario_low_congestion.json",
-    "inclusion_scenario_high_congestion.json",
-    "inclusion_scenario_fee_spike.json",
-    "inclusion_scenario_replacement.json",
-    "inclusion_scenario_target_horizon.json"
-  ]
+  "kind": "bilevel",
+  "task": {
+    "name": "inclusion",
+    "scenarios": [
+      "fixtures/inclusion_scenario_low_congestion.json",
+      "fixtures/inclusion_scenario_high_congestion.json",
+      "fixtures/inclusion_scenario_fee_spike.json",
+      "fixtures/inclusion_scenario_replacement.json",
+      "fixtures/inclusion_scenario_target_horizon.json"
+    ],
+    "experiment_ranges": {
+      "inclusion_base_fee_multiplier": [1.0, 10.0],
+      "inclusion_urgency_gain": [0.0, 1.0],
+      "inclusion_replacement_bump_pct": [10.0, 100.0],
+      "inclusion_target_horizon_blocks": [1.0, 32.0]
+    }
+  },
+  "proposer": {
+    "name": "codex",
+    "model": "gpt-5.4",
+    "reasoning_effort": "high",
+    "profile": null,
+    "timeout_seconds": 900
+  },
+  "bilevel": {
+    "request": "Construct a sender inclusion policy that meets the fixture reliability target while controlling fee and replacement costs.",
+    "iterations": 6,
+    "candidates_per_iteration": 4,
+    "feedback_visibility": ["full", "full", "full", "full", "full", "full"],
+    "utility_weights": {
+      "J_fit": 1.0,
+      "J_stab": 1.0,
+      "J_cost": 0.01
+    },
+    "feedback_top_k": 3,
+    "base_seed": 43,
+    "nsga2": {
+      "population_size": 48,
+      "max_generations": 30,
+      "max_evaluations": 1488,
+      "plateau_patience": 4,
+      "minimum_improvement": 1e-9,
+      "crossover_probability": 0.9,
+      "mutation_probability": "one_over_dimension",
+      "categorical_mutation_probability": "one_over_dimension",
+      "crossover_eta": 20.0,
+      "mutation_eta": 20.0
+    }
+  }
 }

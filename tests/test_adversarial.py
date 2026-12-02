@@ -24,10 +24,8 @@ def _selected_parameters() -> dict[str, float]:
 
 
 def _scenarios():
-    names = _json("config.json")["scenarios"]
-    return load_adversarial_scenarios(
-        tuple(EXPERIMENT / "fixtures" / name for name in names)
-    )
+    names = _json("config.json")["task"]["scenarios"]
+    return load_adversarial_scenarios(tuple(EXPERIMENT / name for name in names))
 
 
 def test_adversarial_selected_configuration_reproduces_committed_results() -> None:
@@ -60,15 +58,15 @@ def test_adversarial_selected_configuration_reproduces_committed_results() -> No
 
 
 def test_adversarial_scenarios_load_in_original_pack_order() -> None:
-    scenario_names = _json("config.json")["scenarios"]
+    scenario_names = _json("config.json")["task"]["scenarios"]
     scenarios = _scenarios()
 
     assert tuple(scenario_names) == (
-        "attack_scenario_mempool_spam.json",
-        "attack_scenario_frontrunning_injection.json",
-        "attack_scenario_eclipse_network_impairment.json",
-        "attack_scenario_selfish_mining_timing.json",
-        "attack_scenario_covert_replacement.json",
+        "fixtures/attack_scenario_mempool_spam.json",
+        "fixtures/attack_scenario_frontrunning_injection.json",
+        "fixtures/attack_scenario_eclipse_network_impairment.json",
+        "fixtures/attack_scenario_selfish_mining_timing.json",
+        "fixtures/attack_scenario_covert_replacement.json",
     )
     assert tuple(item.scenario_id for item in scenarios) == (
         "attack_mempool_spam",

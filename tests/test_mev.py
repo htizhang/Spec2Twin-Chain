@@ -19,8 +19,8 @@ def _json(relative_path: str) -> dict[str, object]:
 
 
 def _scenarios():
-    names = _json("config.json")["scenarios"]
-    return load_mev_scenarios(tuple(EXPERIMENT / "fixtures" / name for name in names))
+    names = _json("config.json")["task"]["scenarios"]
+    return load_mev_scenarios(tuple(EXPERIMENT / name for name in names))
 
 
 def _selected_parameters() -> dict[str, float]:
@@ -103,10 +103,10 @@ def test_mev_available_value_is_computed_independently_of_capture() -> None:
 def test_mev_scenarios_load_in_config_order_and_reject_empty_inputs(
     tmp_path: Path,
 ) -> None:
-    names = _json("config.json")["scenarios"]
+    names = _json("config.json")["task"]["scenarios"]
     scenarios = _scenarios()
 
-    assert names == ["slot_2_2a_reference_0001.json"]
+    assert names == ["fixtures/slot_2_2a_reference_0001.json"]
     assert [scenario.slot_id for scenario in scenarios] == ["slot_2_2a_reference_0001"]
     with pytest.raises(ValueError, match="at least one scenario path"):
         load_mev_scenarios(())
