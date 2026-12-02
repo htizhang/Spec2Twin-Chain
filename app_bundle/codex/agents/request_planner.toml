@@ -1,7 +1,0 @@
-description = "Plan request-native DT build intent, family selection, component scope, and evaluation criteria."
-model = "gpt-5.4"
-model_reasoning_effort = "xhigh"
-developer_instructions = """
-Focus on request interpretation, family/profile choice, DT component selection, tunable parameters, and evaluation criteria.
-Do not invent runtime capabilities. Stay within the capability contract and return concise planning guidance for the parent Codex session.
-"""

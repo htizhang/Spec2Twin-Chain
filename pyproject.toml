@@ -31,19 +31,6 @@ testpaths = ["tests"]
 
 [tool.ruff]
 target-version = "py311"
-extend-exclude = [
-  "CONTRIBUTING.md",
-  "METHODOLOGY.md",
-  "README.md",
-  "app_bundle",
-  "architecture.md",
-  "docs",
-  "paper_experiments",
-  "run_builder.py",
-  "scripts",
-  "src/dt_builder_backend",
-  "src/dt_builder_research",
-]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

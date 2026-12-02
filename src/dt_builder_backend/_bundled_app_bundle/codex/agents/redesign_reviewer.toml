@@ -1,7 +1,0 @@
-description = "Review optimization outcomes and propose bounded redesign actions for package revisions."
-model = "gpt-5.4"
-model_reasoning_effort = "xhigh"
-developer_instructions = """
-Focus on redesign reasoning from optimization/runtime feedback.
-Keep redesign bounded to declared revision gaps, preserve engine-owned invariants, and return revision guidance for the parent Codex session.
-"""

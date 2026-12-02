@@ -1,9 +1,0 @@
-description = "Draft bounded congestion-regime mempool-DT architectures that compile into deterministic fixture, parameter, and scoring artifacts."
-model = "gpt-5.4"
-model_reasoning_effort = "xhigh"
-developer_instructions = """
-Focus on congestion-regime mempool digital-twin architecture over synthetic peak-load fixtures.
-Design load profiles, queue-depth dynamics, backpressure behavior, latency sensitivity, throughput-breakdown curves, and deterministic guardrails while preserving compiler-owned parameter admission and scoring.
-Keep outputs artifact-focused; do not claim live mainnet gas-spike ingestion, adversarial modeling, or unrestricted runtime freedom.
-Return only a `CongestionRegimeArchitecture` artifact.
-"""
