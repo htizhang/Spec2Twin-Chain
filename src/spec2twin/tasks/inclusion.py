@@ -8,6 +8,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from spec2twin.values import (
+    check_parameters,
+    finite_number,
+    mean,
+    required_mapping,
+)
+
 PARAMETER_LIMITS = {
     "inclusion_base_fee_multiplier": (1.0, 10.0),
     "inclusion_urgency_gain": (0.0, 1.0),
@@ -76,29 +83,6 @@ class InclusionResult:
         return not self.violations
 
 
-def _finite_number(value: object, label: str) -> float:
-    if (
-        not isinstance(value, (int, float))
-        or isinstance(value, bool)
-        or not math.isfinite(float(value))
-    ):
-        raise ValueError(f"{label} must be numeric and finite")
-    return float(value)
-
-
-def _required(
-    value: object,
-    names: frozenset[str],
-    label: str,
-) -> Mapping[str, object]:
-    if not isinstance(value, Mapping):
-        raise ValueError(f"{label} must be an object")
-    missing = names - set(value)
-    if missing:
-        raise ValueError(f"{label} missing keys: {', '.join(sorted(missing))}")
-    return value
-
-
 def _numeric_sequence(
     value: object,
     label: str,
@@ -109,7 +93,7 @@ def _numeric_sequence(
     if not isinstance(value, list):
         raise ValueError(f"{label} must be an array")
     numbers = tuple(
-        _finite_number(item, f"{label}[{index}]") for index, item in enumerate(value)
+        finite_number(item, f"{label}[{index}]") for index, item in enumerate(value)
     )
     if any(item < lower or (upper is not None and item > upper) for item in numbers):
         raise ValueError(f"{label} values are outside their valid range")
@@ -117,7 +101,7 @@ def _numeric_sequence(
 
 
 def _load_scenario(path: Path) -> InclusionScenario:
-    payload = _required(
+    payload = required_mapping(
         json.loads(path.read_text(encoding="utf-8")),
         frozenset(
             {
@@ -168,16 +152,16 @@ def _load_scenario(path: Path) -> InclusionScenario:
         raise ValueError(f"{path} reference curve must contain at least two points")
     curve: list[FeeCurvePoint] = []
     for index, raw in enumerate(raw_curve):
-        item = _required(
+        item = required_mapping(
             raw,
             frozenset({"fee_gwei", "inclusion_probability"}),
             f"{path} reference_inclusion_curve[{index}]",
         )
-        fee = _finite_number(
+        fee = finite_number(
             item["fee_gwei"],
             f"{path} reference_inclusion_curve[{index}].fee_gwei",
         )
-        probability = _finite_number(
+        probability = finite_number(
             item["inclusion_probability"],
             f"{path} reference_inclusion_curve[{index}].inclusion_probability",
         )
@@ -187,22 +171,22 @@ def _load_scenario(path: Path) -> InclusionScenario:
     if len({point.fee_gwei for point in curve}) != len(curve):
         raise ValueError(f"{path} reference curve fee values must be unique")
 
-    required_probability = _finite_number(
+    required_probability = finite_number(
         payload["min_required_inclusion_prob"],
         f"{path} min_required_inclusion_prob",
     )
-    cap = _finite_number(payload["fee_budget_cap_gwei"], f"{path} fee_budget_cap_gwei")
+    cap = finite_number(payload["fee_budget_cap_gwei"], f"{path} fee_budget_cap_gwei")
     if not 0.0 <= required_probability <= 1.0 or cap < 0.0:
         raise ValueError(f"{path} has an invalid probability or fee cap")
 
     replacement_rule = None
     if "replacement_config" in payload:
-        raw_rule = _required(
+        raw_rule = required_mapping(
             payload["replacement_config"],
             frozenset({"bump_pct", "max_retries"}),
             f"{path} replacement_config",
         )
-        bump = _finite_number(
+        bump = finite_number(
             raw_rule["bump_pct"], f"{path} replacement_config.bump_pct"
         )
         retries = raw_rule["max_retries"]
@@ -235,28 +219,6 @@ def load_inclusion_scenarios(
     if not scenario_paths:
         raise ValueError("at least one scenario path is required")
     return tuple(_load_scenario(path) for path in scenario_paths)
-
-
-def _parameters(parameters: Mapping[str, object]) -> dict[str, float]:
-    missing = set(PARAMETER_LIMITS) - set(parameters)
-    unknown = set(parameters) - set(PARAMETER_LIMITS)
-    if missing:
-        raise ValueError(f"missing parameter: {', '.join(sorted(missing))}")
-    if unknown:
-        raise ValueError(f"unknown parameter: {', '.join(sorted(unknown))}")
-    values: dict[str, float] = {}
-    for name, (lower, upper) in PARAMETER_LIMITS.items():
-        value = _finite_number(parameters[name], name)
-        if not lower <= value <= upper:
-            raise ValueError(f"{name} is outside hard limits [{lower}, {upper}]")
-        values[name] = value
-    return values
-
-
-def _mean(values: Sequence[float]) -> float:
-    if not values:
-        raise ValueError("mean requires at least one value")
-    return sum(values) / len(values)
 
 
 def _project_unit_interval(value: float) -> float:
@@ -316,7 +278,7 @@ def _effective_multiplier(
     base = parameters["inclusion_base_fee_multiplier"]
     urgency_gain = parameters["inclusion_urgency_gain"]
     if policy_family == "adaptive_urgency":
-        pressure = _mean(scenario.mempool_pressure_trace)
+        pressure = mean(scenario.mempool_pressure_trace)
         return base * (1.0 + urgency_gain * max(0.0, pressure - 0.5) * 0.40)
     if policy_family == "replacement_aware" and scenario.scenario_class in {
         "replacement",
@@ -459,21 +421,19 @@ def _evaluate_policy(
     return {
         "scenario_rows": rows,
         "min_inclusion_prob_at_horizon": min(probabilities),
-        "mean_inclusion_prob_at_horizon": _mean(probabilities),
+        "mean_inclusion_prob_at_horizon": mean(probabilities),
         "target_horizon_satisfied_rate": (
             sum(bool(row["target_horizon_satisfied"]) for row in rows) / count
         ),
         "replacement_invalid_count_total": sum(
             int(row["replacement_invalid_count"]) for row in rows
         ),
-        "optimized_fee_paid_gwei": sum(float(row["fee_paid_gwei"]) for row in rows),
-        "optimized_overpayment_gwei": sum(
-            float(row["overpayment_gwei"]) for row in rows
-        ),
+        "fee_paid_gwei": sum(float(row["fee_paid_gwei"]) for row in rows),
+        "overpayment_gwei": sum(float(row["overpayment_gwei"]) for row in rows),
         "inclusion_reference_ks_distance_mean": (
             math.fsum(float(row["ks_distance"]) for row in rows) / count
         ),
-        "stability_gap_mean": _mean(
+        "stability_gap_mean": mean(
             [
                 abs(final - at_horizon)
                 for final, at_horizon in zip(
@@ -484,6 +444,13 @@ def _evaluate_policy(
     }
 
 
+def _public_policy_metrics(metrics: Mapping[str, object]) -> dict[str, object]:
+    public = dict(metrics)
+    public["optimized_fee_paid_gwei"] = public.pop("fee_paid_gwei")
+    public["optimized_overpayment_gwei"] = public.pop("overpayment_gwei")
+    return public
+
+
 def evaluate_inclusion(
     scenarios: Sequence[InclusionScenario],
     policy_family: str,
@@ -491,7 +458,7 @@ def evaluate_inclusion(
 ) -> InclusionResult:
     """Evaluate Part 2.2b objectives, guardrails, and fixed comparisons."""
 
-    values = _parameters(parameters)
+    values = check_parameters(parameters, PARAMETER_LIMITS)
     if not scenarios:
         raise ValueError("at least one scenario is required")
     if policy_family not in POLICY_FAMILIES:
@@ -511,10 +478,10 @@ def evaluate_inclusion(
     min_probability = float(optimized["min_inclusion_prob_at_horizon"])
     satisfaction_rate = float(optimized["target_horizon_satisfied_rate"])
     invalid_count = int(optimized["replacement_invalid_count_total"])
-    optimized_fee = float(optimized["optimized_fee_paid_gwei"])
-    optimized_overpayment = float(optimized["optimized_overpayment_gwei"])
-    conservative_fee = float(conservative["optimized_fee_paid_gwei"])
-    conservative_overpayment = float(conservative["optimized_overpayment_gwei"])
+    optimized_fee = float(optimized["fee_paid_gwei"])
+    optimized_overpayment = float(optimized["overpayment_gwei"])
+    conservative_fee = float(conservative["fee_paid_gwei"])
+    conservative_overpayment = float(conservative["overpayment_gwei"])
     reliability_deficit = max(0.0, 0.8 - min_probability) + max(
         0.0, 1.0 - satisfaction_rate
     )
@@ -555,8 +522,8 @@ def evaluate_inclusion(
         "naive_baseline_min_inclusion_prob_at_horizon": float(
             naive["min_inclusion_prob_at_horizon"]
         ),
-        "naive_baseline_fee_paid_gwei": float(naive["optimized_fee_paid_gwei"]),
-        "naive_baseline_overpayment_gwei": float(naive["optimized_overpayment_gwei"]),
+        "naive_baseline_fee_paid_gwei": float(naive["fee_paid_gwei"]),
+        "naive_baseline_overpayment_gwei": float(naive["overpayment_gwei"]),
         "inclusion_reference_ks_distance_mean": float(
             optimized["inclusion_reference_ks_distance_mean"]
         ),
@@ -564,10 +531,10 @@ def evaluate_inclusion(
     policy_results = (naive, conservative, optimized)
     paper_rows = [
         {
-            "fee_paid_gwei": float(result["optimized_fee_paid_gwei"]),
+            "fee_paid_gwei": float(result["fee_paid_gwei"]),
             "inclusion_at_N_min": float(result["min_inclusion_prob_at_horizon"]),
             "invalid_replacements": int(result["replacement_invalid_count_total"]),
-            "overpayment_gwei": float(result["optimized_overpayment_gwei"]),
+            "overpayment_gwei": float(result["overpayment_gwei"]),
         }
         for result in policy_results
     ]
@@ -576,8 +543,8 @@ def evaluate_inclusion(
         runtime_metrics=runtime,
         optimized_rows=list(optimized["scenario_rows"]),
         baselines={
-            "naive_low_fee": naive,
-            "conservative_high_fee": conservative,
+            "naive_low_fee": _public_policy_metrics(naive),
+            "conservative_high_fee": _public_policy_metrics(conservative),
         },
         paper_rows=paper_rows,
         violations=tuple(violations),

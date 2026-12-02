@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
-import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations
 from pathlib import Path
+
+from spec2twin.values import check_parameters, finite_number, required_mapping
 
 PARAMETER_LIMITS = {
     "mev_search_budget_ms": (1_000.0, 12_000.0),
@@ -54,35 +55,12 @@ class MevResult:
         return not self.violations
 
 
-def _finite_number(value: object, label: str) -> float:
-    if (
-        not isinstance(value, (int, float))
-        or isinstance(value, bool)
-        or not math.isfinite(float(value))
-    ):
-        raise ValueError(f"{label} must be numeric and finite")
-    return float(value)
-
-
 def _positive_integer(value: object, label: str, *, allow_zero: bool) -> int:
     if not isinstance(value, int) or isinstance(value, bool):
         raise ValueError(f"{label} must be an integer")
     minimum = 0 if allow_zero else 1
     if value < minimum:
         raise ValueError(f"{label} must be at least {minimum}")
-    return value
-
-
-def _required(
-    value: object,
-    names: frozenset[str],
-    label: str,
-) -> Mapping[str, object]:
-    if not isinstance(value, Mapping):
-        raise ValueError(f"{label} must be an object")
-    missing = names - set(value)
-    if missing:
-        raise ValueError(f"{label} missing keys: {', '.join(sorted(missing))}")
     return value
 
 
@@ -115,7 +93,7 @@ def _conflict_map(value: object, label: str) -> dict[str, frozenset[str]]:
 
 
 def _load_scenario(path: Path) -> MevScenario:
-    payload = _required(
+    payload = required_mapping(
         json.loads(path.read_text(encoding="utf-8")),
         frozenset(
             {
@@ -144,7 +122,7 @@ def _load_scenario(path: Path) -> MevScenario:
     bundles: list[Bundle] = []
     for index, raw in enumerate(raw_bundles):
         label = f"{path} candidate_bundles[{index}]"
-        item = _required(
+        item = required_mapping(
             raw,
             frozenset(
                 {
@@ -161,9 +139,7 @@ def _load_scenario(path: Path) -> MevScenario:
         bundle_id = item["bundle_id"]
         if not isinstance(bundle_id, str) or not bundle_id:
             raise ValueError(f"{label}.bundle_id must be a non-empty string")
-        gross_value = _finite_number(
-            item["gross_value_eth"], f"{label}.gross_value_eth"
-        )
+        gross_value = finite_number(item["gross_value_eth"], f"{label}.gross_value_eth")
         if gross_value < 0.0:
             raise ValueError(f"{label}.gross_value_eth must be nonnegative")
         bundles.append(
@@ -188,17 +164,17 @@ def _load_scenario(path: Path) -> MevScenario:
     if len(set(bundle_ids)) != len(bundle_ids):
         raise ValueError(f"{path} bundle_id values must be unique")
 
-    baseline = _required(
+    baseline = required_mapping(
         payload["baseline_outcome"],
         frozenset({"total_value_eth"}),
         f"{path} baseline_outcome",
     )
-    reference = _required(
+    reference = required_mapping(
         payload["reference_outcome"],
         frozenset({"selected_bundle_ids", "total_value_eth"}),
         f"{path} reference_outcome",
     )
-    perturbations = _required(
+    perturbations = required_mapping(
         payload["perturbations"],
         frozenset(
             {
@@ -213,10 +189,10 @@ def _load_scenario(path: Path) -> MevScenario:
         slot_id=slot_id,
         time_budget_ms=time_budget,
         bundles=tuple(bundles),
-        baseline_value_eth=_finite_number(
+        baseline_value_eth=finite_number(
             baseline["total_value_eth"], f"{path} baseline total value"
         ),
-        reference_value_eth=_finite_number(
+        reference_value_eth=finite_number(
             reference["total_value_eth"], f"{path} reference total value"
         ),
         reference_bundle_ids=_string_sequence(
@@ -243,22 +219,6 @@ def load_mev_scenarios(scenario_paths: Sequence[Path]) -> tuple[MevScenario, ...
     if not scenario_paths:
         raise ValueError("at least one scenario path is required")
     return tuple(_load_scenario(path) for path in scenario_paths)
-
-
-def _parameters(parameters: Mapping[str, object]) -> dict[str, float]:
-    missing = set(PARAMETER_LIMITS) - set(parameters)
-    unknown = set(parameters) - set(PARAMETER_LIMITS)
-    if missing:
-        raise ValueError(f"missing parameter: {', '.join(sorted(missing))}")
-    if unknown:
-        raise ValueError(f"unknown parameter: {', '.join(sorted(unknown))}")
-    values: dict[str, float] = {}
-    for name, (lower, upper) in PARAMETER_LIMITS.items():
-        value = _finite_number(parameters[name], name)
-        if not lower <= value <= upper:
-            raise ValueError(f"{name} is outside hard limits [{lower}, {upper}]")
-        values[name] = value
-    return values
 
 
 def _effective_value(bundle: Bundle, scenario: MevScenario) -> float:
@@ -342,7 +302,7 @@ def evaluate_mev(
 ) -> MevResult:
     """Evaluate the exact-subset policy used for Part 2.2a."""
 
-    values = _parameters(parameters)
+    values = check_parameters(parameters, PARAMETER_LIMITS)
     if not scenarios:
         raise ValueError("at least one scenario is required")
     if len(scenarios) != 1:

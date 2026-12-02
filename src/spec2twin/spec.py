@@ -7,7 +7,7 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
-Number = int | float
+from spec2twin.values import Number, is_number
 
 
 @dataclass(frozen=True, slots=True)
@@ -185,10 +185,6 @@ PARAMETERS: Mapping[str, ParameterDefinition] = MappingProxyType(
 )
 
 
-def _is_number(value: object) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
-
-
 def _range_violation(
     name: str,
     value: object,
@@ -198,7 +194,7 @@ def _range_violation(
     path = f"{path_prefix}.{name}"
     if not isinstance(value, NumericRange):
         return Violation("range_shape", path, "expected NumericRange")
-    if not _is_number(value.lower) or not _is_number(value.upper):
+    if not is_number(value.lower) or not is_number(value.upper):
         return Violation("range_type", path, "endpoints must be numeric")
     if not math.isfinite(float(value.lower)) or not math.isfinite(float(value.upper)):
         return Violation("range_finite", path, "endpoints must be finite")

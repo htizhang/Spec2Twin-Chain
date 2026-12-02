@@ -8,6 +8,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from spec2twin.values import (
+    check_parameters,
+    finite_number,
+    mean,
+    required_mapping,
+)
+
 PARAMETER_LIMITS = {
     "congestion_traffic_rate_multiplier": (0.5, 2.0),
     "congestion_queue_threshold": (100.0, 5_000.0),
@@ -43,31 +50,8 @@ class CongestionResult:
         return not self.violations
 
 
-def _finite_number(value: object, label: str) -> float:
-    if (
-        not isinstance(value, (int, float))
-        or isinstance(value, bool)
-        or not math.isfinite(float(value))
-    ):
-        raise ValueError(f"{label} must be numeric and finite")
-    return float(value)
-
-
-def _required_keys(
-    value: object,
-    required: frozenset[str],
-    label: str,
-) -> Mapping[str, object]:
-    if not isinstance(value, Mapping):
-        raise ValueError(f"{label} must be an object")
-    missing = required - set(value)
-    if missing:
-        raise ValueError(f"{label} missing keys: {', '.join(sorted(missing))}")
-    return value
-
-
 def _load_scenario(path: Path) -> CongestionScenario:
-    payload = _required_keys(
+    payload = required_mapping(
         json.loads(path.read_text(encoding="utf-8")),
         frozenset(
             {
@@ -121,13 +105,13 @@ def _load_scenario(path: Path) -> CongestionScenario:
         }
     )
     for index, raw in enumerate(raw_profile):
-        item = _required_keys(raw, profile_keys, f"{path} load_profile[{index}]")
+        item = required_mapping(raw, profile_keys, f"{path} load_profile[{index}]")
         tick = item["tick"]
         if not isinstance(tick, int) or isinstance(tick, bool) or tick < 0:
             raise ValueError(f"{path} load_profile[{index}].tick must be nonnegative")
         row: dict[str, float | int] = {"tick": tick}
         for name in profile_keys - {"tick"}:
-            row[name] = _finite_number(
+            row[name] = finite_number(
                 item[name], f"{path} load_profile[{index}].{name}"
             )
         if row["block_capacity_tps"] <= 0 or row["gas_multiplier"] <= 0:
@@ -135,13 +119,13 @@ def _load_scenario(path: Path) -> CongestionScenario:
         profile.append(row)
 
     for index, raw in enumerate(raw_reference):
-        item = _required_keys(raw, reference_keys, f"{path} reference_curve[{index}]")
+        item = required_mapping(raw, reference_keys, f"{path} reference_curve[{index}]")
         tick = item["tick"]
         if tick != profile[index]["tick"]:
             raise ValueError(f"{path} reference ticks must match load profile")
         row = {"tick": int(tick)}
         for name in reference_keys - {"tick"}:
-            row[name] = _finite_number(
+            row[name] = finite_number(
                 item[name], f"{path} reference_curve[{index}].{name}"
             )
         reference.append(row)
@@ -154,14 +138,14 @@ def _load_scenario(path: Path) -> CongestionScenario:
             "no_simulation_divergence",
         }
     )
-    raw_guardrails = _required_keys(
+    raw_guardrails = required_mapping(
         payload["guardrails"], guardrail_keys, f"{path} guardrails"
     )
     no_divergence = raw_guardrails["no_simulation_divergence"]
     if not isinstance(no_divergence, bool):
         raise ValueError(f"{path} no_simulation_divergence must be boolean")
     guardrails: dict[str, float | bool] = {
-        name: _finite_number(raw_guardrails[name], f"{path} guardrails.{name}")
+        name: finite_number(raw_guardrails[name], f"{path} guardrails.{name}")
         for name in guardrail_keys - {"no_simulation_divergence"}
     }
     guardrails["no_simulation_divergence"] = no_divergence
@@ -182,28 +166,6 @@ def load_congestion_scenarios(
     if not scenario_paths:
         raise ValueError("at least one scenario path is required")
     return tuple(_load_scenario(path) for path in scenario_paths)
-
-
-def _parameters(parameters: Mapping[str, object]) -> dict[str, float]:
-    missing = set(PARAMETER_LIMITS) - set(parameters)
-    unknown = set(parameters) - set(PARAMETER_LIMITS)
-    if missing:
-        raise ValueError(f"missing parameter: {', '.join(sorted(missing))}")
-    if unknown:
-        raise ValueError(f"unknown parameter: {', '.join(sorted(unknown))}")
-    values: dict[str, float] = {}
-    for name, (lower, upper) in PARAMETER_LIMITS.items():
-        value = _finite_number(parameters[name], name)
-        if not lower <= value <= upper:
-            raise ValueError(f"{name} is outside hard limits [{lower}, {upper}]")
-        values[name] = value
-    return values
-
-
-def _mean(values: tuple[float, ...]) -> float:
-    if not values:
-        raise ValueError("mean requires at least one value")
-    return sum(values) / len(values)
 
 
 def _evaluate_scenario(
@@ -265,13 +227,13 @@ def _evaluate_scenario(
         float(point["throughput_tps"]) - float(reference["throughput_tps"])
         for point, reference in zip(curve, scenario.reference_curve, strict=True)
     )
-    rms_error = math.sqrt(_mean(tuple(value * value for value in errors)))
+    rms_error = math.sqrt(mean(tuple(value * value for value in errors)))
     deltas = tuple(
         float(curve[index]["latency_ms"]) - float(curve[index - 1]["latency_ms"])
         for index in range(1, len(curve))
     )
-    delta_mean = _mean(deltas)
-    latency_variance = _mean(tuple((value - delta_mean) ** 2 for value in deltas))
+    delta_mean = mean(deltas)
+    latency_variance = mean(tuple((value - delta_mean) ** 2 for value in deltas))
     max_queue = max(float(point["queue_depth_txs"]) for point in curve)
     max_eviction = max(float(point["eviction_rate"]) for point in curve)
     min_throughput = min(float(point["throughput_tps"]) for point in curve)
@@ -322,7 +284,7 @@ def evaluate_congestion(
 ) -> CongestionResult:
     """Evaluate Part 2.1a objectives and guardrails."""
 
-    values = _parameters(parameters)
+    values = check_parameters(parameters, PARAMETER_LIMITS)
     if not scenarios:
         raise ValueError("at least one scenario is required")
     evaluations = tuple(
@@ -371,16 +333,16 @@ def evaluate_congestion(
         "congestion_breakdown_threshold_tps": min(
             float(item["breakdown_threshold"]) for _, item in evaluations
         ),
-        "congestion_rms_throughput_error": _mean(rms_errors),
-        "congestion_latency_oscillation_variance": _mean(variances),
+        "congestion_rms_throughput_error": mean(rms_errors),
+        "congestion_latency_oscillation_variance": mean(variances),
         "congestion_evaluation_cost_units": total_cost,
         "congestion_diverged": any(bool(item["diverged"]) for _, item in evaluations),
         "congestion_guardrails_satisfied": guardrails_satisfied,
     }
     return CongestionResult(
         objectives={
-            "J_fit": _mean(rms_errors),
-            "J_stab": _mean(variances),
+            "J_fit": mean(rms_errors),
+            "J_stab": mean(variances),
             "J_cost": total_cost,
         },
         runtime_metrics=runtime,

@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 
 from spec2twin.spec import Architecture
 from spec2twin.twin import KPIValue, Number, run_twin
+from spec2twin.values import finite_number
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,16 +27,6 @@ class CalibrationResult:
     fit: FitResult
 
 
-def _number(value: object, *, label: str) -> float:
-    if (
-        not isinstance(value, (int, float))
-        or isinstance(value, bool)
-        or not math.isfinite(float(value))
-    ):
-        raise ValueError(f"{label} must be numeric and finite")
-    return float(value)
-
-
 def fit_kpis(
     evidence_kpis: Mapping[str, Number],
     twin_kpis: Mapping[str, KPIValue],
@@ -50,8 +40,8 @@ def fit_kpis(
     for name, raw_target in evidence_kpis.items():
         if name not in twin_kpis:
             raise ValueError(f"missing twin KPI: {name}")
-        target = _number(raw_target, label=f"evidence KPI {name}")
-        value = _number(twin_kpis[name], label=f"twin KPI {name}")
+        target = finite_number(raw_target, f"evidence KPI {name}")
+        value = finite_number(twin_kpis[name], f"twin KPI {name}")
         absolute_error = abs(value - target)
         denominator = abs(target) if abs(target) > 1e-9 else 1.0
         relative_error = absolute_error / denominator

@@ -8,6 +8,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from spec2twin.values import (
+    check_parameters,
+    finite_number,
+    mean,
+    required_mapping,
+)
+
 ATTACK_CHANNELS = {
     "mempool_spam": "tx_pool",
     "frontrunning_injection": "block_candidate",
@@ -57,29 +64,6 @@ class AdversarialResult:
         return not self.violations
 
 
-def _finite_number(value: object, label: str) -> float:
-    if (
-        not isinstance(value, (int, float))
-        or isinstance(value, bool)
-        or not math.isfinite(float(value))
-    ):
-        raise ValueError(f"{label} must be numeric and finite")
-    return float(value)
-
-
-def _required(
-    value: object,
-    names: frozenset[str],
-    label: str,
-) -> Mapping[str, object]:
-    if not isinstance(value, Mapping):
-        raise ValueError(f"{label} must be an object")
-    missing = names - set(value)
-    if missing:
-        raise ValueError(f"{label} missing keys: {', '.join(sorted(missing))}")
-    return value
-
-
 def _profile(
     value: object,
     metric: str,
@@ -91,7 +75,7 @@ def _profile(
         raise ValueError(f"{label} must contain at least two points")
     points: list[tuple[int, float]] = []
     for index, raw in enumerate(value):
-        item = _required(
+        item = required_mapping(
             raw,
             frozenset({"block", metric}),
             f"{label}[{index}]",
@@ -99,7 +83,7 @@ def _profile(
         block = item["block"]
         if not isinstance(block, int) or isinstance(block, bool) or block < 0:
             raise ValueError(f"{label}[{index}].block must be nonnegative")
-        measured = _finite_number(item[metric], f"{label}[{index}].{metric}")
+        measured = finite_number(item[metric], f"{label}[{index}].{metric}")
         if not 0.0 <= measured <= 1.0:
             raise ValueError(f"{label}[{index}].{metric} must be in [0, 1]")
         points.append((block, measured))
@@ -107,7 +91,7 @@ def _profile(
 
 
 def _load_scenario(path: Path) -> AttackScenario:
-    payload = _required(
+    payload = required_mapping(
         json.loads(path.read_text(encoding="utf-8")),
         frozenset(
             {
@@ -131,8 +115,8 @@ def _load_scenario(path: Path) -> AttackScenario:
         raise ValueError(f"{path} has unknown attack_class")
     if attack_channel != ATTACK_CHANNELS[attack_class]:
         raise ValueError(f"{path} attack_channel does not match attack_class")
-    budget = _finite_number(payload["adversary_budget"], f"{path} adversary_budget")
-    concealment = _finite_number(
+    budget = finite_number(payload["adversary_budget"], f"{path} adversary_budget")
+    concealment = finite_number(
         payload["concealment_level"], f"{path} concealment_level"
     )
     if budget < 0.0 or not 0.0 <= concealment <= 1.0:
@@ -172,30 +156,8 @@ def load_adversarial_scenarios(
     return tuple(_load_scenario(path) for path in scenario_paths)
 
 
-def _parameters(parameters: Mapping[str, object]) -> dict[str, float]:
-    missing = set(PARAMETER_LIMITS) - set(parameters)
-    unknown = set(parameters) - set(PARAMETER_LIMITS)
-    if missing:
-        raise ValueError(f"missing parameter: {', '.join(sorted(missing))}")
-    if unknown:
-        raise ValueError(f"unknown parameter: {', '.join(sorted(unknown))}")
-    values: dict[str, float] = {}
-    for name, (lower, upper) in PARAMETER_LIMITS.items():
-        value = _finite_number(parameters[name], name)
-        if not lower <= value <= upper:
-            raise ValueError(f"{name} is outside hard limits [{lower}, {upper}]")
-        values[name] = value
-    return values
-
-
-def _mean(values: tuple[float, ...]) -> float:
-    if not values:
-        raise ValueError("mean requires at least one value")
-    return sum(values) / len(values)
-
-
 def _rms(values: tuple[float, ...]) -> float:
-    return math.sqrt(_mean(tuple(value * value for value in values)))
+    return math.sqrt(mean(tuple(value * value for value in values)))
 
 
 def _project_unit_interval(value: float) -> float:
@@ -285,7 +247,7 @@ def _evaluate_scenario(
     anomaly_score = math.fsum(detectability) / len(detectability)
     attack_cost = parameters["adversary_budget"] * parameters["adversary_intensity"]
     defender_cost = (
-        _mean(anomaly_reference)
+        mean(anomaly_reference)
         * parameters["defense_threshold"]
         * scenario.adversary_budget
     )
@@ -361,7 +323,7 @@ def evaluate_adversarial(
 ) -> AdversarialResult:
     """Evaluate Part 2.1b objectives, detection, and guardrails."""
 
-    values = _parameters(parameters)
+    values = check_parameters(parameters, PARAMETER_LIMITS)
     if not scenarios:
         raise ValueError("at least one scenario is required")
     evaluations = tuple(

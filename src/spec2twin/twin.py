@@ -13,8 +13,8 @@ from spec2twin.spec import (
     Violation,
     parameter_space,
 )
+from spec2twin.values import Number, is_number
 
-Number = int | float
 KPIValue = int | float | None
 
 _ORACLE_INITIAL_PRICE = 100.0
@@ -43,10 +43,6 @@ class _Runtime:
     uncle_total: int = 0
 
 
-def _is_number(value: object) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
-
-
 def _validate_theta(
     bounds: Mapping[str, object],
     theta: Mapping[str, Number],
@@ -66,7 +62,7 @@ def _validate_theta(
         if name not in theta:
             continue
         value = theta[name]
-        if not _is_number(value):
+        if not is_number(value):
             violations.append(
                 Violation("value_type", f"theta.{name}", "value must be numeric")
             )
