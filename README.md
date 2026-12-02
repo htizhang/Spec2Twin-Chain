@@ -1,106 +1,88 @@
 # Spec2Twin-Chain
 
-`Spec2Twin-Chain` is an app-server-first research builder for blockchain digital twins.
+Spec2Twin-Chain is a small research package for constructing blockchain
+digital-twin architectures and calibrating their parameters with bi-level
+optimization. It also contains deterministic evaluators for congestion,
+adversarial stress, block construction, transaction inclusion, and inclusion
+policy updates.
 
-This repository has three primary layers:
+## Layout
 
-- **`src/dt_builder_research/`** — the research orchestration layer: Codex app-server turns, request intake, candidate search, prompt/skill selection, and run-ledger archiving.
-- **`src/dt_builder_backend/`** — the canonical backend/engine layer: typed contracts, package compilation, runtime-capability checks, deterministic runtime execution, evaluation/scoring, and Stage 2 optimization/redesign.
-- **`app_bundle/`** — shipped worker/reference assets: skills, settings, policies, seeds, and Codex agent configs used by local tooling and packaged fallback flows.
+- `src/spec2twin/` contains the package.
+- `experiments/` contains complete run configurations, evaluator inputs, and
+  preserved result artifacts.
+- `tests/` contains interface, numerical, and result-reproduction checks.
+- `.github/workflows/ci.yml` runs the Python 3.11 checks.
 
-`README.md` is the **primary navigation surface** for the repository. Use [`architecture.md`](./architecture.md) as the maintained architectural deep dive and [`METHODOLOGY.md`](./METHODOLOGY.md) as the frozen formal methodology target.
+## Modules
 
-## Repository map
+- `spec.py` defines the structural specification, architecture `d`, validity
+  indicator `I_ct`, and parameter space `Theta(d)`.
+- `twin.py` evaluates a supported architecture and parameter vector.
+- `tasks/calibration.py` defines the calibration objective vector and
+  per-KPI diagnostics.
+- `tasks/congestion.py`, `tasks/adversarial.py`, `tasks/mev.py`, and
+  `tasks/inclusion.py` define the downstream objective vectors and measured
+  guardrails.
+- `tasks/update_policy.py` evaluates the policy-update arms (never, rule-based,
+  always, and LLM-reviewed updates) on seeded exogenous paths, with a bounded
+  random search for each update.
+- `tasks/interface.py` is the task seam used by the bi-level loop.
+- `nsga2.py` is the mixed-variable lower-level solver.
+- `proposers.py` contains the expert, random, and LLM upper-level proposers.
+- `codex.py` invokes the LLM command with a read-only sandbox and records call
+  outcomes and token usage.
+- `archive.py` implements the Pareto archive, utility `U_R`, and feedback
+  `H_t`.
+- `bilevel.py` implements the `T`-by-`N` loop and its run record with resource
+  totals.
+- `experiment.py` loads an explicit configuration and writes one run record.
+- `cli.py` exposes the single command.
+- `values.py` contains shared input validation.
 
-- `run_builder.py` — repo-local convenience launcher for the research builder CLI
-- `src/dt_builder_research/cli.py` — canonical research-builder CLI surface (`build`, `skills`, `inspect-run`)
-- `src/dt_builder_research/pipeline.py` — candidate-search orchestration loop
-- `src/dt_builder_backend/packages/pipeline.py` — canonical backend stage-1 / stage-2 package pipeline
-- `src/dt_builder_backend/catalog/spec/dt_contract.py` — `DTContract` and contract validation entrypoint
-- `app_bundle/` — bundle seeds, worker settings, policies, and reference skills
-- `experiments/packs/` — committed benchmark/request fixtures; `experiments/packs/phase_e/*` are partial benchmark fixtures, not full authored `RequestPack`/`SkeletonDraft` artifacts
-- `tests/` — executable spec across orchestration, backend/runtime, redesign, and bundle drift
+## Tests
 
-## Core ownership READMEs
-
-For local ownership boundaries, use these short READMEs before deep-diving into `architecture.md`:
-
-- [`src/dt_builder_backend/README.md`](./src/dt_builder_backend/README.md) — backend contracts, compilation, runtime, optimization, and packaged methodology runtime.
-- [`src/dt_builder_research/README.md`](./src/dt_builder_research/README.md) — research-builder orchestration, Codex app-server turns, candidate loop, and run artifacts.
-- [`app_bundle/README.md`](./app_bundle/README.md) — canonical worker/reference assets mirrored into the packaged fallback bundle.
-
-## Entry points
-
-### Repo-local contributor path
-
-Use the repo-local launcher when working from a checkout:
-
-```bash
-python3 run_builder.py build --request "Design a Bitcoin digital twin"
-python3 run_builder.py skills list
-python3 run_builder.py skills show reference-family-evm-pos
-python3 run_builder.py inspect-run /path/to/run_dir
-```
-
-### Installed-package path
-
-When the package is installed from `pyproject.toml`, the console script is:
+Install the package and its development dependencies, then run:
 
 ```bash
-dt-builder-research build --request "Design a Bitcoin digital twin"
+python -m pip install -e ".[dev]"
+ruff check .
+ruff format --check .
+pytest -q
 ```
 
-The repo-local `python3 run_builder.py ...` flow is the canonical contributor path for this repository. The installed `dt-builder-research ...` path is the canonical packaged-user entrypoint.
-Installed-package execution uses the bundled fallback assets shipped under
-`dt_builder_backend/_bundled_app_bundle/` rather than requiring a repo checkout.
+The tests read expected numerical values from the committed result files.
 
-## Workflow
+## Run an experiment
 
-1. User provides raw request text plus optional attachments.
-2. Codex authors a `RequestPack`.
-3. The builder selects deterministic seed templates from `app_bundle/seeds/`.
-4. Codex authors one `SkeletonDraft` candidate using the request pack, selected skills, selected seeds, and prior candidate feedback.
-5. The backend compiles that draft into:
-   - `DesignBrief`
-   - `ProblemFormulation`
-   - `EvaluationContract`
-   - `SkeletonPackage`
-   - `CompiledPackage`
-6. If compilation fails, the compiler error is fed back to Codex for a bounded repair turn within that candidate only.
-7. If compilation succeeds, the builder immediately runs the real Stage 2 on that candidate.
-8. The builder archives the candidate, summarizes Stage 2 feedback, and moves to the next candidate until the outer-loop budget is exhausted.
-9. The best candidate is mirrored back to the run root under `package/`, `optimize/`, and `deliverables/`.
-
-This workflow is documented in more depth in [`architecture.md`](./architecture.md).
-
-## Deterministic local checks
-
-Use these commands in a Python 3.11+ environment with `.[dev]` installed to verify repository state without depending on live app-server credentials:
+The command accepts one configuration and a new output directory:
 
 ```bash
-python3 run_builder.py --help
-python3 scripts/sync_app_bundle.py --check
-python3 -m pytest -q tests/test_cli.py tests/test_pipeline.py tests/test_app_server.py tests/test_backend_preflight.py tests/test_bundle_sync.py tests/test_worker_runtime.py tests/test_stage2_redesign.py
+spec2twin run experiments/part1_calibration/config.json output/calibration
 ```
 
-Full live `build` runs still require a working Codex app-server environment and suitable authentication (`--auth-mode chatgpt`, `api_key`, or `auto`). The repo now also includes an offline deterministic fixture-backed build example in `tests/test_end_to_end_fixture.py`; use that when you need a reproducible build-shaped check without live app-server credentials.
+The output directory must not already exist. The command writes `run.json`
+once. Configuration paths are resolved relative to the configuration file.
+Every key is required, and unknown keys are rejected.
 
-## Design notes
+An LLM-backed run makes new architecture decisions. Its numerical results are
+therefore expected to differ from the preserved results.
 
-- Built-in DT components are treated as reference templates and execution anchors.
-- Seed templates in `app_bundle/seeds/` are advisory authoring references, not executable truth.
-- Optional custom runtime synthesis is bounded, package-scoped, and compiler-validated.
-- Custom runtime validation is a hardened research/runtime guardrail, not a hardened adversarial sandbox; generated handlers are still validated and executed in-process.
-- The skill system is deterministic and explicit; it does not rely on fuzzy skill matching.
-- `dt_builder_backend` is the canonical backend implementation for compilation, runtime, evaluation/scoring normalization, and Stage 2 optimization.
+## Experiment folders
 
-## Development and repository-hygiene notes
+- `part1_calibration` contains calibration evidence, the main configuration,
+  two feedback configurations, and preserved calibration results.
+- `part2_1a_congestion` contains ordered congestion scenarios, its
+  configuration, and preserved evaluator results.
+- `part2_1b_adversarial` contains ordered stress scenarios, its configuration,
+  and preserved evaluator results.
+- `part2_2a_mev` contains the block-construction scenario, its configuration,
+  and preserved evaluator results.
+- `part2_2b_inclusion` contains ordered inclusion scenarios, its configuration,
+  and preserved evaluator results.
+- `part2_3_update_policy` contains the exogenous path definition, its
+  configuration, and preserved policy-evaluation results.
 
-See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for:
-
-- local Python-first development guidance
-- bundle-sync and test commands
-- current license status
-- current containerization scope
-
-Root-level historical planning and audit Markdown files have been retired to keep the top-level documentation surface small. Current implementation guidance lives in this file, [`architecture.md`](./architecture.md), [`METHODOLOGY.md`](./METHODOLOGY.md), and focused records under `docs/maintenance/`.
+Each configuration names every input file in evaluation order. Result files
+are inputs to the numerical reproduction tests; they are not overwritten by a
+new run.
