@@ -1,0 +1,7 @@
+{
+  "scenarios": [
+    "peak_load_tps_spike.json",
+    "gas_spike_trace.json",
+    "throughput_collapse.json"
+  ]
+}
