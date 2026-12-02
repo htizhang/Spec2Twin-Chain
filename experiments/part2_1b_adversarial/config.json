@@ -1,0 +1,9 @@
+{
+  "scenarios": [
+    "attack_scenario_mempool_spam.json",
+    "attack_scenario_frontrunning_injection.json",
+    "attack_scenario_eclipse_network_impairment.json",
+    "attack_scenario_selfish_mining_timing.json",
+    "attack_scenario_covert_replacement.json"
+  ]
+}
