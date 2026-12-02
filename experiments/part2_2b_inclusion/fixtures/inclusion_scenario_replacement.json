@@ -1,0 +1,23 @@
+{
+  "scenario_id": "inclusion_replacement",
+  "scenario_class": "replacement",
+  "time_horizon_blocks": 4,
+  "base_fee_gwei_trace": [18.0, 22.0, 26.0, 24.0],
+  "mempool_pressure_trace": [0.35, 0.48, 0.55, 0.50],
+  "reference_inclusion_curve": [
+    {"fee_gwei": 18.0, "inclusion_probability": 0.20},
+    {"fee_gwei": 22.0, "inclusion_probability": 0.38},
+    {"fee_gwei": 27.0, "inclusion_probability": 0.60},
+    {"fee_gwei": 33.0, "inclusion_probability": 0.78},
+    {"fee_gwei": 40.0, "inclusion_probability": 0.91},
+    {"fee_gwei": 50.0, "inclusion_probability": 0.98},
+    {"fee_gwei": 60.0, "inclusion_probability": 1.0}
+  ],
+  "min_required_inclusion_prob": 0.85,
+  "fee_budget_cap_gwei": 80.0,
+  "replacement_config": {
+    "bump_pct": 12.5,
+    "retry_interval_ms": 15000,
+    "max_retries": 3
+  }
+}

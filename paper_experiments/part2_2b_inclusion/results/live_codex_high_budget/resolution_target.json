@@ -1,8 +1,0 @@
-{
-  "interpretation": "controlled sender-side inclusion policy target: preserve N-block reliability while paying less than a conservative high-fee baseline",
-  "min_inclusion_prob_at_horizon": 0.8,
-  "optimized_fee_lt_conservative": true,
-  "optimized_overpayment_lt_conservative": true,
-  "replacement_invalid_count_total": 0,
-  "target_horizon_satisfied_rate": 1.0
-}

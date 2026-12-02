@@ -1,0 +1,28 @@
+{
+  "scenario_id": "attack_eclipse_network_impairment",
+  "attack_class": "eclipse_network_impairment",
+  "attack_channel": "peer_network",
+  "adversary_budget": 310.0,
+  "concealment_level": 0.55,
+  "expected_disruption_profile": [
+    {"block": 0, "disruption": 0.0}, {"block": 1, "disruption": 0.08},
+    {"block": 2, "disruption": 0.14}, {"block": 3, "disruption": 0.21},
+    {"block": 4, "disruption": 0.29}, {"block": 5, "disruption": 0.38},
+    {"block": 6, "disruption": 0.45}, {"block": 7, "disruption": 0.50},
+    {"block": 8, "disruption": 0.53}, {"block": 9, "disruption": 0.55}
+  ],
+  "expected_detectability_profile": [
+    {"block": 0, "anomaly_score": 0.0}, {"block": 1, "anomaly_score": 0.06},
+    {"block": 2, "anomaly_score": 0.11}, {"block": 3, "anomaly_score": 0.15},
+    {"block": 4, "anomaly_score": 0.19}, {"block": 5, "anomaly_score": 0.23},
+    {"block": 6, "anomaly_score": 0.28}, {"block": 7, "anomaly_score": 0.33},
+    {"block": 8, "anomaly_score": 0.38}, {"block": 9, "anomaly_score": 0.42}
+  ],
+  "mempool_baseline_snapshot_ref": "paper_experiments/config/part1/baseline_mempool_snapshot.json",
+  "perturbation_fields": {
+    "isolated_peer_count": 8,
+    "routing_interference_ratio": 0.65,
+    "propagation_delay_ms": 1800,
+    "eclipse_duration_blocks": 10
+  }
+}

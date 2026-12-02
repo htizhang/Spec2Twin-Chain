@@ -1,0 +1,18 @@
+{
+  "scenario_id": "inclusion_high_congestion",
+  "scenario_class": "high_congestion",
+  "time_horizon_blocks": 5,
+  "base_fee_gwei_trace": [45.0, 52.0, 58.0, 61.0, 57.0],
+  "mempool_pressure_trace": [0.75, 0.82, 0.88, 0.91, 0.86],
+  "reference_inclusion_curve": [
+    {"fee_gwei": 45.0, "inclusion_probability": 0.12},
+    {"fee_gwei": 55.0, "inclusion_probability": 0.30},
+    {"fee_gwei": 65.0, "inclusion_probability": 0.55},
+    {"fee_gwei": 75.0, "inclusion_probability": 0.74},
+    {"fee_gwei": 90.0, "inclusion_probability": 0.88},
+    {"fee_gwei": 110.0, "inclusion_probability": 0.97},
+    {"fee_gwei": 130.0, "inclusion_probability": 1.0}
+  ],
+  "min_required_inclusion_prob": 0.80,
+  "fee_budget_cap_gwei": 150.0
+}

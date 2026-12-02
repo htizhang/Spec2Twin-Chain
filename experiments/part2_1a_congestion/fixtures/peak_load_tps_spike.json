@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "scenario_id": "peak_load_tps_spike",
+  "description": "Synthetic peak-load TPS spike with demand rising above block capacity and recovering.",
+  "mempool_capacity_txs": 3200,
+  "load_profile": [
+    {"tick": 0, "demand_tps": 48, "block_capacity_tps": 70, "base_latency_ms": 120, "gas_multiplier": 1.0},
+    {"tick": 1, "demand_tps": 65, "block_capacity_tps": 70, "base_latency_ms": 125, "gas_multiplier": 1.0},
+    {"tick": 2, "demand_tps": 92, "block_capacity_tps": 72, "base_latency_ms": 135, "gas_multiplier": 1.0},
+    {"tick": 3, "demand_tps": 115, "block_capacity_tps": 74, "base_latency_ms": 145, "gas_multiplier": 1.0},
+    {"tick": 4, "demand_tps": 102, "block_capacity_tps": 74, "base_latency_ms": 142, "gas_multiplier": 1.0},
+    {"tick": 5, "demand_tps": 78, "block_capacity_tps": 75, "base_latency_ms": 130, "gas_multiplier": 1.0},
+    {"tick": 6, "demand_tps": 60, "block_capacity_tps": 75, "base_latency_ms": 122, "gas_multiplier": 1.0}
+  ],
+  "reference_curve": [
+    {"tick": 0, "throughput_tps": 48.0, "latency_ms": 120.0, "queue_depth_txs": 0.0, "backpressure_signal": 0.0, "eviction_rate": 0.0},
+    {"tick": 1, "throughput_tps": 65.0, "latency_ms": 125.0, "queue_depth_txs": 0.0, "backpressure_signal": 0.0, "eviction_rate": 0.0},
+    {"tick": 2, "throughput_tps": 72.0, "latency_ms": 136.092078, "queue_depth_txs": 19.08, "backpressure_signal": 0.01, "eviction_rate": 0.0},
+    {"tick": 3, "throughput_tps": 74.0, "latency_ms": 149.569082, "queue_depth_txs": 56.6254, "backpressure_signal": 0.03004, "eviction_rate": 0.0},
+    {"tick": 4, "throughput_tps": 74.0, "latency_ms": 148.925385, "queue_depth_txs": 80.309505, "backpressure_signal": 0.042313, "eviction_rate": 0.0},
+    {"tick": 5, "throughput_tps": 75.0, "latency_ms": 136.315571, "queue_depth_txs": 80.060434, "backpressure_signal": 0.041655, "eviction_rate": 0.0},
+    {"tick": 6, "throughput_tps": 75.0, "latency_ms": 126.402178, "queue_depth_txs": 63.108621, "backpressure_signal": 0.03253, "eviction_rate": 0.0}
+  ],
+  "guardrails": {
+    "throughput_floor_tps": 40.0,
+    "max_queue_depth_txs": 180.0,
+    "max_eviction_rate": 0.0,
+    "no_simulation_divergence": true
+  }
+}

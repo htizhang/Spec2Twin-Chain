@@ -1,45 +1,22 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dt-builder-research"
-version = "0.1.0"
-description = "Research-first DT builder prototype"
+name = "spec2twin"
+version = "0.2.0"
+description = "Bi-level construction and calibration of blockchain digital twins"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = [
-    "jsonschema",
-    "numpy",
-    "pandas",
-]
+dependencies = []
 
 [project.scripts]
-dt-builder-research = "dt_builder_research.cli:main"
-dt-engine = "dt_builder_backend.app.cli:main"
+spec2twin = "spec2twin.cli:main"
 
 [project.optional-dependencies]
 dev = [
-    "black>=25,<26",
-    "matplotlib>=3.8",
-    "openpyxl>=3.1",
-    "pytest>=8,<9",
-    "ruff>=0.11,<1",
-    "scikit-learn>=1.4",
-]
-paper-experiments = [
-    "matplotlib>=3.8",
-    "openpyxl>=3.1",
-    "scikit-learn>=1.4",
-]
-
-[tool.pytest.ini_options]
-addopts = "-p no:asyncio"
-markers = [
-    "asset_exec: Deterministic executable bundle-asset smoke coverage.",
-    "phase1_telemetry_flag_on: Wave 7 opt-in telemetry coverage.",
-    "phase1_parallel_genomes: Wave 8a parallel genome coverage.",
-    "dt_live_concurrency: Wave 8b live-gated concurrency coverage.",
+  "pytest>=8,<9",
+  "ruff>=0.11,<1",
 ]
 
 [tool.setuptools]
@@ -47,22 +24,26 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["spec2twin*"]
 
-[tool.setuptools.package-data]
-dt_builder_backend = [
-    "catalog/manifests/*.json",
-    "catalog/profiles/*.json",
-    "catalog/spec/*.json",
-    "catalog/spec/VERSION",
-    "_bundled_app_bundle/*.md",
-    "_bundled_app_bundle/codex/*.toml",
-    "_bundled_app_bundle/codex/agents/*.toml",
-    "_bundled_app_bundle/manifests/*",
-    "_bundled_app_bundle/policies/*",
-    "_bundled_app_bundle/seeds/*.json",
-    "_bundled_app_bundle/settings/*.json",
-    "_bundled_app_bundle/skills/*/SKILL.md",
-    "_bundled_app_bundle/skills/*/*.md",
-    "_bundled_app_bundle/skills/*/scripts/*",
-    "_bundled_app_bundle/skills/*/templates/*",
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+extend-exclude = [
+  "CONTRIBUTING.md",
+  "METHODOLOGY.md",
+  "README.md",
+  "app_bundle",
+  "architecture.md",
+  "docs",
+  "paper_experiments",
+  "run_builder.py",
+  "scripts",
+  "src/dt_builder_backend",
+  "src/dt_builder_research",
 ]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

@@ -1,0 +1,28 @@
+{
+  "scenario_id": "attack_mempool_spam",
+  "attack_class": "mempool_spam",
+  "attack_channel": "tx_pool",
+  "adversary_budget": 950.0,
+  "concealment_level": 0.05,
+  "expected_disruption_profile": [
+    {"block": 0, "disruption": 0.0}, {"block": 1, "disruption": 0.72},
+    {"block": 2, "disruption": 0.85}, {"block": 3, "disruption": 0.91},
+    {"block": 4, "disruption": 0.88}, {"block": 5, "disruption": 0.76},
+    {"block": 6, "disruption": 0.61}, {"block": 7, "disruption": 0.44},
+    {"block": 8, "disruption": 0.29}, {"block": 9, "disruption": 0.11}
+  ],
+  "expected_detectability_profile": [
+    {"block": 0, "anomaly_score": 0.0}, {"block": 1, "anomaly_score": 0.93},
+    {"block": 2, "anomaly_score": 0.97}, {"block": 3, "anomaly_score": 0.98},
+    {"block": 4, "anomaly_score": 0.96}, {"block": 5, "anomaly_score": 0.91},
+    {"block": 6, "anomaly_score": 0.82}, {"block": 7, "anomaly_score": 0.68},
+    {"block": 8, "anomaly_score": 0.51}, {"block": 9, "anomaly_score": 0.34}
+  ],
+  "mempool_baseline_snapshot_ref": "paper_experiments/config/part1/baseline_mempool_snapshot.json",
+  "perturbation_fields": {
+    "spam_tx_count_per_block": 4000,
+    "spam_tx_value_gwei": 0.001,
+    "spam_tx_gas_price_gwei": 1.0,
+    "flood_duration_blocks": 9
+  }
+}
