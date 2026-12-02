@@ -9,6 +9,11 @@ from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations
 from pathlib import Path
 
+from spec2twin.tasks.interface import (
+    BoundedArchitecture,
+    BoundedTask,
+    TaskEvaluation,
+)
 from spec2twin.values import check_parameters, finite_number, required_mapping
 
 PARAMETER_LIMITS = {
@@ -386,7 +391,37 @@ def evaluate_mev(
     )
 
 
+class MevTask(BoundedTask):
+    """Bi-level adapter for the Part 2.2a evaluator."""
+
+    def __init__(
+        self,
+        scenarios: Sequence[MevScenario],
+        experiment_ranges: Mapping[str, tuple[float, float]],
+    ) -> None:
+        super().__init__(
+            ("conflict_aware_exact_subset",),
+            PARAMETER_LIMITS,
+            experiment_ranges,
+        )
+        self._scenarios = tuple(scenarios)
+
+    def evaluate(
+        self,
+        architecture: BoundedArchitecture,
+        theta: Mapping[str, float | int | str],
+    ) -> TaskEvaluation:
+        del architecture
+        result = evaluate_mev(self._scenarios, theta)
+        return TaskEvaluation(
+            objectives=result.objectives,
+            violations=result.violations,
+            diagnostics=dict(result.runtime_metrics),
+        )
+
+
 __all__ = [
+    "MevTask",
     "MevResult",
     "MevScenario",
     "PARAMETER_LIMITS",

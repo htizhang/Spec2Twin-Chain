@@ -8,6 +8,11 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from spec2twin.tasks.interface import (
+    BoundedArchitecture,
+    BoundedTask,
+    TaskEvaluation,
+)
 from spec2twin.values import (
     check_parameters,
     finite_number,
@@ -352,7 +357,37 @@ def evaluate_congestion(
     )
 
 
+class CongestionTask(BoundedTask):
+    """Bi-level adapter for the Part 2.1a evaluator."""
+
+    def __init__(
+        self,
+        scenarios: Sequence[CongestionScenario],
+        experiment_ranges: Mapping[str, tuple[float, float]],
+    ) -> None:
+        super().__init__(
+            ("load_queue_backpressure",),
+            PARAMETER_LIMITS,
+            experiment_ranges,
+        )
+        self._scenarios = tuple(scenarios)
+
+    def evaluate(
+        self,
+        architecture: BoundedArchitecture,
+        theta: Mapping[str, float | int | str],
+    ) -> TaskEvaluation:
+        del architecture
+        result = evaluate_congestion(self._scenarios, theta)
+        return TaskEvaluation(
+            objectives=result.objectives,
+            violations=result.violations,
+            diagnostics=dict(result.runtime_metrics),
+        )
+
+
 __all__ = [
+    "CongestionTask",
     "CongestionResult",
     "CongestionScenario",
     "evaluate_congestion",

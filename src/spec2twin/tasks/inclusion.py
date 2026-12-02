@@ -9,6 +9,11 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from spec2twin.tasks.interface import (
+    BoundedArchitecture,
+    BoundedTask,
+    TaskEvaluation,
+)
 from spec2twin.values import (
     check_parameters,
     finite_number,
@@ -552,7 +557,44 @@ def evaluate_inclusion(
     )
 
 
+class InclusionTask(BoundedTask):
+    """Bi-level adapter for the Part 2.2b evaluator."""
+
+    def __init__(
+        self,
+        scenarios: Sequence[InclusionScenario],
+        experiment_ranges: Mapping[str, tuple[float, float]],
+    ) -> None:
+        super().__init__(
+            (
+                "static_cost_balanced",
+                "adaptive_urgency",
+                "replacement_aware",
+            ),
+            PARAMETER_LIMITS,
+            experiment_ranges,
+        )
+        self._scenarios = tuple(scenarios)
+
+    def evaluate(
+        self,
+        architecture: BoundedArchitecture,
+        theta: Mapping[str, float | int | str],
+    ) -> TaskEvaluation:
+        result = evaluate_inclusion(
+            self._scenarios,
+            architecture.family,
+            theta,
+        )
+        return TaskEvaluation(
+            objectives=result.objectives,
+            violations=result.violations,
+            diagnostics=dict(result.runtime_metrics),
+        )
+
+
 __all__ = [
+    "InclusionTask",
     "InclusionResult",
     "InclusionScenario",
     "PARAMETER_LIMITS",

@@ -1,9 +1,14 @@
 from __future__ import annotations
 
 import json
+import os
+import stat
 from pathlib import Path
 
-from spec2twin.tasks.update_policy import evaluate_update_policies
+from spec2twin.tasks.update_policy import (
+    evaluate_codex_update_policy,
+    evaluate_update_policies,
+)
 
 EXPERIMENT = Path(__file__).parents[1] / "experiments" / "part2_3_update_policy"
 CONFIG = EXPERIMENT / "config.json"
@@ -54,3 +59,55 @@ def test_codex_arm_has_only_a_partial_committed_golden() -> None:
     # cannot be recomputed; only the committed aggregate's presence is checked.
     assert "llm_gsmp_selective" in report["policy_scores"]
     assert report["llm_mode"] == "codex"
+
+
+def test_codex_arm_uses_the_shared_adapter_without_a_fallback(
+    tmp_path: Path,
+) -> None:
+    config = _json(CONFIG)
+    config["seeds"] = [307]
+    for scenario in config["scenarios"]:
+        scenario["path"] = os.path.relpath(
+            EXPERIMENT.parent
+            / "part2_2b_inclusion"
+            / "fixtures"
+            / Path(scenario["path"]).name,
+            tmp_path,
+        )
+    path_data = _json(EXPERIMENT / "data" / "path.json")
+    path_data["horizon_hours"] = 1
+    path_data["periods"] = [
+        {
+            "start_hour": 1,
+            "end_hour": 1,
+            "label": "stable",
+            "scenario_cycle": ["low_congestion"],
+        }
+    ]
+    path_file = tmp_path / "path.json"
+    path_file.write_text(json.dumps(path_data), encoding="utf-8")
+    config["path_file"] = path_file.name
+    config_file = tmp_path / "config.json"
+    config_file.write_text(json.dumps(config), encoding="utf-8")
+    executable = tmp_path / "codex"
+    executable.write_text(
+        "#!/usr/bin/env python3\n"
+        "import json, pathlib, sys\n"
+        "args = sys.argv[1:]\n"
+        "pathlib.Path(args[args.index('-o') + 1]).write_text"
+        '(\'{"action": "keep"}\')\n'
+        "print(json.dumps({'type': 'turn.completed',"
+        " 'usage': {'input_tokens': 3, 'output_tokens': 1}}))\n",
+        encoding="utf-8",
+    )
+    executable.chmod(executable.stat().st_mode | stat.S_IXUSR)
+
+    result = evaluate_codex_update_policy(
+        config_file,
+        executable=str(executable),
+    )
+
+    assert result.status == "completed"
+    assert result.policy_score is not None
+    assert len(result.calls) == 1
+    assert result.calls[0].usage is not None

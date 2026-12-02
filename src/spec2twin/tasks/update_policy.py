@@ -10,6 +10,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from spec2twin.codex import CodexConfig, CodexResult, run_codex
 from spec2twin.tasks.inclusion import (
     PARAMETER_LIMITS,
     InclusionScenario,
@@ -40,8 +41,17 @@ class UpdatePolicyResult:
 
 
 @dataclass(frozen=True, slots=True)
+class CodexUpdatePolicyResult:
+    status: str
+    policy_score: dict[str, object] | None
+    calls: tuple[CodexResult, ...]
+    error: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class _Inputs:
     config: Mapping[str, object]
+    codex_config: CodexConfig
     path: Mapping[str, object]
     scenarios: Mapping[str, InclusionScenario]
 
@@ -75,11 +85,94 @@ def _mean(values: Sequence[float]) -> float:
     return statistics.fmean(values)
 
 
+def _validate_nested_config(config: Mapping[str, object]) -> None:
+    _exact_mapping(
+        config["review"],
+        frozenset({"daily_period_hours"}),
+        "review",
+    )
+    _exact_mapping(
+        config["validity_bands"],
+        frozenset({"base_fee_mean_gwei", "mempool_pressure_mean"}),
+        "validity_bands",
+    )
+    _exact_mapping(
+        config["rule_based_controller"],
+        frozenset(
+            {
+                "fast_update_persistence_hours",
+                "full_update_persistence_hours",
+                "minimum_hours_between_updates",
+            }
+        ),
+        "rule_based_controller",
+    )
+    optimizer = _exact_mapping(
+        config["optimizer"],
+        frozenset(
+            {
+                "calibration_window_hours",
+                "candidate_budget_per_invocation",
+                "local_candidate_fraction",
+                "minimum_improvement",
+                "random_seed_salt",
+                "local_multiplicative_sigma",
+                "local_urgency_sigma",
+                "local_retry_sigma",
+                "local_horizon_sigma",
+                "warm_starts",
+            }
+        ),
+        "optimizer",
+    )
+    warm_starts = optimizer["warm_starts"]
+    if not isinstance(warm_starts, list):
+        raise ValueError("optimizer.warm_starts must be an array")
+    for index, raw in enumerate(warm_starts):
+        warm_start = _exact_mapping(
+            raw,
+            frozenset({"id", "configuration"}),
+            f"optimizer.warm_starts[{index}]",
+        )
+        parameter_ranges = config["parameter_ranges"]
+        if not isinstance(parameter_ranges, Mapping):
+            raise ValueError("parameter_ranges must be an object")
+        _exact_mapping(
+            warm_start["configuration"],
+            frozenset(parameter_ranges),
+            f"optimizer.warm_starts[{index}].configuration",
+        )
+    _exact_mapping(
+        config["guardrails"],
+        frozenset({"maximum_invalid_replacements", "minimum_inclusion_probability"}),
+        "guardrails",
+    )
+    objective = _exact_mapping(
+        config["objective"],
+        frozenset(
+            {
+                "soft_inclusion_target",
+                "reliability_deficit_weight",
+                "target_miss_weight",
+                "fee_paid_weight",
+                "overpayment_weight",
+                "weights",
+            }
+        ),
+        "objective",
+    )
+    _exact_mapping(
+        objective["weights"],
+        frozenset({"reliability", "fee", "stability"}),
+        "objective.weights",
+    )
+
+
 def _load_inputs(config_path: Path) -> _Inputs:
     top_level = frozenset(
         {
-            "schema_version",
-            "experiment_id",
+            "kind",
+            "codex",
             "policies",
             "seeds",
             "path_file",
@@ -96,8 +189,20 @@ def _load_inputs(config_path: Path) -> _Inputs:
         }
     )
     config = _exact_mapping(_read_object(config_path), top_level, str(config_path))
-    if config["schema_version"] != "1.0.0":
-        raise ValueError("unsupported update-policy schema_version")
+    if config["kind"] != "update_policy":
+        raise ValueError("kind must be update_policy")
+    raw_codex = _exact_mapping(
+        config["codex"],
+        frozenset({"model", "reasoning_effort", "profile", "timeout_seconds"}),
+        "codex",
+    )
+    codex_config = CodexConfig(
+        model=raw_codex["model"],
+        reasoning_effort=raw_codex["reasoning_effort"],
+        profile=raw_codex["profile"],
+        timeout_seconds=raw_codex["timeout_seconds"],
+    )
+    _validate_nested_config(config)
     if tuple(config["policies"]) != NON_LLM_POLICIES:
         raise ValueError("policies must list the three non-LLM arms in order")
     seeds = config["seeds"]
@@ -175,6 +280,8 @@ def _load_inputs(config_path: Path) -> _Inputs:
             raise ValueError(f"scenarios[{index}].class must be a non-empty string")
         if not isinstance(relative_path, str) or not relative_path:
             raise ValueError(f"scenarios[{index}].path must be a non-empty string")
+        if Path(relative_path).is_absolute():
+            raise ValueError(f"scenarios[{index}].path must be relative")
         classes.append(scenario_class)
         scenario_paths.append(config_path.parent / relative_path)
     scenarios = load_inclusion_scenarios(tuple(scenario_paths))
@@ -186,6 +293,8 @@ def _load_inputs(config_path: Path) -> _Inputs:
     path_name = config["path_file"]
     if not isinstance(path_name, str) or not path_name:
         raise ValueError("path_file must be a non-empty string")
+    if Path(path_name).is_absolute():
+        raise ValueError("path_file must be relative")
     path = _exact_mapping(
         _read_object(config_path.parent / path_name),
         frozenset({"horizon_hours", "periods", "stochastic_variation"}),
@@ -193,6 +302,7 @@ def _load_inputs(config_path: Path) -> _Inputs:
     )
     return _Inputs(
         config=config,
+        codex_config=codex_config,
         path=path,
         scenarios=dict(zip(classes, scenarios, strict=True)),
     )
@@ -718,6 +828,176 @@ def _run_path(
     }
 
 
+def _codex_action(
+    episode: DynamicEpisode,
+    current: Mapping[str, float],
+    *,
+    status: str,
+    outside_hours: int,
+    hours_since_update: int,
+    config: CodexConfig,
+    executable: str,
+) -> tuple[str | None, CodexResult]:
+    schema = {
+        "type": "object",
+        "properties": {
+            "action": {
+                "type": "string",
+                "enum": ["keep", "fast_update", "full_update"],
+            }
+        },
+        "required": ["action"],
+        "additionalProperties": False,
+    }
+    prompt = json.dumps(
+        {
+            "request": "Choose one bounded mempool inclusion-policy update action.",
+            "episode": {
+                "hour": episode.hour,
+                "review_clock": episode.review_clock,
+                "period": episode.period_label,
+                "validity_status": status,
+                "outside_hours": outside_hours,
+                "hours_since_update": hours_since_update,
+            },
+            "deployed_policy": dict(current),
+            "instruction": "Return exactly one schema-valid action.",
+        },
+        sort_keys=True,
+    )
+    result = run_codex(prompt, schema, config, executable=executable)
+    if result.error is not None or result.output is None:
+        return None, result
+    if set(result.output) != {"action"} or result.output["action"] not in (
+        "keep",
+        "fast_update",
+        "full_update",
+    ):
+        return None, replace(
+            result,
+            output=None,
+            error="invalid Part 2.3 Codex action",
+        )
+    return str(result.output["action"]), result
+
+
+def _run_codex_path(
+    seed: int,
+    episodes: Sequence[DynamicEpisode],
+    config: Mapping[str, object],
+    codex_config: CodexConfig,
+    executable: str,
+) -> tuple[dict[str, object] | None, tuple[CodexResult, ...], str | None]:
+    current = {
+        name: finite_number(value, f"starting_policy.{name}")
+        for name, value in config["starting_policy"].items()
+    }
+    outcomes: list[dict[str, object]] = []
+    observed: list[DynamicEpisode] = []
+    calls: list[CodexResult] = []
+    outside_hours = 0
+    last_update_hour = 0
+    launches = 0
+    accepted = 0
+    window = int(config["optimizer"]["calibration_window_hours"])
+    for episode in episodes:
+        outcomes.append(_evaluate_policy(current, episode.scenario))
+        observed.append(episode)
+        status = _validity_status(episode, config)
+        outside_hours = outside_hours + 1 if status == "outside" else 0
+        action, call = _codex_action(
+            episode,
+            current,
+            status=status,
+            outside_hours=outside_hours,
+            hours_since_update=episode.hour - last_update_hour,
+            config=codex_config,
+            executable=executable,
+        )
+        calls.append(call)
+        if action is None:
+            return None, tuple(calls), call.error
+        launches += int(action != "keep")
+        optimization = _optimize(
+            current=current,
+            action=action,
+            episodes=tuple(observed[-window:]),
+            config=config,
+            seed=seed,
+            hour=episode.hour,
+        )
+        if optimization.accepted:
+            current = optimization.policy
+            accepted += 1
+            last_update_hour = episode.hour
+    score = _operational_score(outcomes, config["objective"])
+    probabilities = [float(row["inclusion_prob_at_horizon"]) for row in outcomes]
+    days = len(episodes) / 24.0
+    return (
+        {
+            "score": score,
+            "mean_inclusion_probability": _mean(probabilities),
+            "minimum_inclusion_probability": min(probabilities),
+            "mean_fee_paid_gwei": _mean(
+                [float(row["fee_paid_gwei"]) for row in outcomes]
+            ),
+            "mean_overpayment_gwei": _mean(
+                [float(row["overpayment_gwei"]) for row in outcomes]
+            ),
+            "invalid_replacement_count": sum(
+                int(row["replacement_invalid_count"]) for row in outcomes
+            ),
+            "target_horizon_satisfaction_rate": _mean(
+                [float(row["target_horizon_satisfied"]) for row in outcomes]
+            ),
+            "optimizer_launches_per_day": launches / days,
+            "accepted_updates_per_day": accepted / days,
+        },
+        tuple(calls),
+        None,
+    )
+
+
+def _aggregate_paths(per_seed: Sequence[Mapping[str, object]]) -> dict[str, object]:
+    return {
+        "J_operational": _mean(
+            [float(row["score"]["J_operational"]) for row in per_seed]
+        ),
+        "L_reliability": _mean(
+            [float(row["score"]["L_reliability"]) for row in per_seed]
+        ),
+        "L_fee": _mean([float(row["score"]["L_fee"]) for row in per_seed]),
+        "L_stability": _mean([float(row["score"]["L_stability"]) for row in per_seed]),
+        "mean_inclusion_probability": _mean(
+            [float(row["mean_inclusion_probability"]) for row in per_seed]
+        ),
+        "minimum_inclusion_probability": min(
+            float(row["minimum_inclusion_probability"]) for row in per_seed
+        ),
+        "mean_fee_paid_gwei": _mean(
+            [float(row["mean_fee_paid_gwei"]) for row in per_seed]
+        ),
+        "mean_overpayment_gwei": _mean(
+            [float(row["mean_overpayment_gwei"]) for row in per_seed]
+        ),
+        "invalid_replacement_count": sum(
+            int(row["invalid_replacement_count"]) for row in per_seed
+        ),
+        "target_horizon_satisfaction_rate": _mean(
+            [float(row["target_horizon_satisfaction_rate"]) for row in per_seed]
+        ),
+        "optimizer_launches_per_day": _mean(
+            [float(row["optimizer_launches_per_day"]) for row in per_seed]
+        ),
+        "accepted_updates_per_day": _mean(
+            [float(row["accepted_updates_per_day"]) for row in per_seed]
+        ),
+        "per_seed_J_operational": [
+            float(row["score"]["J_operational"]) for row in per_seed
+        ],
+    }
+
+
 def evaluate_update_policies(config_path: Path) -> UpdatePolicyResult:
     """Evaluate the three deterministic Part 2.3 arms from explicit inputs."""
 
@@ -735,45 +1015,7 @@ def evaluate_update_policies(config_path: Path) -> UpdatePolicyResult:
             )
             for seed in seeds
         ]
-        policy_scores[policy_name] = {
-            "J_operational": _mean(
-                [float(row["score"]["J_operational"]) for row in per_seed]
-            ),
-            "L_reliability": _mean(
-                [float(row["score"]["L_reliability"]) for row in per_seed]
-            ),
-            "L_fee": _mean([float(row["score"]["L_fee"]) for row in per_seed]),
-            "L_stability": _mean(
-                [float(row["score"]["L_stability"]) for row in per_seed]
-            ),
-            "mean_inclusion_probability": _mean(
-                [float(row["mean_inclusion_probability"]) for row in per_seed]
-            ),
-            "minimum_inclusion_probability": min(
-                float(row["minimum_inclusion_probability"]) for row in per_seed
-            ),
-            "mean_fee_paid_gwei": _mean(
-                [float(row["mean_fee_paid_gwei"]) for row in per_seed]
-            ),
-            "mean_overpayment_gwei": _mean(
-                [float(row["mean_overpayment_gwei"]) for row in per_seed]
-            ),
-            "invalid_replacement_count": sum(
-                int(row["invalid_replacement_count"]) for row in per_seed
-            ),
-            "target_horizon_satisfaction_rate": _mean(
-                [float(row["target_horizon_satisfaction_rate"]) for row in per_seed]
-            ),
-            "optimizer_launches_per_day": _mean(
-                [float(row["optimizer_launches_per_day"]) for row in per_seed]
-            ),
-            "accepted_updates_per_day": _mean(
-                [float(row["accepted_updates_per_day"]) for row in per_seed]
-            ),
-            "per_seed_J_operational": [
-                float(row["score"]["J_operational"]) for row in per_seed
-            ],
-        }
+        policy_scores[policy_name] = _aggregate_paths(per_seed)
     paper_rows = [
         {
             "policy": policy_name,
@@ -791,8 +1033,45 @@ def evaluate_update_policies(config_path: Path) -> UpdatePolicyResult:
     )
 
 
+def evaluate_codex_update_policy(
+    config_path: Path,
+    *,
+    executable: str,
+) -> CodexUpdatePolicyResult:
+    """Evaluate the uncommitted Codex arm without fallback decisions."""
+
+    inputs = _load_inputs(config_path)
+    calls: list[CodexResult] = []
+    per_seed: list[dict[str, object]] = []
+    for seed in (int(value) for value in inputs.config["seeds"]):
+        summary, seed_calls, error = _run_codex_path(
+            seed,
+            _generate_path(inputs, seed),
+            inputs.config,
+            inputs.codex_config,
+            executable,
+        )
+        calls.extend(seed_calls)
+        if error is not None or summary is None:
+            return CodexUpdatePolicyResult(
+                status="failed",
+                policy_score=None,
+                calls=tuple(calls),
+                error=error or "Codex arm did not produce a summary",
+            )
+        per_seed.append(summary)
+    return CodexUpdatePolicyResult(
+        status="completed",
+        policy_score=_aggregate_paths(per_seed),
+        calls=tuple(calls),
+        error=None,
+    )
+
+
 __all__ = [
+    "CodexUpdatePolicyResult",
     "NON_LLM_POLICIES",
     "UpdatePolicyResult",
+    "evaluate_codex_update_policy",
     "evaluate_update_policies",
 ]
