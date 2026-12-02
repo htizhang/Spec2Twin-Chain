@@ -1,0 +1,79 @@
+{
+  "horizon_hours": 48,
+  "periods": [
+    {
+      "start_hour": 1,
+      "end_hour": 2,
+      "label": "stable",
+      "scenario_cycle": ["low_congestion"]
+    },
+    {
+      "start_hour": 3,
+      "end_hour": 5,
+      "label": "temporary_shock",
+      "scenario_cycle": ["replacement"]
+    },
+    {
+      "start_hour": 6,
+      "end_hour": 8,
+      "label": "stable",
+      "scenario_cycle": ["low_congestion"]
+    },
+    {
+      "start_hour": 9,
+      "end_hour": 11,
+      "label": "temporary_shock",
+      "scenario_cycle": ["replacement"]
+    },
+    {
+      "start_hour": 12,
+      "end_hour": 14,
+      "label": "stable",
+      "scenario_cycle": ["low_congestion"]
+    },
+    {
+      "start_hour": 15,
+      "end_hour": 17,
+      "label": "temporary_shock",
+      "scenario_cycle": ["replacement"]
+    },
+    {
+      "start_hour": 18,
+      "end_hour": 20,
+      "label": "stable",
+      "scenario_cycle": ["low_congestion"]
+    },
+    {
+      "start_hour": 21,
+      "end_hour": 40,
+      "label": "persistent_change",
+      "scenario_cycle": [
+        "high_congestion",
+        "target_horizon",
+        "fee_spike"
+      ]
+    },
+    {
+      "start_hour": 41,
+      "end_hour": 48,
+      "label": "recovery",
+      "scenario_cycle": ["low_congestion"]
+    }
+  ],
+  "stochastic_variation": {
+    "base_fee_multiplicative_sigma": 0.035,
+    "pressure_additive_sigma": 0.012,
+    "period_base_fee_scale": {
+      "stable": 1.0,
+      "temporary_shock": 1.1,
+      "persistent_change": 1.08,
+      "recovery": 0.98
+    },
+    "period_pressure_shift": {
+      "stable": 0.0,
+      "temporary_shock": 0.1,
+      "persistent_change": 0.25,
+      "recovery": -0.01
+    }
+  }
+}

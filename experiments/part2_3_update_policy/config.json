@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "part2_3_mempool_inclusion_policy_update",
+  "policies": [
+    "never_update",
+    "rule_based_gsmp_selective",
+    "always_update"
+  ],
+  "seeds": [307, 311, 313, 317, 331, 337, 347, 349],
+  "path_file": "data/path.json",
+  "scenarios": [
+    {
+      "class": "low_congestion",
+      "path": "../part2_2b_inclusion/fixtures/inclusion_scenario_low_congestion.json"
+    },
+    {
+      "class": "high_congestion",
+      "path": "../part2_2b_inclusion/fixtures/inclusion_scenario_high_congestion.json"
+    },
+    {
+      "class": "fee_spike",
+      "path": "../part2_2b_inclusion/fixtures/inclusion_scenario_fee_spike.json"
+    },
+    {
+      "class": "replacement",
+      "path": "../part2_2b_inclusion/fixtures/inclusion_scenario_replacement.json"
+    },
+    {
+      "class": "target_horizon",
+      "path": "../part2_2b_inclusion/fixtures/inclusion_scenario_target_horizon.json"
+    }
+  ],
+  "starting_policy": {
+    "inclusion_base_fee_multiplier": 1.2507483050991346,
+    "inclusion_urgency_gain": 0.7532667833134317,
+    "inclusion_retry_interval_ms": 50475.81294637454,
+    "inclusion_replacement_bump_pct": 18.38333509166362,
+    "inclusion_fee_cap_eth": 0.09380084737298691,
+    "inclusion_target_horizon_blocks": 6.592028765550505
+  },
+  "parameter_ranges": {
+    "inclusion_base_fee_multiplier": [1.0, 10.0],
+    "inclusion_urgency_gain": [0.0, 1.0],
+    "inclusion_retry_interval_ms": [1000.0, 60000.0],
+    "inclusion_replacement_bump_pct": [10.0, 100.0],
+    "inclusion_fee_cap_eth": [0.001, 1.0],
+    "inclusion_target_horizon_blocks": [1.0, 32.0]
+  },
+  "update_parameters": {
+    "fast": [
+      "inclusion_base_fee_multiplier",
+      "inclusion_urgency_gain",
+      "inclusion_retry_interval_ms",
+      "inclusion_replacement_bump_pct"
+    ],
+    "full": [
+      "inclusion_base_fee_multiplier",
+      "inclusion_urgency_gain",
+      "inclusion_retry_interval_ms",
+      "inclusion_replacement_bump_pct",
+      "inclusion_fee_cap_eth",
+      "inclusion_target_horizon_blocks"
+    ]
+  },
+  "review": {
+    "daily_period_hours": 24
+  },
+  "validity_bands": {
+    "base_fee_mean_gwei": [0.0, 28.0],
+    "mempool_pressure_mean": [0.0, 0.62]
+  },
+  "rule_based_controller": {
+    "fast_update_persistence_hours": 6,
+    "full_update_persistence_hours": 6,
+    "minimum_hours_between_updates": 6
+  },
+  "optimizer": {
+    "calibration_window_hours": 3,
+    "candidate_budget_per_invocation": 64,
+    "local_candidate_fraction": 0.75,
+    "minimum_improvement": 1e-8,
+    "random_seed_salt": 23017,
+    "local_multiplicative_sigma": 0.22,
+    "local_urgency_sigma": 0.16,
+    "local_retry_sigma": 0.3,
+    "local_horizon_sigma": 2.2,
+    "warm_starts": [
+      {
+        "id": "stable",
+        "configuration": {
+          "inclusion_base_fee_multiplier": 1.0303723769162851,
+          "inclusion_urgency_gain": 0.521787814030376,
+          "inclusion_retry_interval_ms": 33401.0,
+          "inclusion_replacement_bump_pct": 16.957719289933838,
+          "inclusion_fee_cap_eth": 0.10729802548013682,
+          "inclusion_target_horizon_blocks": 6.0
+        }
+      },
+      {
+        "id": "persistent",
+        "configuration": {
+          "inclusion_base_fee_multiplier": 1.4051868298218266,
+          "inclusion_urgency_gain": 0.9614712825879717,
+          "inclusion_retry_interval_ms": 48908.0,
+          "inclusion_replacement_bump_pct": 16.965383251831973,
+          "inclusion_fee_cap_eth": 0.06417268405312028,
+          "inclusion_target_horizon_blocks": 8.0
+        }
+      }
+    ]
+  },
+  "guardrails": {
+    "maximum_invalid_replacements": 0,
+    "minimum_inclusion_probability": 0.8
+  },
+  "objective": {
+    "soft_inclusion_target": 0.9,
+    "reliability_deficit_weight": 0.7,
+    "target_miss_weight": 0.3,
+    "fee_paid_weight": 0.65,
+    "overpayment_weight": 0.35,
+    "weights": {
+      "reliability": 0.55,
+      "fee": 0.3,
+      "stability": 0.15
+    }
+  }
+}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -278,7 +279,7 @@ def _effective_multiplier(
     base = parameters["inclusion_base_fee_multiplier"]
     urgency_gain = parameters["inclusion_urgency_gain"]
     if policy_family == "adaptive_urgency":
-        pressure = mean(scenario.mempool_pressure_trace)
+        pressure = statistics.fmean(scenario.mempool_pressure_trace)
         return base * (1.0 + urgency_gain * max(0.0, pressure - 0.5) * 0.40)
     if policy_family == "replacement_aware" and scenario.scenario_class in {
         "replacement",
