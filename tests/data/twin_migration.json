@@ -1,0 +1,200 @@
+{
+  "source": {
+    "git_ref": "v0.1.0",
+    "runtime": "dt_builder_backend.runtime.engine.EngineOrchestrator",
+    "execution_profile": "deterministic_opt"
+  },
+  "cases": [
+    {
+      "name": "reported_part1_architecture",
+      "family": "evm_pow",
+      "modules": [
+        "network",
+        "mempool",
+        "consensus",
+        "execution",
+        "state",
+        "mining",
+        "telemetry",
+        "fee_market"
+      ],
+      "theta": {
+        "block_interval_sec": 13.2,
+        "base_tx_per_tick": 137.75,
+        "mempool_max_size": 9000,
+        "block_gas_limit": 8000000,
+        "gas_per_tx": 43914,
+        "network_latency_ms": 1800.0,
+        "block_size_bytes": 2000000,
+        "bytes_per_tx": 400,
+        "execution_tx_multiplier": 1.02,
+        "execution_jitter": 0.08
+      },
+      "horizon": 33,
+      "seed": 7,
+      "kpis": {
+        "blocks": 33,
+        "tx_total": 4513.0,
+        "tx_avg_per_block": 136.75757575757575,
+        "tps": 10.360422405876951,
+        "block_time_avg": 14.209255240718543,
+        "block_time_p95": 52.793694807503485,
+        "block_time_p99": 62.48324908060971,
+        "total_gas_used": 198183882.0,
+        "uncle_count_total": 21.0,
+        "uncle_rate": 0.6363636363636364
+      }
+    },
+    {
+      "name": "bitcoin",
+      "family": "bitcoin",
+      "modules": [
+        "network",
+        "mempool",
+        "consensus",
+        "execution",
+        "state",
+        "mining",
+        "telemetry"
+      ],
+      "theta": {
+        "block_interval_sec": 600.0,
+        "base_tx_per_tick": 3.5,
+        "mempool_max_size": 2000,
+        "block_gas_limit": 10000000,
+        "gas_per_tx": 25000,
+        "network_latency_ms": 120.0,
+        "block_size_bytes": 1000000,
+        "bytes_per_tx": 500,
+        "execution_tx_multiplier": 1.0,
+        "execution_jitter": 0.0
+      },
+      "horizon": 12,
+      "seed": 11,
+      "kpis": {
+        "blocks": 12,
+        "tx_total": 96.0,
+        "tx_avg_per_block": 8.0,
+        "tps": 0.013333333333333334,
+        "block_time_avg": 321.9615218978466,
+        "block_time_p95": 675.8434751302874,
+        "block_time_p99": 725.7365548611791,
+        "total_gas_used": 2400000.0
+      }
+    },
+    {
+      "name": "evm_pos",
+      "family": "evm_pos",
+      "modules": [
+        "network",
+        "mempool",
+        "consensus",
+        "execution",
+        "state",
+        "staking",
+        "telemetry"
+      ],
+      "theta": {
+        "block_interval_sec": 12.0,
+        "base_tx_per_tick": 96.0,
+        "mempool_max_size": 5000,
+        "block_gas_limit": 30000000,
+        "gas_per_tx": 30000,
+        "network_latency_ms": 80.0,
+        "block_size_bytes": 3000000,
+        "bytes_per_tx": 300,
+        "execution_tx_multiplier": 0.95,
+        "execution_jitter": 0.03
+      },
+      "horizon": 16,
+      "seed": 13,
+      "kpis": {
+        "blocks": 16,
+        "tx_total": 1460.0,
+        "tx_avg_per_block": 91.25,
+        "tps": 7.604166666666667,
+        "block_time_avg": 13.17302637982653,
+        "block_time_p95": 37.834749291741716,
+        "block_time_p99": 41.65628851244637,
+        "total_gas_used": 43800000.0
+      }
+    },
+    {
+      "name": "solana",
+      "family": "solana",
+      "modules": [
+        "network",
+        "mempool",
+        "consensus",
+        "execution",
+        "state",
+        "staking",
+        "programs",
+        "telemetry"
+      ],
+      "theta": {
+        "block_interval_sec": 0.4,
+        "base_tx_per_tick": 500.0,
+        "mempool_max_size": 20000,
+        "block_gas_limit": 50000000,
+        "gas_per_tx": 21000,
+        "network_latency_ms": 35.0,
+        "block_size_bytes": 4000000,
+        "bytes_per_tx": 250,
+        "execution_tx_multiplier": 1.1,
+        "execution_jitter": 0.02
+      },
+      "horizon": 14,
+      "seed": 17,
+      "kpis": {
+        "blocks": 14,
+        "tx_total": 7000.0,
+        "tx_avg_per_block": 500.0,
+        "tps": 1249.9999999999998,
+        "block_time_avg": 0.45192627683997316,
+        "block_time_p95": 1.060614739364526,
+        "block_time_p99": 1.1413882413170073,
+        "total_gas_used": 147000000.0
+      }
+    },
+    {
+      "name": "tendermint",
+      "family": "tendermint",
+      "modules": [
+        "network",
+        "mempool",
+        "consensus",
+        "execution",
+        "state",
+        "staking",
+        "governance",
+        "ibc",
+        "telemetry"
+      ],
+      "theta": {
+        "block_interval_sec": 6.0,
+        "base_tx_per_tick": 75.0,
+        "mempool_max_size": 4000,
+        "block_gas_limit": 20000000,
+        "gas_per_tx": 35000,
+        "network_latency_ms": 150.0,
+        "block_size_bytes": 2000000,
+        "bytes_per_tx": 350,
+        "execution_tx_multiplier": 1.05,
+        "execution_jitter": 0.04
+      },
+      "horizon": 15,
+      "seed": 19,
+      "kpis": {
+        "blocks": 15,
+        "tx_total": 1125.0,
+        "tx_avg_per_block": 75.0,
+        "tps": 12.5,
+        "block_time_avg": 2.710045642858063,
+        "block_time_p95": 7.8078141839975554,
+        "block_time_p99": 12.438334913272886,
+        "total_gas_used": 39375000.0
+      }
+    }
+  ]
+}
