@@ -1,0 +1,9 @@
+{
+  "scenarios": [
+    "inclusion_scenario_low_congestion.json",
+    "inclusion_scenario_high_congestion.json",
+    "inclusion_scenario_fee_spike.json",
+    "inclusion_scenario_replacement.json",
+    "inclusion_scenario_target_horizon.json"
+  ]
+}
