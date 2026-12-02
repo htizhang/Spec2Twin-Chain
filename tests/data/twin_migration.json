@@ -195,6 +195,169 @@
         "block_time_p99": 12.438334913272886,
         "total_gas_used": 39375000.0
       }
+    },
+    {
+      "name": "oracles_and_agents",
+      "family": "evm_pow",
+      "modules": [
+        "network",
+        "mempool",
+        "consensus",
+        "execution",
+        "state",
+        "mining",
+        "telemetry",
+        "oracles",
+        "agents"
+      ],
+      "theta": {
+        "block_interval_sec": 13.2,
+        "base_tx_per_tick": 500.0,
+        "mempool_max_size": 9000,
+        "block_gas_limit": 8000000,
+        "gas_per_tx": 43914,
+        "network_latency_ms": 1800.0,
+        "block_size_bytes": 2000000,
+        "bytes_per_tx": 400,
+        "execution_tx_multiplier": 1.02,
+        "execution_jitter": 0.08
+      },
+      "horizon": 17,
+      "seed": 23,
+      "kpis": {
+        "blocks": 17,
+        "tx_total": 3094.0,
+        "tx_avg_per_block": 182.0,
+        "tps": 13.787878787878789,
+        "block_time_avg": 12.816220780734945,
+        "block_time_p95": 40.45202081292679,
+        "block_time_p99": 45.3816797341142,
+        "total_gas_used": 135869916.0,
+        "uncle_count_total": 8.0,
+        "uncle_rate": 0.47058823529411764
+      }
+    },
+    {
+      "name": "agents_alone",
+      "family": "evm_pow",
+      "modules": [
+        "network",
+        "mempool",
+        "consensus",
+        "execution",
+        "state",
+        "mining",
+        "telemetry",
+        "agents"
+      ],
+      "theta": {
+        "block_interval_sec": 13.2,
+        "base_tx_per_tick": 3.5,
+        "mempool_max_size": 9000,
+        "block_gas_limit": 8000000,
+        "gas_per_tx": 43914,
+        "network_latency_ms": 1800.0,
+        "block_size_bytes": 2000000,
+        "bytes_per_tx": 400,
+        "execution_tx_multiplier": 1.02,
+        "execution_jitter": 0.08
+      },
+      "horizon": 17,
+      "seed": 29,
+      "kpis": {
+        "blocks": 17,
+        "tx_total": 51.0,
+        "tx_avg_per_block": 3.0,
+        "tps": 0.2272727272727273,
+        "block_time_avg": 13.845023132038964,
+        "block_time_p95": 35.00504338052964,
+        "block_time_p99": 42.59248017926998,
+        "total_gas_used": 2239614.0,
+        "uncle_count_total": 8.0,
+        "uncle_rate": 0.47058823529411764
+      }
+    },
+    {
+      "name": "mev_pbs_alone",
+      "family": "evm_pow",
+      "modules": [
+        "network",
+        "mempool",
+        "consensus",
+        "execution",
+        "state",
+        "mining",
+        "telemetry",
+        "mev_pbs"
+      ],
+      "theta": {
+        "block_interval_sec": 13.2,
+        "base_tx_per_tick": 137.75,
+        "mempool_max_size": 9000,
+        "block_gas_limit": 8000000,
+        "gas_per_tx": 43914,
+        "network_latency_ms": 1800.0,
+        "block_size_bytes": 2000000,
+        "bytes_per_tx": 400,
+        "execution_tx_multiplier": 1.02,
+        "execution_jitter": 0.08
+      },
+      "horizon": 17,
+      "seed": 31,
+      "kpis": {
+        "blocks": 17,
+        "tx_total": 2319.0,
+        "tx_avg_per_block": 136.41176470588235,
+        "tps": 10.334224598930483,
+        "block_time_avg": 13.468761931137568,
+        "block_time_p95": 36.44038850419195,
+        "block_time_p99": 66.54341914617763,
+        "total_gas_used": 101836566.0,
+        "uncle_count_total": 6.0,
+        "uncle_rate": 0.35294117647058826
+      }
+    },
+    {
+      "name": "all_runtime_modules",
+      "family": "evm_pow",
+      "modules": [
+        "network",
+        "mempool",
+        "consensus",
+        "execution",
+        "state",
+        "mining",
+        "telemetry",
+        "oracles",
+        "agents",
+        "mev_pbs"
+      ],
+      "theta": {
+        "block_interval_sec": 13.2,
+        "base_tx_per_tick": 500.0,
+        "mempool_max_size": 9000,
+        "block_gas_limit": 8000000,
+        "gas_per_tx": 43914,
+        "network_latency_ms": 1800.0,
+        "block_size_bytes": 2000000,
+        "bytes_per_tx": 400,
+        "execution_tx_multiplier": 1.02,
+        "execution_jitter": 0.08
+      },
+      "horizon": 17,
+      "seed": 37,
+      "kpis": {
+        "blocks": 17,
+        "tx_total": 3094.0,
+        "tx_avg_per_block": 182.0,
+        "tps": 13.787878787878789,
+        "block_time_avg": 16.484321385301886,
+        "block_time_p95": 59.25511998351995,
+        "block_time_p99": 89.0247917909983,
+        "total_gas_used": 135869916.0,
+        "uncle_count_total": 6.0,
+        "uncle_rate": 0.35294117647058826
+      }
     }
   ]
 }

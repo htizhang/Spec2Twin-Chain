@@ -4,9 +4,9 @@ import pytest
 
 from spec2twin.spec import (
     Architecture,
-    InvalidArchitecture,
     NumericRange,
     check_architecture,
+    check_experiment_ranges,
     enumerate_architectures,
     parameter_space,
 )
@@ -87,7 +87,7 @@ def test_structural_space_contains_every_family_and_module_subset() -> None:
 def test_parameter_space_returns_the_proposed_ranges_unchanged() -> None:
     architecture = _architecture()
 
-    theta = parameter_space(architecture, PARAMETER_RANGES)
+    theta = parameter_space(architecture)
 
     assert theta == PARAMETER_RANGES
     assert theta is not architecture.bounds
@@ -113,7 +113,7 @@ def test_validity_check_reports_structural_and_parameter_violations() -> None:
         bounds=bounds,
     )
 
-    violations = check_architecture(architecture, PARAMETER_RANGES)
+    violations = check_architecture(architecture)
 
     assert [(item.code, item.path) for item in violations] == [
         ("missing_required_module", "modules.mining"),
@@ -128,15 +128,24 @@ def test_proposed_ranges_outside_experiment_ranges_are_invalid_not_clipped() -> 
     proposed["network_latency_ms"] = NumericRange(1.0, 8_000.0)
     architecture = _architecture(bounds=proposed)
 
-    violations = check_architecture(architecture, PARAMETER_RANGES)
+    violations = check_experiment_ranges(architecture, PARAMETER_RANGES)
 
     assert [(item.code, item.path) for item in violations] == [
         ("proposal_outside_experiment_range", "bounds.network_latency_ms")
     ]
     assert architecture.bounds["network_latency_ms"] == NumericRange(1.0, 8_000.0)
-    with pytest.raises(InvalidArchitecture) as error:
-        parameter_space(architecture, PARAMETER_RANGES)
-    assert error.value.violations == violations
+    assert parameter_space(architecture) == proposed
+
+
+def test_experiment_range_check_requires_every_range() -> None:
+    experiment_ranges = dict(PARAMETER_RANGES)
+    experiment_ranges.pop("gas_per_tx")
+
+    violations = check_experiment_ranges(_architecture(), experiment_ranges)
+
+    assert [(item.code, item.path) for item in violations] == [
+        ("missing_experiment_range", "experiment_ranges.gas_per_tx")
+    ]
 
 
 @pytest.mark.parametrize(

@@ -9,6 +9,12 @@ from spec2twin.spec import Architecture, NumericRange
 from spec2twin.twin import InvalidTheta, run_twin
 
 MIGRATION_PATH = Path(__file__).parent / "data" / "twin_migration.json"
+MODULE_BRANCH_CASES = {
+    "oracles_and_agents": frozenset({"oracles", "agents"}),
+    "agents_alone": frozenset({"agents"}),
+    "mev_pbs_alone": frozenset({"mev_pbs"}),
+    "all_runtime_modules": frozenset({"oracles", "agents", "mev_pbs"}),
+}
 
 
 def _architecture(case: dict[str, object]) -> Architecture:
@@ -38,6 +44,21 @@ def test_twin_matches_v0_1_0_migration_kpis(case: dict[str, object]) -> None:
     )
 
     assert kpis == case["kpis"]
+
+
+def test_migration_fixture_reaches_every_module_dependent_branch() -> None:
+    cases = {
+        case["name"]: case
+        for case in json.loads(MIGRATION_PATH.read_text(encoding="utf-8"))["cases"]
+    }
+
+    for name, expected_modules in MODULE_BRANCH_CASES.items():
+        case = cases[name]
+        optional_modules = frozenset(case["modules"]) & frozenset(
+            {"oracles", "agents", "mev_pbs"}
+        )
+        assert optional_modules == expected_modules
+        assert case["theta"]["execution_jitter"] > 0.0
 
 
 def test_twin_rejects_theta_outside_architecture_without_clipping() -> None:

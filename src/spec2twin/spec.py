@@ -224,10 +224,7 @@ def _range_violation(
     return None
 
 
-def check_architecture(
-    architecture: Architecture,
-    experiment_ranges: Mapping[str, NumericRange] | None = None,
-) -> tuple[Violation, ...]:
+def check_architecture(architecture: Architecture) -> tuple[Violation, ...]:
     """Return all I_ct violations; an empty tuple means the design is valid."""
 
     family = FAMILIES.get(architecture.family)
@@ -269,7 +266,6 @@ def check_architecture(
         for name in sorted(proposed_parameters - expected_parameters)
     )
 
-    valid_proposal_ranges: set[str] = set()
     for name in PARAMETERS:
         if name not in architecture.bounds:
             continue
@@ -278,70 +274,76 @@ def check_architecture(
             architecture.bounds[name],
             path_prefix="bounds",
         )
-        if violation is None:
-            valid_proposal_ranges.add(name)
-        else:
+        if violation is not None:
             violations.append(violation)
-
-    valid_experiment_ranges: set[str] = set()
-    if experiment_ranges is not None:
-        supplied = set(experiment_ranges)
-        violations.extend(
-            Violation(
-                "missing_experiment_range",
-                f"experiment_ranges.{name}",
-                "experiment range is required",
-            )
-            for name in PARAMETERS
-            if name not in supplied
-        )
-        violations.extend(
-            Violation(
-                "unknown_experiment_parameter",
-                f"experiment_ranges.{name}",
-                "parameter is not consumed",
-            )
-            for name in sorted(supplied - expected_parameters)
-        )
-        for name in PARAMETERS:
-            if name not in experiment_ranges:
-                continue
-            violation = _range_violation(
-                name,
-                experiment_ranges[name],
-                path_prefix="experiment_ranges",
-            )
-            if violation is None:
-                valid_experiment_ranges.add(name)
-            else:
-                violations.append(violation)
-
-        for name in PARAMETERS:
-            if name not in valid_proposal_ranges or name not in valid_experiment_ranges:
-                continue
-            proposed = architecture.bounds[name]
-            allowed = experiment_ranges[name]
-            if float(proposed.lower) < float(allowed.lower) or float(
-                proposed.upper
-            ) > float(allowed.upper):
-                violations.append(
-                    Violation(
-                        "proposal_outside_experiment_range",
-                        f"bounds.{name}",
-                        f"{proposed!r} is outside {allowed!r}",
-                    )
-                )
 
     return tuple(violations)
 
 
-def parameter_space(
+def check_experiment_ranges(
     architecture: Architecture,
-    experiment_ranges: Mapping[str, NumericRange] | None = None,
-) -> dict[str, NumericRange]:
+    experiment_ranges: Mapping[str, NumericRange],
+) -> tuple[Violation, ...]:
+    """Check proposed bounds against the experiment's required search ranges."""
+
+    expected_parameters = set(PARAMETERS)
+    supplied = set(experiment_ranges)
+    violations: list[Violation] = [
+        Violation(
+            "missing_experiment_range",
+            f"experiment_ranges.{name}",
+            "experiment range is required",
+        )
+        for name in PARAMETERS
+        if name not in supplied
+    ]
+    violations.extend(
+        Violation(
+            "unknown_experiment_parameter",
+            f"experiment_ranges.{name}",
+            "parameter is not consumed",
+        )
+        for name in sorted(supplied - expected_parameters)
+    )
+
+    valid_experiment_ranges: set[str] = set()
+    for name in PARAMETERS:
+        if name not in experiment_ranges:
+            continue
+        violation = _range_violation(
+            name,
+            experiment_ranges[name],
+            path_prefix="experiment_ranges",
+        )
+        if violation is None:
+            valid_experiment_ranges.add(name)
+        else:
+            violations.append(violation)
+
+    for name in PARAMETERS:
+        if name not in architecture.bounds or name not in valid_experiment_ranges:
+            continue
+        proposed = architecture.bounds[name]
+        if _range_violation(name, proposed, path_prefix="bounds") is not None:
+            continue
+        allowed = experiment_ranges[name]
+        if float(proposed.lower) < float(allowed.lower) or float(
+            proposed.upper
+        ) > float(allowed.upper):
+            violations.append(
+                Violation(
+                    "proposal_outside_experiment_range",
+                    f"bounds.{name}",
+                    f"{proposed!r} is outside {allowed!r}",
+                )
+            )
+    return tuple(violations)
+
+
+def parameter_space(architecture: Architecture) -> dict[str, NumericRange]:
     """Return Θ(d), raising with measured violations when d is invalid."""
 
-    violations = check_architecture(architecture, experiment_ranges)
+    violations = check_architecture(architecture)
     if violations:
         raise InvalidArchitecture(violations)
     return dict(architecture.bounds)
@@ -375,6 +377,7 @@ __all__ = [
     "NumericRange",
     "Violation",
     "check_architecture",
+    "check_experiment_ranges",
     "enumerate_architectures",
     "parameter_space",
 ]
