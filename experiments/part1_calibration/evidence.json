@@ -1,5 +1,4 @@
 {
-  "source_result": "results/expected_results.json",
   "seed": null,
   "horizon": {
     "simulation_seconds": null,

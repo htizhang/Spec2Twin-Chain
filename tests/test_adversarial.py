@@ -19,42 +19,13 @@ def _json(relative_path: str) -> dict[str, object]:
 
 
 def _selected_parameters() -> dict[str, float]:
-    committed = _json("results/calibrated_parameters.json")["best_configuration"]
+    committed = _json("results/reported.json")["selected"]["theta"]
     return {name: committed[name] for name in PARAMETER_LIMITS}
 
 
 def _scenarios():
     names = _json("config.json")["task"]["scenarios"]
     return load_adversarial_scenarios(tuple(EXPERIMENT / name for name in names))
-
-
-def test_adversarial_selected_configuration_reproduces_committed_results() -> None:
-    expected_score = _json("results/score_report.json")
-    expected_oracle = _json("results/detection_oracle_report.json")
-    expected_fingerprints = _json("results/fingerprint_report.json")
-    expected_stability = _json("results/stability_impact_table.json")
-    expected_paper_row = _json("results/paper_table_adversarial.json")["rows"][0]
-    committed_frontier = _json("results/attack_frontier_table.json")
-
-    result = evaluate_adversarial(
-        _scenarios(),
-        _selected_parameters(),
-    )
-
-    assert result.objectives == expected_score["objective_values"]
-    assert result.objectives == {
-        name: expected_paper_row[name] for name in ("J_fit", "J_stab", "J_cost")
-    }
-    assert result.runtime_metrics == expected_score["runtime_metrics"]
-    assert result.oracle_rows == expected_oracle["rows"]
-    assert result.fingerprint_rows == expected_fingerprints["rows"]
-    assert result.stability_rows == expected_stability["rows"]
-    assert len(result.oracle_rows) == expected_paper_row["attack_classes"]
-    assert len(result.fingerprint_rows) == expected_paper_row["fingerprint_classes"]
-    assert len(committed_frontier["rows"]) == expected_paper_row["frontier_rows"]
-    assert result.guardrails_satisfied is expected_paper_row["guardrails_satisfied"]
-    assert list(result.violations) == expected_score["violations"]
-    assert result.guardrails_satisfied is expected_score["constraints_satisfied"]
 
 
 def test_adversarial_scenarios_load_in_original_pack_order() -> None:

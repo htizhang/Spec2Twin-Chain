@@ -1,0 +1,112 @@
+{
+  "bounds": {
+    "base_tx_per_tick": [
+      100,
+      180
+    ],
+    "block_gas_limit": [
+      6000000,
+      12000000
+    ],
+    "block_interval_sec": [
+      14.3,
+      15.2
+    ],
+    "block_size_bytes": [
+      90001,
+      30000000
+    ],
+    "bytes_per_tx": [
+      100,
+      2000
+    ],
+    "execution_jitter": [
+      0,
+      0
+    ],
+    "execution_tx_multiplier": [
+      1,
+      1.35
+    ],
+    "gas_per_tx": [
+      43700,
+      44100
+    ],
+    "mempool_max_size": [
+      2048,
+      8192
+    ],
+    "network_latency_ms": [
+      1800,
+      3000
+    ]
+  },
+  "family": "evm_pow",
+  "fit_error": 0.023024562007985184,
+  "horizon": 33,
+  "kpis": {
+    "block_time_avg": {
+      "evidence": 15.22113720890188,
+      "twin": 13.125872868033902
+    },
+    "block_time_p95": {
+      "evidence": 33.94031932053466,
+      "twin": 32.5787575812909
+    },
+    "block_time_p99": {
+      "evidence": 35.376974168307385,
+      "twin": 36.920982398409784
+    },
+    "blocks": {
+      "evidence": 33,
+      "twin": 33
+    },
+    "total_gas_used": {
+      "evidence": 199106942.0,
+      "twin": 199105434.0
+    },
+    "tps": {
+      "evidence": 9.308601457001252,
+      "twin": 9.308600439154
+    },
+    "tx_avg_per_block": {
+      "evidence": 137.3939393939394,
+      "twin": 138.0
+    },
+    "tx_total": {
+      "evidence": 4534.0,
+      "twin": 4554.0
+    },
+    "uncle_count_total": {
+      "evidence": 9.0,
+      "twin": 9.0
+    },
+    "uncle_rate": {
+      "evidence": 0.2727272727272727,
+      "twin": 0.2727272727272727
+    }
+  },
+  "modules": [
+    "consensus",
+    "execution",
+    "mempool",
+    "mining",
+    "network",
+    "state",
+    "telemetry"
+  ],
+  "seed": 0,
+  "source": "Part 1 main run, claude proposer, repeat 1",
+  "theta": {
+    "base_tx_per_tick": 138.0938883659951,
+    "block_gas_limit": 6055796,
+    "block_interval_sec": 14.824999837735215,
+    "block_size_bytes": 198229,
+    "bytes_per_tx": 164,
+    "execution_jitter": 0.0,
+    "execution_tx_multiplier": 1.0143583603795363,
+    "gas_per_tx": 43721,
+    "mempool_max_size": 2064,
+    "network_latency_ms": 1800.018876982986
+  }
+}

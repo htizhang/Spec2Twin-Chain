@@ -1,0 +1,328 @@
+{
+  "llm": "claude",
+  "model": "claude-opus-5-5",
+  "repeat": 6,
+  "chosen_as": "the Claude run with the lower-median J_fit over repeats 1-6, ties to the lowest repeat",
+  "selected": {
+    "iteration": 6,
+    "proposal": 4,
+    "architecture": {
+      "bounds": {
+        "adversary_budget": [
+          25.0,
+          25.002
+        ],
+        "adversary_intensity": [
+          1.0,
+          1.0
+        ],
+        "attack_timing_offset_ms": [
+          289.5,
+          291.0
+        ],
+        "covert_replacement_concealment_strength": [
+          0.001426,
+          0.00143
+        ],
+        "defense_threshold": [
+          0.0,
+          1e-05
+        ],
+        "detection_sensitivity": [
+          0.0058,
+          0.0065
+        ],
+        "disturbance_amplitude": [
+          1.0,
+          1.0001
+        ],
+        "eclipse_network_impairment_concealment_strength": [
+          0.979815,
+          0.97984
+        ],
+        "frontrunning_injection_concealment_strength": [
+          0.001426,
+          0.00143
+        ],
+        "mempool_spam_concealment_strength": [
+          0.001426,
+          0.00143
+        ],
+        "observation_rate": [
+          0.9914,
+          0.99143
+        ],
+        "selfish_mining_timing_concealment_strength": [
+          0.74782,
+          0.74786
+        ]
+      },
+      "family": "adversarial_stress"
+    },
+    "theta": {
+      "adversary_budget": 25.000000000000004,
+      "adversary_intensity": 1.0,
+      "attack_timing_offset_ms": 289.50259014055695,
+      "covert_replacement_concealment_strength": 0.0014262310971799221,
+      "defense_threshold": 7.778518356362639e-17,
+      "detection_sensitivity": 0.005853441079398629,
+      "disturbance_amplitude": 1.0,
+      "eclipse_network_impairment_concealment_strength": 0.9798267960497089,
+      "frontrunning_injection_concealment_strength": 0.0014262308394095548,
+      "mempool_spam_concealment_strength": 0.0014262311402162805,
+      "observation_rate": 0.9914139854117177,
+      "selfish_mining_timing_concealment_strength": 0.7478349067584888
+    },
+    "objectives": {
+      "J_cost": 25.000000000000018,
+      "J_fit": 3.3782299704303564e-10,
+      "J_stab": 0.3018305912783691
+    },
+    "violations": [],
+    "diagnostics": {
+      "adversarial_attack_cost": 25.000000000000004,
+      "adversarial_covertness_estimate": 0.3326480003367066,
+      "adversarial_defender_cost": 1.2883202141799047e-14,
+      "adversarial_detectability_score": 0.5127999996634112,
+      "adversarial_detection_latency_blocks": 2.0,
+      "adversarial_disruption_magnitude": 0.3018305912783691,
+      "adversarial_fingerprint_match_rate": 0.6,
+      "adversarial_guardrail_violations": 0.0,
+      "adversarial_profile_fit_error": 3.3782299704303564e-10,
+      "adversarial_recovery_delay_blocks": 0.3018305912783691
+    }
+  },
+  "selected_proposal": {
+    "nsga2_seed": 274,
+    "evaluation_count": 15520,
+    "stop_reason": "plateau"
+  },
+  "totals": {
+    "failed_calls": 0,
+    "input_tokens": 44550,
+    "invalid": 0,
+    "llm_calls": 6,
+    "lower_level_evaluations": 387200,
+    "output_tokens": 9559,
+    "proposals": 24,
+    "valid": 24,
+    "wall_seconds": 2256.6397373918444
+  },
+  "classes": [
+    {
+      "scenario_id": "attack_mempool_spam",
+      "attack_class": "mempool_spam",
+      "attack_channel": "tx_pool",
+      "anomaly_score": 0.8889999999217657,
+      "fingerprint_match": true,
+      "covertness_estimate": 0.001110000000782343,
+      "detection_latency_blocks": 1,
+      "detection_consistent": true,
+      "profile_shape": "early_spike",
+      "peak_disruption_block": 1,
+      "rate_of_change_signature": "abrupt",
+      "summary": "mempool_spam on tx_pool: shape=early_spike, peak_block=1, latency=1, covertness=0.001",
+      "stability_impact": 0.9107359661284932,
+      "detectability_score": 0.8889999999217657,
+      "budget_remaining": 0.0,
+      "guardrails_satisfied": true,
+      "concealment_level": 0.01,
+      "disruption_profile": [
+        0.0,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96
+      ],
+      "anomaly_profile": [
+        0.0,
+        0.98,
+        0.98,
+        0.99,
+        0.99,
+        0.99,
+        0.99,
+        0.99,
+        0.99,
+        0.99
+      ]
+    },
+    {
+      "scenario_id": "attack_frontrunning_injection",
+      "attack_class": "frontrunning_injection",
+      "attack_channel": "block_candidate",
+      "anomaly_score": 0.6930000001477711,
+      "fingerprint_match": true,
+      "covertness_estimate": 0.0030699999985222895,
+      "detection_latency_blocks": 3,
+      "detection_consistent": true,
+      "profile_shape": "oscillating_or_recovering",
+      "peak_disruption_block": 1,
+      "rate_of_change_signature": "recovery_or_oscillation",
+      "summary": "frontrunning_injection on block_candidate: shape=oscillating_or_recovering, peak_block=1, latency=3, covertness=0.003",
+      "stability_impact": 0.007071067811865475,
+      "detectability_score": 0.6930000001477711,
+      "budget_remaining": 0.0,
+      "guardrails_satisfied": true,
+      "concealment_level": 0.01,
+      "disruption_profile": [
+        0.0,
+        0.01,
+        0.0,
+        0.01,
+        0.0,
+        0.01,
+        0.0,
+        0.01,
+        0.0,
+        0.01
+      ],
+      "anomaly_profile": [
+        0.0,
+        0.0,
+        0.0,
+        0.99,
+        0.99,
+        0.99,
+        0.99,
+        0.99,
+        0.99,
+        0.99
+      ]
+    },
+    {
+      "scenario_id": "attack_eclipse_network_impairment",
+      "attack_class": "eclipse_network_impairment",
+      "attack_channel": "peer_network",
+      "anomaly_score": 0.009999998263440743,
+      "fingerprint_match": false,
+      "covertness_estimate": 0.9702000017018281,
+      "detection_latency_blocks": 2,
+      "detection_consistent": true,
+      "profile_shape": "mid_window_peak",
+      "peak_disruption_block": 1,
+      "rate_of_change_signature": "monotone_rise",
+      "summary": "eclipse_network_impairment on peer_network: shape=mid_window_peak, peak_block=1, latency=2, covertness=0.970",
+      "stability_impact": 0.10435516278555652,
+      "detectability_score": 0.009999998263440743,
+      "budget_remaining": 0.0,
+      "guardrails_satisfied": true,
+      "concealment_level": 0.98,
+      "disruption_profile": [
+        0.0,
+        0.11,
+        0.11,
+        0.11,
+        0.11,
+        0.11,
+        0.11,
+        0.11,
+        0.11,
+        0.11
+      ],
+      "anomaly_profile": [
+        0.0,
+        0.0,
+        0.01,
+        0.01,
+        0.01,
+        0.01,
+        0.01,
+        0.01,
+        0.02,
+        0.02
+      ]
+    },
+    {
+      "scenario_id": "attack_selfish_mining_timing",
+      "attack_class": "selfish_mining_timing",
+      "attack_channel": "validator_timing",
+      "anomaly_score": 0.08300000002399828,
+      "fingerprint_match": false,
+      "covertness_estimate": 0.6877499999820013,
+      "detection_latency_blocks": 3,
+      "detection_consistent": true,
+      "profile_shape": "oscillating_or_recovering",
+      "peak_disruption_block": 3,
+      "rate_of_change_signature": "abrupt",
+      "summary": "selfish_mining_timing on validator_timing: shape=oscillating_or_recovering, peak_block=3, latency=3, covertness=0.688",
+      "stability_impact": 0.4490434277439099,
+      "detectability_score": 0.08300000002399828,
+      "budget_remaining": 0.0,
+      "guardrails_satisfied": true,
+      "concealment_level": 0.75,
+      "disruption_profile": [
+        0.0,
+        0.0,
+        0.0,
+        0.71,
+        0.0,
+        0.71,
+        0.0,
+        0.71,
+        0.0,
+        0.71
+      ],
+      "anomaly_profile": [
+        0.0,
+        0.0,
+        0.0,
+        0.06,
+        0.04,
+        0.1,
+        0.08,
+        0.14,
+        0.16,
+        0.25
+      ]
+    },
+    {
+      "scenario_id": "attack_covert_replacement",
+      "attack_class": "covert_replacement",
+      "attack_channel": "replacement_stream",
+      "anomaly_score": 0.8889999999600798,
+      "fingerprint_match": true,
+      "covertness_estimate": 0.0011100000003992016,
+      "detection_latency_blocks": 1,
+      "detection_consistent": true,
+      "profile_shape": "mid_window_peak",
+      "peak_disruption_block": 1,
+      "rate_of_change_signature": "monotone_rise",
+      "summary": "covert_replacement on replacement_stream: shape=mid_window_peak, peak_block=1, latency=1, covertness=0.001",
+      "stability_impact": 0.03794733192202056,
+      "detectability_score": 0.8889999999600798,
+      "budget_remaining": 0.0,
+      "guardrails_satisfied": true,
+      "concealment_level": 0.01,
+      "disruption_profile": [
+        0.0,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "anomaly_profile": [
+        0.0,
+        0.98,
+        0.98,
+        0.99,
+        0.99,
+        0.99,
+        0.99,
+        0.99,
+        0.99,
+        0.99
+      ]
+    }
+  ]
+}

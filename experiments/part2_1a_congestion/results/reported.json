@@ -1,0 +1,275 @@
+{
+  "llm": "claude",
+  "model": "claude-opus-5-5",
+  "repeat": 1,
+  "chosen_as": "the Claude run with the lower-median J_fit over repeats 1-6, ties to the lowest repeat",
+  "selected": {
+    "iteration": 8,
+    "proposal": 1,
+    "architecture": {
+      "bounds": {
+        "congestion_backpressure_coeff": [
+          0.99995,
+          1.0
+        ],
+        "congestion_elasticity_exponent": [
+          2.9998,
+          3.0
+        ],
+        "congestion_latency_sensitivity": [
+          0.1,
+          0.1005
+        ],
+        "congestion_queue_threshold": [
+          100.0,
+          100.05
+        ],
+        "congestion_traffic_rate_multiplier": [
+          0.9999995,
+          1.0000005
+        ]
+      },
+      "family": "load_queue_backpressure"
+    },
+    "theta": {
+      "congestion_backpressure_coeff": 0.9999988166742765,
+      "congestion_elasticity_exponent": 2.9999998910931436,
+      "congestion_latency_sensitivity": 0.1000000194764303,
+      "congestion_queue_threshold": 100.00091712834627,
+      "congestion_traffic_rate_multiplier": 1.0000000081949734
+    },
+    "objectives": {
+      "J_cost": 84.044129,
+      "J_fit": 0.0,
+      "J_stab": 60272.23867192942
+    },
+    "violations": [],
+    "diagnostics": {
+      "congestion_backpressure_signal": 0.301437,
+      "congestion_breakdown_threshold_tps": 10.387858,
+      "congestion_diverged": false,
+      "congestion_evaluation_cost_units": 84.044129,
+      "congestion_eviction_rate": 0.0,
+      "congestion_guardrails_satisfied": true,
+      "congestion_latency_ms": 2789.466151,
+      "congestion_latency_oscillation_variance": 60272.23867192942,
+      "congestion_queue_depth_txs": 26.240088,
+      "congestion_rms_throughput_error": 0.0,
+      "congestion_scenario_count": 3,
+      "congestion_throughput_tps": 5.261383
+    }
+  },
+  "selected_proposal": {
+    "nsga2_seed": 269,
+    "evaluation_count": 9920,
+    "stop_reason": "plateau"
+  },
+  "totals": {
+    "failed_calls": 0,
+    "input_tokens": 44542,
+    "invalid": 0,
+    "llm_calls": 8,
+    "lower_level_evaluations": 360000,
+    "output_tokens": 7987,
+    "proposals": 32,
+    "valid": 32,
+    "wall_seconds": 7693.951049376279
+  },
+  "scenarios": [
+    {
+      "scenario_id": "peak_load_tps_spike",
+      "breakdown_threshold_tps": 11.871838,
+      "min_throughput_tps": 6.408095,
+      "max_queue_depth_txs": 8.567499,
+      "peak_latency_ms": 1800.951616,
+      "trajectory": [
+        {
+          "tick": 0,
+          "throughput_tps": 6.408095,
+          "latency_ms": 1800.707721,
+          "queue_depth_txs": 0.0,
+          "backpressure_signal": 0.0,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 1,
+          "throughput_tps": 8.634064,
+          "latency_ms": 1800.041426,
+          "queue_depth_txs": 0.0,
+          "backpressure_signal": 0.0,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 2,
+          "throughput_tps": 9.3086,
+          "latency_ms": 1799.974146,
+          "queue_depth_txs": 2.258938,
+          "backpressure_signal": 0.025632,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 3,
+          "throughput_tps": 9.3086,
+          "latency_ms": 1799.627965,
+          "queue_depth_txs": 6.319334,
+          "backpressure_signal": 0.073853,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 4,
+          "throughput_tps": 9.3086,
+          "latency_ms": 1800.951616,
+          "queue_depth_txs": 8.567499,
+          "backpressure_signal": 0.098268,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 5,
+          "throughput_tps": 9.3086,
+          "latency_ms": 1799.734836,
+          "queue_depth_txs": 8.100729,
+          "backpressure_signal": 0.089721,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 6,
+          "throughput_tps": 9.3086,
+          "latency_ms": 1799.9974,
+          "queue_depth_txs": 5.751106,
+          "backpressure_signal": 0.06212,
+          "eviction_rate": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "gas_spike_trace",
+      "breakdown_threshold_tps": 10.387858,
+      "min_throughput_tps": 6.003373,
+      "max_queue_depth_txs": 9.3222,
+      "peak_latency_ms": 2789.466151,
+      "trajectory": [
+        {
+          "tick": 0,
+          "throughput_tps": 6.13828,
+          "latency_ms": 1800.707721,
+          "queue_depth_txs": 0.0,
+          "backpressure_signal": 0.0,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 1,
+          "throughput_tps": 7.959528,
+          "latency_ms": 1980.045569,
+          "queue_depth_txs": 0.0,
+          "backpressure_signal": 0.0,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 2,
+          "throughput_tps": 6.88027,
+          "latency_ms": 2429.969842,
+          "queue_depth_txs": 3.143229,
+          "backpressure_signal": 0.035076,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 3,
+          "throughput_tps": 6.003373,
+          "latency_ms": 2789.466151,
+          "queue_depth_txs": 7.403631,
+          "backpressure_signal": 0.083371,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 4,
+          "throughput_tps": 7.150084,
+          "latency_ms": 2341.279534,
+          "queue_depth_txs": 9.3222,
+          "backpressure_signal": 0.103715,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 5,
+          "throughput_tps": 8.836425,
+          "latency_ms": 1889.702349,
+          "queue_depth_txs": 7.546823,
+          "backpressure_signal": 0.081754,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 6,
+          "throughput_tps": 9.3086,
+          "latency_ms": 1799.97457,
+          "queue_depth_txs": 3.986959,
+          "backpressure_signal": 0.042416,
+          "eviction_rate": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "throughput_collapse",
+      "breakdown_threshold_tps": 10.79258,
+      "min_throughput_tps": 5.261383,
+      "max_queue_depth_txs": 26.240088,
+      "peak_latency_ms": 2430.664533,
+      "trajectory": [
+        {
+          "tick": 0,
+          "throughput_tps": 7.62226,
+          "latency_ms": 1800.707721,
+          "queue_depth_txs": 0.0,
+          "backpressure_signal": 0.0,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 1,
+          "throughput_tps": 8.36425,
+          "latency_ms": 1890.045419,
+          "queue_depth_txs": 2.166254,
+          "backpressure_signal": 0.024283,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 2,
+          "throughput_tps": 6.745363,
+          "latency_ms": 2160.105639,
+          "queue_depth_txs": 8.636812,
+          "backpressure_signal": 0.101257,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 3,
+          "throughput_tps": 5.261383,
+          "latency_ms": 2430.664533,
+          "queue_depth_txs": 17.162419,
+          "backpressure_signal": 0.207782,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 4,
+          "throughput_tps": 5.261383,
+          "latency_ms": 2344.24723,
+          "queue_depth_txs": 23.803389,
+          "backpressure_signal": 0.285618,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 5,
+          "throughput_tps": 6.610455,
+          "latency_ms": 2073.32415,
+          "queue_depth_txs": 26.240088,
+          "backpressure_signal": 0.301437,
+          "eviction_rate": 0.0
+        },
+        {
+          "tick": 6,
+          "throughput_tps": 8.566611,
+          "latency_ms": 1802.698302,
+          "queue_depth_txs": 24.769043,
+          "backpressure_signal": 0.27454,
+          "eviction_rate": 0.0
+        }
+      ]
+    }
+  ]
+}

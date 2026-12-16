@@ -1,5 +1,0 @@
-Table 1: Part 1 BlockSim calibration result
-
-run_label | mode | algorithm_iterations | stage2_max_iterations | optimizer_population_size | optimizer_generations | fit_error_metrics_compared | blocksim_fit_error | claim_boundary
-----------+------+----------------------+-----------------------+---------------------------+-----------------------+----------------------------+--------------------+---------------
-canonical_live_author_evidence_guided | author | 3 | 20 | 160 | 80 | 10 | 0.02248399661095732 | controlled_blocksim_simulator_calibration; not_post_merge_ethereum_fidelity; not_pbs_or_mev_boost_fidelity; not_byte_for_byte_blocksim_equivalence

@@ -1,0 +1,973 @@
+{
+  "archive": [
+    {
+      "architecture": {
+        "bounds": {
+          "inclusion_base_fee_multiplier": [
+            1.0,
+            1.35
+          ],
+          "inclusion_replacement_bump_pct": [
+            25.0,
+            45.0
+          ],
+          "inclusion_target_horizon_blocks": [
+            24.0,
+            32.0
+          ],
+          "inclusion_urgency_gain": [
+            0.6,
+            1.0
+          ]
+        },
+        "family": "replacement_aware"
+      },
+      "diagnostics": {
+        "conservative_baseline_fee_paid_gwei": 133.136648,
+        "conservative_baseline_overpayment_gwei": 71.842748,
+        "inclusion_reference_ks_distance_mean": 0.729855580603443,
+        "mean_inclusion_prob_at_horizon": 0.9298555806034429,
+        "min_inclusion_prob_at_horizon": 0.8002673654204264,
+        "naive_baseline_fee_paid_gwei": 54.30238041599999,
+        "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+        "naive_baseline_overpayment_gwei": 2.8218692799999956,
+        "optimized_fee_paid_gwei": 63.21185924659122,
+        "optimized_overpayment_gwei": 3.106973509563133,
+        "replacement_invalid_count_total": 0,
+        "target_horizon_satisfied_rate": 1.0
+      },
+      "iteration": 3,
+      "objectives": {
+        "J_cost": 66.31883275615435,
+        "J_fit": 0.00729855580603443,
+        "J_stab": 0.0
+      },
+      "proposal": 2,
+      "theta": {
+        "inclusion_base_fee_multiplier": 1.035462535771697,
+        "inclusion_replacement_bump_pct": 38.27757030149944,
+        "inclusion_target_horizon_blocks": 24.861294955784494,
+        "inclusion_urgency_gain": 0.8993023543488037
+      },
+      "violations": []
+    },
+    {
+      "architecture": {
+        "bounds": {
+          "inclusion_base_fee_multiplier": [
+            1.0,
+            1.35
+          ],
+          "inclusion_replacement_bump_pct": [
+            25.0,
+            45.0
+          ],
+          "inclusion_target_horizon_blocks": [
+            24.0,
+            32.0
+          ],
+          "inclusion_urgency_gain": [
+            0.6,
+            1.0
+          ]
+        },
+        "family": "replacement_aware"
+      },
+      "diagnostics": {
+        "conservative_baseline_fee_paid_gwei": 133.136648,
+        "conservative_baseline_overpayment_gwei": 71.842748,
+        "inclusion_reference_ks_distance_mean": 0.729855580603443,
+        "mean_inclusion_prob_at_horizon": 0.9298555806034429,
+        "min_inclusion_prob_at_horizon": 0.8002673654204264,
+        "naive_baseline_fee_paid_gwei": 54.30238041599999,
+        "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+        "naive_baseline_overpayment_gwei": 2.8218692799999956,
+        "optimized_fee_paid_gwei": 63.21185924659122,
+        "optimized_overpayment_gwei": 3.106973509563133,
+        "replacement_invalid_count_total": 0,
+        "target_horizon_satisfied_rate": 1.0
+      },
+      "iteration": 3,
+      "objectives": {
+        "J_cost": 66.31883275615435,
+        "J_fit": 0.00729855580603443,
+        "J_stab": 0.0
+      },
+      "proposal": 2,
+      "theta": {
+        "inclusion_base_fee_multiplier": 1.035462535771697,
+        "inclusion_replacement_bump_pct": 38.27757030149944,
+        "inclusion_target_horizon_blocks": 24.87629069542831,
+        "inclusion_urgency_gain": 0.8993023543488037
+      },
+      "violations": []
+    },
+    {
+      "architecture": {
+        "bounds": {
+          "inclusion_base_fee_multiplier": [
+            1.08,
+            1.13
+          ],
+          "inclusion_replacement_bump_pct": [
+            44.0,
+            48.0
+          ],
+          "inclusion_target_horizon_blocks": [
+            27.5,
+            30.0
+          ],
+          "inclusion_urgency_gain": [
+            0.63,
+            0.69
+          ]
+        },
+        "family": "adaptive_urgency"
+      },
+      "diagnostics": {
+        "conservative_baseline_fee_paid_gwei": 133.136648,
+        "conservative_baseline_overpayment_gwei": 71.842748,
+        "inclusion_reference_ks_distance_mean": 0.726070724668013,
+        "mean_inclusion_prob_at_horizon": 0.9260707246680131,
+        "min_inclusion_prob_at_horizon": 0.8001826806396923,
+        "naive_baseline_fee_paid_gwei": 54.30238041599999,
+        "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+        "naive_baseline_overpayment_gwei": 2.8218692799999956,
+        "optimized_fee_paid_gwei": 70.14358630020587,
+        "optimized_overpayment_gwei": 9.355577987878492,
+        "replacement_invalid_count_total": 0,
+        "target_horizon_satisfied_rate": 1.0
+      },
+      "iteration": 6,
+      "objectives": {
+        "J_cost": 79.49916428808436,
+        "J_fit": 0.00726070724668013,
+        "J_stab": 0.0
+      },
+      "proposal": 1,
+      "theta": {
+        "inclusion_base_fee_multiplier": 1.1048062813276038,
+        "inclusion_replacement_bump_pct": 45.67612938912211,
+        "inclusion_target_horizon_blocks": 28.5330293527333,
+        "inclusion_urgency_gain": 0.6705246264163329
+      },
+      "violations": []
+    },
+    {
+      "architecture": {
+        "bounds": {
+          "inclusion_base_fee_multiplier": [
+            1.08,
+            1.13
+          ],
+          "inclusion_replacement_bump_pct": [
+            44.0,
+            48.0
+          ],
+          "inclusion_target_horizon_blocks": [
+            27.5,
+            30.0
+          ],
+          "inclusion_urgency_gain": [
+            0.63,
+            0.69
+          ]
+        },
+        "family": "adaptive_urgency"
+      },
+      "diagnostics": {
+        "conservative_baseline_fee_paid_gwei": 133.136648,
+        "conservative_baseline_overpayment_gwei": 71.842748,
+        "inclusion_reference_ks_distance_mean": 0.726070724668013,
+        "mean_inclusion_prob_at_horizon": 0.9260707246680131,
+        "min_inclusion_prob_at_horizon": 0.8001826806396923,
+        "naive_baseline_fee_paid_gwei": 54.30238041599999,
+        "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+        "naive_baseline_overpayment_gwei": 2.8218692799999956,
+        "optimized_fee_paid_gwei": 70.14358630020587,
+        "optimized_overpayment_gwei": 9.355577987878492,
+        "replacement_invalid_count_total": 0,
+        "target_horizon_satisfied_rate": 1.0
+      },
+      "iteration": 6,
+      "objectives": {
+        "J_cost": 79.49916428808436,
+        "J_fit": 0.00726070724668013,
+        "J_stab": 0.0
+      },
+      "proposal": 1,
+      "theta": {
+        "inclusion_base_fee_multiplier": 1.1048062813276038,
+        "inclusion_replacement_bump_pct": 45.67612938912211,
+        "inclusion_target_horizon_blocks": 28.664349139646234,
+        "inclusion_urgency_gain": 0.6705246264163329
+      },
+      "violations": []
+    },
+    {
+      "architecture": {
+        "bounds": {
+          "inclusion_base_fee_multiplier": [
+            1.08,
+            1.13
+          ],
+          "inclusion_replacement_bump_pct": [
+            44.0,
+            48.0
+          ],
+          "inclusion_target_horizon_blocks": [
+            27.5,
+            30.0
+          ],
+          "inclusion_urgency_gain": [
+            0.63,
+            0.69
+          ]
+        },
+        "family": "adaptive_urgency"
+      },
+      "diagnostics": {
+        "conservative_baseline_fee_paid_gwei": 133.136648,
+        "conservative_baseline_overpayment_gwei": 71.842748,
+        "inclusion_reference_ks_distance_mean": 0.7260710835398457,
+        "mean_inclusion_prob_at_horizon": 0.9260710835398458,
+        "min_inclusion_prob_at_horizon": 0.8001801133946865,
+        "naive_baseline_fee_paid_gwei": 54.30238041599999,
+        "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+        "naive_baseline_overpayment_gwei": 2.8218692799999956,
+        "optimized_fee_paid_gwei": 70.14334116305258,
+        "optimized_overpayment_gwei": 9.355374488220367,
+        "replacement_invalid_count_total": 0,
+        "target_horizon_satisfied_rate": 1.0
+      },
+      "iteration": 6,
+      "objectives": {
+        "J_cost": 79.49871565127295,
+        "J_fit": 0.007260710835398457,
+        "J_stab": 0.0
+      },
+      "proposal": 1,
+      "theta": {
+        "inclusion_base_fee_multiplier": 1.1048186080707272,
+        "inclusion_replacement_bump_pct": 45.67610447957518,
+        "inclusion_target_horizon_blocks": 28.58094000992456,
+        "inclusion_urgency_gain": 0.670349753936189
+      },
+      "violations": []
+    },
+    {
+      "architecture": {
+        "bounds": {
+          "inclusion_base_fee_multiplier": [
+            1.0,
+            1.25
+          ],
+          "inclusion_replacement_bump_pct": [
+            30.0,
+            42.0
+          ],
+          "inclusion_target_horizon_blocks": [
+            26.0,
+            32.0
+          ],
+          "inclusion_urgency_gain": [
+            0.7,
+            0.95
+          ]
+        },
+        "family": "replacement_aware"
+      },
+      "diagnostics": {
+        "conservative_baseline_fee_paid_gwei": 133.136648,
+        "conservative_baseline_overpayment_gwei": 71.842748,
+        "inclusion_reference_ks_distance_mean": 0.7289289501793541,
+        "mean_inclusion_prob_at_horizon": 0.9289289501793542,
+        "min_inclusion_prob_at_horizon": 0.8001791842507662,
+        "naive_baseline_fee_paid_gwei": 54.30238041599999,
+        "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+        "naive_baseline_overpayment_gwei": 2.8218692799999956,
+        "optimized_fee_paid_gwei": 65.32681225574478,
+        "optimized_overpayment_gwei": 5.508231213271979,
+        "replacement_invalid_count_total": 0,
+        "target_horizon_satisfied_rate": 1.0
+      },
+      "iteration": 6,
+      "objectives": {
+        "J_cost": 70.83504346901677,
+        "J_fit": 0.007289289501793542,
+        "J_stab": 0.0
+      },
+      "proposal": 3,
+      "theta": {
+        "inclusion_base_fee_multiplier": 1.0110550823754967,
+        "inclusion_replacement_bump_pct": 39.05195200904095,
+        "inclusion_target_horizon_blocks": 26.179636952201097,
+        "inclusion_urgency_gain": 0.8219761584824883
+      },
+      "violations": []
+    },
+    {
+      "architecture": {
+        "bounds": {
+          "inclusion_base_fee_multiplier": [
+            1.0,
+            1.25
+          ],
+          "inclusion_replacement_bump_pct": [
+            30.0,
+            42.0
+          ],
+          "inclusion_target_horizon_blocks": [
+            26.0,
+            32.0
+          ],
+          "inclusion_urgency_gain": [
+            0.7,
+            0.95
+          ]
+        },
+        "family": "replacement_aware"
+      },
+      "diagnostics": {
+        "conservative_baseline_fee_paid_gwei": 133.136648,
+        "conservative_baseline_overpayment_gwei": 71.842748,
+        "inclusion_reference_ks_distance_mean": 0.7290676934278382,
+        "mean_inclusion_prob_at_horizon": 0.9290676934278382,
+        "min_inclusion_prob_at_horizon": 0.8010652387717325,
+        "naive_baseline_fee_paid_gwei": 54.30238041599999,
+        "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+        "naive_baseline_overpayment_gwei": 2.8218692799999956,
+        "optimized_fee_paid_gwei": 65.32523239925314,
+        "optimized_overpayment_gwei": 5.472991128262638,
+        "replacement_invalid_count_total": 0,
+        "target_horizon_satisfied_rate": 1.0
+      },
+      "iteration": 6,
+      "objectives": {
+        "J_cost": 70.79822352751577,
+        "J_fit": 0.0072906769342783815,
+        "J_stab": 0.0
+      },
+      "proposal": 3,
+      "theta": {
+        "inclusion_base_fee_multiplier": 1.011975321154857,
+        "inclusion_replacement_bump_pct": 39.05195200904095,
+        "inclusion_target_horizon_blocks": 26.189299175159345,
+        "inclusion_urgency_gain": 0.8018496132618288
+      },
+      "violations": []
+    },
+    {
+      "architecture": {
+        "bounds": {
+          "inclusion_base_fee_multiplier": [
+            1.0,
+            1.25
+          ],
+          "inclusion_replacement_bump_pct": [
+            30.0,
+            42.0
+          ],
+          "inclusion_target_horizon_blocks": [
+            26.0,
+            32.0
+          ],
+          "inclusion_urgency_gain": [
+            0.7,
+            0.95
+          ]
+        },
+        "family": "replacement_aware"
+      },
+      "diagnostics": {
+        "conservative_baseline_fee_paid_gwei": 133.136648,
+        "conservative_baseline_overpayment_gwei": 71.842748,
+        "inclusion_reference_ks_distance_mean": 0.7296210135767549,
+        "mean_inclusion_prob_at_horizon": 0.9296210135767549,
+        "min_inclusion_prob_at_horizon": 0.8006513508906935,
+        "naive_baseline_fee_paid_gwei": 54.30238041599999,
+        "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+        "naive_baseline_overpayment_gwei": 2.8218692799999956,
+        "optimized_fee_paid_gwei": 65.29764236922748,
+        "optimized_overpayment_gwei": 5.455805992507834,
+        "replacement_invalid_count_total": 0,
+        "target_horizon_satisfied_rate": 1.0
+      },
+      "iteration": 6,
+      "objectives": {
+        "J_cost": 70.75344836173531,
+        "J_fit": 0.007296210135767549,
+        "J_stab": 0.0
+      },
+      "proposal": 3,
+      "theta": {
+        "inclusion_base_fee_multiplier": 1.011975321154857,
+        "inclusion_replacement_bump_pct": 39.03805672075862,
+        "inclusion_target_horizon_blocks": 26.189299175159345,
+        "inclusion_urgency_gain": 0.798007971866437
+      },
+      "violations": []
+    },
+    {
+      "architecture": {
+        "bounds": {
+          "inclusion_base_fee_multiplier": [
+            1.0,
+            1.25
+          ],
+          "inclusion_replacement_bump_pct": [
+            30.0,
+            42.0
+          ],
+          "inclusion_target_horizon_blocks": [
+            26.0,
+            32.0
+          ],
+          "inclusion_urgency_gain": [
+            0.7,
+            0.95
+          ]
+        },
+        "family": "replacement_aware"
+      },
+      "diagnostics": {
+        "conservative_baseline_fee_paid_gwei": 133.136648,
+        "conservative_baseline_overpayment_gwei": 71.842748,
+        "inclusion_reference_ks_distance_mean": 0.7296345735079715,
+        "mean_inclusion_prob_at_horizon": 0.9296345735079715,
+        "min_inclusion_prob_at_horizon": 0.8010284471836743,
+        "naive_baseline_fee_paid_gwei": 54.30238041599999,
+        "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+        "naive_baseline_overpayment_gwei": 2.8218692799999956,
+        "optimized_fee_paid_gwei": 65.2957529719098,
+        "optimized_overpayment_gwei": 5.444910631752432,
+        "replacement_invalid_count_total": 0,
+        "target_horizon_satisfied_rate": 1.0
+      },
+      "iteration": 6,
+      "objectives": {
+        "J_cost": 70.74066360366224,
+        "J_fit": 0.007296345735079715,
+        "J_stab": 0.0
+      },
+      "proposal": 3,
+      "theta": {
+        "inclusion_base_fee_multiplier": 1.0119370757103374,
+        "inclusion_replacement_bump_pct": 39.05195200904095,
+        "inclusion_target_horizon_blocks": 26.182071068010202,
+        "inclusion_urgency_gain": 0.7929429733274138
+      },
+      "violations": []
+    },
+    {
+      "architecture": {
+        "bounds": {
+          "inclusion_base_fee_multiplier": [
+            1.0,
+            1.25
+          ],
+          "inclusion_replacement_bump_pct": [
+            30.0,
+            42.0
+          ],
+          "inclusion_target_horizon_blocks": [
+            26.0,
+            32.0
+          ],
+          "inclusion_urgency_gain": [
+            0.7,
+            0.95
+          ]
+        },
+        "family": "replacement_aware"
+      },
+      "diagnostics": {
+        "conservative_baseline_fee_paid_gwei": 133.136648,
+        "conservative_baseline_overpayment_gwei": 71.842748,
+        "inclusion_reference_ks_distance_mean": 0.7292220489006042,
+        "mean_inclusion_prob_at_horizon": 0.929222048900604,
+        "min_inclusion_prob_at_horizon": 0.8008971357195604,
+        "naive_baseline_fee_paid_gwei": 54.30238041599999,
+        "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+        "naive_baseline_overpayment_gwei": 2.8218692799999956,
+        "optimized_fee_paid_gwei": 65.32349849514087,
+        "optimized_overpayment_gwei": 5.452935918873678,
+        "replacement_invalid_count_total": 0,
+        "target_horizon_satisfied_rate": 1.0
+      },
+      "iteration": 6,
+      "objectives": {
+        "J_cost": 70.77643441401455,
+        "J_fit": 0.007292220489006042,
+        "J_stab": 0.0
+      },
+      "proposal": 3,
+      "theta": {
+        "inclusion_base_fee_multiplier": 1.0137964835498054,
+        "inclusion_replacement_bump_pct": 38.98753741572904,
+        "inclusion_target_horizon_blocks": 27.292755232358783,
+        "inclusion_urgency_gain": 0.7869279586071218
+      },
+      "violations": []
+    },
+    {
+      "architecture": {
+        "bounds": {
+          "inclusion_base_fee_multiplier": [
+            1.0,
+            1.25
+          ],
+          "inclusion_replacement_bump_pct": [
+            30.0,
+            42.0
+          ],
+          "inclusion_target_horizon_blocks": [
+            26.0,
+            32.0
+          ],
+          "inclusion_urgency_gain": [
+            0.7,
+            0.95
+          ]
+        },
+        "family": "replacement_aware"
+      },
+      "diagnostics": {
+        "conservative_baseline_fee_paid_gwei": 133.136648,
+        "conservative_baseline_overpayment_gwei": 71.842748,
+        "inclusion_reference_ks_distance_mean": 0.7297516795352654,
+        "mean_inclusion_prob_at_horizon": 0.9297516795352655,
+        "min_inclusion_prob_at_horizon": 0.8007910420299089,
+        "naive_baseline_fee_paid_gwei": 54.30238041599999,
+        "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+        "naive_baseline_overpayment_gwei": 2.8218692799999956,
+        "optimized_fee_paid_gwei": 65.29051548106742,
+        "optimized_overpayment_gwei": 5.425270452392408,
+        "replacement_invalid_count_total": 0,
+        "target_horizon_satisfied_rate": 1.0
+      },
+      "iteration": 6,
+      "objectives": {
+        "J_cost": 70.71578593345983,
+        "J_fit": 0.007297516795352655,
+        "J_stab": 0.0
+      },
+      "proposal": 3,
+      "theta": {
+        "inclusion_base_fee_multiplier": 1.013582555120301,
+        "inclusion_replacement_bump_pct": 38.99087143883405,
+        "inclusion_target_horizon_blocks": 26.997626223435,
+        "inclusion_urgency_gain": 0.7793416152347457
+      },
+      "violations": []
+    },
+    {
+      "architecture": {
+        "bounds": {
+          "inclusion_base_fee_multiplier": [
+            1.0,
+            1.25
+          ],
+          "inclusion_replacement_bump_pct": [
+            30.0,
+            42.0
+          ],
+          "inclusion_target_horizon_blocks": [
+            26.0,
+            32.0
+          ],
+          "inclusion_urgency_gain": [
+            0.7,
+            0.95
+          ]
+        },
+        "family": "replacement_aware"
+      },
+      "diagnostics": {
+        "conservative_baseline_fee_paid_gwei": 133.136648,
+        "conservative_baseline_overpayment_gwei": 71.842748,
+        "inclusion_reference_ks_distance_mean": 0.7297516795352654,
+        "mean_inclusion_prob_at_horizon": 0.9297516795352655,
+        "min_inclusion_prob_at_horizon": 0.8007910420299089,
+        "naive_baseline_fee_paid_gwei": 54.30238041599999,
+        "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+        "naive_baseline_overpayment_gwei": 2.8218692799999956,
+        "optimized_fee_paid_gwei": 65.29051548106742,
+        "optimized_overpayment_gwei": 5.425270452392408,
+        "replacement_invalid_count_total": 0,
+        "target_horizon_satisfied_rate": 1.0
+      },
+      "iteration": 6,
+      "objectives": {
+        "J_cost": 70.71578593345983,
+        "J_fit": 0.007297516795352655,
+        "J_stab": 0.0
+      },
+      "proposal": 3,
+      "theta": {
+        "inclusion_base_fee_multiplier": 1.013582555120301,
+        "inclusion_replacement_bump_pct": 38.99087143883405,
+        "inclusion_target_horizon_blocks": 28.434734944499596,
+        "inclusion_urgency_gain": 0.7793416152347457
+      },
+      "violations": []
+    }
+  ],
+  "configuration": "claude.json",
+  "evaluation": {
+    "baselines": {
+      "conservative_high_fee": {
+        "inclusion_reference_ks_distance_mean": 0.7914473613657502,
+        "mean_inclusion_prob_at_horizon": 0.9911999051738203,
+        "min_inclusion_prob_at_horizon": 0.9728718679225519,
+        "optimized_fee_paid_gwei": 133.136648,
+        "optimized_overpayment_gwei": 71.842748,
+        "replacement_invalid_count_total": 0,
+        "scenario_rows": [
+          {
+            "effective_base_fee_multiplier": 4.0,
+            "fee_paid_gwei": 2.3904,
+            "inclusion_prob_at_horizon": 1.0,
+            "inclusion_prob_final": 1.0,
+            "ks_distance": 0.0,
+            "overpayment_gwei": 1.8341,
+            "replacement_invalid_count": 0,
+            "required_inclusion_prob": 0.8,
+            "scenario_class": "low_congestion",
+            "scenario_id": "inclusion_low_congestion",
+            "target_horizon_blocks": 5,
+            "target_horizon_satisfied": true
+          },
+          {
+            "effective_base_fee_multiplier": 4.0,
+            "fee_paid_gwei": 57.5188,
+            "inclusion_prob_at_horizon": 0.9887813183203844,
+            "inclusion_prob_final": 0.9887813183203844,
+            "ks_distance": 0.9887813183203844,
+            "overpayment_gwei": 36.2686,
+            "replacement_invalid_count": 0,
+            "required_inclusion_prob": 0.8,
+            "scenario_class": "high_congestion",
+            "scenario_id": "inclusion_high_congestion",
+            "target_horizon_blocks": 5,
+            "target_horizon_satisfied": true
+          },
+          {
+            "effective_base_fee_multiplier": 4.0,
+            "fee_paid_gwei": 21.563048000000002,
+            "inclusion_prob_at_horizon": 0.9728718679225519,
+            "inclusion_prob_final": 0.9728718679225519,
+            "ks_distance": 0.9728718679225519,
+            "overpayment_gwei": 4.355848000000002,
+            "replacement_invalid_count": 0,
+            "required_inclusion_prob": 0.8,
+            "scenario_class": "fee_spike",
+            "scenario_id": "inclusion_fee_spike",
+            "target_horizon_blocks": 6,
+            "target_horizon_satisfied": true
+          },
+          {
+            "effective_base_fee_multiplier": 4.0,
+            "fee_paid_gwei": 19.9312,
+            "inclusion_prob_at_horizon": 0.9958169654202911,
+            "inclusion_prob_final": 0.9958169654202911,
+            "ks_distance": 0.9958169654202911,
+            "overpayment_gwei": 12.008500000000002,
+            "replacement_invalid_count": 0,
+            "required_inclusion_prob": 0.85,
+            "scenario_class": "replacement",
+            "scenario_id": "inclusion_replacement",
+            "target_horizon_blocks": 4,
+            "target_horizon_satisfied": true
+          },
+          {
+            "effective_base_fee_multiplier": 4.0,
+            "fee_paid_gwei": 31.7332,
+            "inclusion_prob_at_horizon": 0.9985293742058734,
+            "inclusion_prob_final": 0.9997666551655237,
+            "ks_distance": 0.9997666551655237,
+            "overpayment_gwei": 17.375700000000002,
+            "replacement_invalid_count": 0,
+            "required_inclusion_prob": 0.9,
+            "scenario_class": "target_horizon",
+            "scenario_id": "inclusion_target_horizon",
+            "target_horizon_blocks": 6,
+            "target_horizon_satisfied": true
+          }
+        ],
+        "stability_gap_mean": 0.00024745619193005107,
+        "target_horizon_satisfied_rate": 1.0
+      },
+      "naive_low_fee": {
+        "inclusion_reference_ks_distance_mean": 0.6690196864929367,
+        "mean_inclusion_prob_at_horizon": 0.8276431099785653,
+        "min_inclusion_prob_at_horizon": 0.5041010276417193,
+        "optimized_fee_paid_gwei": 54.30238041599999,
+        "optimized_overpayment_gwei": 2.8218692799999956,
+        "replacement_invalid_count_total": 0,
+        "scenario_rows": [
+          {
+            "effective_base_fee_multiplier": 1.0,
+            "fee_paid_gwei": 0.5976,
+            "inclusion_prob_at_horizon": 1.0,
+            "inclusion_prob_final": 1.0,
+            "ks_distance": 0.0,
+            "overpayment_gwei": 0.0413,
+            "replacement_invalid_count": 0,
+            "required_inclusion_prob": 0.8,
+            "scenario_class": "low_congestion",
+            "scenario_id": "inclusion_low_congestion",
+            "target_horizon_blocks": 5,
+            "target_horizon_satisfied": true
+          },
+          {
+            "effective_base_fee_multiplier": 1.0,
+            "fee_paid_gwei": 20.706768,
+            "inclusion_prob_at_horizon": 0.9005128068707918,
+            "inclusion_prob_final": 0.9005128068707918,
+            "ks_distance": 0.9005128068707918,
+            "overpayment_gwei": 0.0,
+            "replacement_invalid_count": 0,
+            "required_inclusion_prob": 0.8,
+            "scenario_class": "high_congestion",
+            "scenario_id": "inclusion_high_congestion",
+            "target_horizon_blocks": 5,
+            "target_horizon_satisfied": true
+          },
+          {
+            "effective_base_fee_multiplier": 1.0,
+            "fee_paid_gwei": 7.9372431359999975,
+            "inclusion_prob_at_horizon": 0.5041010276417193,
+            "inclusion_prob_final": 0.5807701775627429,
+            "ks_distance": 0.5807701775627429,
+            "overpayment_gwei": 0.0,
+            "replacement_invalid_count": 0,
+            "required_inclusion_prob": 0.8,
+            "scenario_class": "fee_spike",
+            "scenario_id": "inclusion_fee_spike",
+            "target_horizon_blocks": 5,
+            "target_horizon_satisfied": false
+          },
+          {
+            "effective_base_fee_multiplier": 1.0,
+            "fee_paid_gwei": 8.610278399999999,
+            "inclusion_prob_at_horizon": 0.8736649063418147,
+            "inclusion_prob_final": 0.8736649063418147,
+            "ks_distance": 0.8736649063418147,
+            "overpayment_gwei": 0.6875783999999987,
+            "replacement_invalid_count": 0,
+            "required_inclusion_prob": 0.85,
+            "scenario_class": "replacement",
+            "scenario_id": "inclusion_replacement",
+            "target_horizon_blocks": 4,
+            "target_horizon_satisfied": true
+          },
+          {
+            "effective_base_fee_multiplier": 1.0,
+            "fee_paid_gwei": 16.450490879999997,
+            "inclusion_prob_at_horizon": 0.8599368090385004,
+            "inclusion_prob_final": 0.9901505416893341,
+            "ks_distance": 0.9901505416893341,
+            "overpayment_gwei": 2.092990879999997,
+            "replacement_invalid_count": 0,
+            "required_inclusion_prob": 0.9,
+            "scenario_class": "target_horizon",
+            "scenario_id": "inclusion_target_horizon",
+            "target_horizon_blocks": 5,
+            "target_horizon_satisfied": false
+          }
+        ],
+        "stability_gap_mean": 0.04137657651437145,
+        "target_horizon_satisfied_rate": 0.6
+      }
+    },
+    "objectives": {
+      "J_cost": 79.49916428808436,
+      "J_fit": 0.00726070724668013,
+      "J_stab": 0.0
+    },
+    "optimized_rows": [
+      {
+        "effective_base_fee_multiplier": 1.1048062813276038,
+        "fee_paid_gwei": 0.6602322337213761,
+        "inclusion_prob_at_horizon": 1.0,
+        "inclusion_prob_final": 1.0,
+        "ks_distance": 0.0,
+        "overpayment_gwei": 0.10393223372137605,
+        "replacement_invalid_count": 0,
+        "required_inclusion_prob": 0.8,
+        "scenario_class": "low_congestion",
+        "scenario_id": "inclusion_low_congestion",
+        "target_horizon_blocks": 5,
+        "target_horizon_satisfied": true
+      },
+      {
+        "effective_base_fee_multiplier": 1.1981766905206166,
+        "fee_paid_gwei": 25.09915414855319,
+        "inclusion_prob_at_horizon": 0.9415159055333193,
+        "inclusion_prob_final": 0.9415159055333193,
+        "ks_distance": 0.9415159055333193,
+        "overpayment_gwei": 3.84895414855319,
+        "replacement_invalid_count": 0,
+        "required_inclusion_prob": 0.8,
+        "scenario_class": "high_congestion",
+        "scenario_id": "inclusion_high_congestion",
+        "target_horizon_blocks": 5,
+        "target_horizon_satisfied": true
+      },
+      {
+        "effective_base_fee_multiplier": 1.1626084218753148,
+        "fee_paid_gwei": 16.70130831232738,
+        "inclusion_prob_at_horizon": 0.8001826806396923,
+        "inclusion_prob_final": 0.8001826806396923,
+        "ks_distance": 0.8001826806396923,
+        "overpayment_gwei": 0.0,
+        "replacement_invalid_count": 0,
+        "required_inclusion_prob": 0.8,
+        "scenario_class": "fee_spike",
+        "scenario_id": "inclusion_fee_spike",
+        "target_horizon_blocks": 6,
+        "target_horizon_satisfied": true
+      },
+      {
+        "effective_base_fee_multiplier": 1.1090140242998057,
+        "fee_paid_gwei": 8.050055743186777,
+        "inclusion_prob_at_horizon": 0.8931668280993075,
+        "inclusion_prob_final": 0.8931668280993075,
+        "ks_distance": 0.8931668280993075,
+        "overpayment_gwei": 0.12735574318677667,
+        "replacement_invalid_count": 0,
+        "required_inclusion_prob": 0.85,
+        "scenario_class": "replacement",
+        "scenario_id": "inclusion_replacement",
+        "target_horizon_blocks": 4,
+        "target_horizon_satisfied": true
+      },
+      {
+        "effective_base_fee_multiplier": 1.1661445063449116,
+        "fee_paid_gwei": 19.63283586241715,
+        "inclusion_prob_at_horizon": 0.9954882090677464,
+        "inclusion_prob_final": 0.9954882090677464,
+        "ks_distance": 0.9954882090677464,
+        "overpayment_gwei": 5.275335862417149,
+        "replacement_invalid_count": 0,
+        "required_inclusion_prob": 0.9,
+        "scenario_class": "target_horizon",
+        "scenario_id": "inclusion_target_horizon",
+        "target_horizon_blocks": 8,
+        "target_horizon_satisfied": true
+      }
+    ],
+    "paper_rows": [
+      {
+        "fee_paid_gwei": 54.30238041599999,
+        "inclusion_at_N_min": 0.5041010276417193,
+        "invalid_replacements": 0,
+        "overpayment_gwei": 2.8218692799999956
+      },
+      {
+        "fee_paid_gwei": 133.136648,
+        "inclusion_at_N_min": 0.9728718679225519,
+        "invalid_replacements": 0,
+        "overpayment_gwei": 71.842748
+      },
+      {
+        "fee_paid_gwei": 70.14358630020587,
+        "inclusion_at_N_min": 0.8001826806396923,
+        "invalid_replacements": 0,
+        "overpayment_gwei": 9.355577987878492
+      }
+    ],
+    "runtime_metrics": {
+      "conservative_baseline_fee_paid_gwei": 133.136648,
+      "conservative_baseline_overpayment_gwei": 71.842748,
+      "inclusion_reference_ks_distance_mean": 0.726070724668013,
+      "mean_inclusion_prob_at_horizon": 0.9260707246680131,
+      "min_inclusion_prob_at_horizon": 0.8001826806396923,
+      "naive_baseline_fee_paid_gwei": 54.30238041599999,
+      "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+      "naive_baseline_overpayment_gwei": 2.8218692799999956,
+      "optimized_fee_paid_gwei": 70.14358630020587,
+      "optimized_overpayment_gwei": 9.355577987878492,
+      "replacement_invalid_count_total": 0,
+      "target_horizon_satisfied_rate": 1.0
+    },
+    "violations": []
+  },
+  "experiment": "part2_2b_inclusion",
+  "paper_row_policies": [
+    "naive_low_fee",
+    "conservative_high_fee",
+    "optimized"
+  ],
+  "representative": {
+    "headline_metric": "optimized_fee_paid_gwei",
+    "llm": "claude",
+    "model": "claude-opus-5-5",
+    "repeat": 6,
+    "rule": "lower median of the headline metric over the claude repeats; ties go to the lowest repeat"
+  },
+  "selected": {
+    "architecture": {
+      "bounds": {
+        "inclusion_base_fee_multiplier": [
+          1.08,
+          1.13
+        ],
+        "inclusion_replacement_bump_pct": [
+          44.0,
+          48.0
+        ],
+        "inclusion_target_horizon_blocks": [
+          27.5,
+          30.0
+        ],
+        "inclusion_urgency_gain": [
+          0.63,
+          0.69
+        ]
+      },
+      "family": "adaptive_urgency"
+    },
+    "diagnostics": {
+      "conservative_baseline_fee_paid_gwei": 133.136648,
+      "conservative_baseline_overpayment_gwei": 71.842748,
+      "inclusion_reference_ks_distance_mean": 0.726070724668013,
+      "mean_inclusion_prob_at_horizon": 0.9260707246680131,
+      "min_inclusion_prob_at_horizon": 0.8001826806396923,
+      "naive_baseline_fee_paid_gwei": 54.30238041599999,
+      "naive_baseline_min_inclusion_prob_at_horizon": 0.5041010276417193,
+      "naive_baseline_overpayment_gwei": 2.8218692799999956,
+      "optimized_fee_paid_gwei": 70.14358630020587,
+      "optimized_overpayment_gwei": 9.355577987878492,
+      "replacement_invalid_count_total": 0,
+      "target_horizon_satisfied_rate": 1.0
+    },
+    "iteration": 6,
+    "objectives": {
+      "J_cost": 79.49916428808436,
+      "J_fit": 0.00726070724668013,
+      "J_stab": 0.0
+    },
+    "proposal": 1,
+    "theta": {
+      "inclusion_base_fee_multiplier": 1.1048062813276038,
+      "inclusion_replacement_bump_pct": 45.67612938912211,
+      "inclusion_target_horizon_blocks": 28.5330293527333,
+      "inclusion_urgency_gain": 0.6705246264163329
+    },
+    "utility": 1.0,
+    "violations": []
+  },
+  "totals": {
+    "failed_calls": 0,
+    "input_tokens": 25359,
+    "invalid": 0,
+    "llm_calls": 6,
+    "lower_level_evaluations": 21552,
+    "output_tokens": 5592,
+    "proposals": 24,
+    "valid": 24,
+    "wall_seconds": 75.4113209489733
+  }
+}

@@ -1,0 +1,884 @@
+{
+  "configurations": {
+    "claude": "claude.json",
+    "codex": "config.json"
+  },
+  "runs": [
+    {
+      "llm": "claude",
+      "model": "claude-opus-5-5",
+      "repeat": 1,
+      "status": "selected",
+      "selected": {
+        "iteration": 8,
+        "proposal": 1,
+        "architecture": {
+          "bounds": {
+            "congestion_backpressure_coeff": [
+              0.99995,
+              1.0
+            ],
+            "congestion_elasticity_exponent": [
+              2.9998,
+              3.0
+            ],
+            "congestion_latency_sensitivity": [
+              0.1,
+              0.1005
+            ],
+            "congestion_queue_threshold": [
+              100.0,
+              100.05
+            ],
+            "congestion_traffic_rate_multiplier": [
+              0.9999995,
+              1.0000005
+            ]
+          },
+          "family": "load_queue_backpressure"
+        },
+        "theta": {
+          "congestion_backpressure_coeff": 0.9999988166742765,
+          "congestion_elasticity_exponent": 2.9999998910931436,
+          "congestion_latency_sensitivity": 0.1000000194764303,
+          "congestion_queue_threshold": 100.00091712834627,
+          "congestion_traffic_rate_multiplier": 1.0000000081949734
+        },
+        "objectives": {
+          "J_cost": 84.044129,
+          "J_fit": 0.0,
+          "J_stab": 60272.23867192942
+        },
+        "violations": [],
+        "diagnostics": {
+          "congestion_backpressure_signal": 0.301437,
+          "congestion_breakdown_threshold_tps": 10.387858,
+          "congestion_diverged": false,
+          "congestion_evaluation_cost_units": 84.044129,
+          "congestion_eviction_rate": 0.0,
+          "congestion_guardrails_satisfied": true,
+          "congestion_latency_ms": 2789.466151,
+          "congestion_latency_oscillation_variance": 60272.23867192942,
+          "congestion_queue_depth_txs": 26.240088,
+          "congestion_rms_throughput_error": 0.0,
+          "congestion_scenario_count": 3,
+          "congestion_throughput_tps": 5.261383
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 44542,
+        "invalid": 0,
+        "llm_calls": 8,
+        "lower_level_evaluations": 360000,
+        "output_tokens": 7987,
+        "proposals": 32,
+        "valid": 32,
+        "wall_seconds": 7693.951049376279
+      }
+    },
+    {
+      "llm": "claude",
+      "model": "claude-opus-5-5",
+      "repeat": 2,
+      "status": "selected",
+      "selected": {
+        "iteration": 8,
+        "proposal": 1,
+        "architecture": {
+          "bounds": {
+            "congestion_backpressure_coeff": [
+              0.995,
+              1.0
+            ],
+            "congestion_elasticity_exponent": [
+              2.98,
+              3.0
+            ],
+            "congestion_latency_sensitivity": [
+              0.1,
+              0.11
+            ],
+            "congestion_queue_threshold": [
+              100.0,
+              102.0
+            ],
+            "congestion_traffic_rate_multiplier": [
+              0.99995,
+              1.00005
+            ]
+          },
+          "family": "load_queue_backpressure"
+        },
+        "theta": {
+          "congestion_backpressure_coeff": 0.9999866738310684,
+          "congestion_elasticity_exponent": 2.9999856422136837,
+          "congestion_latency_sensitivity": 0.10001094935843038,
+          "congestion_queue_threshold": 100.00049220330563,
+          "congestion_traffic_rate_multiplier": 0.999999150767159
+        },
+        "objectives": {
+          "J_cost": 84.044129,
+          "J_fit": 3.127261636498729e-06,
+          "J_stab": 60272.24428635248
+        },
+        "violations": [],
+        "diagnostics": {
+          "congestion_backpressure_signal": 0.301435,
+          "congestion_breakdown_threshold_tps": 10.387858,
+          "congestion_diverged": false,
+          "congestion_evaluation_cost_units": 84.044129,
+          "congestion_eviction_rate": 0.0,
+          "congestion_guardrails_satisfied": true,
+          "congestion_latency_ms": 2789.466169,
+          "congestion_latency_oscillation_variance": 60272.24428635248,
+          "congestion_queue_depth_txs": 26.240151,
+          "congestion_rms_throughput_error": 3.127261636498729e-06,
+          "congestion_scenario_count": 3,
+          "congestion_throughput_tps": 5.261383
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 44454,
+        "invalid": 0,
+        "llm_calls": 8,
+        "lower_level_evaluations": 401600,
+        "output_tokens": 10647,
+        "proposals": 32,
+        "valid": 32,
+        "wall_seconds": 6515.324440712109
+      }
+    },
+    {
+      "llm": "claude",
+      "model": "claude-opus-5-5",
+      "repeat": 3,
+      "status": "selected",
+      "selected": {
+        "iteration": 7,
+        "proposal": 1,
+        "architecture": {
+          "bounds": {
+            "congestion_backpressure_coeff": [
+              0.995,
+              1.0
+            ],
+            "congestion_elasticity_exponent": [
+              2.97,
+              3.0
+            ],
+            "congestion_latency_sensitivity": [
+              0.1,
+              0.11
+            ],
+            "congestion_queue_threshold": [
+              100.0,
+              102.0
+            ],
+            "congestion_traffic_rate_multiplier": [
+              0.9999,
+              1.0001
+            ]
+          },
+          "family": "load_queue_backpressure"
+        },
+        "theta": {
+          "congestion_backpressure_coeff": 0.999997596253847,
+          "congestion_elasticity_exponent": 2.997762707053619,
+          "congestion_latency_sensitivity": 0.10000396531595532,
+          "congestion_queue_threshold": 100.00062917053717,
+          "congestion_traffic_rate_multiplier": 1.0000001010230395
+        },
+        "objectives": {
+          "J_cost": 84.044129,
+          "J_fit": 4.3015047656265996e-07,
+          "J_stab": 60272.42354599374
+        },
+        "violations": [],
+        "diagnostics": {
+          "congestion_backpressure_signal": 0.301438,
+          "congestion_breakdown_threshold_tps": 10.387858,
+          "congestion_diverged": false,
+          "congestion_evaluation_cost_units": 84.044129,
+          "congestion_eviction_rate": 0.0,
+          "congestion_guardrails_satisfied": true,
+          "congestion_latency_ms": 2789.466818,
+          "congestion_latency_oscillation_variance": 60272.42354599374,
+          "congestion_queue_depth_txs": 26.240072,
+          "congestion_rms_throughput_error": 4.3015047656265996e-07,
+          "congestion_scenario_count": 3,
+          "congestion_throughput_tps": 5.261383
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 44451,
+        "invalid": 0,
+        "llm_calls": 8,
+        "lower_level_evaluations": 333440,
+        "output_tokens": 10406,
+        "proposals": 32,
+        "valid": 32,
+        "wall_seconds": 5989.804582579061
+      }
+    },
+    {
+      "llm": "claude",
+      "model": "claude-opus-5-5",
+      "repeat": 4,
+      "status": "selected",
+      "selected": {
+        "iteration": 8,
+        "proposal": 1,
+        "architecture": {
+          "bounds": {
+            "congestion_backpressure_coeff": [
+              0.999,
+              1.0
+            ],
+            "congestion_elasticity_exponent": [
+              2.99,
+              3.0
+            ],
+            "congestion_latency_sensitivity": [
+              0.1,
+              0.104
+            ],
+            "congestion_queue_threshold": [
+              100.0,
+              104.0
+            ],
+            "congestion_traffic_rate_multiplier": [
+              0.99998,
+              1.00002
+            ]
+          },
+          "family": "load_queue_backpressure"
+        },
+        "theta": {
+          "congestion_backpressure_coeff": 0.9999947278881546,
+          "congestion_elasticity_exponent": 2.999822860529732,
+          "congestion_latency_sensitivity": 0.10002580184471271,
+          "congestion_queue_threshold": 100.00035315159214,
+          "congestion_traffic_rate_multiplier": 0.9999995572316138
+        },
+        "objectives": {
+          "J_cost": 84.044129,
+          "J_fit": 1.7638342073543792e-06,
+          "J_stab": 60272.26351564339
+        },
+        "violations": [],
+        "diagnostics": {
+          "congestion_backpressure_signal": 0.301437,
+          "congestion_breakdown_threshold_tps": 10.387858,
+          "congestion_diverged": false,
+          "congestion_evaluation_cost_units": 84.044129,
+          "congestion_eviction_rate": 0.0,
+          "congestion_guardrails_satisfied": true,
+          "congestion_latency_ms": 2789.466234,
+          "congestion_latency_oscillation_variance": 60272.26351564339,
+          "congestion_queue_depth_txs": 26.240055,
+          "congestion_rms_throughput_error": 1.7638342073543792e-06,
+          "congestion_scenario_count": 3,
+          "congestion_throughput_tps": 5.261383
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 44558,
+        "invalid": 0,
+        "llm_calls": 8,
+        "lower_level_evaluations": 335360,
+        "output_tokens": 8106,
+        "proposals": 32,
+        "valid": 32,
+        "wall_seconds": 6212.238395612687
+      }
+    },
+    {
+      "llm": "claude",
+      "model": "claude-opus-5-5",
+      "repeat": 5,
+      "status": "selected",
+      "selected": {
+        "iteration": 8,
+        "proposal": 2,
+        "architecture": {
+          "bounds": {
+            "congestion_backpressure_coeff": [
+              0.9999,
+              1.0
+            ],
+            "congestion_elasticity_exponent": [
+              2.9995,
+              3.0
+            ],
+            "congestion_latency_sensitivity": [
+              0.1,
+              0.101
+            ],
+            "congestion_queue_threshold": [
+              100.0,
+              100.1
+            ],
+            "congestion_traffic_rate_multiplier": [
+              0.99999,
+              1.00001
+            ]
+          },
+          "family": "load_queue_backpressure"
+        },
+        "theta": {
+          "congestion_backpressure_coeff": 0.9999985922184453,
+          "congestion_elasticity_exponent": 2.9999996123953765,
+          "congestion_latency_sensitivity": 0.10000004454548632,
+          "congestion_queue_threshold": 100.00084254406626,
+          "congestion_traffic_rate_multiplier": 1.0000000051134221
+        },
+        "objectives": {
+          "J_cost": 84.044129,
+          "J_fit": 0.0,
+          "J_stab": 60272.238833543546
+        },
+        "violations": [],
+        "diagnostics": {
+          "congestion_backpressure_signal": 0.301437,
+          "congestion_breakdown_threshold_tps": 10.387858,
+          "congestion_diverged": false,
+          "congestion_evaluation_cost_units": 84.044129,
+          "congestion_eviction_rate": 0.0,
+          "congestion_guardrails_satisfied": true,
+          "congestion_latency_ms": 2789.466152,
+          "congestion_latency_oscillation_variance": 60272.238833543546,
+          "congestion_queue_depth_txs": 26.240082,
+          "congestion_rms_throughput_error": 0.0,
+          "congestion_scenario_count": 3,
+          "congestion_throughput_tps": 5.261383
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 44558,
+        "invalid": 0,
+        "llm_calls": 8,
+        "lower_level_evaluations": 345280,
+        "output_tokens": 9444,
+        "proposals": 32,
+        "valid": 32,
+        "wall_seconds": 6398.92920701392
+      }
+    },
+    {
+      "llm": "claude",
+      "model": "claude-opus-5-5",
+      "repeat": 6,
+      "status": "selected",
+      "selected": {
+        "iteration": 7,
+        "proposal": 1,
+        "architecture": {
+          "bounds": {
+            "congestion_backpressure_coeff": [
+              0.97,
+              1.0
+            ],
+            "congestion_elasticity_exponent": [
+              2.85,
+              3.0
+            ],
+            "congestion_latency_sensitivity": [
+              0.1,
+              0.15
+            ],
+            "congestion_queue_threshold": [
+              100.0,
+              130.0
+            ],
+            "congestion_traffic_rate_multiplier": [
+              1.0,
+              1.002
+            ]
+          },
+          "family": "load_queue_backpressure"
+        },
+        "theta": {
+          "congestion_backpressure_coeff": 0.9999670570241065,
+          "congestion_elasticity_exponent": 2.9999989272200533,
+          "congestion_latency_sensitivity": 0.10012435982031863,
+          "congestion_queue_threshold": 100.00091021819163,
+          "congestion_traffic_rate_multiplier": 1.000000019551601
+        },
+        "objectives": {
+          "J_cost": 84.04413,
+          "J_fit": 0.0,
+          "J_stab": 60272.28540102108
+        },
+        "violations": [],
+        "diagnostics": {
+          "congestion_backpressure_signal": 0.30143,
+          "congestion_breakdown_threshold_tps": 10.387858,
+          "congestion_diverged": false,
+          "congestion_evaluation_cost_units": 84.04413,
+          "congestion_eviction_rate": 0.0,
+          "congestion_guardrails_satisfied": true,
+          "congestion_latency_ms": 2789.466294,
+          "congestion_latency_oscillation_variance": 60272.28540102108,
+          "congestion_queue_depth_txs": 26.24046,
+          "congestion_rms_throughput_error": 0.0,
+          "congestion_scenario_count": 3,
+          "congestion_throughput_tps": 5.261383
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 44362,
+        "invalid": 0,
+        "llm_calls": 8,
+        "lower_level_evaluations": 422080,
+        "output_tokens": 8806,
+        "proposals": 32,
+        "valid": 32,
+        "wall_seconds": 8890.654167333618
+      }
+    },
+    {
+      "llm": "codex",
+      "model": "gpt-5.6-sol",
+      "repeat": 1,
+      "status": "selected",
+      "selected": {
+        "iteration": 8,
+        "proposal": 3,
+        "architecture": {
+          "bounds": {
+            "congestion_backpressure_coeff": [
+              0.78,
+              0.82
+            ],
+            "congestion_elasticity_exponent": [
+              1.92,
+              2.0
+            ],
+            "congestion_latency_sensitivity": [
+              1.2,
+              1.4
+            ],
+            "congestion_queue_threshold": [
+              1000.0,
+              1200.0
+            ],
+            "congestion_traffic_rate_multiplier": [
+              1.0,
+              1.00000002
+            ]
+          },
+          "family": "load_queue_backpressure"
+        },
+        "theta": {
+          "congestion_backpressure_coeff": 0.8199831284966478,
+          "congestion_elasticity_exponent": 1.99999766873105,
+          "congestion_latency_sensitivity": 1.2000995382368609,
+          "congestion_queue_threshold": 1000.1802494241905,
+          "congestion_traffic_rate_multiplier": 1.000000017234969
+        },
+        "objectives": {
+          "J_cost": 84.062564,
+          "J_fit": 0.0,
+          "J_stab": 60261.983656389755
+        },
+        "violations": [],
+        "diagnostics": {
+          "congestion_backpressure_signal": 0.032911,
+          "congestion_breakdown_threshold_tps": 10.387858,
+          "congestion_diverged": false,
+          "congestion_evaluation_cost_units": 84.062564,
+          "congestion_eviction_rate": 0.0,
+          "congestion_guardrails_satisfied": true,
+          "congestion_latency_ms": 2789.599993,
+          "congestion_latency_oscillation_variance": 60261.983656389755,
+          "congestion_queue_depth_txs": 39.821413,
+          "congestion_rms_throughput_error": 0.0,
+          "congestion_scenario_count": 3,
+          "congestion_throughput_tps": 5.261383
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 84137,
+        "invalid": 0,
+        "llm_calls": 8,
+        "lower_level_evaluations": 349760,
+        "output_tokens": 7497,
+        "proposals": 32,
+        "valid": 32,
+        "wall_seconds": 4377.6861488912255
+      }
+    },
+    {
+      "llm": "codex",
+      "model": "gpt-5.6-sol",
+      "repeat": 2,
+      "status": "selected",
+      "selected": {
+        "iteration": 8,
+        "proposal": 3,
+        "architecture": {
+          "bounds": {
+            "congestion_backpressure_coeff": [
+              0.89,
+              0.95
+            ],
+            "congestion_elasticity_exponent": [
+              2.55,
+              2.78
+            ],
+            "congestion_latency_sensitivity": [
+              0.35,
+              0.4
+            ],
+            "congestion_queue_threshold": [
+              1500.0,
+              1575.0
+            ],
+            "congestion_traffic_rate_multiplier": [
+              0.99999999,
+              1.00000001
+            ]
+          },
+          "family": "load_queue_backpressure"
+        },
+        "theta": {
+          "congestion_backpressure_coeff": 0.9494907892045329,
+          "congestion_elasticity_exponent": 2.7388649238003695,
+          "congestion_latency_sensitivity": 0.3999975057478802,
+          "congestion_queue_threshold": 1500.0456630735348,
+          "congestion_traffic_rate_multiplier": 0.9999999998222692
+        },
+        "objectives": {
+          "J_cost": 84.063058,
+          "J_fit": 0.0,
+          "J_stab": 60234.55454596993
+        },
+        "violations": [],
+        "diagnostics": {
+          "congestion_backpressure_signal": 0.025601,
+          "congestion_breakdown_threshold_tps": 10.387858,
+          "congestion_diverged": false,
+          "congestion_evaluation_cost_units": 84.063058,
+          "congestion_eviction_rate": 0.0,
+          "congestion_guardrails_satisfied": true,
+          "congestion_latency_ms": 2789.35377,
+          "congestion_latency_oscillation_variance": 60234.55454596993,
+          "congestion_queue_depth_txs": 40.19524,
+          "congestion_rms_throughput_error": 0.0,
+          "congestion_scenario_count": 3,
+          "congestion_throughput_tps": 5.261383
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 84055,
+        "invalid": 0,
+        "llm_calls": 8,
+        "lower_level_evaluations": 329600,
+        "output_tokens": 6282,
+        "proposals": 32,
+        "valid": 32,
+        "wall_seconds": 3403.4583561290056
+      }
+    },
+    {
+      "llm": "codex",
+      "model": "gpt-5.6-sol",
+      "repeat": 3,
+      "status": "selected",
+      "selected": {
+        "iteration": 7,
+        "proposal": 4,
+        "architecture": {
+          "bounds": {
+            "congestion_backpressure_coeff": [
+              0.705,
+              0.72
+            ],
+            "congestion_elasticity_exponent": [
+              2.46,
+              2.5
+            ],
+            "congestion_latency_sensitivity": [
+              0.7,
+              0.86
+            ],
+            "congestion_queue_threshold": [
+              500.0,
+              540.0
+            ],
+            "congestion_traffic_rate_multiplier": [
+              0.999995,
+              1.000003
+            ]
+          },
+          "family": "load_queue_backpressure"
+        },
+        "theta": {
+          "congestion_backpressure_coeff": 0.7199937552465326,
+          "congestion_elasticity_exponent": 2.499999373231264,
+          "congestion_latency_sensitivity": 0.7003746776289361,
+          "congestion_queue_threshold": 500.01869560307915,
+          "congestion_traffic_rate_multiplier": 1.0000000268672857
+        },
+        "objectives": {
+          "J_cost": 84.060952,
+          "J_fit": 0.0,
+          "J_stab": 60237.15699687451
+        },
+        "violations": [],
+        "diagnostics": {
+          "congestion_backpressure_signal": 0.056379,
+          "congestion_breakdown_threshold_tps": 10.387858,
+          "congestion_diverged": false,
+          "congestion_evaluation_cost_units": 84.060952,
+          "congestion_eviction_rate": 0.0,
+          "congestion_guardrails_satisfied": true,
+          "congestion_latency_ms": 2789.426771,
+          "congestion_latency_oscillation_variance": 60237.15699687451,
+          "congestion_queue_depth_txs": 38.602129,
+          "congestion_rms_throughput_error": 0.0,
+          "congestion_scenario_count": 3,
+          "congestion_throughput_tps": 5.261383
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 83932,
+        "invalid": 0,
+        "llm_calls": 8,
+        "lower_level_evaluations": 366080,
+        "output_tokens": 6760,
+        "proposals": 32,
+        "valid": 32,
+        "wall_seconds": 6003.877904070541
+      }
+    },
+    {
+      "llm": "codex",
+      "model": "gpt-5.6-sol",
+      "repeat": 4,
+      "status": "selected",
+      "selected": {
+        "iteration": 8,
+        "proposal": 4,
+        "architecture": {
+          "bounds": {
+            "congestion_backpressure_coeff": [
+              0.999,
+              1.0
+            ],
+            "congestion_elasticity_exponent": [
+              2.97,
+              3.0
+            ],
+            "congestion_latency_sensitivity": [
+              1.05,
+              1.25
+            ],
+            "congestion_queue_threshold": [
+              100.0,
+              250.0
+            ],
+            "congestion_traffic_rate_multiplier": [
+              0.9999998,
+              1.0000002
+            ]
+          },
+          "family": "load_queue_backpressure"
+        },
+        "theta": {
+          "congestion_backpressure_coeff": 0.9998057310959424,
+          "congestion_elasticity_exponent": 2.999966647237751,
+          "congestion_latency_sensitivity": 1.050095571701199,
+          "congestion_queue_threshold": 100.05461673589939,
+          "congestion_traffic_rate_multiplier": 1.000000036450598
+        },
+        "objectives": {
+          "J_cost": 84.044142,
+          "J_fit": 0.0,
+          "J_stab": 60656.59839930484
+        },
+        "violations": [],
+        "diagnostics": {
+          "congestion_backpressure_signal": 0.301283,
+          "congestion_breakdown_threshold_tps": 10.387858,
+          "congestion_diverged": false,
+          "congestion_evaluation_cost_units": 84.044142,
+          "congestion_eviction_rate": 0.0,
+          "congestion_guardrails_satisfied": true,
+          "congestion_latency_ms": 2790.54024,
+          "congestion_latency_oscillation_variance": 60656.59839930484,
+          "congestion_queue_depth_txs": 26.248625,
+          "congestion_rms_throughput_error": 0.0,
+          "congestion_scenario_count": 3,
+          "congestion_throughput_tps": 5.261383
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 84004,
+        "invalid": 0,
+        "llm_calls": 8,
+        "lower_level_evaluations": 346560,
+        "output_tokens": 5382,
+        "proposals": 32,
+        "valid": 32,
+        "wall_seconds": 3813.431214934215
+      }
+    },
+    {
+      "llm": "codex",
+      "model": "gpt-5.6-sol",
+      "repeat": 5,
+      "status": "selected",
+      "selected": {
+        "iteration": 8,
+        "proposal": 1,
+        "architecture": {
+          "bounds": {
+            "congestion_backpressure_coeff": [
+              0.9999,
+              1.0
+            ],
+            "congestion_elasticity_exponent": [
+              2.735,
+              2.755
+            ],
+            "congestion_latency_sensitivity": [
+              0.318,
+              0.322
+            ],
+            "congestion_queue_threshold": [
+              1600.0,
+              1601.0
+            ],
+            "congestion_traffic_rate_multiplier": [
+              1.000000001,
+              1.000000011
+            ]
+          },
+          "family": "load_queue_backpressure"
+        },
+        "theta": {
+          "congestion_backpressure_coeff": 0.999928240835546,
+          "congestion_elasticity_exponent": 2.7368986154656594,
+          "congestion_latency_sensitivity": 0.3219946410160248,
+          "congestion_queue_threshold": 1600.0288722774671,
+          "congestion_traffic_rate_multiplier": 1.0000000014923751
+        },
+        "objectives": {
+          "J_cost": 84.063079,
+          "J_fit": 0.0,
+          "J_stab": 60234.588715481885
+        },
+        "violations": [],
+        "diagnostics": {
+          "congestion_backpressure_signal": 0.025284,
+          "congestion_breakdown_threshold_tps": 10.387858,
+          "congestion_diverged": false,
+          "congestion_evaluation_cost_units": 84.063079,
+          "congestion_eviction_rate": 0.0,
+          "congestion_guardrails_satisfied": true,
+          "congestion_latency_ms": 2789.353511,
+          "congestion_latency_oscillation_variance": 60234.588715481885,
+          "congestion_queue_depth_txs": 40.211373,
+          "congestion_rms_throughput_error": 0.0,
+          "congestion_scenario_count": 3,
+          "congestion_throughput_tps": 5.261383
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 84014,
+        "invalid": 0,
+        "llm_calls": 8,
+        "lower_level_evaluations": 354880,
+        "output_tokens": 5778,
+        "proposals": 32,
+        "valid": 32,
+        "wall_seconds": 6374.761668493971
+      }
+    },
+    {
+      "llm": "codex",
+      "model": "gpt-5.6-sol",
+      "repeat": 6,
+      "status": "selected",
+      "selected": {
+        "iteration": 2,
+        "proposal": 2,
+        "architecture": {
+          "bounds": {
+            "congestion_backpressure_coeff": [
+              0.94,
+              1.0
+            ],
+            "congestion_elasticity_exponent": [
+              2.18,
+              2.7
+            ],
+            "congestion_latency_sensitivity": [
+              0.1,
+              1.02
+            ],
+            "congestion_queue_threshold": [
+              100.0,
+              520.0
+            ],
+            "congestion_traffic_rate_multiplier": [
+              0.998,
+              1.002
+            ]
+          },
+          "family": "load_queue_backpressure"
+        },
+        "theta": {
+          "congestion_backpressure_coeff": 0.9995190115440514,
+          "congestion_elasticity_exponent": 2.696566822722734,
+          "congestion_latency_sensitivity": 0.10036850616318839,
+          "congestion_queue_threshold": 100.02675306134476,
+          "congestion_traffic_rate_multiplier": 0.9999825656699273
+        },
+        "objectives": {
+          "J_cost": 84.04414,
+          "J_fit": 6.244152297683668e-05,
+          "J_stab": 60307.079195752514
+        },
+        "violations": [],
+        "diagnostics": {
+          "congestion_backpressure_signal": 0.301273,
+          "congestion_breakdown_threshold_tps": 10.387858,
+          "congestion_diverged": false,
+          "congestion_evaluation_cost_units": 84.04414,
+          "congestion_eviction_rate": 0.0,
+          "congestion_guardrails_satisfied": true,
+          "congestion_latency_ms": 2789.603147,
+          "congestion_latency_oscillation_variance": 60307.079195752514,
+          "congestion_queue_depth_txs": 26.248118,
+          "congestion_rms_throughput_error": 6.244152297683668e-05,
+          "congestion_scenario_count": 3,
+          "congestion_throughput_tps": 5.261383
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 83994,
+        "invalid": 0,
+        "llm_calls": 8,
+        "lower_level_evaluations": 350080,
+        "output_tokens": 5874,
+        "proposals": 32,
+        "valid": 32,
+        "wall_seconds": 3367.928241821006
+      }
+    }
+  ]
+}

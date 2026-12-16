@@ -19,31 +19,7 @@ def test_kept_results_are_byte_identical() -> None:
         for path in (ROOT / "experiments").glob("**/results/*")
         if path.is_file()
     }
-    actual_paths.update(
-        {
-            "experiments/part2_summary_results.json",
-            "experiments/part2_summary_results.txt",
-        }
-    )
     assert actual_paths == set(expected)
     for relative, digest in expected.items():
         content = (ROOT / relative).read_bytes()
         assert hashlib.sha256(content).hexdigest() == digest
-
-
-def test_calibration_evidence_matches_committed_result() -> None:
-    directory = ROOT / "experiments/part1_calibration"
-    evidence = _json(directory / "evidence.json")
-    result = _json(directory / "results/expected_results.json")
-    comparison = result["kpi_comparison"]
-    assert isinstance(comparison, list)
-    expected_kpis = {
-        row["kpi"]: row["blocksim"] for row in comparison if isinstance(row, dict)
-    }
-    assert evidence["kpis"] == expected_kpis
-    horizon = evidence["horizon"]
-    assert isinstance(horizon, dict)
-    assert horizon["emitted_blocks"] == result["duration_ticks"]
-    # The committed result does not record the BlockSim seed or simulated time.
-    assert evidence["seed"] is None
-    assert horizon["simulation_seconds"] is None

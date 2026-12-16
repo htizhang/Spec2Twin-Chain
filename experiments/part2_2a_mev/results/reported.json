@@ -1,0 +1,134 @@
+{
+  "block": {
+    "comparison": {
+      "baseline_value_eth": 2.4,
+      "capture_rate": 1.0,
+      "captured_value_eth": 4.0575,
+      "reward_delta_eth": 1.6575000000000002
+    },
+    "conflict_report": {
+      "considered_bundle_ids": [
+        "bundle_alpha",
+        "bundle_beta",
+        "bundle_gamma",
+        "bundle_delta"
+      ],
+      "invalid_conflict_count": 0,
+      "policy_family": "conflict_aware_exact_subset",
+      "policy_name": "conflict_aware_exact_subset",
+      "rejected_bundle_ids": [
+        "bundle_gamma",
+        "bundle_delta"
+      ],
+      "selected_bundle_conflict_count": 0,
+      "selected_bundle_ids": [
+        "bundle_alpha",
+        "bundle_beta"
+      ],
+      "valid_block": true
+    },
+    "objectives": {
+      "J_cost": 4165.0,
+      "J_fit": 0.0,
+      "J_stab": 0.0
+    },
+    "runtime_metrics": {
+      "candidate_txs": 108,
+      "mev_available_value": 4.0575,
+      "mev_baseline_value": 2.4,
+      "mev_capture_rate": 1.0,
+      "mev_captured_value": 4.0575,
+      "mev_invalid_conflict_count": 0,
+      "mev_reward_delta": 1.6575000000000002,
+      "mev_selected_bundle_conflict_count": 0,
+      "mev_selected_bundle_latency_ms": 4165,
+      "mev_timeout_used": false,
+      "mev_valid_block": true
+    },
+    "violations": []
+  },
+  "configuration": "claude.json",
+  "experiment": "part2_2a_mev",
+  "representative": {
+    "headline_metric": "J_fit",
+    "llm": "claude",
+    "model": "claude-opus-5-5",
+    "repeat": 1,
+    "rule": "lower median of the headline metric over the claude repeats; ties go to the lowest repeat"
+  },
+  "selected": {
+    "architecture": {
+      "bounds": {
+        "mev_search_budget_ms": [
+          2500.0,
+          5000.0
+        ],
+        "mev_timeout_reserve_ms": [
+          500.0,
+          1200.0
+        ]
+      },
+      "family": "conflict_aware_exact_subset"
+    },
+    "diagnostics": {
+      "candidate_txs": 108,
+      "mev_available_value": 4.0575,
+      "mev_baseline_value": 2.4,
+      "mev_capture_rate": 1.0,
+      "mev_captured_value": 4.0575,
+      "mev_invalid_conflict_count": 0,
+      "mev_reward_delta": 1.6575000000000002,
+      "mev_selected_bundle_conflict_count": 0,
+      "mev_selected_bundle_latency_ms": 4165,
+      "mev_timeout_used": false,
+      "mev_valid_block": true
+    },
+    "iteration": 1,
+    "objectives": {
+      "J_cost": 4165.0,
+      "J_fit": 0.0,
+      "J_stab": 0.0
+    },
+    "proposal": 2,
+    "theta": {
+      "mev_search_budget_ms": 4728.708502789645,
+      "mev_timeout_reserve_ms": 551.3330015451044
+    },
+    "utility": 1.0,
+    "violations": []
+  },
+  "slot": {
+    "baseline_outcome": {
+      "policy": "single_bundle_best_value",
+      "selected_bundle_ids": [
+        "bundle_alpha"
+      ],
+      "total_gas_used": 2186050,
+      "total_latency_ms": 1791,
+      "total_value_eth": 2.4
+    },
+    "reference_outcome": {
+      "policy": "conflict_aware_exact_subset",
+      "selected_bundle_ids": [
+        "bundle_alpha",
+        "bundle_beta"
+      ],
+      "total_gas_used": 4721868,
+      "total_latency_ms": 4165,
+      "total_value_eth": 4.0575
+    },
+    "slot_id": "slot_2_2a_reference_0001",
+    "time_budget_ms": 4942
+  },
+  "totals": {
+    "failed_calls": 0,
+    "input_tokens": 18268,
+    "invalid": 0,
+    "llm_calls": 6,
+    "lower_level_evaluations": 32256,
+    "output_tokens": 5389,
+    "proposals": 24,
+    "valid": 24,
+    "wall_seconds": 94.44098253175616
+  }
+}

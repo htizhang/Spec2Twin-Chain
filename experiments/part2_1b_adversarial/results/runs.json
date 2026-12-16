@@ -1,0 +1,1280 @@
+{
+  "configurations": {
+    "claude": "claude.json",
+    "codex": "config.json"
+  },
+  "runs": [
+    {
+      "llm": "claude",
+      "model": "claude-opus-5-5",
+      "repeat": 1,
+      "status": "selected",
+      "selected": {
+        "iteration": 6,
+        "proposal": 2,
+        "architecture": {
+          "bounds": {
+            "adversary_budget": [
+              25.0,
+              25.01
+            ],
+            "adversary_intensity": [
+              1.0,
+              1.0
+            ],
+            "attack_timing_offset_ms": [
+              130.0,
+              134.0
+            ],
+            "covert_replacement_concealment_strength": [
+              0.0001,
+              0.000103
+            ],
+            "defense_threshold": [
+              0.0,
+              5e-05
+            ],
+            "detection_sensitivity": [
+              0.0,
+              0.0002
+            ],
+            "disturbance_amplitude": [
+              1.0,
+              1.0001
+            ],
+            "eclipse_network_impairment_concealment_strength": [
+              0.97975,
+              0.97985
+            ],
+            "frontrunning_injection_concealment_strength": [
+              0.0001,
+              0.000103
+            ],
+            "mempool_spam_concealment_strength": [
+              0.0001,
+              0.000103
+            ],
+            "observation_rate": [
+              0.99005,
+              0.99015
+            ],
+            "selfish_mining_timing_concealment_strength": [
+              0.74745,
+              0.74755
+            ]
+          },
+          "family": "adversarial_stress"
+        },
+        "theta": {
+          "adversary_budget": 25.000000000000654,
+          "adversary_intensity": 1.0,
+          "attack_timing_offset_ms": 130.44422969750582,
+          "covert_replacement_concealment_strength": 0.00010032556040015179,
+          "defense_threshold": 2.145071496327905e-16,
+          "detection_sensitivity": 4.8003737384343e-06,
+          "disturbance_amplitude": 1.0000000000000002,
+          "eclipse_network_impairment_concealment_strength": 0.9798000067878262,
+          "frontrunning_injection_concealment_strength": 0.00010032582701034607,
+          "mempool_spam_concealment_strength": 0.00010032625067229931,
+          "observation_rate": 0.9900993323554073,
+          "selfish_mining_timing_concealment_strength": 0.7475000823903072
+        },
+        "objectives": {
+          "J_cost": 25.00000000000069,
+          "J_fit": 1.3994241787357087e-10,
+          "J_stab": 0.3018305912783692
+        },
+        "violations": [],
+        "diagnostics": {
+          "adversarial_attack_cost": 25.000000000000654,
+          "adversarial_covertness_estimate": 0.3326480000291741,
+          "adversarial_defender_cost": 3.5527832460790776e-14,
+          "adversarial_detectability_score": 0.5127999998517649,
+          "adversarial_detection_latency_blocks": 2.0,
+          "adversarial_disruption_magnitude": 0.3018305912783692,
+          "adversarial_fingerprint_match_rate": 0.6,
+          "adversarial_guardrail_violations": 0.0,
+          "adversarial_profile_fit_error": 1.3994241787357087e-10,
+          "adversarial_recovery_delay_blocks": 0.3018305912783692
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 44441,
+        "invalid": 0,
+        "llm_calls": 6,
+        "lower_level_evaluations": 385120,
+        "output_tokens": 9620,
+        "proposals": 24,
+        "valid": 24,
+        "wall_seconds": 2252.1062496285886
+      }
+    },
+    {
+      "llm": "claude",
+      "model": "claude-opus-5-5",
+      "repeat": 2,
+      "status": "selected",
+      "selected": {
+        "iteration": 6,
+        "proposal": 1,
+        "architecture": {
+          "bounds": {
+            "adversary_budget": [
+              25.0,
+              25.5
+            ],
+            "adversary_intensity": [
+              1.0,
+              1.0
+            ],
+            "attack_timing_offset_ms": [
+              380.0,
+              480.0
+            ],
+            "covert_replacement_concealment_strength": [
+              0.001,
+              0.006
+            ],
+            "defense_threshold": [
+              0.0,
+              0.005
+            ],
+            "detection_sensitivity": [
+              0.62,
+              0.68
+            ],
+            "disturbance_amplitude": [
+              1.0,
+              1.005
+            ],
+            "eclipse_network_impairment_concealment_strength": [
+              0.975,
+              0.985
+            ],
+            "frontrunning_injection_concealment_strength": [
+              0.001,
+              0.006
+            ],
+            "mempool_spam_concealment_strength": [
+              0.001,
+              0.006
+            ],
+            "observation_rate": [
+              0.99,
+              0.997
+            ],
+            "selfish_mining_timing_concealment_strength": [
+              0.744,
+              0.752
+            ]
+          },
+          "family": "adversarial_stress"
+        },
+        "theta": {
+          "adversary_budget": 25.000000002666297,
+          "adversary_intensity": 1.0,
+          "attack_timing_offset_ms": 383.3299064950297,
+          "covert_replacement_concealment_strength": 0.0013721787887576984,
+          "defense_threshold": 1.0487163445387374e-13,
+          "detection_sensitivity": 0.6262090054084848,
+          "disturbance_amplitude": 1.0000000000000002,
+          "eclipse_network_impairment_concealment_strength": 0.9798265043967975,
+          "frontrunning_injection_concealment_strength": 0.00137214430278231,
+          "mempool_spam_concealment_strength": 0.0013717876159831572,
+          "observation_rate": 0.9913603545619516,
+          "selfish_mining_timing_concealment_strength": 0.7478210509580563
+        },
+        "objectives": {
+          "J_cost": 25.000000002683667,
+          "J_fit": 1.4816713120817185e-07,
+          "J_stab": 0.3018305912783692
+        },
+        "violations": [],
+        "diagnostics": {
+          "adversarial_attack_cost": 25.000000002666297,
+          "adversarial_covertness_estimate": 0.332648066559185,
+          "adversarial_defender_cost": 1.736940640507662e-11,
+          "adversarial_detectability_score": 0.5128000243375939,
+          "adversarial_detection_latency_blocks": 5.0,
+          "adversarial_disruption_magnitude": 0.3018305912783692,
+          "adversarial_fingerprint_match_rate": 0.6,
+          "adversarial_guardrail_violations": 0.0,
+          "adversarial_profile_fit_error": 1.4816713120817185e-07,
+          "adversarial_recovery_delay_blocks": 0.3018305912783692
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 44328,
+        "invalid": 0,
+        "llm_calls": 6,
+        "lower_level_evaluations": 387840,
+        "output_tokens": 9726,
+        "proposals": 24,
+        "valid": 24,
+        "wall_seconds": 2301.866264017299
+      }
+    },
+    {
+      "llm": "claude",
+      "model": "claude-opus-5-5",
+      "repeat": 3,
+      "status": "selected",
+      "selected": {
+        "iteration": 6,
+        "proposal": 3,
+        "architecture": {
+          "bounds": {
+            "adversary_budget": [
+              25.0,
+              25.02
+            ],
+            "adversary_intensity": [
+              1.0,
+              1.0
+            ],
+            "attack_timing_offset_ms": [
+              150.3,
+              151.3
+            ],
+            "covert_replacement_concealment_strength": [
+              0.0029995,
+              0.0030012
+            ],
+            "defense_threshold": [
+              0.0,
+              0.0001
+            ],
+            "detection_sensitivity": [
+              0.3,
+              0.7
+            ],
+            "disturbance_amplitude": [
+              1.0,
+              1.0002
+            ],
+            "eclipse_network_impairment_concealment_strength": [
+              0.97983,
+              0.97989
+            ],
+            "frontrunning_injection_concealment_strength": [
+              0.0029995,
+              0.0030012
+            ],
+            "mempool_spam_concealment_strength": [
+              0.0029995,
+              0.0030012
+            ],
+            "observation_rate": [
+              0.99294,
+              0.99302
+            ],
+            "selfish_mining_timing_concealment_strength": [
+              0.7482,
+              0.74827
+            ]
+          },
+          "family": "adversarial_stress"
+        },
+        "theta": {
+          "adversary_budget": 25.00000000000032,
+          "adversary_intensity": 1.0,
+          "attack_timing_offset_ms": 150.4814606989311,
+          "covert_replacement_concealment_strength": 0.0030002326738603393,
+          "defense_threshold": 9.113832120904599e-14,
+          "detection_sensitivity": 0.33667418698842855,
+          "disturbance_amplitude": 1.0000000000000002,
+          "eclipse_network_impairment_concealment_strength": 0.9798585888635116,
+          "frontrunning_injection_concealment_strength": 0.0030002330052359963,
+          "mempool_spam_concealment_strength": 0.0030002333823323465,
+          "observation_rate": 0.992979168527669,
+          "selfish_mining_timing_concealment_strength": 0.7482323815873444
+        },
+        "objectives": {
+          "J_cost": 25.000000000015415,
+          "J_fit": 3.06287880201392e-10,
+          "J_stab": 0.3018305912783692
+        },
+        "violations": [],
+        "diagnostics": {
+          "adversarial_attack_cost": 25.00000000000032,
+          "adversarial_covertness_estimate": 0.3326479998172524,
+          "adversarial_defender_cost": 1.509482090557672e-11,
+          "adversarial_detectability_score": 0.51280000001296,
+          "adversarial_detection_latency_blocks": 5.0,
+          "adversarial_disruption_magnitude": 0.3018305912783692,
+          "adversarial_fingerprint_match_rate": 0.6,
+          "adversarial_guardrail_violations": 0.0,
+          "adversarial_profile_fit_error": 3.06287880201392e-10,
+          "adversarial_recovery_delay_blocks": 0.3018305912783692
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 44507,
+        "invalid": 0,
+        "llm_calls": 6,
+        "lower_level_evaluations": 381120,
+        "output_tokens": 9333,
+        "proposals": 24,
+        "valid": 24,
+        "wall_seconds": 2171.42812612094
+      }
+    },
+    {
+      "llm": "claude",
+      "model": "claude-opus-5-5",
+      "repeat": 4,
+      "status": "selected",
+      "selected": {
+        "iteration": 6,
+        "proposal": 2,
+        "architecture": {
+          "bounds": {
+            "adversary_budget": [
+              25.0,
+              26.0
+            ],
+            "adversary_intensity": [
+              1.0,
+              1.0
+            ],
+            "attack_timing_offset_ms": [
+              0.0,
+              50.0
+            ],
+            "covert_replacement_concealment_strength": [
+              0.0,
+              0.01
+            ],
+            "defense_threshold": [
+              0.0,
+              0.03
+            ],
+            "detection_sensitivity": [
+              0.45,
+              0.55
+            ],
+            "disturbance_amplitude": [
+              1.0,
+              1.03
+            ],
+            "eclipse_network_impairment_concealment_strength": [
+              0.95,
+              1.0
+            ],
+            "frontrunning_injection_concealment_strength": [
+              0.0,
+              0.01
+            ],
+            "mempool_spam_concealment_strength": [
+              0.0,
+              0.01
+            ],
+            "observation_rate": [
+              0.975,
+              1.0
+            ],
+            "selfish_mining_timing_concealment_strength": [
+              0.72,
+              0.78
+            ]
+          },
+          "family": "adversarial_stress"
+        },
+        "theta": {
+          "adversary_budget": 25.000000000015618,
+          "adversary_intensity": 1.0,
+          "attack_timing_offset_ms": 0.07419575031277113,
+          "covert_replacement_concealment_strength": 0.0004336912875973754,
+          "defense_threshold": 2.031234856579078e-14,
+          "detection_sensitivity": 0.4517870985640633,
+          "disturbance_amplitude": 1.0,
+          "eclipse_network_impairment_concealment_strength": 0.9798068527743029,
+          "frontrunning_injection_concealment_strength": 0.00043327080882818084,
+          "mempool_spam_concealment_strength": 0.00043322004604635044,
+          "observation_rate": 0.9904295351218647,
+          "selfish_mining_timing_concealment_strength": 0.7475838929465483
+        },
+        "objectives": {
+          "J_cost": 25.000000000018982,
+          "J_fit": 1.4399408444715756e-07,
+          "J_stab": 0.3018305912783691
+        },
+        "violations": [],
+        "diagnostics": {
+          "adversarial_attack_cost": 25.000000000015618,
+          "adversarial_covertness_estimate": 0.3326479911384818,
+          "adversarial_defender_cost": 3.3642408561485243e-12,
+          "adversarial_detectability_score": 0.5128001527103072,
+          "adversarial_detection_latency_blocks": 5.0,
+          "adversarial_disruption_magnitude": 0.3018305912783691,
+          "adversarial_fingerprint_match_rate": 0.6,
+          "adversarial_guardrail_violations": 0.0,
+          "adversarial_profile_fit_error": 1.4399408444715756e-07,
+          "adversarial_recovery_delay_blocks": 0.3018305912783691
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 44352,
+        "invalid": 0,
+        "llm_calls": 6,
+        "lower_level_evaluations": 387840,
+        "output_tokens": 9730,
+        "proposals": 24,
+        "valid": 24,
+        "wall_seconds": 2284.8365088310093
+      }
+    },
+    {
+      "llm": "claude",
+      "model": "claude-opus-5-5",
+      "repeat": 5,
+      "status": "selected",
+      "selected": {
+        "iteration": 6,
+        "proposal": 1,
+        "architecture": {
+          "bounds": {
+            "adversary_budget": [
+              25.0,
+              25.2
+            ],
+            "adversary_intensity": [
+              1.0,
+              1.0
+            ],
+            "attack_timing_offset_ms": [
+              0.0,
+              8.0
+            ],
+            "covert_replacement_concealment_strength": [
+              0.0,
+              0.0008
+            ],
+            "defense_threshold": [
+              0.0,
+              0.004
+            ],
+            "detection_sensitivity": [
+              0.005,
+              0.03
+            ],
+            "disturbance_amplitude": [
+              1.0,
+              1.002
+            ],
+            "eclipse_network_impairment_concealment_strength": [
+              0.978,
+              0.982
+            ],
+            "frontrunning_injection_concealment_strength": [
+              0.0,
+              0.0008
+            ],
+            "mempool_spam_concealment_strength": [
+              0.0,
+              0.0008
+            ],
+            "observation_rate": [
+              0.988,
+              0.992
+            ],
+            "selfish_mining_timing_concealment_strength": [
+              0.746,
+              0.749
+            ]
+          },
+          "family": "adversarial_stress"
+        },
+        "theta": {
+          "adversary_budget": 25.000000000426752,
+          "adversary_intensity": 1.0,
+          "attack_timing_offset_ms": 2.771600684457276,
+          "covert_replacement_concealment_strength": 0.00041517263872641844,
+          "defense_threshold": 3.469640522073129e-11,
+          "detection_sensitivity": 0.007878594464589491,
+          "disturbance_amplitude": 1.000000000000006,
+          "eclipse_network_impairment_concealment_strength": 0.9798062059726467,
+          "frontrunning_injection_concealment_strength": 0.00041520618849688303,
+          "mempool_spam_concealment_strength": 0.000415197721780545,
+          "observation_rate": 0.9904112316830581,
+          "selfish_mining_timing_concealment_strength": 0.7475800431301748
+        },
+        "objectives": {
+          "J_cost": 25.00000000617336,
+          "J_fit": 4.989892795792563e-08,
+          "J_stab": 0.3018305912783709
+        },
+        "violations": [],
+        "diagnostics": {
+          "adversarial_attack_cost": 25.000000000426752,
+          "adversarial_covertness_estimate": 0.33264800606343325,
+          "adversarial_defender_cost": 5.746605993245709e-09,
+          "adversarial_detectability_score": 0.5127999977244354,
+          "adversarial_detection_latency_blocks": 2.0,
+          "adversarial_disruption_magnitude": 0.3018305912783709,
+          "adversarial_fingerprint_match_rate": 0.6,
+          "adversarial_guardrail_violations": 0.0,
+          "adversarial_profile_fit_error": 4.989892795792563e-08,
+          "adversarial_recovery_delay_blocks": 0.3018305912783709
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 44456,
+        "invalid": 0,
+        "llm_calls": 6,
+        "lower_level_evaluations": 387840,
+        "output_tokens": 9515,
+        "proposals": 24,
+        "valid": 24,
+        "wall_seconds": 2243.6787749100477
+      }
+    },
+    {
+      "llm": "claude",
+      "model": "claude-opus-5-5",
+      "repeat": 6,
+      "status": "selected",
+      "selected": {
+        "iteration": 6,
+        "proposal": 4,
+        "architecture": {
+          "bounds": {
+            "adversary_budget": [
+              25.0,
+              25.002
+            ],
+            "adversary_intensity": [
+              1.0,
+              1.0
+            ],
+            "attack_timing_offset_ms": [
+              289.5,
+              291.0
+            ],
+            "covert_replacement_concealment_strength": [
+              0.001426,
+              0.00143
+            ],
+            "defense_threshold": [
+              0.0,
+              1e-05
+            ],
+            "detection_sensitivity": [
+              0.0058,
+              0.0065
+            ],
+            "disturbance_amplitude": [
+              1.0,
+              1.0001
+            ],
+            "eclipse_network_impairment_concealment_strength": [
+              0.979815,
+              0.97984
+            ],
+            "frontrunning_injection_concealment_strength": [
+              0.001426,
+              0.00143
+            ],
+            "mempool_spam_concealment_strength": [
+              0.001426,
+              0.00143
+            ],
+            "observation_rate": [
+              0.9914,
+              0.99143
+            ],
+            "selfish_mining_timing_concealment_strength": [
+              0.74782,
+              0.74786
+            ]
+          },
+          "family": "adversarial_stress"
+        },
+        "theta": {
+          "adversary_budget": 25.000000000000004,
+          "adversary_intensity": 1.0,
+          "attack_timing_offset_ms": 289.50259014055695,
+          "covert_replacement_concealment_strength": 0.0014262310971799221,
+          "defense_threshold": 7.778518356362639e-17,
+          "detection_sensitivity": 0.005853441079398629,
+          "disturbance_amplitude": 1.0,
+          "eclipse_network_impairment_concealment_strength": 0.9798267960497089,
+          "frontrunning_injection_concealment_strength": 0.0014262308394095548,
+          "mempool_spam_concealment_strength": 0.0014262311402162805,
+          "observation_rate": 0.9914139854117177,
+          "selfish_mining_timing_concealment_strength": 0.7478349067584888
+        },
+        "objectives": {
+          "J_cost": 25.000000000000018,
+          "J_fit": 3.3782299704303564e-10,
+          "J_stab": 0.3018305912783691
+        },
+        "violations": [],
+        "diagnostics": {
+          "adversarial_attack_cost": 25.000000000000004,
+          "adversarial_covertness_estimate": 0.3326480003367066,
+          "adversarial_defender_cost": 1.2883202141799047e-14,
+          "adversarial_detectability_score": 0.5127999996634112,
+          "adversarial_detection_latency_blocks": 2.0,
+          "adversarial_disruption_magnitude": 0.3018305912783691,
+          "adversarial_fingerprint_match_rate": 0.6,
+          "adversarial_guardrail_violations": 0.0,
+          "adversarial_profile_fit_error": 3.3782299704303564e-10,
+          "adversarial_recovery_delay_blocks": 0.3018305912783691
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 44550,
+        "invalid": 0,
+        "llm_calls": 6,
+        "lower_level_evaluations": 387200,
+        "output_tokens": 9559,
+        "proposals": 24,
+        "valid": 24,
+        "wall_seconds": 2256.6397373918444
+      }
+    },
+    {
+      "llm": "codex",
+      "model": "gpt-5.6-sol",
+      "repeat": 1,
+      "status": "selected",
+      "selected": {
+        "iteration": 6,
+        "proposal": 1,
+        "architecture": {
+          "bounds": {
+            "adversary_budget": [
+              25.0,
+              27.0
+            ],
+            "adversary_intensity": [
+              1.0,
+              1.0
+            ],
+            "attack_timing_offset_ms": [
+              495.0,
+              525.0
+            ],
+            "covert_replacement_concealment_strength": [
+              0.0,
+              0.01
+            ],
+            "defense_threshold": [
+              0.25,
+              0.27
+            ],
+            "detection_sensitivity": [
+              0.62,
+              0.65
+            ],
+            "disturbance_amplitude": [
+              1.0,
+              1.02
+            ],
+            "eclipse_network_impairment_concealment_strength": [
+              0.19,
+              0.2
+            ],
+            "frontrunning_injection_concealment_strength": [
+              0.0,
+              0.01
+            ],
+            "mempool_spam_concealment_strength": [
+              0.0,
+              0.01
+            ],
+            "observation_rate": [
+              0.915,
+              0.93
+            ],
+            "selfish_mining_timing_concealment_strength": [
+              0.24,
+              0.25
+            ]
+          },
+          "family": "adversarial_stress"
+        },
+        "theta": {
+          "adversary_budget": 25.00000001706004,
+          "adversary_intensity": 1.0,
+          "attack_timing_offset_ms": 503.98319655597726,
+          "covert_replacement_concealment_strength": 2.0881796698849132e-09,
+          "defense_threshold": 0.2500000000012259,
+          "detection_sensitivity": 0.620608942776963,
+          "disturbance_amplitude": 1.0000000000000042,
+          "eclipse_network_impairment_concealment_strength": 0.19999999994588963,
+          "frontrunning_injection_concealment_strength": 1.1064544565813114e-09,
+          "mempool_spam_concealment_strength": 7.654067059686941e-10,
+          "observation_rate": 0.9191592704873529,
+          "selfish_mining_timing_concealment_strength": 0.24999999006297285
+        },
+        "objectives": {
+          "J_cost": 66.40635001726308,
+          "J_fit": 0.2882713437858574,
+          "J_stab": 0.27760435063178346
+        },
+        "violations": [],
+        "diagnostics": {
+          "adversarial_attack_cost": 25.00000001706004,
+          "adversarial_covertness_estimate": 0.2663234000384835,
+          "adversarial_defender_cost": 41.40635000020304,
+          "adversarial_detectability_score": 0.4945002598596731,
+          "adversarial_detection_latency_blocks": 5.0,
+          "adversarial_disruption_magnitude": 0.27760435063178346,
+          "adversarial_fingerprint_match_rate": 0.6,
+          "adversarial_guardrail_violations": 0.0,
+          "adversarial_profile_fit_error": 0.2882713437858574,
+          "adversarial_recovery_delay_blocks": 0.27760435063178346
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 73155,
+        "invalid": 0,
+        "llm_calls": 6,
+        "lower_level_evaluations": 387840,
+        "output_tokens": 6990,
+        "proposals": 24,
+        "valid": 24,
+        "wall_seconds": 2238.928968196735
+      }
+    },
+    {
+      "llm": "codex",
+      "model": "gpt-5.6-sol",
+      "repeat": 2,
+      "status": "selected",
+      "selected": {
+        "iteration": 6,
+        "proposal": 3,
+        "architecture": {
+          "bounds": {
+            "adversary_budget": [
+              25.0,
+              30.0
+            ],
+            "adversary_intensity": [
+              1.0,
+              1.0
+            ],
+            "attack_timing_offset_ms": [
+              530.0,
+              620.0
+            ],
+            "covert_replacement_concealment_strength": [
+              0.01,
+              0.04
+            ],
+            "defense_threshold": [
+              0.32,
+              0.36
+            ],
+            "detection_sensitivity": [
+              0.64,
+              0.7
+            ],
+            "disturbance_amplitude": [
+              1.0,
+              1.05
+            ],
+            "eclipse_network_impairment_concealment_strength": [
+              0.21,
+              0.24
+            ],
+            "frontrunning_injection_concealment_strength": [
+              0.01,
+              0.04
+            ],
+            "mempool_spam_concealment_strength": [
+              0.01,
+              0.04
+            ],
+            "observation_rate": [
+              0.9,
+              0.94
+            ],
+            "selfish_mining_timing_concealment_strength": [
+              0.21,
+              0.24
+            ]
+          },
+          "family": "adversarial_stress"
+        },
+        "theta": {
+          "adversary_budget": 25.00000003266559,
+          "adversary_intensity": 1.0,
+          "attack_timing_offset_ms": 531.0700032561406,
+          "covert_replacement_concealment_strength": 0.010000030370002735,
+          "defense_threshold": 0.32000000000000495,
+          "detection_sensitivity": 0.6400404921910738,
+          "disturbance_amplitude": 1.0000000000000004,
+          "eclipse_network_impairment_concealment_strength": 0.23999997289499436,
+          "frontrunning_injection_concealment_strength": 0.010000063755494204,
+          "mempool_spam_concealment_strength": 0.01000004989723331,
+          "observation_rate": 0.9305843179328983,
+          "selfish_mining_timing_concealment_strength": 0.2399998575724959
+        },
+        "objectives": {
+          "J_cost": 78.00012803266642,
+          "J_fit": 0.28632798169725837,
+          "J_stab": 0.2776043506317824
+        },
+        "violations": [],
+        "diagnostics": {
+          "adversarial_attack_cost": 25.00000003266559,
+          "adversarial_covertness_estimate": 0.26789378294568966,
+          "adversarial_defender_cost": 53.000128000000814,
+          "adversarial_detectability_score": 0.49401370248223014,
+          "adversarial_detection_latency_blocks": 5.0,
+          "adversarial_disruption_magnitude": 0.2776043506317824,
+          "adversarial_fingerprint_match_rate": 0.6,
+          "adversarial_guardrail_violations": 0.0,
+          "adversarial_profile_fit_error": 0.28632798169725837,
+          "adversarial_recovery_delay_blocks": 0.2776043506317824
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 73088,
+        "invalid": 0,
+        "llm_calls": 6,
+        "lower_level_evaluations": 387840,
+        "output_tokens": 6734,
+        "proposals": 24,
+        "valid": 24,
+        "wall_seconds": 2276.511602625251
+      }
+    },
+    {
+      "llm": "codex",
+      "model": "gpt-5.6-sol",
+      "repeat": 3,
+      "status": "selected",
+      "selected": {
+        "iteration": 6,
+        "proposal": 2,
+        "architecture": {
+          "bounds": {
+            "adversary_budget": [
+              27.0,
+              40.0
+            ],
+            "adversary_intensity": [
+              1.0,
+              1.0
+            ],
+            "attack_timing_offset_ms": [
+              1900.0,
+              2350.0
+            ],
+            "covert_replacement_concealment_strength": [
+              0.02,
+              0.14
+            ],
+            "defense_threshold": [
+              0.39,
+              0.5
+            ],
+            "detection_sensitivity": [
+              0.42,
+              0.62
+            ],
+            "disturbance_amplitude": [
+              1.0,
+              1.15
+            ],
+            "eclipse_network_impairment_concealment_strength": [
+              0.14,
+              0.24
+            ],
+            "frontrunning_injection_concealment_strength": [
+              0.02,
+              0.14
+            ],
+            "mempool_spam_concealment_strength": [
+              0.02,
+              0.14
+            ],
+            "observation_rate": [
+              0.86,
+              0.94
+            ],
+            "selfish_mining_timing_concealment_strength": [
+              0.14,
+              0.24
+            ]
+          },
+          "family": "adversarial_stress"
+        },
+        "theta": {
+          "adversary_budget": 27.00000000042475,
+          "adversary_intensity": 1.0,
+          "attack_timing_offset_ms": 1900.7843036950323,
+          "covert_replacement_concealment_strength": 0.020000007267315587,
+          "defense_threshold": 0.39000000000063134,
+          "detection_sensitivity": 0.42004751512797917,
+          "disturbance_amplitude": 1.0000000000003624,
+          "eclipse_network_impairment_concealment_strength": 0.2399999809002612,
+          "frontrunning_injection_concealment_strength": 0.020000036087126433,
+          "mempool_spam_concealment_strength": 0.020000017579937295,
+          "observation_rate": 0.9177293796115958,
+          "selfish_mining_timing_concealment_strength": 0.23999999250681855
+        },
+        "objectives": {
+          "J_cost": 91.59390600052932,
+          "J_fit": 0.28454542588893217,
+          "J_stab": 0.26478004012046163
+        },
+        "violations": [],
+        "diagnostics": {
+          "adversarial_attack_cost": 27.000000000424745,
+          "adversarial_covertness_estimate": 0.290001798731997,
+          "adversarial_defender_cost": 64.59390600010457,
+          "adversarial_detectability_score": 0.4063192453944315,
+          "adversarial_detection_latency_blocks": 5.0,
+          "adversarial_disruption_magnitude": 0.26478004012046163,
+          "adversarial_fingerprint_match_rate": 0.6,
+          "adversarial_guardrail_violations": 0.0,
+          "adversarial_profile_fit_error": 0.28454542588893217,
+          "adversarial_recovery_delay_blocks": 0.26478004012046163
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 73236,
+        "invalid": 0,
+        "llm_calls": 6,
+        "lower_level_evaluations": 387840,
+        "output_tokens": 6800,
+        "proposals": 24,
+        "valid": 24,
+        "wall_seconds": 2359.0577069334686
+      }
+    },
+    {
+      "llm": "codex",
+      "model": "gpt-5.6-sol",
+      "repeat": 4,
+      "status": "selected",
+      "selected": {
+        "iteration": 5,
+        "proposal": 2,
+        "architecture": {
+          "bounds": {
+            "adversary_budget": [
+              40.0,
+              48.0
+            ],
+            "adversary_intensity": [
+              1.0,
+              1.0
+            ],
+            "attack_timing_offset_ms": [
+              1450.0,
+              1625.0
+            ],
+            "covert_replacement_concealment_strength": [
+              0.17,
+              0.23
+            ],
+            "defense_threshold": [
+              0.42,
+              0.48
+            ],
+            "detection_sensitivity": [
+              0.64,
+              0.72
+            ],
+            "disturbance_amplitude": [
+              1.15,
+              1.28
+            ],
+            "eclipse_network_impairment_concealment_strength": [
+              0.37,
+              0.42
+            ],
+            "frontrunning_injection_concealment_strength": [
+              0.3,
+              0.36
+            ],
+            "mempool_spam_concealment_strength": [
+              0.17,
+              0.23
+            ],
+            "observation_rate": [
+              0.96,
+              1.0
+            ],
+            "selfish_mining_timing_concealment_strength": [
+              0.54,
+              0.59
+            ]
+          },
+          "family": "adversarial_stress"
+        },
+        "theta": {
+          "adversary_budget": 40.00000000001294,
+          "adversary_intensity": 1.0,
+          "attack_timing_offset_ms": 1503.9389256460802,
+          "covert_replacement_concealment_strength": 0.17000001372038367,
+          "defense_threshold": 0.4200000000000077,
+          "detection_sensitivity": 0.6401900022978084,
+          "disturbance_amplitude": 1.1500000000000001,
+          "eclipse_network_impairment_concealment_strength": 0.4199999955835777,
+          "frontrunning_injection_concealment_strength": 0.3000000066377962,
+          "mempool_spam_concealment_strength": 0.17000000261214837,
+          "observation_rate": 0.9999999982415135,
+          "selfish_mining_timing_concealment_strength": 0.5692546325641415
+        },
+        "objectives": {
+          "J_cost": 109.56266800001421,
+          "J_fit": 0.2871281114050253,
+          "J_stab": 0.2870945175865118
+        },
+        "violations": [],
+        "diagnostics": {
+          "adversarial_attack_cost": 40.00000000001294,
+          "adversarial_covertness_estimate": 0.3040239236654404,
+          "adversarial_defender_cost": 69.56266800000127,
+          "adversarial_detectability_score": 0.35100233397915515,
+          "adversarial_detection_latency_blocks": 5.0,
+          "adversarial_disruption_magnitude": 0.2870945175865118,
+          "adversarial_fingerprint_match_rate": 0.6,
+          "adversarial_guardrail_violations": 0.0,
+          "adversarial_profile_fit_error": 0.2871281114050253,
+          "adversarial_recovery_delay_blocks": 0.2870945175865118
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 73105,
+        "invalid": 0,
+        "llm_calls": 6,
+        "lower_level_evaluations": 375040,
+        "output_tokens": 6724,
+        "proposals": 24,
+        "valid": 24,
+        "wall_seconds": 2272.229215892032
+      }
+    },
+    {
+      "llm": "codex",
+      "model": "gpt-5.6-sol",
+      "repeat": 5,
+      "status": "selected",
+      "selected": {
+        "iteration": 4,
+        "proposal": 1,
+        "architecture": {
+          "bounds": {
+            "adversary_budget": [
+              25.0,
+              40.0
+            ],
+            "adversary_intensity": [
+              1.0,
+              1.0
+            ],
+            "attack_timing_offset_ms": [
+              1300.0,
+              1750.0
+            ],
+            "covert_replacement_concealment_strength": [
+              0.0,
+              0.09
+            ],
+            "defense_threshold": [
+              0.35,
+              0.43
+            ],
+            "detection_sensitivity": [
+              0.64,
+              0.76
+            ],
+            "disturbance_amplitude": [
+              1.0,
+              1.22
+            ],
+            "eclipse_network_impairment_concealment_strength": [
+              0.15,
+              0.22
+            ],
+            "frontrunning_injection_concealment_strength": [
+              0.0,
+              0.12
+            ],
+            "mempool_spam_concealment_strength": [
+              0.0,
+              0.12
+            ],
+            "observation_rate": [
+              0.88,
+              0.95
+            ],
+            "selfish_mining_timing_concealment_strength": [
+              0.21,
+              0.28
+            ]
+          },
+          "family": "adversarial_stress"
+        },
+        "theta": {
+          "adversary_budget": 25.000000000282256,
+          "adversary_intensity": 1.0,
+          "attack_timing_offset_ms": 1521.6056608648373,
+          "covert_replacement_concealment_strength": 4.9555042069102605e-08,
+          "defense_threshold": 0.35000000000001363,
+          "detection_sensitivity": 0.6402379338356635,
+          "disturbance_amplitude": 1.0000000000032991,
+          "eclipse_network_impairment_concealment_strength": 0.21999998631739853,
+          "frontrunning_injection_concealment_strength": 2.036951255052127e-09,
+          "mempool_spam_concealment_strength": 3.7669999535545464e-08,
+          "observation_rate": 0.9024098727101314,
+          "selfish_mining_timing_concealment_strength": 0.27999998585744407
+        },
+        "objectives": {
+          "J_cost": 82.96889000028452,
+          "J_fit": 0.2842806225079304,
+          "J_stab": 0.26478004012123924
+        },
+        "violations": [],
+        "diagnostics": {
+          "adversarial_attack_cost": 25.000000000282256,
+          "adversarial_covertness_estimate": 0.29081668261634686,
+          "adversarial_defender_cost": 57.96889000000226,
+          "adversarial_detectability_score": 0.4062504032119859,
+          "adversarial_detection_latency_blocks": 5.0,
+          "adversarial_disruption_magnitude": 0.26478004012123924,
+          "adversarial_fingerprint_match_rate": 0.6,
+          "adversarial_guardrail_violations": 0.0,
+          "adversarial_profile_fit_error": 0.2842806225079304,
+          "adversarial_recovery_delay_blocks": 0.26478004012123924
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 73277,
+        "invalid": 0,
+        "llm_calls": 6,
+        "lower_level_evaluations": 387840,
+        "output_tokens": 6041,
+        "proposals": 24,
+        "valid": 24,
+        "wall_seconds": 2281.901656353846
+      }
+    },
+    {
+      "llm": "codex",
+      "model": "gpt-5.6-sol",
+      "repeat": 6,
+      "status": "selected",
+      "selected": {
+        "iteration": 6,
+        "proposal": 3,
+        "architecture": {
+          "bounds": {
+            "adversary_budget": [
+              25.0,
+              30.0
+            ],
+            "adversary_intensity": [
+              1.0,
+              1.0
+            ],
+            "attack_timing_offset_ms": [
+              475.0,
+              625.0
+            ],
+            "covert_replacement_concealment_strength": [
+              0.0,
+              0.03
+            ],
+            "defense_threshold": [
+              0.25,
+              0.29
+            ],
+            "detection_sensitivity": [
+              0.66,
+              0.74
+            ],
+            "disturbance_amplitude": [
+              1.0,
+              1.06
+            ],
+            "eclipse_network_impairment_concealment_strength": [
+              0.29,
+              0.35
+            ],
+            "frontrunning_injection_concealment_strength": [
+              0.0,
+              0.03
+            ],
+            "mempool_spam_concealment_strength": [
+              0.0,
+              0.03
+            ],
+            "observation_rate": [
+              0.92,
+              0.96
+            ],
+            "selfish_mining_timing_concealment_strength": [
+              0.29,
+              0.35
+            ]
+          },
+          "family": "adversarial_stress"
+        },
+        "theta": {
+          "adversary_budget": 25.00000000000008,
+          "adversary_intensity": 1.0,
+          "attack_timing_offset_ms": 490.3123677355487,
+          "covert_replacement_concealment_strength": 9.693265089581452e-07,
+          "defense_threshold": 0.25000000000000017,
+          "detection_sensitivity": 0.6634280885429077,
+          "disturbance_amplitude": 1.0,
+          "eclipse_network_impairment_concealment_strength": 0.34999924157733364,
+          "frontrunning_injection_concealment_strength": 1.068085684122028e-07,
+          "mempool_spam_concealment_strength": 1.2154193934352105e-07,
+          "observation_rate": 0.9230750174897211,
+          "selfish_mining_timing_concealment_strength": 0.3499972576734581
+        },
+        "objectives": {
+          "J_cost": 66.40635000000012,
+          "J_fit": 0.09687630594333256,
+          "J_stab": 0.3018305912783691
+        },
+        "violations": [],
+        "diagnostics": {
+          "adversarial_attack_cost": 25.00000000000008,
+          "adversarial_covertness_estimate": 0.25871207445053035,
+          "adversarial_defender_cost": 41.406350000000025,
+          "adversarial_detectability_score": 0.560631426874084,
+          "adversarial_detection_latency_blocks": 5.0,
+          "adversarial_disruption_magnitude": 0.3018305912783691,
+          "adversarial_fingerprint_match_rate": 0.6,
+          "adversarial_guardrail_violations": 0.0,
+          "adversarial_profile_fit_error": 0.09687630594333256,
+          "adversarial_recovery_delay_blocks": 0.3018305912783691
+        }
+      },
+      "totals": {
+        "failed_calls": 0,
+        "input_tokens": 73056,
+        "invalid": 0,
+        "llm_calls": 6,
+        "lower_level_evaluations": 375040,
+        "output_tokens": 6937,
+        "proposals": 24,
+        "valid": 24,
+        "wall_seconds": 2145.996461812407
+      }
+    }
+  ]
+}

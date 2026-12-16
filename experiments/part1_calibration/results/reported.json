@@ -1,0 +1,1321 @@
+{
+  "feedback_recovery": {
+    "best_fit_error": 0.023492431922552813,
+    "config": "feedback_recovery_claude.json",
+    "guided_from_iteration": 2,
+    "initial_fit_error": 0.30819457862545874,
+    "iterations": [
+      {
+        "best": {
+          "architecture": {
+            "bounds": {
+              "base_tx_per_tick": [
+                150,
+                320
+              ],
+              "block_gas_limit": [
+                6000000,
+                12000000
+              ],
+              "block_interval_sec": [
+                14.6,
+                14.95
+              ],
+              "block_size_bytes": [
+                90001,
+                30000000
+              ],
+              "bytes_per_tx": [
+                100,
+                2000
+              ],
+              "execution_jitter": [
+                0,
+                0.5
+              ],
+              "execution_tx_multiplier": [
+                0.4,
+                1
+              ],
+              "gas_per_tx": [
+                43500,
+                44300
+              ],
+              "mempool_max_size": [
+                2048,
+                8192
+              ],
+              "network_latency_ms": [
+                3000,
+                9000
+              ]
+            },
+            "family": "evm_pow",
+            "modules": [
+              "consensus",
+              "execution",
+              "mempool",
+              "mining",
+              "network",
+              "state",
+              "telemetry"
+            ]
+          },
+          "diagnostics": {
+            "block_time_avg": 0.035724164766944504,
+            "block_time_p95": 0.3000656920826105,
+            "block_time_p99": 0.512977944965907,
+            "blocks": 0.0,
+            "total_gas_used": 4.349421428008271e-06,
+            "tps": 0.010951412795475146,
+            "tx_avg_per_block": 0.0,
+            "tx_total": 0.0,
+            "uncle_count_total": 1.1111111111111112,
+            "uncle_rate": 1.1111111111111114
+          },
+          "objectives": {
+            "fit_error": 0.30819457862545874
+          },
+          "theta": {
+            "base_tx_per_tick": 174.2125791964688,
+            "block_gas_limit": 6065106,
+            "block_interval_sec": 14.600000000000005,
+            "block_size_bytes": 7575556,
+            "bytes_per_tx": 227,
+            "execution_jitter": 0.005119833728800369,
+            "execution_tx_multiplier": 0.6773544532794129,
+            "gas_per_tx": 43914,
+            "mempool_max_size": 2050,
+            "network_latency_ms": 3000.0193606465364
+          }
+        },
+        "evaluations": 12960,
+        "feedback": "none",
+        "iteration": 1,
+        "ranges": "static",
+        "status": "evaluated",
+        "stop_reason": "max_evaluations"
+      },
+      {
+        "best": {
+          "architecture": {
+            "bounds": {
+              "base_tx_per_tick": [
+                130,
+                226.7
+              ],
+              "block_gas_limit": [
+                6040000,
+                6100000
+              ],
+              "block_interval_sec": [
+                14.7,
+                14.82
+              ],
+              "block_size_bytes": [
+                90001,
+                30000000
+              ],
+              "bytes_per_tx": [
+                100,
+                2000
+              ],
+              "execution_jitter": [
+                0,
+                0
+              ],
+              "execution_tx_multiplier": [
+                1,
+                1.35
+              ],
+              "gas_per_tx": [
+                43900,
+                43930
+              ],
+              "mempool_max_size": [
+                2048,
+                8192
+              ],
+              "network_latency_ms": [
+                1000,
+                2800
+              ]
+            },
+            "family": "evm_pow",
+            "modules": [
+              "consensus",
+              "execution",
+              "mempool",
+              "mining",
+              "network",
+              "state",
+              "telemetry"
+            ]
+          },
+          "diagnostics": {
+            "block_time_avg": 0.13794574656313446,
+            "block_time_p95": 0.040440077961642486,
+            "block_time_p99": 0.04329246351508977,
+            "blocks": 0.0,
+            "total_gas_used": 0.004086537575369924,
+            "tps": 0.0003372615855893094,
+            "tx_avg_per_block": 0.004411116012351043,
+            "tx_total": 0.004411116012351125,
+            "uncle_count_total": 0.0,
+            "uncle_rate": 0.0
+          },
+          "objectives": {
+            "fit_error": 0.023492431922552813
+          },
+          "theta": {
+            "base_tx_per_tick": 224.6324541008855,
+            "block_gas_limit": 6080403,
+            "block_interval_sec": 14.82,
+            "block_size_bytes": 27496871,
+            "bytes_per_tx": 1916,
+            "execution_jitter": 0.0,
+            "execution_tx_multiplier": 1.3484099845045423,
+            "gas_per_tx": 43900,
+            "mempool_max_size": 4341,
+            "network_latency_ms": 1767.3073823870213
+          }
+        },
+        "evaluations": 8000,
+        "feedback": "full",
+        "iteration": 2,
+        "ranges": "guided",
+        "status": "evaluated",
+        "stop_reason": "plateau"
+      },
+      {
+        "best": {
+          "architecture": {
+            "bounds": {
+              "base_tx_per_tick": [
+                180,
+                226.7
+              ],
+              "block_gas_limit": [
+                6025000,
+                6075000
+              ],
+              "block_interval_sec": [
+                14.72,
+                14.8
+              ],
+              "block_size_bytes": [
+                90001,
+                30000000
+              ],
+              "bytes_per_tx": [
+                100,
+                2000
+              ],
+              "execution_jitter": [
+                0,
+                0
+              ],
+              "execution_tx_multiplier": [
+                1.1,
+                1.35
+              ],
+              "gas_per_tx": [
+                43905,
+                43925
+              ],
+              "mempool_max_size": [
+                2048,
+                8192
+              ],
+              "network_latency_ms": [
+                1400,
+                2200
+              ]
+            },
+            "family": "evm_pow",
+            "modules": [
+              "consensus",
+              "execution",
+              "mempool",
+              "mining",
+              "network",
+              "state",
+              "telemetry"
+            ]
+          },
+          "diagnostics": {
+            "block_time_avg": 0.14376257688322078,
+            "block_time_p95": 0.04691484126824331,
+            "block_time_p99": 0.03625270330243816,
+            "blocks": 0.0,
+            "total_gas_used": 0.0026217920618759744,
+            "tps": 0.00016503441650744184,
+            "tx_avg_per_block": 0.0028672254080283122,
+            "tx_total": 0.002867225408028231,
+            "uncle_count_total": 0.0,
+            "uncle_rate": 0.0
+          },
+          "objectives": {
+            "fit_error": 0.02354513987483422
+          },
+          "theta": {
+            "base_tx_per_tick": 200.01620132933178,
+            "block_gas_limit": 6032532,
+            "block_interval_sec": 14.720000000000013,
+            "block_size_bytes": 776412,
+            "bytes_per_tx": 119,
+            "execution_jitter": 0.0,
+            "execution_tx_multiplier": 1.2087757337798613,
+            "gas_per_tx": 43925,
+            "mempool_max_size": 2048,
+            "network_latency_ms": 1742.187619545547
+          }
+        },
+        "evaluations": 9280,
+        "feedback": "full",
+        "iteration": 3,
+        "ranges": "guided",
+        "status": "evaluated",
+        "stop_reason": "plateau"
+      },
+      {
+        "best": {
+          "architecture": {
+            "bounds": {
+              "base_tx_per_tick": [
+                98.92363636363636,
+                226.7
+              ],
+              "block_gas_limit": [
+                6000000,
+                12000000
+              ],
+              "block_interval_sec": [
+                14.72,
+                14.8
+              ],
+              "block_size_bytes": [
+                90001,
+                30000000
+              ],
+              "bytes_per_tx": [
+                100,
+                2000
+              ],
+              "execution_jitter": [
+                0,
+                0
+              ],
+              "execution_tx_multiplier": [
+                1,
+                1.35
+              ],
+              "gas_per_tx": [
+                43900,
+                43930
+              ],
+              "mempool_max_size": [
+                2048,
+                8192
+              ],
+              "network_latency_ms": [
+                1000,
+                3000
+              ]
+            },
+            "family": "evm_pow",
+            "modules": [
+              "agents",
+              "consensus",
+              "execution",
+              "mempool",
+              "mining",
+              "network",
+              "oracles",
+              "state",
+              "telemetry"
+            ]
+          },
+          "diagnostics": {
+            "block_time_avg": 0.21739474879301204,
+            "block_time_p95": 0.07578925605838321,
+            "block_time_p99": 0.20999468548737954,
+            "blocks": 0.0,
+            "total_gas_used": 0.0025082601087811395,
+            "tps": 0.0001650344165066785,
+            "tx_avg_per_block": 0.0028672254080283122,
+            "tx_total": 0.002867225408028231,
+            "uncle_count_total": 0.2222222222222222,
+            "uncle_rate": 0.22222222222222224
+          },
+          "objectives": {
+            "fit_error": 0.09560308801245636
+          },
+          "theta": {
+            "base_tx_per_tick": 144.35075835647538,
+            "block_gas_limit": 6034468,
+            "block_interval_sec": 14.720000000000002,
+            "block_size_bytes": 1609553,
+            "bytes_per_tx": 264,
+            "execution_jitter": 0.0,
+            "execution_tx_multiplier": 1.2426545609014463,
+            "gas_per_tx": 43930,
+            "mempool_max_size": 3771,
+            "network_latency_ms": 2337.0366129342187
+          }
+        },
+        "evaluations": 11520,
+        "feedback": "full",
+        "iteration": 4,
+        "ranges": "guided",
+        "status": "evaluated",
+        "stop_reason": "plateau"
+      }
+    ],
+    "llm": "claude",
+    "model": "claude-opus-5-5",
+    "repeat": 1,
+    "selected_iteration": 2,
+    "totals": {
+      "failed_calls": 0,
+      "input_tokens": 16686,
+      "invalid": 0,
+      "llm_calls": 4,
+      "lower_level_evaluations": 41760,
+      "output_tokens": 6365,
+      "proposals": 4,
+      "valid": 4,
+      "wall_seconds": 175.6634107362479
+    }
+  },
+  "fit_threshold": 0.05,
+  "main": {
+    "best_fit_error": 0.023024562007985184,
+    "config": "claude.json",
+    "initial_fit_error": 0.023024562007985184,
+    "iterations": [
+      {
+        "best": {
+          "architecture": {
+            "bounds": {
+              "base_tx_per_tick": [
+                100,
+                180
+              ],
+              "block_gas_limit": [
+                6000000,
+                12000000
+              ],
+              "block_interval_sec": [
+                14.3,
+                15.2
+              ],
+              "block_size_bytes": [
+                90001,
+                30000000
+              ],
+              "bytes_per_tx": [
+                100,
+                2000
+              ],
+              "execution_jitter": [
+                0,
+                0
+              ],
+              "execution_tx_multiplier": [
+                1,
+                1.35
+              ],
+              "gas_per_tx": [
+                43700,
+                44100
+              ],
+              "mempool_max_size": [
+                2048,
+                8192
+              ],
+              "network_latency_ms": [
+                1800,
+                3000
+              ]
+            },
+            "family": "evm_pow",
+            "modules": [
+              "consensus",
+              "execution",
+              "mempool",
+              "mining",
+              "network",
+              "state",
+              "telemetry"
+            ]
+          },
+          "diagnostics": {
+            "block_time_avg": 0.13765491448579742,
+            "block_time_p95": 0.04011635030257319,
+            "block_time_p99": 0.0436444401026701,
+            "blocks": 0.0,
+            "total_gas_used": 7.573819299580223e-06,
+            "tps": 1.0934480936991406e-07,
+            "tx_avg_per_block": 0.004411116012351043,
+            "tx_total": 0.004411116012351125,
+            "uncle_count_total": 0.0,
+            "uncle_rate": 0.0
+          },
+          "objectives": {
+            "fit_error": 0.023024562007985184
+          },
+          "theta": {
+            "base_tx_per_tick": 138.0938883659951,
+            "block_gas_limit": 6055796,
+            "block_interval_sec": 14.824999837735215,
+            "block_size_bytes": 198229,
+            "bytes_per_tx": 164,
+            "execution_jitter": 0.0,
+            "execution_tx_multiplier": 1.0143583603795363,
+            "gas_per_tx": 43721,
+            "mempool_max_size": 2064,
+            "network_latency_ms": 1800.018876982986
+          }
+        },
+        "evaluations": 11520,
+        "feedback": "full",
+        "iteration": 1,
+        "ranges": "guided",
+        "status": "evaluated",
+        "stop_reason": "plateau"
+      },
+      {
+        "best": {
+          "architecture": {
+            "bounds": {
+              "base_tx_per_tick": [
+                130,
+                146
+              ],
+              "block_gas_limit": [
+                6000000,
+                6300000
+              ],
+              "block_interval_sec": [
+                14.7,
+                14.85
+              ],
+              "block_size_bytes": [
+                150000,
+                900000
+              ],
+              "bytes_per_tx": [
+                100,
+                300
+              ],
+              "execution_jitter": [
+                0,
+                0
+              ],
+              "execution_tx_multiplier": [
+                1,
+                1.05
+              ],
+              "gas_per_tx": [
+                43890,
+                43940
+              ],
+              "mempool_max_size": [
+                2048,
+                2200
+              ],
+              "network_latency_ms": [
+                1800,
+                2200
+              ]
+            },
+            "family": "evm_pow",
+            "modules": [
+              "consensus",
+              "execution",
+              "mempool",
+              "mining",
+              "network",
+              "state",
+              "telemetry"
+            ]
+          },
+          "diagnostics": {
+            "block_time_avg": 0.13765374406504982,
+            "block_time_p95": 0.04011504749728385,
+            "block_time_p99": 0.04364585659257239,
+            "blocks": 0.0,
+            "total_gas_used": 0.0038578162684051467,
+            "tps": 1.4665961587366666e-06,
+            "tx_avg_per_block": 0.004411116012351043,
+            "tx_total": 0.004411116012351125,
+            "uncle_count_total": 0.0,
+            "uncle_rate": 0.0
+          },
+          "objectives": {
+            "fit_error": 0.02340961630441721
+          },
+          "theta": {
+            "base_tx_per_tick": 138.15764947277665,
+            "block_gas_limit": 6064944,
+            "block_interval_sec": 14.825019959015759,
+            "block_size_bytes": 159021,
+            "bytes_per_tx": 113,
+            "execution_jitter": 0.0,
+            "execution_tx_multiplier": 1.0031013158500086,
+            "gas_per_tx": 43890,
+            "mempool_max_size": 2067,
+            "network_latency_ms": 1800.1153926848647
+          }
+        },
+        "evaluations": 11520,
+        "feedback": "full",
+        "iteration": 2,
+        "ranges": "guided",
+        "status": "evaluated",
+        "stop_reason": "plateau"
+      },
+      {
+        "best": {
+          "architecture": {
+            "bounds": {
+              "base_tx_per_tick": [
+                125,
+                160
+              ],
+              "block_gas_limit": [
+                6000000,
+                6600000
+              ],
+              "block_interval_sec": [
+                14.3,
+                15.3
+              ],
+              "block_size_bytes": [
+                150000,
+                900000
+              ],
+              "bytes_per_tx": [
+                100,
+                300
+              ],
+              "execution_jitter": [
+                0,
+                0
+              ],
+              "execution_tx_multiplier": [
+                1,
+                1.1
+              ],
+              "gas_per_tx": [
+                43700,
+                44100
+              ],
+              "mempool_max_size": [
+                2048,
+                2400
+              ],
+              "network_latency_ms": [
+                1000,
+                3000
+              ]
+            },
+            "family": "evm_pow",
+            "modules": [
+              "consensus",
+              "execution",
+              "mempool",
+              "mining",
+              "network",
+              "oracles",
+              "state",
+              "telemetry"
+            ]
+          },
+          "diagnostics": {
+            "block_time_avg": 0.239724518188863,
+            "block_time_p95": 0.04509418217628359,
+            "block_time_p99": 0.17547038060255013,
+            "blocks": 0.0,
+            "total_gas_used": 1.0557140694772963e-05,
+            "tps": 0.029200747789441237,
+            "tx_avg_per_block": 0.0028672254080283122,
+            "tx_total": 0.002867225408028231,
+            "uncle_count_total": 0.2222222222222222,
+            "uncle_rate": 0.22222222222222224
+          },
+          "objectives": {
+            "fit_error": 0.09396792811583338
+          },
+          "theta": {
+            "base_tx_per_tick": 137.01339139423374,
+            "block_gas_limit": 6096270,
+            "block_interval_sec": 14.300000000000013,
+            "block_size_bytes": 518920,
+            "bytes_per_tx": 113,
+            "execution_jitter": 0.0,
+            "execution_tx_multiplier": 1.0095616766684767,
+            "gas_per_tx": 44040,
+            "mempool_max_size": 2049,
+            "network_latency_ms": 2244.325118738533
+          }
+        },
+        "evaluations": 12480,
+        "feedback": "full",
+        "iteration": 3,
+        "ranges": "guided",
+        "status": "evaluated",
+        "stop_reason": "plateau"
+      }
+    ],
+    "kpi_table": [
+      {
+        "evidence": 33,
+        "kpi": "blocks",
+        "relative_error": 0.0,
+        "twin": 33
+      },
+      {
+        "evidence": 4534.0,
+        "kpi": "tx_total",
+        "relative_error": 0.004411116012351125,
+        "twin": 4554.0
+      },
+      {
+        "evidence": 137.3939393939394,
+        "kpi": "tx_avg_per_block",
+        "relative_error": 0.004411116012351043,
+        "twin": 138.0
+      },
+      {
+        "evidence": 15.22113720890188,
+        "kpi": "block_time_avg",
+        "relative_error": 0.13765491448579742,
+        "twin": 13.125872868033902
+      },
+      {
+        "evidence": 9.0,
+        "kpi": "uncle_count_total",
+        "relative_error": 0.0,
+        "twin": 9.0
+      },
+      {
+        "evidence": 0.2727272727272727,
+        "kpi": "uncle_rate",
+        "relative_error": 0.0,
+        "twin": 0.2727272727272727
+      },
+      {
+        "evidence": 199106942.0,
+        "kpi": "total_gas_used",
+        "relative_error": 7.573819299580223e-06,
+        "twin": 199105434.0
+      },
+      {
+        "evidence": 9.308601457001252,
+        "kpi": "tps",
+        "relative_error": 1.0934480936991406e-07,
+        "twin": 9.308600439154
+      },
+      {
+        "evidence": 33.94031932053466,
+        "kpi": "block_time_p95",
+        "relative_error": 0.04011635030257319,
+        "twin": 32.5787575812909
+      },
+      {
+        "evidence": 35.376974168307385,
+        "kpi": "block_time_p99",
+        "relative_error": 0.0436444401026701,
+        "twin": 36.920982398409784
+      }
+    ],
+    "llm": "claude",
+    "model": "claude-opus-5-5",
+    "repeat": 1,
+    "selected_iteration": 1,
+    "totals": {
+      "failed_calls": 0,
+      "input_tokens": 11665,
+      "invalid": 0,
+      "llm_calls": 3,
+      "lower_level_evaluations": 35520,
+      "output_tokens": 2999,
+      "proposals": 3,
+      "valid": 3,
+      "wall_seconds": 133.40490270778537
+    }
+  },
+  "progressive_feedback": {
+    "best_fit_error": 0.02348463982473873,
+    "config": "progressive_feedback_claude.json",
+    "guided_from_iteration": 5,
+    "initial_fit_error": 0.3080255133710965,
+    "iterations": [
+      {
+        "best": {
+          "architecture": {
+            "bounds": {
+              "base_tx_per_tick": [
+                150,
+                320
+              ],
+              "block_gas_limit": [
+                6000000,
+                12000000
+              ],
+              "block_interval_sec": [
+                14.4,
+                15.1
+              ],
+              "block_size_bytes": [
+                90001,
+                30000000
+              ],
+              "bytes_per_tx": [
+                100,
+                2000
+              ],
+              "execution_jitter": [
+                0,
+                0.5
+              ],
+              "execution_tx_multiplier": [
+                0.4,
+                1
+              ],
+              "gas_per_tx": [
+                42500,
+                45500
+              ],
+              "mempool_max_size": [
+                2048,
+                8192
+              ],
+              "network_latency_ms": [
+                3000,
+                9000
+              ]
+            },
+            "family": "evm_pow",
+            "modules": [
+              "consensus",
+              "execution",
+              "mempool",
+              "mining",
+              "network",
+              "state",
+              "telemetry"
+            ]
+          },
+          "diagnostics": {
+            "block_time_avg": 0.03971137028175088,
+            "block_time_p95": 0.2946900216492334,
+            "block_time_p99": 0.5067218989409741,
+            "blocks": 0.0,
+            "total_gas_used": 0.0011090020156102845,
+            "tps": 0.01447728379746886,
+            "tx_avg_per_block": 0.0006616674018526875,
+            "tx_total": 0.0006616674018526688,
+            "uncle_count_total": 1.1111111111111112,
+            "uncle_rate": 1.1111111111111114
+          },
+          "objectives": {
+            "fit_error": 0.3080255133710965
+          },
+          "theta": {
+            "base_tx_per_tick": 301.12590238738613,
+            "block_gas_limit": 6135568,
+            "block_interval_sec": 14.539630136534429,
+            "block_size_bytes": 10919475,
+            "bytes_per_tx": 229,
+            "execution_jitter": 0.34903369043238947,
+            "execution_tx_multiplier": 0.516899403625049,
+            "gas_per_tx": 43992,
+            "mempool_max_size": 2066,
+            "network_latency_ms": 3000.007135808984
+          }
+        },
+        "evaluations": 12960,
+        "feedback": "none",
+        "iteration": 1,
+        "ranges": "static",
+        "status": "evaluated",
+        "stop_reason": "max_evaluations"
+      },
+      {
+        "best": {
+          "architecture": {
+            "bounds": {
+              "base_tx_per_tick": [
+                150,
+                320
+              ],
+              "block_gas_limit": [
+                6500000,
+                12000000
+              ],
+              "block_interval_sec": [
+                14.65,
+                14.88
+              ],
+              "block_size_bytes": [
+                90001,
+                30000000
+              ],
+              "bytes_per_tx": [
+                100,
+                2000
+              ],
+              "execution_jitter": [
+                0,
+                0.5
+              ],
+              "execution_tx_multiplier": [
+                0.42,
+                0.93
+              ],
+              "gas_per_tx": [
+                43700,
+                44100
+              ],
+              "mempool_max_size": [
+                2048,
+                8192
+              ],
+              "network_latency_ms": [
+                3000,
+                9000
+              ]
+            },
+            "family": "evm_pow",
+            "modules": [
+              "consensus",
+              "execution",
+              "mempool",
+              "mining",
+              "network",
+              "state",
+              "telemetry"
+            ]
+          },
+          "diagnostics": {
+            "block_time_avg": 0.0324218502627211,
+            "block_time_p95": 0.3045179718500168,
+            "block_time_p99": 0.5181593762842837,
+            "blocks": 0.0,
+            "total_gas_used": 4.349421428008271e-06,
+            "tps": 0.007501066676718902,
+            "tx_avg_per_block": 0.0,
+            "tx_total": 0.0,
+            "uncle_count_total": 1.1111111111111112,
+            "uncle_rate": 1.1111111111111114
+          },
+          "objectives": {
+            "fit_error": 0.30848268367173903
+          },
+          "theta": {
+            "base_tx_per_tick": 208.62236666846698,
+            "block_gas_limit": 6500530,
+            "block_interval_sec": 14.65000000000001,
+            "block_size_bytes": 162285,
+            "bytes_per_tx": 355,
+            "execution_jitter": 0.03165644198065274,
+            "execution_tx_multiplier": 0.5405895310230788,
+            "gas_per_tx": 43914,
+            "mempool_max_size": 2102,
+            "network_latency_ms": 3000.049876744593
+          }
+        },
+        "evaluations": 12960,
+        "feedback": "score_only",
+        "iteration": 2,
+        "ranges": "static",
+        "status": "evaluated",
+        "stop_reason": "max_evaluations"
+      },
+      {
+        "best": {
+          "architecture": {
+            "bounds": {
+              "base_tx_per_tick": [
+                150,
+                320
+              ],
+              "block_gas_limit": [
+                6200000,
+                12000000
+              ],
+              "block_interval_sec": [
+                14.7,
+                14.82
+              ],
+              "block_size_bytes": [
+                90001,
+                30000000
+              ],
+              "bytes_per_tx": [
+                100,
+                2000
+              ],
+              "execution_jitter": [
+                0,
+                0.25
+              ],
+              "execution_tx_multiplier": [
+                0.43,
+                0.92
+              ],
+              "gas_per_tx": [
+                43850,
+                43980
+              ],
+              "mempool_max_size": [
+                2048,
+                8192
+              ],
+              "network_latency_ms": [
+                3000,
+                9000
+              ]
+            },
+            "family": "evm_pow",
+            "modules": [
+              "consensus",
+              "execution",
+              "mempool",
+              "mining",
+              "network",
+              "state",
+              "telemetry"
+            ]
+          },
+          "diagnostics": {
+            "block_time_avg": 0.02911953575849851,
+            "block_time_p95": 0.3089702516174228,
+            "block_time_p99": 0.5233408076026597,
+            "blocks": 0.0,
+            "total_gas_used": 4.349421428008271e-06,
+            "tps": 0.004074192300267916,
+            "tx_avg_per_block": 0.0,
+            "tx_total": 0.0,
+            "uncle_count_total": 1.1111111111111112,
+            "uncle_rate": 1.1111111111111114
+          },
+          "objectives": {
+            "fit_error": 0.3087731358922499
+          },
+          "theta": {
+            "base_tx_per_tick": 196.36854306316732,
+            "block_gas_limit": 6208447,
+            "block_interval_sec": 14.700000000000005,
+            "block_size_bytes": 1701496,
+            "bytes_per_tx": 130,
+            "execution_jitter": 0.07409889377354206,
+            "execution_tx_multiplier": 0.5791962105221022,
+            "gas_per_tx": 43914,
+            "mempool_max_size": 2120,
+            "network_latency_ms": 3001.0489791297873
+          }
+        },
+        "evaluations": 12960,
+        "feedback": "score_only",
+        "iteration": 3,
+        "ranges": "static",
+        "status": "evaluated",
+        "stop_reason": "max_evaluations"
+      },
+      {
+        "best": {
+          "architecture": {
+            "bounds": {
+              "base_tx_per_tick": [
+                150,
+                320
+              ],
+              "block_gas_limit": [
+                6200000,
+                12000000
+              ],
+              "block_interval_sec": [
+                14.74,
+                14.78
+              ],
+              "block_size_bytes": [
+                90001,
+                30000000
+              ],
+              "bytes_per_tx": [
+                100,
+                2000
+              ],
+              "execution_jitter": [
+                0,
+                0.1
+              ],
+              "execution_tx_multiplier": [
+                0.43,
+                0.92
+              ],
+              "gas_per_tx": [
+                43900,
+                43930
+              ],
+              "mempool_max_size": [
+                2048,
+                8192
+              ],
+              "network_latency_ms": [
+                3000,
+                9000
+              ]
+            },
+            "family": "evm_pow",
+            "modules": [
+              "consensus",
+              "execution",
+              "mempool",
+              "mining",
+              "network",
+              "state",
+              "telemetry"
+            ]
+          },
+          "diagnostics": {
+            "block_time_avg": 0.026477684155120692,
+            "block_time_p95": 0.31253207543134764,
+            "block_time_p99": 0.5274859526573605,
+            "blocks": 0.0,
+            "total_gas_used": 4.349421428008271e-06,
+            "tps": 0.0013494319412442508,
+            "tx_avg_per_block": 0.0,
+            "tx_total": 0.0,
+            "uncle_count_total": 1.1111111111111112,
+            "uncle_rate": 1.1111111111111114
+          },
+          "objectives": {
+            "fit_error": 0.30900717158287233
+          },
+          "theta": {
+            "base_tx_per_tick": 194.2920234086814,
+            "block_gas_limit": 7330607,
+            "block_interval_sec": 14.740000000000002,
+            "block_size_bytes": 3047645,
+            "bytes_per_tx": 170,
+            "execution_jitter": 0.0790103688500041,
+            "execution_tx_multiplier": 0.57494381390637,
+            "gas_per_tx": 43914,
+            "mempool_max_size": 2171,
+            "network_latency_ms": 3000.4775147026494
+          }
+        },
+        "evaluations": 12960,
+        "feedback": "score_only",
+        "iteration": 4,
+        "ranges": "static",
+        "status": "evaluated",
+        "stop_reason": "max_evaluations"
+      },
+      {
+        "best": {
+          "architecture": {
+            "bounds": {
+              "base_tx_per_tick": [
+                100,
+                140
+              ],
+              "block_gas_limit": [
+                6000000,
+                12000000
+              ],
+              "block_interval_sec": [
+                14.6,
+                14.9
+              ],
+              "block_size_bytes": [
+                1000000,
+                30000000
+              ],
+              "bytes_per_tx": [
+                100,
+                2000
+              ],
+              "execution_jitter": [
+                0,
+                0
+              ],
+              "execution_tx_multiplier": [
+                1,
+                1.35
+              ],
+              "gas_per_tx": [
+                43880,
+                43950
+              ],
+              "mempool_max_size": [
+                2048,
+                8192
+              ],
+              "network_latency_ms": [
+                1000,
+                2600
+              ]
+            },
+            "family": "evm_pow",
+            "modules": [
+              "consensus",
+              "execution",
+              "mempool",
+              "mining",
+              "network",
+              "state",
+              "telemetry"
+            ]
+          },
+          "diagnostics": {
+            "block_time_avg": 0.14390346872919663,
+            "block_time_p95": 0.04707166918040947,
+            "block_time_p99": 0.036082190367212025,
+            "blocks": 0.0,
+            "total_gas_used": 0.0020541322964018,
+            "tps": 4.868581108371822e-07,
+            "tx_avg_per_block": 0.0028672254080283122,
+            "tx_total": 0.002867225408028231,
+            "uncle_count_total": 0.0,
+            "uncle_rate": 0.0
+          },
+          "objectives": {
+            "fit_error": 0.02348463982473873
+          },
+          "theta": {
+            "base_tx_per_tick": 137.2896202526714,
+            "block_gas_limit": 6683576,
+            "block_interval_sec": 14.717577858761178,
+            "block_size_bytes": 15219392,
+            "bytes_per_tx": 988,
+            "execution_jitter": 0.0,
+            "execution_tx_multiplier": 1.0087004211314203,
+            "gas_per_tx": 43950,
+            "mempool_max_size": 3810,
+            "network_latency_ms": 1735.4704589949374
+          }
+        },
+        "evaluations": 9920,
+        "feedback": "full",
+        "iteration": 5,
+        "ranges": "guided",
+        "status": "evaluated",
+        "stop_reason": "plateau"
+      },
+      {
+        "best": {
+          "architecture": {
+            "bounds": {
+              "base_tx_per_tick": [
+                120,
+                160
+              ],
+              "block_gas_limit": [
+                6000000,
+                12000000
+              ],
+              "block_interval_sec": [
+                14.6,
+                14.9
+              ],
+              "block_size_bytes": [
+                1000000,
+                30000000
+              ],
+              "bytes_per_tx": [
+                100,
+                2000
+              ],
+              "execution_jitter": [
+                0,
+                0
+              ],
+              "execution_tx_multiplier": [
+                1,
+                1.35
+              ],
+              "gas_per_tx": [
+                43880,
+                43950
+              ],
+              "mempool_max_size": [
+                2048,
+                8192
+              ],
+              "network_latency_ms": [
+                1000,
+                2600
+              ]
+            },
+            "family": "evm_pow",
+            "modules": [
+              "consensus",
+              "execution",
+              "mempool",
+              "mining",
+              "network",
+              "oracles",
+              "state",
+              "telemetry"
+            ]
+          },
+          "diagnostics": {
+            "block_time_avg": 0.22377468290611208,
+            "block_time_p95": 0.06701923494921219,
+            "block_time_p99": 0.20013059837742894,
+            "blocks": 0.0,
+            "total_gas_used": 0.0020541322964018,
+            "tps": 0.008052787218425513,
+            "tx_avg_per_block": 0.0028672254080283122,
+            "tx_total": 0.002867225408028231,
+            "uncle_count_total": 0.2222222222222222,
+            "uncle_rate": 0.22222222222222224
+          },
+          "objectives": {
+            "fit_error": 0.09512103310080816
+          },
+          "theta": {
+            "base_tx_per_tick": 137.1276267301768,
+            "block_gas_limit": 8732364,
+            "block_interval_sec": 14.60000000000001,
+            "block_size_bytes": 16118796,
+            "bytes_per_tx": 528,
+            "execution_jitter": 0.0,
+            "execution_tx_multiplier": 1.0042549406375838,
+            "gas_per_tx": 43950,
+            "mempool_max_size": 5307,
+            "network_latency_ms": 2334.5649508030915
+          }
+        },
+        "evaluations": 11840,
+        "feedback": "full",
+        "iteration": 6,
+        "ranges": "guided",
+        "status": "evaluated",
+        "stop_reason": "plateau"
+      }
+    ],
+    "llm": "claude",
+    "model": "claude-opus-5-5",
+    "repeat": 1,
+    "selected_iteration": 5,
+    "totals": {
+      "failed_calls": 0,
+      "input_tokens": 21996,
+      "invalid": 0,
+      "llm_calls": 6,
+      "lower_level_evaluations": 73600,
+      "output_tokens": 7635,
+      "proposals": 6,
+      "valid": 6,
+      "wall_seconds": 277.43976055271924
+    }
+  },
+  "representative": "claude is the main LLM. The main setting reports the claude run with the lower-median fit error, ties to the lowest repeat; each ablation reports claude repeat 1. All runs of both LLMs are in runs.json."
+}

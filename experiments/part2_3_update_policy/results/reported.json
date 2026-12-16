@@ -1,0 +1,727 @@
+{
+  "action_codes": {
+    "F": "full_update",
+    "f": "fast_update",
+    "k": "keep"
+  },
+  "arms": {
+    "always_update": {
+      "mean": {
+        "J_operational": 0.04479978680593821,
+        "L_fee": 0.09573485954803672,
+        "L_reliability": 0.01250954599725997,
+        "L_stability": 0.061327190953561414,
+        "accepted_updates_per_day": 7.75,
+        "invalid_replacement_count": 18,
+        "mean_fee_paid_gwei": 9.693763144056145,
+        "mean_inclusion_probability": 0.964946810156211,
+        "mean_overpayment_gwei": 0.9736676945939109,
+        "minimum_inclusion_probability": 0.5357752739659413,
+        "optimizer_launches_per_day": 24.0,
+        "target_horizon_satisfaction_rate": 0.9817708333333333
+      },
+      "per_seed": [
+        {
+          "J_operational": 0.04807358132142338,
+          "L_fee": 0.09740567831868949,
+          "L_reliability": 0.015119951440119492,
+          "L_stability": 0.07023936355833876,
+          "accepted_updates_per_day": 9.0,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 9.736319048091884,
+          "mean_inclusion_probability": 0.9619387402971742,
+          "mean_overpayment_gwei": 1.0028119047373267,
+          "minimum_inclusion_probability": 0.5357752739659413,
+          "optimizer_launches_per_day": 24.0,
+          "seed": 353,
+          "target_horizon_satisfaction_rate": 0.9791666666666666
+        },
+        {
+          "J_operational": 0.04620829210057792,
+          "L_fee": 0.09307004285779572,
+          "L_reliability": 0.014942499215377061,
+          "L_stability": 0.06712603116521217,
+          "accepted_updates_per_day": 8.0,
+          "invalid_replacement_count": 7,
+          "mean_fee_paid_gwei": 9.50695414850309,
+          "mean_inclusion_probability": 0.9634250283920024,
+          "mean_overpayment_gwei": 0.9163487937957423,
+          "minimum_inclusion_probability": 0.5545580564254724,
+          "optimizer_launches_per_day": 24.0,
+          "seed": 359,
+          "target_horizon_satisfaction_rate": 0.9791666666666666
+        },
+        {
+          "J_operational": 0.037607711062987687,
+          "L_fee": 0.09563807454502542,
+          "L_reliability": 0.0034076238461234133,
+          "L_stability": 0.04694730389408121,
+          "accepted_updates_per_day": 8.0,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 9.81495473117843,
+          "mean_inclusion_probability": 0.9687288028169448,
+          "mean_overpayment_gwei": 0.9405115669292189,
+          "minimum_inclusion_probability": 0.8505621463764869,
+          "optimizer_launches_per_day": 24.0,
+          "seed": 367,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.04960102133637721,
+          "L_fee": 0.0924798960229826,
+          "L_reliability": 0.02144994492308725,
+          "L_stability": 0.06706388547856296,
+          "accepted_updates_per_day": 6.5,
+          "invalid_replacement_count": 6,
+          "mean_fee_paid_gwei": 9.467685120521983,
+          "mean_inclusion_probability": 0.9617066352452576,
+          "mean_overpayment_gwei": 0.9168692702160475,
+          "minimum_inclusion_probability": 0.588214350872382,
+          "optimizer_launches_per_day": 24.0,
+          "seed": 373,
+          "target_horizon_satisfaction_rate": 0.9583333333333334
+        },
+        {
+          "J_operational": 0.03835162909541548,
+          "L_fee": 0.10016628323466968,
+          "L_reliability": 0.0029240948320488486,
+          "L_stability": 0.044623279782584714,
+          "accepted_updates_per_day": 6.5,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 9.977266398428032,
+          "mean_inclusion_probability": 0.9713948068730957,
+          "mean_overpayment_gwei": 1.0725738306897148,
+          "minimum_inclusion_probability": 0.8665704794567426,
+          "optimizer_launches_per_day": 24.0,
+          "seed": 379,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.045651695460649115,
+          "L_fee": 0.09516443945153538,
+          "L_reliability": 0.013696208021737669,
+          "L_stability": 0.06379632808821854,
+          "accepted_updates_per_day": 7.0,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 9.701217747263732,
+          "mean_inclusion_probability": 0.9645039856914854,
+          "mean_overpayment_gwei": 0.951268749142408,
+          "minimum_inclusion_probability": 0.5925268842047486,
+          "optimizer_launches_per_day": 24.0,
+          "seed": 383,
+          "target_horizon_satisfaction_rate": 0.9791666666666666
+        },
+        {
+          "J_operational": 0.047403791633886576,
+          "L_fee": 0.09953825870617686,
+          "L_reliability": 0.014101202914567148,
+          "L_stability": 0.06524434946014393,
+          "accepted_updates_per_day": 9.0,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 9.823139282873713,
+          "mean_inclusion_probability": 0.964375343857211,
+          "mean_overpayment_gwei": 1.0879401770516657,
+          "minimum_inclusion_probability": 0.5825564816602584,
+          "optimizer_launches_per_day": 24.0,
+          "seed": 389,
+          "target_horizon_satisfaction_rate": 0.9791666666666666
+        },
+        {
+          "J_operational": 0.04550057243618831,
+          "L_fee": 0.09241620324741857,
+          "L_reliability": 0.014434842785018876,
+          "L_stability": 0.06557698620134904,
+          "accepted_updates_per_day": 8.0,
+          "invalid_replacement_count": 5,
+          "mean_fee_paid_gwei": 9.522568675588294,
+          "mean_inclusion_probability": 0.9635011380765169,
+          "mean_overpayment_gwei": 0.9010172641891628,
+          "minimum_inclusion_probability": 0.5864859573804165,
+          "optimizer_launches_per_day": 24.0,
+          "seed": 397,
+          "target_horizon_satisfaction_rate": 0.9791666666666666
+        }
+      ]
+    },
+    "llm_gsmp_selective": {
+      "action_counts": {
+        "fast_update": 21,
+        "full_update": 81,
+        "keep": 282
+      },
+      "mean": {
+        "J_operational": 0.038860032102602735,
+        "L_fee": 0.10130536705351752,
+        "L_reliability": 0.0033022637502521067,
+        "L_stability": 0.04434784615939215,
+        "accepted_updates_per_day": 1.875,
+        "invalid_replacement_count": 0,
+        "mean_fee_paid_gwei": 10.046799920574635,
+        "mean_inclusion_probability": 0.9707443564954982,
+        "mean_overpayment_gwei": 1.1416074709777293,
+        "minimum_inclusion_probability": 0.8051199650666152,
+        "optimizer_launches_per_day": 6.375,
+        "target_horizon_satisfaction_rate": 1.0
+      },
+      "per_seed": [
+        {
+          "J_operational": 0.03875777500299145,
+          "L_fee": 0.09829944810800684,
+          "L_reliability": 0.00419269747639955,
+          "L_stability": 0.046413046390464285,
+          "accepted_updates_per_day": 2.5,
+          "actions": "kkkfkkkkkkkkkkkkkkkkkFFkkkkFFkkkkkkkkkFFkfkkkkkk",
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 9.94828279304953,
+          "mean_inclusion_probability": 0.9679014683265191,
+          "mean_overpayment_gwei": 1.0349717727732033,
+          "minimum_inclusion_probability": 0.8051199650666152,
+          "optimizer_launches_per_day": 4.0,
+          "seed": 353,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.039290455123102135,
+          "L_fee": 0.10192768047609815,
+          "L_reliability": 0.003545268722989222,
+          "L_stability": 0.04508168788419077,
+          "accepted_updates_per_day": 2.0,
+          "actions": "kkkkfkkkkkkkkkkkkkkkkFFkkkkFFFkkFFkkkFFkkkkfkkkk",
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.062813959720362,
+          "mean_inclusion_probability": 0.9714555842388287,
+          "mean_overpayment_gwei": 1.1597219012727435,
+          "minimum_inclusion_probability": 0.8539797660430273,
+          "optimizer_launches_per_day": 5.5,
+          "seed": 359,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.04074498484241444,
+          "L_fee": 0.10612736988548443,
+          "L_reliability": 0.00377972548771197,
+          "L_stability": 0.045519499056850196,
+          "accepted_updates_per_day": 1.5,
+          "actions": "kkkkkkkkkkkkkkkkkkkkkfFkkFkFkkkkkFFkkFFkkfkkkkkk",
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.222703176534049,
+          "mean_inclusion_probability": 0.9703560085588864,
+          "mean_overpayment_gwei": 1.3374010332468604,
+          "minimum_inclusion_probability": 0.8347140331365498,
+          "optimizer_launches_per_day": 4.5,
+          "seed": 367,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.03873062269968323,
+          "L_fee": 0.10153253125592077,
+          "L_reliability": 0.0030206229243410513,
+          "L_stability": 0.044063471430129494,
+          "accepted_updates_per_day": 1.5,
+          "actions": "kkkfkkkkkkkkkkkkkkkkkFFFkFFFFFFFkFFFFFkFkfkkkkkk",
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.016280220901118,
+          "mean_inclusion_probability": 0.9709593835975827,
+          "mean_overpayment_gwei": 1.147273434074582,
+          "minimum_inclusion_probability": 0.8633420361478867,
+          "optimizer_launches_per_day": 9.0,
+          "seed": 373,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.03773835505451014,
+          "L_fee": 0.09854392163210085,
+          "L_reliability": 0.002886351588796667,
+          "L_stability": 0.04391790127361145,
+          "accepted_updates_per_day": 1.5,
+          "actions": "kkkfkkkkkkkkkkkkkkkkkFFFFFFFFFFFfFFFFfFFkfkkkkkk",
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 9.93751045325711,
+          "mean_inclusion_probability": 0.9718295182934996,
+          "mean_overpayment_gwei": 1.0367813155320778,
+          "minimum_inclusion_probability": 0.8677231114475092,
+          "optimizer_launches_per_day": 10.5,
+          "seed": 379,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.03895877812005334,
+          "L_fee": 0.10305693844507978,
+          "L_reliability": 0.0029150553969885694,
+          "L_stability": 0.04292277412123795,
+          "accepted_updates_per_day": 2.0,
+          "actions": "kkkkfkkkkkkkkkkkkkkkkFFkkkkkFfFkfFFFFFfFkfkkkkkk",
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.131725584786224,
+          "mean_inclusion_probability": 0.9723739288509033,
+          "mean_overpayment_gwei": 1.1982186801027839,
+          "minimum_inclusion_probability": 0.8681802998099335,
+          "optimizer_launches_per_day": 7.5,
+          "seed": 383,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.038085131167446315,
+          "L_fee": 0.10046889960356806,
+          "L_reliability": 0.0029407900221122647,
+          "L_stability": 0.04218017849476102,
+          "accepted_updates_per_day": 2.0,
+          "actions": "kkkfkkkkkkkkkkkkkkkkkFFkkFFFFkkFkkkkkkkkkfkkkkkk",
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.035639681576454,
+          "mean_inclusion_probability": 0.969685847084533,
+          "mean_overpayment_gwei": 1.1097376922783624,
+          "minimum_inclusion_probability": 0.8615295035014323,
+          "optimizer_launches_per_day": 4.5,
+          "seed": 389,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.038574154810620834,
+          "L_fee": 0.10048614702188123,
+          "L_reliability": 0.0031375983826775577,
+          "L_stability": 0.04468421062389203,
+          "accepted_updates_per_day": 2.0,
+          "actions": "kkkkkkkkkfkkkkkkkkkkkFFkkkkkFkkkkFkFFFFFkfkkkkkk",
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.019443494772231,
+          "mean_inclusion_probability": 0.9713931130132326,
+          "mean_overpayment_gwei": 1.1087539385412202,
+          "minimum_inclusion_probability": 0.8650320149485163,
+          "optimizer_launches_per_day": 5.5,
+          "seed": 397,
+          "target_horizon_satisfaction_rate": 1.0
+        }
+      ],
+      "seeds_lower_than": {
+        "always_update": 7,
+        "never_update": 8,
+        "rule_based_gsmp_selective": 8
+      }
+    },
+    "never_update": {
+      "mean": {
+        "J_operational": 0.07949178680129838,
+        "L_fee": 0.1410317264282108,
+        "L_reliability": 0.04907641483136874,
+        "L_stability": 0.06793493810388226,
+        "accepted_updates_per_day": 0.0,
+        "invalid_replacement_count": 0,
+        "mean_fee_paid_gwei": 11.575037775720665,
+        "mean_inclusion_probability": 0.9575314344834844,
+        "mean_overpayment_gwei": 2.6248737864409932,
+        "minimum_inclusion_probability": 0.7565132520688733,
+        "optimizer_launches_per_day": 0.0,
+        "target_horizon_satisfaction_rate": 0.875
+      },
+      "per_seed": [
+        {
+          "J_operational": 0.07954210491098268,
+          "L_fee": 0.13971852850003091,
+          "L_reliability": 0.04947908154239643,
+          "L_stability": 0.06942034341770248,
+          "accepted_updates_per_day": 0.0,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 11.532363097240527,
+          "mean_inclusion_probability": 0.9569631097662373,
+          "mean_overpayment_gwei": 2.5794070277170387,
+          "minimum_inclusion_probability": 0.7714399675075636,
+          "optimizer_launches_per_day": 0.0,
+          "seed": 353,
+          "target_horizon_satisfaction_rate": 0.875
+        },
+        {
+          "J_operational": 0.0796887646496235,
+          "L_fee": 0.14036402589046384,
+          "L_reliability": 0.04954294959233345,
+          "L_stability": 0.06887289737800634,
+          "accepted_updates_per_day": 0.0,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 11.562183801148727,
+          "mean_inclusion_probability": 0.9573690668853102,
+          "mean_overpayment_gwei": 2.6142539280691524,
+          "minimum_inclusion_probability": 0.7629538423260853,
+          "optimizer_launches_per_day": 0.0,
+          "seed": 359,
+          "target_horizon_satisfaction_rate": 0.875
+        },
+        {
+          "J_operational": 0.07867469709733799,
+          "L_fee": 0.1372319900598057,
+          "L_reliability": 0.049450218293254335,
+          "L_stability": 0.0687165334540427,
+          "accepted_updates_per_day": 0.0,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 11.434120932386547,
+          "mean_inclusion_probability": 0.9563847476483457,
+          "mean_overpayment_gwei": 2.4834727490560353,
+          "minimum_inclusion_probability": 0.7565132520688733,
+          "optimizer_launches_per_day": 0.0,
+          "seed": 367,
+          "target_horizon_satisfaction_rate": 0.875
+        },
+        {
+          "J_operational": 0.07988817941494045,
+          "L_fee": 0.1425540134137612,
+          "L_reliability": 0.04896800951143312,
+          "L_stability": 0.06793046773015918,
+          "accepted_updates_per_day": 0.0,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 11.620718328008655,
+          "mean_inclusion_probability": 0.9573409649250992,
+          "mean_overpayment_gwei": 2.6715732601114737,
+          "minimum_inclusion_probability": 0.7717308754370952,
+          "optimizer_launches_per_day": 0.0,
+          "seed": 373,
+          "target_horizon_satisfaction_rate": 0.875
+        },
+        {
+          "J_operational": 0.0796221738623755,
+          "L_fee": 0.14249407991443935,
+          "L_reliability": 0.048741834153900626,
+          "L_stability": 0.06710627402265565,
+          "accepted_updates_per_day": 0.0,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 11.613570387039578,
+          "mean_inclusion_probability": 0.9577226936328573,
+          "mean_overpayment_gwei": 2.66189877067971,
+          "minimum_inclusion_probability": 0.7787578422998449,
+          "optimizer_launches_per_day": 0.0,
+          "seed": 379,
+          "target_horizon_satisfaction_rate": 0.875
+        },
+        {
+          "J_operational": 0.07920281639793189,
+          "L_fee": 0.14167790188572343,
+          "L_reliability": 0.048620659977850464,
+          "L_stability": 0.0663872189626474,
+          "accepted_updates_per_day": 0.0,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 11.604151230018585,
+          "mean_inclusion_probability": 0.958561394108452,
+          "mean_overpayment_gwei": 2.654314119810089,
+          "minimum_inclusion_probability": 0.7814834316925656,
+          "optimizer_launches_per_day": 0.0,
+          "seed": 383,
+          "target_horizon_satisfaction_rate": 0.875
+        },
+        {
+          "J_operational": 0.07971419994898007,
+          "L_fee": 0.14302586961760969,
+          "L_reliability": 0.04872316876895355,
+          "L_stability": 0.06672464160515143,
+          "accepted_updates_per_day": 0.0,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 11.651482695245312,
+          "mean_inclusion_probability": 0.9585377574347019,
+          "mean_overpayment_gwei": 2.7020385700020833,
+          "minimum_inclusion_probability": 0.7690148763171983,
+          "optimizer_launches_per_day": 0.0,
+          "seed": 389,
+          "target_horizon_satisfaction_rate": 0.875
+        },
+        {
+          "J_operational": 0.07960135812821499,
+          "L_fee": 0.1411874021438522,
+          "L_reliability": 0.04908539681082799,
+          "L_stability": 0.06832112826069289,
+          "accepted_updates_per_day": 0.0,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 11.581711734677386,
+          "mean_inclusion_probability": 0.9573717414668721,
+          "mean_overpayment_gwei": 2.632031866082364,
+          "minimum_inclusion_probability": 0.7758375712990807,
+          "optimizer_launches_per_day": 0.0,
+          "seed": 397,
+          "target_horizon_satisfaction_rate": 0.875
+        }
+      ]
+    },
+    "rule_based_gsmp_selective": {
+      "mean": {
+        "J_operational": 0.0410807986057385,
+        "L_fee": 0.10849987082200056,
+        "L_reliability": 0.003334422714986789,
+        "L_stability": 0.04464603243930401,
+        "accepted_updates_per_day": 1.1875,
+        "invalid_replacement_count": 0,
+        "mean_fee_paid_gwei": 10.285379287501012,
+        "mean_inclusion_probability": 0.971381799633132,
+        "mean_overpayment_gwei": 1.3600702958222781,
+        "minimum_inclusion_probability": 0.824428136521945,
+        "optimizer_launches_per_day": 9.5,
+        "target_horizon_satisfaction_rate": 1.0
+      },
+      "per_seed": [
+        {
+          "J_operational": 0.04216630940775221,
+          "L_fee": 0.11115682677681052,
+          "L_reliability": 0.0035490164990769862,
+          "L_stability": 0.045782015334778076,
+          "accepted_updates_per_day": 1.5,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.323325851049335,
+          "mean_inclusion_probability": 0.9707040045122627,
+          "mean_overpayment_gwei": 1.3916168062804808,
+          "minimum_inclusion_probability": 0.8453885383002688,
+          "optimizer_launches_per_day": 9.5,
+          "seed": 353,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.040050044614786194,
+          "L_fee": 0.10537178762136278,
+          "L_reliability": 0.0033175438034718165,
+          "L_stability": 0.044092394909785775,
+          "accepted_updates_per_day": 0.5,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.192564960057554,
+          "mean_inclusion_probability": 0.9719126416053959,
+          "mean_overpayment_gwei": 1.2615619922207173,
+          "minimum_inclusion_probability": 0.8586922606370722,
+          "optimizer_launches_per_day": 9.5,
+          "seed": 359,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.04110292203440692,
+          "L_fee": 0.10732049385879272,
+          "L_reliability": 0.00377972548771197,
+          "L_stability": 0.045519499056850196,
+          "accepted_updates_per_day": 2.0,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.242920867866365,
+          "mean_inclusion_probability": 0.9703560085588864,
+          "mean_overpayment_gwei": 1.3469589529201655,
+          "minimum_inclusion_probability": 0.8347140331365498,
+          "optimizer_launches_per_day": 9.5,
+          "seed": 367,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.040795679285150134,
+          "L_fee": 0.10831745980436239,
+          "L_reliability": 0.0030206229243410513,
+          "L_stability": 0.04426065823635894,
+          "accepted_updates_per_day": 0.5,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.256598300422507,
+          "mean_inclusion_probability": 0.9707013676077834,
+          "mean_overpayment_gwei": 1.3708360979019087,
+          "minimum_inclusion_probability": 0.8633420361478867,
+          "optimizer_launches_per_day": 9.5,
+          "seed": 373,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.04151191521773409,
+          "L_fee": 0.11016188290959436,
+          "L_reliability": 0.0032556555586495447,
+          "L_stability": 0.04448493191732353,
+          "accepted_updates_per_day": 1.5,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.345865273740872,
+          "mean_inclusion_probability": 0.9717136821397131,
+          "mean_overpayment_gwei": 1.412130976959606,
+          "minimum_inclusion_probability": 0.8523292436735758,
+          "optimizer_launches_per_day": 9.5,
+          "seed": 379,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.03990867822003065,
+          "L_fee": 0.10645797047925541,
+          "L_reliability": 0.002834680398968932,
+          "L_stability": 0.04274808571214076,
+          "accepted_updates_per_day": 0.5,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.237522573205796,
+          "mean_inclusion_probability": 0.9725447251011573,
+          "mean_overpayment_gwei": 1.2910257016950082,
+          "minimum_inclusion_probability": 0.8689207338987246,
+          "optimizer_launches_per_day": 9.5,
+          "seed": 383,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.04164990542960382,
+          "L_fee": 0.11145410684409982,
+          "L_reliability": 0.00304943847757939,
+          "L_stability": 0.04357654809136807,
+          "accepted_updates_per_day": 1.5,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.408888796417656,
+          "mean_inclusion_probability": 0.9724987466471354,
+          "mean_overpayment_gwei": 1.4584368035496276,
+          "minimum_inclusion_probability": 0.8608911970306543,
+          "optimizer_launches_per_day": 9.5,
+          "seed": 389,
+          "target_horizon_satisfaction_rate": 1.0
+        },
+        {
+          "J_operational": 0.04146093463644399,
+          "L_fee": 0.10775843828172647,
+          "L_reliability": 0.0038686985700946215,
+          "L_stability": 0.046704126255826726,
+          "accepted_updates_per_day": 1.5,
+          "invalid_replacement_count": 0,
+          "mean_fee_paid_gwei": 10.275347677248012,
+          "mean_inclusion_probability": 0.9706232208927216,
+          "mean_overpayment_gwei": 1.34799503505071,
+          "minimum_inclusion_probability": 0.824428136521945,
+          "optimizer_launches_per_day": 9.5,
+          "seed": 397,
+          "target_horizon_satisfaction_rate": 1.0
+        }
+      ]
+    }
+  },
+  "configuration": "claude.json",
+  "experiment": "part2_3_update_policy",
+  "llm_repeats": {
+    "claude": {
+      "J_operational_max": 0.04038507288973022,
+      "J_operational_mean": 0.03915953133294659,
+      "J_operational_min": 0.03836771263926694,
+      "median_repeat": 2,
+      "per_repeat": [
+        {
+          "J_operational": 0.03836771263926694,
+          "L_fee": 0.09983321343093379,
+          "L_reliability": 0.003222444499125802,
+          "L_stability": 0.04430269423645076,
+          "accepted_updates_per_day": 1.875,
+          "optimizer_launches_per_day": 7.5625,
+          "repeat": 1,
+          "seeds_lower_than": {
+            "always_update": 7,
+            "never_update": 8,
+            "rule_based_gsmp_selective": 8
+          }
+        },
+        {
+          "J_operational": 0.038860032102602735,
+          "L_fee": 0.10130536705351752,
+          "L_reliability": 0.0033022637502521067,
+          "L_stability": 0.04434784615939215,
+          "accepted_updates_per_day": 1.875,
+          "optimizer_launches_per_day": 6.375,
+          "repeat": 2,
+          "seeds_lower_than": {
+            "always_update": 7,
+            "never_update": 8,
+            "rule_based_gsmp_selective": 8
+          }
+        },
+        {
+          "J_operational": 0.03868935642404706,
+          "L_fee": 0.10108475034329886,
+          "L_reliability": 0.003162268993087598,
+          "L_stability": 0.04416455583239485,
+          "accepted_updates_per_day": 1.9375,
+          "optimizer_launches_per_day": 7.4375,
+          "repeat": 3,
+          "seeds_lower_than": {
+            "always_update": 8,
+            "never_update": 8,
+            "rule_based_gsmp_selective": 8
+          }
+        },
+        {
+          "J_operational": 0.04038507288973022,
+          "L_fee": 0.09936192810464552,
+          "L_reliability": 0.005912191977747499,
+          "L_stability": 0.0488319258038363,
+          "accepted_updates_per_day": 2.125,
+          "optimizer_launches_per_day": 6.8125,
+          "repeat": 4,
+          "seeds_lower_than": {
+            "always_update": 6,
+            "never_update": 8,
+            "rule_based_gsmp_selective": 6
+          }
+        },
+        {
+          "J_operational": 0.039495482609085995,
+          "L_fee": 0.10041795447232069,
+          "L_reliability": 0.004479450481343991,
+          "L_stability": 0.0460426566843373,
+          "accepted_updates_per_day": 2.0,
+          "optimizer_launches_per_day": 7.625,
+          "repeat": 5,
+          "seeds_lower_than": {
+            "always_update": 7,
+            "never_update": 8,
+            "rule_based_gsmp_selective": 7
+          }
+        }
+      ]
+    },
+    "codex": {
+      "J_operational_max": 0.04296305360073764,
+      "J_operational_mean": 0.04145640197347573,
+      "J_operational_min": 0.04028077018164325,
+      "median_repeat": 1,
+      "per_repeat": [
+        {
+          "J_operational": 0.041125382138046306,
+          "L_fee": 0.09760953205370845,
+          "L_reliability": 0.007340687348606942,
+          "L_stability": 0.05203429653466634,
+          "accepted_updates_per_day": 3.0,
+          "optimizer_launches_per_day": 12.6875,
+          "repeat": 1,
+          "seeds_lower_than": {
+            "always_update": 8,
+            "never_update": 8,
+            "rule_based_gsmp_selective": 5
+          }
+        },
+        {
+          "J_operational": 0.04296305360073764,
+          "L_fee": 0.09963122231139968,
+          "L_reliability": 0.008812511439481058,
+          "L_stability": 0.0548453707706877,
+          "accepted_updates_per_day": 3.6875,
+          "optimizer_launches_per_day": 12.625,
+          "repeat": 2,
+          "seeds_lower_than": {
+            "always_update": 6,
+            "never_update": 8,
+            "rule_based_gsmp_selective": 4
+          }
+        },
+        {
+          "J_operational": 0.04028077018164325,
+          "L_fee": 0.09888010417332083,
+          "L_reliability": 0.005872109604329881,
+          "L_stability": 0.04924719098177045,
+          "accepted_updates_per_day": 3.5,
+          "optimizer_launches_per_day": 12.8125,
+          "repeat": 3,
+          "seeds_lower_than": {
+            "always_update": 6,
+            "never_update": 8,
+            "rule_based_gsmp_selective": 6
+          }
+        }
+      ]
+    }
+  },
+  "representative": {
+    "llm": "claude",
+    "model": "claude-opus-5-5",
+    "repeat": 2,
+    "selection": "the median of the five Claude repeats by mean J_operational"
+  },
+  "seeds": [
+    353,
+    359,
+    367,
+    373,
+    379,
+    383,
+    389,
+    397
+  ]
+}
