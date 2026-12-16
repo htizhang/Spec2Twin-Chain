@@ -10,10 +10,10 @@
       "fixtures/attack_scenario_covert_replacement.json"
     ],
     "experiment_ranges": {
-      "adversary_intensity": [0.0, 1.0],
+      "adversary_intensity": [1.0, 1.0],
       "attack_timing_offset_ms": [0.0, 5000.0],
       "observation_rate": [0.0, 1.0],
-      "disturbance_amplitude": [0.5, 3.0],
+      "disturbance_amplitude": [1.0, 3.0],
       "defense_threshold": [0.0, 1.0],
       "detection_sensitivity": [0.0, 1.0],
       "adversary_budget": [25.0, 175.0],
@@ -26,20 +26,19 @@
   },
   "proposer": {
     "name": "codex",
-    "model": "gpt-5.4",
+    "model": "gpt-5.6-sol",
     "reasoning_effort": "high",
-    "profile": null,
     "timeout_seconds": 600
   },
   "bilevel": {
     "request": "Construct a bounded adversarial-stress twin that matches the controlled profiles, preserves stability, and measures detection behavior.",
-    "iterations": 2,
-    "candidates_per_iteration": 3,
-    "feedback_visibility": ["full", "full"],
+    "iterations": 6,
+    "candidates_per_iteration": 4,
+    "feedback_visibility": ["full", "full", "full", "full", "full", "full"],
     "utility_weights": {
       "J_fit": 1.0,
-      "J_stab": 1.0,
-      "J_cost": 1.0
+      "J_stab": 0.75,
+      "J_cost": 0.25
     },
     "feedback_top_k": 3,
     "base_seed": 251,

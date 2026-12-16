@@ -9,36 +9,36 @@
     },
     {
       "start_hour": 3,
-      "end_hour": 5,
+      "end_hour": 3,
       "label": "temporary_shock",
       "scenario_cycle": ["replacement"]
     },
     {
-      "start_hour": 6,
+      "start_hour": 4,
       "end_hour": 8,
       "label": "stable",
       "scenario_cycle": ["low_congestion"]
     },
     {
       "start_hour": 9,
-      "end_hour": 11,
+      "end_hour": 9,
       "label": "temporary_shock",
       "scenario_cycle": ["replacement"]
     },
     {
-      "start_hour": 12,
+      "start_hour": 10,
       "end_hour": 14,
       "label": "stable",
       "scenario_cycle": ["low_congestion"]
     },
     {
       "start_hour": 15,
-      "end_hour": 17,
+      "end_hour": 15,
       "label": "temporary_shock",
       "scenario_cycle": ["replacement"]
     },
     {
-      "start_hour": 18,
+      "start_hour": 16,
       "end_hour": 20,
       "label": "stable",
       "scenario_cycle": ["low_congestion"]

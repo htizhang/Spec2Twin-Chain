@@ -70,6 +70,20 @@ def test_merge_does_not_duplicate_an_identical_architecture_and_theta() -> None:
     ) == (first,)
 
 
+def test_merge_keeps_every_tied_point_and_drops_a_dominated_tie_group() -> None:
+    tied = tuple(_member(1, index, "tied", 2.0, 4.0) for index in range(1, 4))
+    worse = tuple(_member(2, index, "worse", 2.0, 5.0) for index in range(1, 3))
+    other = _member(2, 3, "other", 1.0, 9.0)
+
+    archive = merge_archive(
+        worse[:1],
+        (*tied, *worse[1:], other),
+        ("fit", "cost", "constant"),
+    )
+
+    assert archive == (*tied, other)
+
+
 def test_utility_is_weighted_min_max_normalization_for_minimized_objectives() -> None:
     first = _member(1, 1, "first", 2.0, 8.0)
     second = _member(1, 2, "second", 4.0, 4.0)

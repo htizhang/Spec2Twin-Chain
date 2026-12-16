@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from spec2twin.bilevel import run_bilevel
-from spec2twin.codex import CodexUsage
+from spec2twin.llm import Usage
 from spec2twin.nsga2 import RealVariable
 from spec2twin.proposers import ExpertProposer, ProposalCall
 from spec2twin.tasks.interface import TaskEvaluation
@@ -196,7 +196,7 @@ class _FailedLlmProposer:
         del arguments
         return ProposalCall(
             candidates=(),
-            usage=CodexUsage(12, 4),
+            usage=Usage(12, 4),
             error="failed call",
             seconds=0.25,
             llm_call=True,

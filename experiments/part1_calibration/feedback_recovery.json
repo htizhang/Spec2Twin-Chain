@@ -16,13 +16,25 @@
       "bytes_per_tx": [100, 2000],
       "execution_tx_multiplier": [0.1, 5.0],
       "execution_jitter": [0.0, 0.5]
-    }
+    },
+    "guided_experiment_ranges": {
+      "block_interval_sec": [9.893739185786222, 19.02642151112735],
+      "base_tx_per_tick": [98.92363636363636, 226.70000000000002],
+      "mempool_max_size": [2048, 8192],
+      "block_gas_limit": [6000000, 12000000],
+      "gas_per_tx": [30740, 63675],
+      "network_latency_ms": [1000.0, 3000.0],
+      "block_size_bytes": [90001, 30000000],
+      "bytes_per_tx": [100, 2000],
+      "execution_tx_multiplier": [1.0, 1.35],
+      "execution_jitter": [0.0, 0.0]
+    },
+    "guided_from_iteration": 2
   },
   "proposer": {
     "name": "codex",
-    "model": "gpt-5.4",
+    "model": "gpt-5.6-sol",
     "reasoning_effort": "high",
-    "profile": null,
     "timeout_seconds": 900
   },
   "bilevel": {

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -14,6 +15,7 @@ from spec2twin.tasks.interface import (
     BoundedTask,
     TaskEvaluation,
 )
+from spec2twin.twin import CalibratedTwin, trace_twin
 from spec2twin.values import check_parameters, finite_number, required_mapping
 
 PARAMETER_LIMITS = {
@@ -420,11 +422,168 @@ class MevTask(BoundedTask):
         )
 
 
+# The calibrated twin sets the slot clock, the block capacity, the gas per
+# transaction and the public pool. The twin has no fee, state or execution-time
+# model, so bundle values, conflicts, the risk discount and the extra delay are
+# controlled inputs.
+_SLOT_BUDGET_SHARE = 1.0 / 3.0  # controlled share of the twin's block interval
+# Controlled bundles: id, builder, share of the twin's block capacity in
+# transactions, gross value in ETH, conflict keys.
+_SLOT_BUNDLES = (
+    ("bundle_alpha", "builder_red", 0.36, 2.4, ("pair:usdc-weth", "nonce:alice")),
+    ("bundle_beta", "builder_blue", 0.42, 1.7, ("pair:dai-weth", "nonce:bob")),
+    ("bundle_gamma", "builder_green", 0.18, 1.4, ("pair:usdc-weth", "nonce:carol")),
+    ("bundle_delta", "builder_amber", 0.30, 0.9, ("liq:maker", "nonce:dave")),
+)
+_SLOT_DELAY_SHARES = {"bundle_beta": 0.06}  # controlled, share of the slot budget
+_SLOT_ADDED_CONFLICTS = {"bundle_delta": ("risk:liquidation",)}  # controlled
+_SLOT_RISK_DISCOUNTS_BPS = {"bundle_beta": 250}  # controlled
+
+
+def _outcome(
+    policy: str,
+    subset: Sequence[Bundle],
+    metrics: tuple[float, int, int, tuple[str, ...]],
+) -> dict[str, object]:
+    value, gas, latency, _ = metrics
+    return {
+        "policy": policy,
+        "selected_bundle_ids": [bundle.bundle_id for bundle in subset],
+        "total_value_eth": value,
+        "total_gas_used": gas,
+        "total_latency_ms": latency,
+    }
+
+
+def generate_fixtures(twin: CalibratedTwin, experiment_dir: Path) -> None:
+    """Write the 2.2a slot built on the last block of the calibrated twin run.
+
+    A bundle's latency is the time to simulate its share of one twin block within
+    the slot budget, so the slot-time check is also the block-space check.
+    """
+
+    config = json.loads((experiment_dir / "config.json").read_text(encoding="utf-8"))
+    (name,) = config["task"]["scenarios"]
+    theta = twin.theta
+    rows = trace_twin(twin.architecture, theta, horizon=twin.horizon, seed=twin.seed)
+    slot = rows[-1]
+    capacity = int(slot["capacity"])
+    gas_per_tx = int(theta["gas_per_tx"])
+    budget = round(1000.0 * float(theta["block_interval_sec"]) * _SLOT_BUDGET_SHARE)
+    bundles = []
+    for bundle_id, _, share, value, keys in _SLOT_BUNDLES:
+        tx_count = max(1, round(share * capacity))
+        bundles.append(
+            Bundle(
+                bundle_id=bundle_id,
+                tx_count=tx_count,
+                gas_used=tx_count * gas_per_tx,
+                gross_value_eth=value,
+                latency_ms=round(tx_count * budget / capacity),
+                conflict_keys=frozenset(keys),
+            )
+        )
+    scenario = MevScenario(
+        slot_id=Path(name).stem,
+        time_budget_ms=budget,
+        bundles=tuple(bundles),
+        baseline_value_eth=0.0,  # the outcomes are computed from this scenario
+        reference_value_eth=0.0,
+        reference_bundle_ids=(),
+        latency_adjustments_ms={
+            bundle_id: round(share * budget)
+            for bundle_id, share in _SLOT_DELAY_SHARES.items()
+        },
+        added_conflict_keys={
+            bundle_id: frozenset(keys)
+            for bundle_id, keys in _SLOT_ADDED_CONFLICTS.items()
+        },
+        risk_discounts_bps=dict(_SLOT_RISK_DISCOUNTS_BPS),
+    )
+    singles = [
+        ((bundle,), _subset_metrics((bundle,), scenario, budget)) for bundle in bundles
+    ]
+    reference = _best_subset(scenario, budget)
+    if (
+        any(metrics is None for _, metrics in singles)
+        or sum(bundle.tx_count for bundle in reference[0]) > capacity
+        or reference[1][1] > int(theta["block_gas_limit"])
+    ):
+        raise ValueError("the generated slot does not fit the twin's block")
+    # Ranked as in _best_subset: value, then latency, gas and bundle ids.
+    baseline = min(
+        singles,
+        key=lambda single: (-single[1][0], single[1][2], single[1][1], single[1][3]),
+    )
+    if reference[1][0] <= baseline[1][0]:
+        raise ValueError("the generated slot has no gain over the best single bundle")
+
+    run = {
+        "family": twin.family,
+        "modules": sorted(twin.modules),
+        "theta": dict(sorted(theta.items())),
+        "horizon": twin.horizon,
+        "seed": twin.seed,
+    }
+    parent = json.dumps({"twin": run, "block": int(slot["block"]) - 1}, sort_keys=True)
+    pending = int(slot["pending_before"])
+    private = sum(bundle.tx_count for bundle in bundles)
+    payload = {
+        "schema_version": "1.0.0",
+        "slot_id": scenario.slot_id,
+        "parent_block_id": "0x" + hashlib.sha256(parent.encode()).hexdigest()[:40],
+        "time_budget_ms": budget,
+        "mempool_summary": {
+            "pending_tx_count": pending,
+            "private_tx_count": private,
+            "total_gas_estimate": (pending + private) * gas_per_tx,
+            "total_expected_value_eth": round(
+                sum(bundle.gross_value_eth for bundle in bundles), 6
+            ),
+            "top_of_block_value_eth": max(bundle.gross_value_eth for bundle in bundles),
+        },
+        "candidate_bundles": [
+            {
+                "bundle_id": bundle.bundle_id,
+                "builder_id": builder_id,
+                "tx_count": bundle.tx_count,
+                "gas_used": bundle.gas_used,
+                "gross_value_eth": bundle.gross_value_eth,
+                "latency_ms": bundle.latency_ms,
+                "conflict_keys": list(keys),
+            }
+            for bundle, (_, builder_id, _, _, keys) in zip(
+                bundles, _SLOT_BUNDLES, strict=True
+            )
+        ],
+        "baseline_outcome": _outcome("single_bundle_best_value", *baseline),
+        "reference_outcome": _outcome("conflict_aware_exact_subset", *reference),
+        "perturbations": {
+            "latency_ms_by_bundle": dict(scenario.latency_adjustments_ms),
+            "additional_conflict_keys_by_bundle": {
+                bundle_id: list(keys)
+                for bundle_id, keys in _SLOT_ADDED_CONFLICTS.items()
+            },
+            "risk_discount_bps_by_bundle": dict(_SLOT_RISK_DISCOUNTS_BPS),
+        },
+        "provenance": {
+            "twin": run,
+            "slot_block": int(slot["block"]),
+            "slot_block_capacity_tx": capacity,
+            "slot_block_executed_tx": int(slot["executed"]),
+        },
+    }
+    (experiment_dir / name).write_text(
+        json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+    )
+
+
 __all__ = [
     "MevTask",
     "MevResult",
     "MevScenario",
     "PARAMETER_LIMITS",
     "evaluate_mev",
+    "generate_fixtures",
     "load_mev_scenarios",
 ]

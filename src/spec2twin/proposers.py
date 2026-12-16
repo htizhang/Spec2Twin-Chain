@@ -1,22 +1,22 @@
-"""Expert, random, and Codex upper-level proposers."""
+"""Expert, random, and LLM upper-level proposers."""
 
 from __future__ import annotations
 
 import json
 import random
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
-from spec2twin.codex import CodexConfig, CodexUsage, run_codex
+from spec2twin.llm import LlmResult, Usage
 from spec2twin.tasks.interface import JsonValue
 
 
 @dataclass(frozen=True, slots=True)
 class ProposalCall:
     candidates: tuple[JsonValue, ...]
-    usage: CodexUsage | None
+    usage: Usage | None
     error: str | None
     seconds: float
     llm_call: bool
@@ -117,19 +117,16 @@ class RandomProposer:
         )
 
 
-class CodexProposer:
-    """Build one four-part prompt and make one Codex call per iteration."""
+class LlmProposer:
+    """Build one four-part prompt and make one LLM call per iteration."""
 
     def __init__(
         self,
-        config: CodexConfig,
+        call: Callable[[str, Mapping[str, object]], LlmResult],
         candidate_schema: Mapping[str, JsonValue],
-        *,
-        executable: str,
     ) -> None:
-        self._config = config
+        self._call = call
         self._candidate_schema = dict(candidate_schema)
-        self._executable = executable
 
     def propose(
         self,
@@ -162,23 +159,18 @@ class CodexProposer:
             "required": ["candidates"],
             "additionalProperties": False,
         }
-        result = run_codex(
-            prompt,
-            schema,
-            self._config,
-            executable=self._executable,
-        )
+        result = self._call(prompt, schema)
         if result.error is not None:
             return ProposalCall((), result.usage, result.error, result.seconds, True)
         raw_candidates = result.output.get("candidates") if result.output else None
         if not isinstance(raw_candidates, list):
-            error = "codex output candidates must be an array"
+            error = "LLM output candidates must be an array"
             return ProposalCall((), result.usage, error, result.seconds, True)
         if len(raw_candidates) != count:
-            error = f"codex returned {len(raw_candidates)} candidates; expected {count}"
+            error = f"LLM returned {len(raw_candidates)} candidates; expected {count}"
             return ProposalCall((), result.usage, error, result.seconds, True)
         if any(not isinstance(candidate, Mapping) for candidate in raw_candidates):
-            error = "each codex candidate must be an object"
+            error = "each LLM candidate must be an object"
             return ProposalCall((), result.usage, error, result.seconds, True)
         return ProposalCall(
             tuple(dict(candidate) for candidate in raw_candidates),
@@ -190,8 +182,8 @@ class CodexProposer:
 
 
 __all__ = [
-    "CodexProposer",
     "ExpertProposer",
+    "LlmProposer",
     "Proposer",
     "ProposalCall",
     "RandomProposer",

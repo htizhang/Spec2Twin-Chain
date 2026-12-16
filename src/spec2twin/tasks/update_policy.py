@@ -6,17 +6,22 @@ import json
 import math
 import random
 import statistics
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
+from functools import partial
 from pathlib import Path
 
-from spec2twin.codex import CodexConfig, CodexResult, run_codex
+from spec2twin.llm import LlmConfig, LlmResult, run_claude, run_codex
 from spec2twin.tasks.inclusion import (
     PARAMETER_LIMITS,
+    POLICY_FAMILIES,
+    UPDATE_POLICY_FIXTURE_SPEC,
     InclusionScenario,
     evaluate_inclusion,
     load_inclusion_scenarios,
+    write_fixtures,
 )
+from spec2twin.twin import CalibratedTwin
 from spec2twin.values import check_parameters, finite_number, required_mapping
 
 NON_LLM_POLICIES = (
@@ -41,17 +46,18 @@ class UpdatePolicyResult:
 
 
 @dataclass(frozen=True, slots=True)
-class CodexUpdatePolicyResult:
+class LlmUpdatePolicyResult:
     status: str
     policy_score: dict[str, object] | None
-    calls: tuple[CodexResult, ...]
+    calls: tuple[LlmResult, ...]
     error: str | None
 
 
 @dataclass(frozen=True, slots=True)
 class _Inputs:
     config: Mapping[str, object]
-    codex_config: CodexConfig
+    llm_name: str
+    llm_config: LlmConfig
     path: Mapping[str, object]
     scenarios: Mapping[str, InclusionScenario]
 
@@ -172,11 +178,12 @@ def _load_inputs(config_path: Path) -> _Inputs:
     top_level = frozenset(
         {
             "kind",
-            "codex",
+            "llm",
             "policies",
             "seeds",
             "path_file",
             "scenarios",
+            "policy_family",
             "starting_policy",
             "parameter_ranges",
             "update_parameters",
@@ -191,16 +198,17 @@ def _load_inputs(config_path: Path) -> _Inputs:
     config = _exact_mapping(_read_object(config_path), top_level, str(config_path))
     if config["kind"] != "update_policy":
         raise ValueError("kind must be update_policy")
-    raw_codex = _exact_mapping(
-        config["codex"],
-        frozenset({"model", "reasoning_effort", "profile", "timeout_seconds"}),
-        "codex",
+    raw_llm = _exact_mapping(
+        config["llm"],
+        frozenset({"name", "model", "reasoning_effort", "timeout_seconds"}),
+        "llm",
     )
-    codex_config = CodexConfig(
-        model=raw_codex["model"],
-        reasoning_effort=raw_codex["reasoning_effort"],
-        profile=raw_codex["profile"],
-        timeout_seconds=raw_codex["timeout_seconds"],
+    if raw_llm["name"] not in ("codex", "claude"):
+        raise ValueError(f"unknown llm: {raw_llm['name']!r}")
+    llm_config = LlmConfig(
+        model=raw_llm["model"],
+        reasoning_effort=raw_llm["reasoning_effort"],
+        timeout_seconds=raw_llm["timeout_seconds"],
     )
     _validate_nested_config(config)
     if tuple(config["policies"]) != NON_LLM_POLICIES:
@@ -243,6 +251,16 @@ def _load_inputs(config_path: Path) -> _Inputs:
         {name: starting[name] for name in PARAMETER_LIMITS},
         PARAMETER_LIMITS,
     )
+    family = config["policy_family"]
+    if not isinstance(family, str) or family not in POLICY_FAMILIES:
+        raise ValueError(f"unknown policy family: {family!r}")
+    if family == "static_cost_balanced":
+        # A static policy is the adaptive-urgency policy with zero urgency gain.
+        config = {
+            **config,
+            "policy_family": "adaptive_urgency",
+            "starting_policy": {**starting, "inclusion_urgency_gain": 0.0},
+        }
     ranges = required_mapping(
         config["parameter_ranges"],
         candidate_parameters,
@@ -302,7 +320,8 @@ def _load_inputs(config_path: Path) -> _Inputs:
     )
     return _Inputs(
         config=config,
-        codex_config=codex_config,
+        llm_name=str(raw_llm["name"]),
+        llm_config=llm_config,
         path=path,
         scenarios=dict(zip(classes, scenarios, strict=True)),
     )
@@ -405,10 +424,11 @@ def _minimum_sufficient_fee(scenario: InclusionScenario) -> float:
 def _evaluate_policy(
     policy: Mapping[str, float],
     scenario: InclusionScenario,
+    family: str,
 ) -> dict[str, object]:
     result = evaluate_inclusion(
         (scenario,),
-        "adaptive_urgency",
+        family,
         {name: policy[name] for name in PARAMETER_LIMITS},
     )
     row = dict(result.optimized_rows[0])
@@ -735,7 +755,8 @@ def _optimize(
     evaluated: list[tuple[dict[str, float], float, bool]] = []
     for candidate in candidates:
         outcomes = [
-            _evaluate_policy(candidate, episode.scenario) for episode in episodes
+            _evaluate_policy(candidate, episode.scenario, config["policy_family"])
+            for episode in episodes
         ]
         score = _operational_score(outcomes, objective)["J_operational"]
         evaluated.append(
@@ -780,7 +801,9 @@ def _run_path(
     accepted = 0
     window = int(config["optimizer"]["calibration_window_hours"])
     for episode in episodes:
-        outcomes.append(_evaluate_policy(current, episode.scenario))
+        outcomes.append(
+            _evaluate_policy(current, episode.scenario, config["policy_family"])
+        )
         observed.append(episode)
         status = _validity_status(episode, config)
         outside_hours = outside_hours + 1 if status == "outside" else 0
@@ -828,16 +851,43 @@ def _run_path(
     }
 
 
-def _codex_action(
+# The LLM arm sees the observable evidence of the most recent hours, never the
+# hidden period label.
+_RECENT_HOURS = 12
+
+
+def _hour_evidence(
+    episode: DynamicEpisode,
+    outcome: Mapping[str, object],
+    status: str,
+) -> dict[str, object]:
+    return {
+        "hour": episode.hour,
+        "base_fee_mean_gwei": round(_mean(episode.scenario.base_fee_gwei_trace), 4),
+        "mempool_pressure_mean": round(
+            _mean(episode.scenario.mempool_pressure_trace), 4
+        ),
+        "validity_status": status,
+        "inclusion_probability": round(float(outcome["inclusion_prob_at_horizon"]), 4),
+        "required_inclusion_probability": round(
+            float(outcome["required_inclusion_prob"]), 4
+        ),
+        "fee_paid_gwei": round(float(outcome["fee_paid_gwei"]), 4),
+        "overpayment_gwei": round(float(outcome["overpayment_gwei"]), 4),
+    }
+
+
+def _llm_action(
     episode: DynamicEpisode,
     current: Mapping[str, float],
     *,
     status: str,
     outside_hours: int,
     hours_since_update: int,
-    config: CodexConfig,
-    executable: str,
-) -> tuple[str | None, CodexResult]:
+    recent_hours: Sequence[Mapping[str, object]],
+    config: Mapping[str, object],
+    call: Callable[[str, Mapping[str, object]], LlmResult],
+) -> tuple[str | None, LlmResult]:
     schema = {
         "type": "object",
         "properties": {
@@ -849,23 +899,51 @@ def _codex_action(
         "required": ["action"],
         "additionalProperties": False,
     }
+    window = int(config["optimizer"]["calibration_window_hours"])
+    groups = config["update_parameters"]
     prompt = json.dumps(
         {
-            "request": "Choose one bounded mempool inclusion-policy update action.",
+            "request": "Decide whether to re-optimize the deployed mempool "
+            "inclusion policy this hour.",
+            "actions": {
+                "keep": "leave the deployed policy unchanged",
+                "fast_update": f"re-optimize {', '.join(groups['fast'])} on the "
+                f"last {window} hours",
+                "full_update": f"re-optimize {', '.join(groups['full'])} on the "
+                f"last {window} hours",
+            },
+            "objective": "Lower J_op over the whole run is better: 0.55 reliability "
+            "(inclusion probability below 0.90 and hours below the scenario's "
+            "required probability), 0.30 fee (fee paid and overpayment) and 0.15 "
+            "stability (hour-to-hour variation of the inclusion probability). A "
+            f"re-optimization fits the policy to the last {window} hours only, so it "
+            "helps when those hours describe the hours ahead and hurts when they "
+            "were a passing disturbance. When recent hours alternate between "
+            "different conditions, a re-fit on the last few of them can fail the "
+            "others.",
+            "operator_guidance": "A single hour outside the validity bands is "
+            "usually a passing disturbance; do not re-fit during it. Conditions "
+            "outside the bands for two or more consecutive hours usually persist. A "
+            "re-fit whose window covers both ordinary hours and a recent disturbance "
+            "gives a policy that is cheap in ordinary hours and still robust to the "
+            "next disturbance, while a re-fit on ordinary hours alone can be too "
+            "aggressive. After a persistent change ends and conditions stay inside "
+            "the bands, a fast update cuts fees if the deployed policy overpays.",
+            "validity_bands": config["validity_bands"],
             "episode": {
                 "hour": episode.hour,
                 "review_clock": episode.review_clock,
-                "period": episode.period_label,
                 "validity_status": status,
                 "outside_hours": outside_hours,
                 "hours_since_update": hours_since_update,
             },
+            "recent_hours": list(recent_hours),
             "deployed_policy": dict(current),
             "instruction": "Return exactly one schema-valid action.",
         },
         sort_keys=True,
     )
-    result = run_codex(prompt, schema, config, executable=executable)
+    result = call(prompt, schema)
     if result.error is not None or result.output is None:
         return None, result
     if set(result.output) != {"action"} or result.output["action"] not in (
@@ -876,47 +954,51 @@ def _codex_action(
         return None, replace(
             result,
             output=None,
-            error="invalid Part 2.3 Codex action",
+            error="invalid Part 2.3 LLM action",
         )
     return str(result.output["action"]), result
 
 
-def _run_codex_path(
+def _run_llm_path(
     seed: int,
     episodes: Sequence[DynamicEpisode],
     config: Mapping[str, object],
-    codex_config: CodexConfig,
-    executable: str,
-) -> tuple[dict[str, object] | None, tuple[CodexResult, ...], str | None]:
+    call: Callable[[str, Mapping[str, object]], LlmResult],
+) -> tuple[dict[str, object] | None, tuple[LlmResult, ...], str | None]:
     current = {
         name: finite_number(value, f"starting_policy.{name}")
         for name, value in config["starting_policy"].items()
     }
     outcomes: list[dict[str, object]] = []
     observed: list[DynamicEpisode] = []
-    calls: list[CodexResult] = []
+    evidence: list[dict[str, object]] = []
+    calls: list[LlmResult] = []
     outside_hours = 0
     last_update_hour = 0
     launches = 0
     accepted = 0
     window = int(config["optimizer"]["calibration_window_hours"])
     for episode in episodes:
-        outcomes.append(_evaluate_policy(current, episode.scenario))
+        outcomes.append(
+            _evaluate_policy(current, episode.scenario, config["policy_family"])
+        )
         observed.append(episode)
         status = _validity_status(episode, config)
         outside_hours = outside_hours + 1 if status == "outside" else 0
-        action, call = _codex_action(
+        evidence.append(_hour_evidence(episode, outcomes[-1], status))
+        action, result = _llm_action(
             episode,
             current,
             status=status,
             outside_hours=outside_hours,
             hours_since_update=episode.hour - last_update_hour,
-            config=codex_config,
-            executable=executable,
+            recent_hours=evidence[-_RECENT_HOURS:],
+            config=config,
+            call=call,
         )
-        calls.append(call)
+        calls.append(result)
         if action is None:
-            return None, tuple(calls), call.error
+            return None, tuple(calls), result.error
         launches += int(action != "keep")
         optimization = _optimize(
             current=current,
@@ -1033,34 +1115,42 @@ def evaluate_update_policies(config_path: Path) -> UpdatePolicyResult:
     )
 
 
-def evaluate_codex_update_policy(
+def evaluate_llm_update_policy(
     config_path: Path,
     *,
-    executable: str,
-) -> CodexUpdatePolicyResult:
-    """Evaluate the uncommitted Codex arm without fallback decisions."""
+    executable: str | None = None,
+) -> LlmUpdatePolicyResult:
+    """Evaluate the uncommitted LLM arm without fallback decisions.
+
+    The executable defaults to the command named by `llm.name` on PATH.
+    """
 
     inputs = _load_inputs(config_path)
-    calls: list[CodexResult] = []
+    run = run_codex if inputs.llm_name == "codex" else run_claude
+    call = partial(
+        run,
+        config=inputs.llm_config,
+        executable=inputs.llm_name if executable is None else executable,
+    )
+    calls: list[LlmResult] = []
     per_seed: list[dict[str, object]] = []
     for seed in (int(value) for value in inputs.config["seeds"]):
-        summary, seed_calls, error = _run_codex_path(
+        summary, seed_calls, error = _run_llm_path(
             seed,
             _generate_path(inputs, seed),
             inputs.config,
-            inputs.codex_config,
-            executable,
+            call,
         )
         calls.extend(seed_calls)
         if error is not None or summary is None:
-            return CodexUpdatePolicyResult(
+            return LlmUpdatePolicyResult(
                 status="failed",
                 policy_score=None,
                 calls=tuple(calls),
-                error=error or "Codex arm did not produce a summary",
+                error=error or "LLM arm did not produce a summary",
             )
         per_seed.append(summary)
-    return CodexUpdatePolicyResult(
+    return LlmUpdatePolicyResult(
         status="completed",
         policy_score=_aggregate_paths(per_seed),
         calls=tuple(calls),
@@ -1068,10 +1158,29 @@ def evaluate_codex_update_policy(
     )
 
 
+def generate_fixtures(twin: CalibratedTwin, experiment_dir: Path) -> None:
+    """Write the Part 2.3 stable and shock scenarios under experiment_dir/fixtures.
+
+    The other three scenario classes are the Part 2.2b fixtures.
+    """
+
+    directory = experiment_dir / "fixtures"
+    directory.mkdir(exist_ok=True)
+    write_fixtures(
+        twin,
+        UPDATE_POLICY_FIXTURE_SPEC,
+        {
+            directory / f"{scenario['scenario_id']}.json": scenario
+            for scenario in UPDATE_POLICY_FIXTURE_SPEC["scenarios"]
+        },
+    )
+
+
 __all__ = [
-    "CodexUpdatePolicyResult",
+    "LlmUpdatePolicyResult",
     "NON_LLM_POLICIES",
     "UpdatePolicyResult",
-    "evaluate_codex_update_policy",
+    "evaluate_llm_update_policy",
     "evaluate_update_policies",
+    "generate_fixtures",
 ]

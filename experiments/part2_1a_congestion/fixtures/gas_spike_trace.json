@@ -1,30 +1,316 @@
 {
   "schema_version": "1.0.0",
   "scenario_id": "gas_spike_trace",
-  "description": "Synthetic gas-spike trace where effective block throughput drops while demand remains elevated.",
-  "mempool_capacity_txs": 3400,
+  "description": "Gas spike: gas per transaction rises, so the twin's block capacity drops while demand stays elevated.",
+  "mempool_capacity_txs": 139,
   "load_profile": [
-    {"tick": 0, "demand_tps": 45, "block_capacity_tps": 68, "base_latency_ms": 118, "gas_multiplier": 1.0},
-    {"tick": 1, "demand_tps": 58, "block_capacity_tps": 68, "base_latency_ms": 126, "gas_multiplier": 1.1},
-    {"tick": 2, "demand_tps": 76, "block_capacity_tps": 68, "base_latency_ms": 136, "gas_multiplier": 1.35},
-    {"tick": 3, "demand_tps": 82, "block_capacity_tps": 68, "base_latency_ms": 150, "gas_multiplier": 1.55},
-    {"tick": 4, "demand_tps": 74, "block_capacity_tps": 68, "base_latency_ms": 142, "gas_multiplier": 1.3},
-    {"tick": 5, "demand_tps": 56, "block_capacity_tps": 68, "base_latency_ms": 126, "gas_multiplier": 1.05},
-    {"tick": 6, "demand_tps": 44, "block_capacity_tps": 68, "base_latency_ms": 118, "gas_multiplier": 1.0}
+    {
+      "tick": 0,
+      "demand_tps": 6.138279999731986,
+      "block_capacity_tps": 9.308600439154,
+      "base_latency_ms": 1800.707720686036,
+      "gas_multiplier": 1.0
+    },
+    {
+      "tick": 1,
+      "demand_tps": 7.959527911740377,
+      "block_capacity_tps": 9.27487362596866,
+      "base_latency_ms": 1800.0414264257233,
+      "gas_multiplier": 1.1
+    },
+    {
+      "tick": 2,
+      "demand_tps": 10.3878584610849,
+      "block_capacity_tps": 9.288364351242796,
+      "base_latency_ms": 1799.9720708912907,
+      "gas_multiplier": 1.35
+    },
+    {
+      "tick": 3,
+      "demand_tps": 11.197301977533073,
+      "block_capacity_tps": 9.305227757835468,
+      "base_latency_ms": 1799.5825526717854,
+      "gas_multiplier": 1.55
+    },
+    {
+      "tick": 4,
+      "demand_tps": 10.118043955602174,
+      "block_capacity_tps": 9.295109713879866,
+      "base_latency_ms": 1800.8383694949225,
+      "gas_multiplier": 1.3
+    },
+    {
+      "tick": 5,
+      "demand_tps": 7.689713406257653,
+      "block_capacity_tps": 9.278246307287194,
+      "base_latency_ms": 1799.6391721216248,
+      "gas_multiplier": 1.05
+    },
+    {
+      "tick": 6,
+      "demand_tps": 6.003372746990624,
+      "block_capacity_tps": 9.308600439154,
+      "base_latency_ms": 1799.9631624138915,
+      "gas_multiplier": 1.0
+    }
   ],
   "reference_curve": [
-    {"tick": 0, "throughput_tps": 45.0, "latency_ms": 118.0, "queue_depth_txs": 0.0, "backpressure_signal": 0.0, "eviction_rate": 0.0},
-    {"tick": 1, "throughput_tps": 58.0, "latency_ms": 138.6, "queue_depth_txs": 0.0, "backpressure_signal": 0.0, "eviction_rate": 0.0},
-    {"tick": 2, "throughput_tps": 50.37037, "latency_ms": 185.646286, "queue_depth_txs": 24.655704, "backpressure_signal": 0.012815, "eviction_rate": 0.0},
-    {"tick": 3, "throughput_tps": 43.870968, "latency_ms": 240.410623, "queue_depth_txs": 60.210562, "backpressure_signal": 0.031392, "eviction_rate": 0.0},
-    {"tick": 4, "throughput_tps": 52.307692, "latency_ms": 193.40208, "queue_depth_txs": 78.872463, "backpressure_signal": 0.040951, "eviction_rate": 0.0},
-    {"tick": 5, "throughput_tps": 64.761905, "latency_ms": 137.554953, "queue_depth_txs": 68.147463, "backpressure_signal": 0.035055, "eviction_rate": 0.0},
-    {"tick": 6, "throughput_tps": 68.0, "latency_ms": 120.649321, "queue_depth_txs": 43.176219, "backpressure_signal": 0.022074, "eviction_rate": 0.0}
+    {
+      "tick": 0,
+      "throughput_tps": 6.13828,
+      "latency_ms": 1800.707721,
+      "queue_depth_txs": 0.0,
+      "backpressure_signal": 0.0,
+      "eviction_rate": 0.0
+    },
+    {
+      "tick": 1,
+      "throughput_tps": 7.959528,
+      "latency_ms": 1800.041426,
+      "queue_depth_txs": 0.0,
+      "backpressure_signal": 0.0,
+      "eviction_rate": 0.0
+    },
+    {
+      "tick": 2,
+      "throughput_tps": 6.88027,
+      "latency_ms": 1799.972071,
+      "queue_depth_txs": 3.507589,
+      "backpressure_signal": 0.0,
+      "eviction_rate": 0.0
+    },
+    {
+      "tick": 3,
+      "throughput_tps": 6.003373,
+      "latency_ms": 1799.582553,
+      "queue_depth_txs": 8.701518,
+      "backpressure_signal": 0.0,
+      "eviction_rate": 0.0
+    },
+    {
+      "tick": 4,
+      "throughput_tps": 7.150084,
+      "latency_ms": 1800.838369,
+      "queue_depth_txs": 11.669477,
+      "backpressure_signal": 0.0,
+      "eviction_rate": 0.0
+    },
+    {
+      "tick": 5,
+      "throughput_tps": 8.836425,
+      "latency_ms": 1799.639172,
+      "queue_depth_txs": 10.522766,
+      "backpressure_signal": 0.0,
+      "eviction_rate": 0.0
+    },
+    {
+      "tick": 6,
+      "throughput_tps": 9.3086,
+      "latency_ms": 1799.963162,
+      "queue_depth_txs": 7.217538,
+      "backpressure_signal": 0.0,
+      "eviction_rate": 0.0
+    }
   ],
   "guardrails": {
-    "throughput_floor_tps": 38.0,
-    "max_queue_depth_txs": 1600.0,
+    "throughput_floor_tps": 4.654300219577,
+    "max_queue_depth_txs": 69.61214241454296,
     "max_eviction_rate": 0.0,
     "no_simulation_divergence": true
+  },
+  "provenance": {
+    "generator": "spec2twin.tasks.congestion.generate_fixtures",
+    "twin": {
+      "family": "evm_pow",
+      "modules": [
+        "consensus",
+        "execution",
+        "mempool",
+        "mining",
+        "network",
+        "state",
+        "telemetry"
+      ],
+      "seed": 0,
+      "theta": {
+        "base_tx_per_tick": 138.0938883659951,
+        "block_gas_limit": 6055796,
+        "block_interval_sec": 14.824999837735215,
+        "block_size_bytes": 198229,
+        "bytes_per_tx": 164,
+        "execution_jitter": 0.0,
+        "execution_tx_multiplier": 1.0143583603795363,
+        "gas_per_tx": 43721,
+        "mempool_max_size": 2064,
+        "network_latency_ms": 1800.018876982986
+      }
+    },
+    "identifies": [
+      "congestion_traffic_rate_multiplier"
+    ],
+    "note": "Seeded run of the calibrated twin, one tick per block from an empty mempool, under the per-block overrides. demand_tps, block_capacity_tps / gas_multiplier, throughput_tps and queue_depth_txs are the twin's arrivals, service capacity, executed and pending transactions (trace) divided by block_interval_sec; latencies are the twin's realised network latency; backpressure_signal is the share of arrivals the twin refuses. Demand and capacity are controlled stress realised by the twin's integer arrivals and gas capacity; the guardrail fractions are controlled inputs. The reference is the twin's own throughput, so the throughput fit identifies only congestion_traffic_rate_multiplier: the other four parameters leave the throughput unchanged at the twin's own demand.",
+    "nominal": {
+      "arrivals": 138,
+      "service_capacity": 138,
+      "gas_capacity": 138
+    },
+    "overrides": [
+      {
+        "demand_scale": 0.6617647058823529,
+        "gas_per_tx_scale": 1.0,
+        "gas_limit_scale": 1.0
+      },
+      {
+        "demand_scale": 0.8529411764705882,
+        "gas_per_tx_scale": 1.1,
+        "gas_limit_scale": 1.0
+      },
+      {
+        "demand_scale": 1.1176470588235294,
+        "gas_per_tx_scale": 1.35,
+        "gas_limit_scale": 1.0
+      },
+      {
+        "demand_scale": 1.2058823529411764,
+        "gas_per_tx_scale": 1.55,
+        "gas_limit_scale": 1.0
+      },
+      {
+        "demand_scale": 1.088235294117647,
+        "gas_per_tx_scale": 1.3,
+        "gas_limit_scale": 1.0
+      },
+      {
+        "demand_scale": 0.8235294117647058,
+        "gas_per_tx_scale": 1.05,
+        "gas_limit_scale": 1.0
+      },
+      {
+        "demand_scale": 0.6470588235294118,
+        "gas_per_tx_scale": 1.0,
+        "gas_limit_scale": 1.0
+      }
+    ],
+    "trace": [
+      {
+        "block": 0,
+        "arrivals": 91,
+        "refused": 0,
+        "pending_before": 91,
+        "capacity": 138,
+        "service_capacity": 138,
+        "executed": 91,
+        "honest_executed": 91,
+        "offpool_executed": 0,
+        "pending_after": 0,
+        "gas_used": 3978611.0,
+        "latency_ms": 1800.707720686036,
+        "interval_sec": 4.4421972299484,
+        "timestamp_sec": 4.4421972299484,
+        "uncles": 0
+      },
+      {
+        "block": 1,
+        "arrivals": 118,
+        "refused": 0,
+        "pending_before": 118,
+        "capacity": 125,
+        "service_capacity": 125,
+        "executed": 118,
+        "honest_executed": 118,
+        "offpool_executed": 0,
+        "pending_after": 0,
+        "gas_used": 5674985.800000001,
+        "latency_ms": 1800.0414264257233,
+        "interval_sec": 5.358031328838112,
+        "timestamp_sec": 9.800228558786511,
+        "uncles": 0
+      },
+      {
+        "block": 2,
+        "arrivals": 154,
+        "refused": 0,
+        "pending_before": 154,
+        "capacity": 102,
+        "service_capacity": 102,
+        "executed": 102,
+        "honest_executed": 102,
+        "offpool_executed": 0,
+        "pending_after": 52,
+        "gas_used": 6020381.7,
+        "latency_ms": 1799.9720708912907,
+        "interval_sec": 10.415527521952528,
+        "timestamp_sec": 20.21575608073904,
+        "uncles": 0
+      },
+      {
+        "block": 3,
+        "arrivals": 166,
+        "refused": 0,
+        "pending_before": 218,
+        "capacity": 89,
+        "service_capacity": 89,
+        "executed": 89,
+        "honest_executed": 89,
+        "offpool_executed": 0,
+        "pending_after": 129,
+        "gas_used": 6031311.95,
+        "latency_ms": 1799.5825526717854,
+        "interval_sec": 4.274898738299119,
+        "timestamp_sec": 24.49065481903816,
+        "uncles": 0
+      },
+      {
+        "block": 4,
+        "arrivals": 150,
+        "refused": 0,
+        "pending_before": 279,
+        "capacity": 106,
+        "service_capacity": 106,
+        "executed": 106,
+        "honest_executed": 106,
+        "offpool_executed": 0,
+        "pending_after": 173,
+        "gas_used": 6024753.800000001,
+        "latency_ms": 1800.8383694949225,
+        "interval_sec": 34.46045427928406,
+        "timestamp_sec": 58.95110909832222,
+        "uncles": 0
+      },
+      {
+        "block": 5,
+        "arrivals": 114,
+        "refused": 0,
+        "pending_before": 287,
+        "capacity": 131,
+        "service_capacity": 131,
+        "executed": 131,
+        "honest_executed": 131,
+        "offpool_executed": 0,
+        "pending_after": 156,
+        "gas_used": 6013823.550000001,
+        "latency_ms": 1799.6391721216248,
+        "interval_sec": 17.077839699657797,
+        "timestamp_sec": 76.02894879798002,
+        "uncles": 0
+      },
+      {
+        "block": 6,
+        "arrivals": 89,
+        "refused": 0,
+        "pending_before": 245,
+        "capacity": 138,
+        "service_capacity": 138,
+        "executed": 138,
+        "honest_executed": 138,
+        "offpool_executed": 0,
+        "pending_after": 107,
+        "gas_used": 6033498.0,
+        "latency_ms": 1799.9631624138915,
+        "interval_sec": 13.993101211199471,
+        "timestamp_sec": 90.0220500091795,
+        "uncles": 0
+      }
+    ]
   }
 }

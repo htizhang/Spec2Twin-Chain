@@ -7,6 +7,8 @@ from pathlib import Path
 import pytest
 
 from spec2twin.cli import main
+from spec2twin.tasks import congestion, mev
+from spec2twin.twin import load_calibrated_twin
 
 ROOT = Path(__file__).parents[1]
 
@@ -96,3 +98,42 @@ def test_run_rejects_an_unknown_configuration_key(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="keys do not match"):
         main(["run", str(config), str(tmp_path / "output")])
+
+
+def test_generate_passes_the_calibrated_twin_to_the_task_generator(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[tuple[object, Path]] = []
+    monkeypatch.setattr(
+        congestion,
+        "generate_fixtures",
+        lambda twin, experiment: calls.append((twin, experiment)),
+        raising=False,
+    )
+    experiment = ROOT / "experiments" / "part2_1a_congestion"
+
+    assert main(["generate", str(experiment)]) == 0
+
+    twin = load_calibrated_twin(
+        ROOT / "experiments" / "part1_calibration" / "results" / "calibrated_twin.json"
+    )
+    assert calls == [(twin, experiment)]
+
+
+def test_generate_names_a_missing_generator(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delattr(mev, "generate_fixtures", raising=False)
+
+    with pytest.raises(
+        SystemExit, match="spec2twin.tasks.mev does not define generate_fixtures"
+    ):
+        main(["generate", str(ROOT / "experiments" / "part2_2a_mev")])
+
+
+def test_generate_refuses_an_experiment_without_twin_fixtures() -> None:
+    with pytest.raises(SystemExit, match="no fixture generator for task"):
+        main(["generate", str(ROOT / "experiments" / "part1_calibration")])
+
+
+def test_cli_rejects_an_unknown_command() -> None:
+    with pytest.raises(SystemExit, match="usage: spec2twin run CONFIG OUTDIR"):
+        main(["generate"])

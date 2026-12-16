@@ -98,6 +98,37 @@ def evaluate_calibration(
     return CalibrationResult(kpis=kpis, fit=fit_kpis(evidence_kpis, kpis))
 
 
+# What each parameter and optional module does in twin.py, shown to the proposer
+# with the evidence so it can bound the space (the paper's evidence pack).
+PARAMETER_NOTES = {
+    "block_interval_sec": "mean of the exponential inter-block time; also the TPS "
+    "time base (tps = tx_total / (blocks x block_interval_sec))",
+    "base_tx_per_tick": "transactions arriving per block",
+    "mempool_max_size": "cap on pending transactions",
+    "block_gas_limit": "gas capacity per block; with gas_per_tx sets the "
+    "per-block transaction capacity",
+    "gas_per_tx": "gas used per executed transaction",
+    "network_latency_ms": "block propagation latency; higher values lower network "
+    "stability (zero at 2,000 ms and above) and raise the uncle probability",
+    "block_size_bytes": "block size cap (the first 90,000 bytes are reserved); "
+    "with bytes_per_tx sets the size capacity",
+    "bytes_per_tx": "bytes per transaction",
+    "execution_tx_multiplier": "scales executed transactions relative to the "
+    "demand-driven base",
+    "execution_jitter": "amplitude of a uniform random perturbation of executed "
+    "transactions per block; 0 disables the perturbation and its random draw",
+}
+MODULE_NOTES = {
+    "agents": "per-block demand follows base_tx_per_tick scaled by the oracle "
+    "price pressure",
+    "oracles": "adds a random-walk oracle price (one random draw per block)",
+    "mev_pbs": "the block builder targets 90% of the pending pool",
+    "fee_market": "no effect in this twin",
+    "bridges": "no effect in this twin",
+    "protocols": "no effect in this twin",
+}
+
+
 class CalibrationTask:
     """Bi-level adapter for Part 1 architecture calibration."""
 
@@ -148,13 +179,19 @@ class CalibrationTask:
                 name: [value.lower, value.upper]
                 for name, value in self._experiment_ranges.items()
             },
+            "parameter_notes": PARAMETER_NOTES,
+            "module_notes": MODULE_NOTES,
+            "evidence": {
+                "horizon_blocks": self._horizon,
+                "kpis": dict(self._evidence_kpis),
+            },
         }
 
     @property
     def candidate_schema(self) -> dict[str, object]:
         bound_schema = {
             "type": "array",
-            "prefixItems": [{"type": "number"}, {"type": "number"}],
+            "items": {"type": "number"},
             "minItems": 2,
             "maxItems": 2,
         }
@@ -165,7 +202,6 @@ class CalibrationTask:
                 "modules": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "uniqueItems": True,
                 },
                 "bounds": {
                     "type": "object",
@@ -296,10 +332,45 @@ class CalibrationTask:
         )
 
 
+class GuidedCalibrationTask(CalibrationTask):
+    """Calibration that switches to evidence-guided ranges at one iteration."""
+
+    def __init__(
+        self,
+        evidence_kpis: Mapping[str, Number],
+        experiment_ranges: Mapping[str, NumericRange],
+        guided_experiment_ranges: Mapping[str, NumericRange],
+        guided_from_iteration: int,
+        *,
+        horizon: int,
+        seed: int,
+    ) -> None:
+        super().__init__(evidence_kpis, experiment_ranges, horizon=horizon, seed=seed)
+        if (
+            not isinstance(guided_from_iteration, int)
+            or isinstance(guided_from_iteration, bool)
+            or guided_from_iteration < 1
+        ):
+            raise ValueError("guided_from_iteration must be a positive integer")
+        try:
+            self._guided = CalibrationTask(
+                evidence_kpis, guided_experiment_ranges, horizon=horizon, seed=seed
+            )
+        except ValueError as error:
+            raise ValueError(f"guided_experiment_ranges: {error}") from None
+        self._guided_from_iteration = guided_from_iteration
+
+    def at_iteration(self, iteration: int) -> CalibrationTask:
+        """Return the task whose ranges the bi-level loop uses in this iteration."""
+
+        return self if iteration < self._guided_from_iteration else self._guided
+
+
 __all__ = [
     "CalibrationTask",
     "CalibrationResult",
     "FitResult",
+    "GuidedCalibrationTask",
     "evaluate_calibration",
     "fit_kpis",
 ]

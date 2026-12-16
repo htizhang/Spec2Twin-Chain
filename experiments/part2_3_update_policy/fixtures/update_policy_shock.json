@@ -1,0 +1,166 @@
+{
+  "base_fee_gwei_trace": [
+    12.4249,
+    13.7269,
+    16.0978,
+    19.2324
+  ],
+  "fee_budget_cap_gwei": 85.9472,
+  "mempool_pressure_trace": [
+    0.7361,
+    0.782,
+    0.8273,
+    0.8647
+  ],
+  "min_required_inclusion_prob": 0.85,
+  "provenance": {
+    "derivation": {
+      "base_fee_gwei_trace": "lowest gas price the previous twin block includes, the (n - k + 1) / (n + 1) gas-price quantile for n pending and k included transactions; a prevailing price, not an EIP-1559 base fee",
+      "gas_prices": "controlled lognormal model; Part 1 calibrates no fee KPI",
+      "mempool_pressure_trace": "(n - k) / n of each scenario block",
+      "reference_inclusion_curve": "mean chance over the scenario blocks that a bid is among the k highest of n gas prices, divided by the mean of 1 - 0.5 x pressure and capped at 1"
+    },
+    "fixture_spec_sha256": "e625f65b679b0f9499437b197c6b0c921da0a124cfb74821fd75d099a640f0d6",
+    "twin": {
+      "family": "evm_pow",
+      "horizon": 33,
+      "modules": [
+        "consensus",
+        "execution",
+        "mempool",
+        "mining",
+        "network",
+        "state",
+        "telemetry"
+      ],
+      "seed": 0,
+      "theta": {
+        "base_tx_per_tick": 138.0938883659951,
+        "block_gas_limit": 6055796,
+        "block_interval_sec": 14.824999837735215,
+        "block_size_bytes": 198229,
+        "bytes_per_tx": 164,
+        "execution_jitter": 0.0,
+        "execution_tx_multiplier": 1.0143583603795363,
+        "gas_per_tx": 43721,
+        "mempool_max_size": 2064,
+        "network_latency_ms": 1800.018876982986
+      }
+    },
+    "twin_blocks": {
+      "executed": [
+        138,
+        138,
+        138,
+        138,
+        138
+      ],
+      "first_block": 5,
+      "pending_before": [
+        468,
+        523,
+        633,
+        799,
+        1020
+      ]
+    }
+  },
+  "reference_inclusion_curve": [
+    {
+      "fee_gwei": 0.5563,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 1.1638,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 1.7251,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 2.2498,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 2.7784,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 3.3298,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 3.9177,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 4.5548,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 5.2548,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 6.0344,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 6.9144,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 7.9227,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 9.098,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 10.4962,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 12.203,
+      "inclusion_probability": 0.0137
+    },
+    {
+      "fee_gwei": 14.3575,
+      "inclusion_probability": 0.3299
+    },
+    {
+      "fee_gwei": 17.2072,
+      "inclusion_probability": 0.7884
+    },
+    {
+      "fee_gwei": 21.2502,
+      "inclusion_probability": 1.0
+    },
+    {
+      "fee_gwei": 27.7131,
+      "inclusion_probability": 1.0
+    },
+    {
+      "fee_gwei": 41.0779,
+      "inclusion_probability": 1.0
+    },
+    {
+      "fee_gwei": 57.7908,
+      "inclusion_probability": 1.0
+    },
+    {
+      "fee_gwei": 85.9472,
+      "inclusion_probability": 1.0
+    }
+  ],
+  "replacement_config": {
+    "bump_pct": 12.5,
+    "max_retries": 3,
+    "retry_interval_ms": 15221
+  },
+  "scenario_class": "replacement",
+  "scenario_id": "update_policy_shock",
+  "time_horizon_blocks": 4
+}

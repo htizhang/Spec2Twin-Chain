@@ -1,72 +1,126 @@
 {
   "schema_version": "1.0.0",
   "slot_id": "slot_2_2a_reference_0001",
-  "parent_block_id": "0x1111111111111111111111111111111111111111",
-  "time_budget_ms": 5000,
+  "parent_block_id": "0xf5cfb3f1777490b2a9b88c065cb5a10377598496",
+  "time_budget_ms": 4942,
   "mempool_summary": {
-    "pending_tx_count": 1542,
-    "private_tx_count": 121,
-    "total_gas_estimate": 241000000,
-    "total_expected_value_eth": 7.35,
+    "pending_tx_count": 138,
+    "private_tx_count": 174,
+    "total_gas_estimate": 13640952,
+    "total_expected_value_eth": 6.4,
     "top_of_block_value_eth": 2.4
   },
   "candidate_bundles": [
     {
       "bundle_id": "bundle_alpha",
       "builder_id": "builder_red",
-      "tx_count": 3,
-      "gas_used": 180000,
+      "tx_count": 50,
+      "gas_used": 2186050,
       "gross_value_eth": 2.4,
-      "latency_ms": 1800,
-      "conflict_keys": ["pair:usdc-weth", "nonce:alice"]
+      "latency_ms": 1791,
+      "conflict_keys": [
+        "pair:usdc-weth",
+        "nonce:alice"
+      ]
     },
     {
       "bundle_id": "bundle_beta",
       "builder_id": "builder_blue",
-      "tx_count": 2,
-      "gas_used": 120000,
+      "tx_count": 58,
+      "gas_used": 2535818,
       "gross_value_eth": 1.7,
-      "latency_ms": 2100,
-      "conflict_keys": ["pair:dai-weth", "nonce:bob"]
+      "latency_ms": 2077,
+      "conflict_keys": [
+        "pair:dai-weth",
+        "nonce:bob"
+      ]
     },
     {
       "bundle_id": "bundle_gamma",
       "builder_id": "builder_green",
-      "tx_count": 2,
-      "gas_used": 90000,
+      "tx_count": 25,
+      "gas_used": 1093025,
       "gross_value_eth": 1.4,
-      "latency_ms": 900,
-      "conflict_keys": ["pair:usdc-weth", "nonce:carol"]
+      "latency_ms": 895,
+      "conflict_keys": [
+        "pair:usdc-weth",
+        "nonce:carol"
+      ]
     },
     {
       "bundle_id": "bundle_delta",
       "builder_id": "builder_amber",
-      "tx_count": 1,
-      "gas_used": 70000,
+      "tx_count": 41,
+      "gas_used": 1792561,
       "gross_value_eth": 0.9,
-      "latency_ms": 1500,
-      "conflict_keys": ["liq:maker", "nonce:dave"]
+      "latency_ms": 1468,
+      "conflict_keys": [
+        "liq:maker",
+        "nonce:dave"
+      ]
     }
   ],
   "baseline_outcome": {
     "policy": "single_bundle_best_value",
-    "selected_bundle_ids": ["bundle_alpha"],
+    "selected_bundle_ids": [
+      "bundle_alpha"
+    ],
     "total_value_eth": 2.4,
-    "total_gas_used": 180000,
-    "total_latency_ms": 1800
+    "total_gas_used": 2186050,
+    "total_latency_ms": 1791
   },
   "reference_outcome": {
     "policy": "conflict_aware_exact_subset",
-    "selected_bundle_ids": ["bundle_alpha", "bundle_beta"],
+    "selected_bundle_ids": [
+      "bundle_alpha",
+      "bundle_beta"
+    ],
     "total_value_eth": 4.0575,
-    "total_gas_used": 300000,
-    "total_latency_ms": 4200
+    "total_gas_used": 4721868,
+    "total_latency_ms": 4165
   },
   "perturbations": {
-    "latency_ms_by_bundle": {"bundle_beta": 300},
-    "additional_conflict_keys_by_bundle": {
-      "bundle_delta": ["risk:liquidation"]
+    "latency_ms_by_bundle": {
+      "bundle_beta": 297
     },
-    "risk_discount_bps_by_bundle": {"bundle_beta": 250}
+    "additional_conflict_keys_by_bundle": {
+      "bundle_delta": [
+        "risk:liquidation"
+      ]
+    },
+    "risk_discount_bps_by_bundle": {
+      "bundle_beta": 250
+    }
+  },
+  "provenance": {
+    "twin": {
+      "family": "evm_pow",
+      "modules": [
+        "consensus",
+        "execution",
+        "mempool",
+        "mining",
+        "network",
+        "state",
+        "telemetry"
+      ],
+      "theta": {
+        "base_tx_per_tick": 138.0938883659951,
+        "block_gas_limit": 6055796,
+        "block_interval_sec": 14.824999837735215,
+        "block_size_bytes": 198229,
+        "bytes_per_tx": 164,
+        "execution_jitter": 0.0,
+        "execution_tx_multiplier": 1.0143583603795363,
+        "gas_per_tx": 43721,
+        "mempool_max_size": 2064,
+        "network_latency_ms": 1800.018876982986
+      },
+      "horizon": 33,
+      "seed": 0
+    },
+    "slot_block": 32,
+    "slot_block_capacity_tx": 138,
+    "slot_block_executed_tx": 138
   }
 }

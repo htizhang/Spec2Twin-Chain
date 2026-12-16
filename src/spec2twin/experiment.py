@@ -5,14 +5,15 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, is_dataclass
+from functools import partial
 from pathlib import Path
 from typing import cast
 
 from spec2twin.bilevel import run_bilevel
-from spec2twin.codex import CodexConfig
+from spec2twin.llm import LlmConfig, run_claude, run_codex
 from spec2twin.proposers import (
-    CodexProposer,
     ExpertProposer,
+    LlmProposer,
     Proposer,
     RandomProposer,
 )
@@ -21,13 +22,13 @@ from spec2twin.tasks.adversarial import (
     AdversarialTask,
     load_adversarial_scenarios,
 )
-from spec2twin.tasks.calibration import CalibrationTask
+from spec2twin.tasks.calibration import CalibrationTask, GuidedCalibrationTask
 from spec2twin.tasks.congestion import CongestionTask, load_congestion_scenarios
 from spec2twin.tasks.inclusion import InclusionTask, load_inclusion_scenarios
 from spec2twin.tasks.interface import JsonValue, Task
 from spec2twin.tasks.mev import MevTask, load_mev_scenarios
 from spec2twin.tasks.update_policy import (
-    evaluate_codex_update_policy,
+    evaluate_llm_update_policy,
     evaluate_update_policies,
 )
 
@@ -53,9 +54,12 @@ def _relative_path(root: Path, value: JsonValue, label: str) -> Path:
     return root / path
 
 
-def _ranges(value: JsonValue) -> dict[str, tuple[float, float]]:
+def _ranges(
+    value: JsonValue,
+    label: str = "experiment_ranges",
+) -> dict[str, tuple[float, float]]:
     if not isinstance(value, dict) or not value:
-        raise ValueError("experiment_ranges must be a non-empty object")
+        raise ValueError(f"{label} must be a non-empty object")
     ranges: dict[str, tuple[float, float]] = {}
     for name, endpoints in value.items():
         if (
@@ -88,11 +92,11 @@ def _task(config: JsonValue, root: Path) -> Task:
         raise ValueError("task must be an object")
     name = config.get("name")
     if name == "calibration":
-        values = _object(
-            config,
-            frozenset({"name", "evidence", "horizon", "seed", "experiment_ranges"}),
-            "task",
-        )
+        keys = {"name", "evidence", "horizon", "seed", "experiment_ranges"}
+        if "guided_experiment_ranges" in config or "guided_from_iteration" in config:
+            # The optional switch to guided ranges needs both of its keys.
+            keys |= {"guided_experiment_ranges", "guided_from_iteration"}
+        values = _object(config, frozenset(keys), "task")
         evidence_path = _relative_path(root, values["evidence"], "task.evidence")
         evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
         if not isinstance(evidence, dict) or not isinstance(evidence.get("kpis"), dict):
@@ -103,12 +107,21 @@ def _task(config: JsonValue, root: Path) -> Task:
             raise ValueError("task.horizon must be an integer")
         if not isinstance(seed, int) or isinstance(seed, bool):
             raise ValueError("task.seed must be an integer")
-        return CalibrationTask(
-            cast(Mapping[str, int | float], evidence["kpis"]),
-            {
-                key: NumericRange(lower, upper)
-                for key, (lower, upper) in _ranges(values["experiment_ranges"]).items()
-            },
+        kpis = cast(Mapping[str, int | float], evidence["kpis"])
+
+        def ranges(key: str) -> dict[str, NumericRange]:
+            pairs = _ranges(values[key], key).items()
+            return {parameter: NumericRange(*pair) for parameter, pair in pairs}
+
+        if "guided_from_iteration" not in values:
+            return CalibrationTask(
+                kpis, ranges("experiment_ranges"), horizon=horizon, seed=seed
+            )
+        return GuidedCalibrationTask(
+            kpis,
+            ranges("experiment_ranges"),
+            ranges("guided_experiment_ranges"),
+            cast(int, values["guided_from_iteration"]),
             horizon=horizon,
             seed=seed,
         )
@@ -147,28 +160,25 @@ def _proposer(config: JsonValue, task: Task) -> Proposer:
         seed = values["seed"]
         if not isinstance(seed, int) or isinstance(seed, bool):
             raise ValueError("proposer.seed must be an integer")
+        # shortcut: samples task.experiment_ranges only and ignores a guided switch;
+        # give it the space of each iteration if a random baseline needs the switch.
         return RandomProposer(task.finite_space(), seed=seed)
-    if name == "codex":
+    if name in ("codex", "claude"):
         values = _object(
             config,
-            frozenset(
-                {
-                    "name",
-                    "model",
-                    "reasoning_effort",
-                    "profile",
-                    "timeout_seconds",
-                }
-            ),
+            frozenset({"name", "model", "reasoning_effort", "timeout_seconds"}),
             "proposer",
         )
-        codex = CodexConfig(
+        llm = LlmConfig(
             model=cast(str, values["model"]),
             reasoning_effort=cast(str, values["reasoning_effort"]),
-            profile=cast(str | None, values["profile"]),
             timeout_seconds=cast(float, values["timeout_seconds"]),
         )
-        return CodexProposer(codex, task.candidate_schema, executable="codex")
+        run = run_codex if name == "codex" else run_claude
+        # The executable is the command of the same name on PATH.
+        return LlmProposer(
+            partial(run, config=llm, executable=name), task.candidate_schema
+        )
     raise ValueError(f"unknown proposer: {name!r}")
 
 
@@ -203,6 +213,11 @@ def run_config(config_path: Path, output_directory: Path) -> None:
         )
         if not isinstance(record, dict):
             raise TypeError("bi-level run record must be an object")
+        at_iteration = getattr(task, "at_iteration", None)
+        if at_iteration is not None:  # the ranges change, so show them per proposal
+            for proposal in cast(list[dict[str, JsonValue]], record["proposals"]):
+                space = at_iteration(proposal["iteration"]).space_description
+                proposal["experiment_ranges"] = space["experiment_ranges"]
         record["configuration"] = config
         payload: JsonValue = record
     elif kind == "update_policy":
@@ -211,9 +226,7 @@ def run_config(config_path: Path, output_directory: Path) -> None:
         payload = {
             "configuration": raw,
             "non_llm": _jsonable(evaluate_update_policies(config_path)),
-            "codex": _jsonable(
-                evaluate_codex_update_policy(config_path, executable="codex")
-            ),
+            "llm": _jsonable(evaluate_llm_update_policy(config_path)),
         }
     else:
         raise ValueError(f"unknown experiment kind: {kind!r}")

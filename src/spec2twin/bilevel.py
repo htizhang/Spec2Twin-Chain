@@ -17,7 +17,7 @@ from spec2twin.archive import (
     merge_archive,
     utility_scores,
 )
-from spec2twin.codex import CodexUsage
+from spec2twin.llm import Usage
 from spec2twin.nsga2 import Candidate, NSGA2Settings, optimize
 from spec2twin.proposers import ProposalCall, Proposer
 from spec2twin.tasks.interface import (
@@ -119,7 +119,7 @@ class BilevelConfig:
 @dataclass(frozen=True, slots=True)
 class CallRecord:
     iteration: int
-    usage: CodexUsage | None
+    usage: Usage | None
     error: str | None
     seconds: float
     llm_call: bool
@@ -248,8 +248,12 @@ def run_bilevel(
     summaries: list[ProposalSummary] = []
     proposals: list[ProposalRecord] = []
     calls: list[CallRecord] = []
+    # A task whose space changes during the run offers at_iteration(i), the task
+    # that gives the space description, candidate checks and evaluation of i.
+    at_iteration = getattr(task, "at_iteration", None)
 
     for iteration in range(1, config.iterations + 1):
+        current: Task = task if at_iteration is None else at_iteration(iteration)
         feedback = build_feedback(
             config.feedback_visibility[iteration - 1],
             summaries,
@@ -262,7 +266,7 @@ def run_bilevel(
             iteration=iteration,
             count=config.candidates_per_iteration,
             request=config.request,
-            space_description=task.space_description,
+            space_description=current.space_description,
             feedback=cast(Mapping[str, JsonValue] | None, feedback),
         )
         call_error = call.error
@@ -304,7 +308,7 @@ def run_bilevel(
             continue
 
         for index, raw_candidate in enumerate(call.candidates, start=1):
-            architecture, violations = task.parse(raw_candidate)
+            architecture, violations = current.parse(raw_candidate)
             if violations or architecture is None:
                 measured = violations or ("task parser returned no architecture",)
                 record = ProposalRecord(
@@ -341,11 +345,11 @@ def run_bilevel(
                 + (iteration - 1) * config.candidates_per_iteration
                 + (index - 1)
             )
-            architecture_record = task.architecture_record(architecture)
+            architecture_record = current.architecture_record(architecture)
             result = optimize(
-                task.variables(architecture),
+                current.variables(architecture),
                 objective_names,
-                partial(task.evaluate, architecture),
+                partial(current.evaluate, architecture),
                 config.nsga2,
                 seed=seed,
             )

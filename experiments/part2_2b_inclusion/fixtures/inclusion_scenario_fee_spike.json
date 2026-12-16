@@ -1,18 +1,174 @@
 {
-  "scenario_id": "inclusion_fee_spike",
-  "scenario_class": "fee_spike",
-  "time_horizon_blocks": 6,
-  "base_fee_gwei_trace": [12.0, 14.0, 95.0, 110.0, 30.0, 15.0],
-  "mempool_pressure_trace": [0.15, 0.20, 0.92, 0.95, 0.40, 0.18],
-  "reference_inclusion_curve": [
-    {"fee_gwei": 12.0, "inclusion_probability": 0.50},
-    {"fee_gwei": 30.0, "inclusion_probability": 0.55},
-    {"fee_gwei": 60.0, "inclusion_probability": 0.62},
-    {"fee_gwei": 95.0, "inclusion_probability": 0.30},
-    {"fee_gwei": 115.0, "inclusion_probability": 0.78},
-    {"fee_gwei": 140.0, "inclusion_probability": 0.92},
-    {"fee_gwei": 180.0, "inclusion_probability": 1.0}
+  "base_fee_gwei_trace": [
+    3.1898,
+    3.5129,
+    12.3019,
+    18.1511,
+    17.6276,
+    17.0911
+  ],
+  "fee_budget_cap_gwei": 85.9472,
+  "mempool_pressure_trace": [
+    0.262,
+    0.7019,
+    0.8133,
+    0.8059,
+    0.798,
+    0.7893
   ],
   "min_required_inclusion_prob": 0.75,
-  "fee_budget_cap_gwei": 200.0
+  "provenance": {
+    "derivation": {
+      "base_fee_gwei_trace": "lowest gas price the previous twin block includes, the (n - k + 1) / (n + 1) gas-price quantile for n pending and k included transactions; a prevailing price, not an EIP-1559 base fee",
+      "gas_prices": "controlled lognormal model; Part 1 calibrates no fee KPI",
+      "mempool_pressure_trace": "(n - k) / n of each scenario block",
+      "reference_inclusion_curve": "mean chance over the scenario blocks that a bid is among the k highest of n gas prices, divided by the mean of 1 - 0.5 x pressure and capped at 1"
+    },
+    "fixture_spec_sha256": "0152c4b1a4fe888554fd994ba890aa35fcd4e7dff2d91d9307b4b5d9c301293e",
+    "twin": {
+      "family": "evm_pow",
+      "horizon": 33,
+      "modules": [
+        "consensus",
+        "execution",
+        "mempool",
+        "mining",
+        "network",
+        "state",
+        "telemetry"
+      ],
+      "seed": 0,
+      "theta": {
+        "base_tx_per_tick": 138.0938883659951,
+        "block_gas_limit": 6055796,
+        "block_interval_sec": 14.824999837735215,
+        "block_size_bytes": 198229,
+        "bytes_per_tx": 164,
+        "execution_jitter": 0.0,
+        "execution_tx_multiplier": 1.0143583603795363,
+        "gas_per_tx": 43721,
+        "mempool_max_size": 2064,
+        "network_latency_ms": 1800.018876982986
+      }
+    },
+    "twin_blocks": {
+      "executed": [
+        138,
+        138,
+        138,
+        138,
+        138,
+        138,
+        138
+      ],
+      "first_block": 5,
+      "pending_before": [
+        180,
+        187,
+        463,
+        739,
+        711,
+        683,
+        655
+      ]
+    }
+  },
+  "reference_inclusion_curve": [
+    {
+      "fee_gwei": 0.5563,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 1.1638,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 1.7251,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 2.2498,
+      "inclusion_probability": 0.0
+    },
+    {
+      "fee_gwei": 2.7784,
+      "inclusion_probability": 0.0055
+    },
+    {
+      "fee_gwei": 3.3298,
+      "inclusion_probability": 0.0927
+    },
+    {
+      "fee_gwei": 3.9177,
+      "inclusion_probability": 0.2247
+    },
+    {
+      "fee_gwei": 4.5548,
+      "inclusion_probability": 0.2543
+    },
+    {
+      "fee_gwei": 5.2548,
+      "inclusion_probability": 0.2554
+    },
+    {
+      "fee_gwei": 6.0344,
+      "inclusion_probability": 0.2554
+    },
+    {
+      "fee_gwei": 6.9144,
+      "inclusion_probability": 0.2554
+    },
+    {
+      "fee_gwei": 7.9227,
+      "inclusion_probability": 0.2554
+    },
+    {
+      "fee_gwei": 9.098,
+      "inclusion_probability": 0.2554
+    },
+    {
+      "fee_gwei": 10.4962,
+      "inclusion_probability": 0.2576
+    },
+    {
+      "fee_gwei": 12.203,
+      "inclusion_probability": 0.3725
+    },
+    {
+      "fee_gwei": 14.3575,
+      "inclusion_probability": 0.5109
+    },
+    {
+      "fee_gwei": 17.2072,
+      "inclusion_probability": 0.9725
+    },
+    {
+      "fee_gwei": 21.2502,
+      "inclusion_probability": 1.0
+    },
+    {
+      "fee_gwei": 27.7131,
+      "inclusion_probability": 1.0
+    },
+    {
+      "fee_gwei": 41.0779,
+      "inclusion_probability": 1.0
+    },
+    {
+      "fee_gwei": 57.7908,
+      "inclusion_probability": 1.0
+    },
+    {
+      "fee_gwei": 85.9472,
+      "inclusion_probability": 1.0
+    }
+  ],
+  "replacement_config": {
+    "bump_pct": 10.0,
+    "max_retries": 5,
+    "retry_interval_ms": 15221
+  },
+  "scenario_class": "fee_spike",
+  "scenario_id": "inclusion_fee_spike",
+  "time_horizon_blocks": 6
 }

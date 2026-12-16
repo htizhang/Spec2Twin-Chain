@@ -246,7 +246,7 @@ def candidate_schema(
 ) -> dict[str, object]:
     bound_schema = {
         "type": "array",
-        "prefixItems": [{"type": "number"}, {"type": "number"}],
+        "items": {"type": "number"},
         "minItems": 2,
         "maxItems": 2,
     }

@@ -59,26 +59,43 @@ def merge_archive(
     """Apply Eq. 3.6 to one proposal frontier in stable input order."""
 
     unique: list[ArchiveMember] = []
+    seen: set[object] = set()
     for member in (*archive, *frontier):
         if member.violations:
             continue
-        if any(
-            member.architecture == existing.architecture
-            and member.theta == existing.theta
-            for existing in unique
-        ):
+        key = (_hashable(member.architecture), _hashable(member.theta))
+        if key in seen:
             continue
+        seen.add(key)
         unique.append(member)
     pool = tuple(unique)
     _validate_objectives(pool, objective_names)
-    return tuple(
-        member
-        for index, member in enumerate(pool)
+    # Every pool member is feasible and equal vectors never dominate each other, so
+    # dominance is decided once per distinct objective vector; frontiers of tied
+    # points would otherwise make this quadratic in the archive size.
+    vectors = {_vector(member, objective_names): member for member in pool}
+    kept = {
+        vector
+        for vector, member in vectors.items()
         if not any(
-            index != other_index and dominates(other, member, objective_names)
-            for other_index, other in enumerate(pool)
+            dominates(other, member, objective_names) for other in vectors.values()
         )
-    )
+    }
+    return tuple(member for member in pool if _vector(member, objective_names) in kept)
+
+
+def _hashable(value: object) -> object:
+    """Return a hashable value with the same equality as a JSON-like value."""
+
+    if isinstance(value, Mapping):
+        return frozenset((key, _hashable(item)) for key, item in value.items())
+    if isinstance(value, list):
+        return tuple(_hashable(item) for item in value)
+    return value
+
+
+def _vector(member: ArchiveMember, objective_names: Sequence[str]) -> tuple[float, ...]:
+    return tuple(float(member.objectives[name]) for name in objective_names)
 
 
 def _validate_weights(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import statistics
@@ -14,6 +15,7 @@ from spec2twin.tasks.interface import (
     BoundedTask,
     TaskEvaluation,
 )
+from spec2twin.twin import BlockOverride, CalibratedTwin, TraceRow, trace_twin
 from spec2twin.values import (
     check_parameters,
     finite_number,
@@ -593,11 +595,311 @@ class InclusionTask(BoundedTask):
         )
 
 
+# The calibrated twin gives, block by block, n pending and k included
+# transactions. It has no fee model (Part 1 calibrates no fee KPI), so gas prices
+# are a controlled fresh-pool model: i.i.d. lognormal prices, and each block takes
+# the highest-priced pending transactions, BlockSim's Ethereum inclusion rule.
+# Lognormal log-moments of the 315,518 positive gas prices (gwei) in BlockSim's
+# Ethereum sample, Models/Ethereum/Distribution/Data_sets.xlsx, sheet Set2.
+GAS_PRICE_LOG_MEAN = 1.9336
+GAS_PRICE_LOG_SD = 1.0833
+
+# Every controlled input of the fixtures; each fixture records this
+# specification's sha256. All other fixture numbers come from the twin's blocks.
+FIXTURE_SPEC: dict[str, object] = {
+    "gas_price_log_mean": GAS_PRICE_LOG_MEAN,
+    "gas_price_log_sd": GAS_PRICE_LOG_SD,
+    # Twin blocks run at the warm-up utilization before the scenario blocks.
+    "warmup_blocks": 6,
+    # The fee grid of every reference curve: these gas-price quantiles, 0.01,
+    # 0.05 to 0.95 in steps of 0.05, 0.975 and 0.99.
+    "fee_grid_quantiles": [
+        0.01,
+        *(round(0.05 * step, 2) for step in range(1, 20)),
+        0.975,
+        0.99,
+    ],
+    # The sender's fee budget: this gas-price quantile.
+    "fee_cap_quantile": 0.99,
+    # Unused: the loader ignores it. One evidence mean block time (15.221 s).
+    "retry_interval_ms": 15221,
+    # Per scenario: the horizon in blocks; utilization, the honest arrivals over
+    # the twin's service rate, for the warm-up blocks and for each scenario block
+    # (the last value repeats); the sender's inclusion target; the replacement
+    # bump the network requires (10 %: geth's default price bump).
+    "scenarios": [
+        {
+            "scenario_id": "inclusion_low_congestion",
+            "scenario_class": "low_congestion",
+            "time_horizon_blocks": 5,
+            "warmup_utilization": 0.6,
+            "utilization": [0.6],
+            "min_required_inclusion_prob": 0.8,
+            "bump_pct": 10.0,
+        },
+        {
+            "scenario_id": "inclusion_high_congestion",
+            "scenario_class": "high_congestion",
+            "time_horizon_blocks": 5,
+            "warmup_utilization": 1.5,
+            "utilization": [1.5],
+            "min_required_inclusion_prob": 0.8,
+            "bump_pct": 10.0,
+        },
+        {
+            "scenario_id": "inclusion_fee_spike",
+            "scenario_class": "fee_spike",
+            "time_horizon_blocks": 6,
+            "warmup_utilization": 1.05,
+            "utilization": [1.05, 3.0, 3.0, 0.8],
+            "min_required_inclusion_prob": 0.75,
+            "bump_pct": 10.0,
+        },
+        {
+            "scenario_id": "inclusion_replacement",
+            "scenario_class": "replacement",
+            "time_horizon_blocks": 4,
+            "warmup_utilization": 1.1,
+            "utilization": [1.1, 1.2, 1.3, 1.4],
+            "min_required_inclusion_prob": 0.85,
+            "bump_pct": 12.5,
+        },
+        {
+            "scenario_id": "inclusion_target_horizon",
+            "scenario_class": "target_horizon",
+            "time_horizon_blocks": 8,
+            "warmup_utilization": 1.2,
+            "utilization": [1.2, 1.25, 1.3, 1.35, 1.4, 1.45, 1.5, 1.55],
+            "min_required_inclusion_prob": 0.9,
+            "bump_pct": 15.0,
+        },
+    ],
+}
+
+# Part 2.3's stable and shock scenarios: the controlled inputs above with these
+# two scenarios. Horizon, target and bump are those of the 2.2b scenario of the
+# same class; Part 2.3 uses the other three 2.2b fixtures as they are.
+UPDATE_POLICY_FIXTURE_SPEC: dict[str, object] = {
+    **{name: value for name, value in FIXTURE_SPEC.items() if name != "scenarios"},
+    "scenarios": [
+        {
+            "scenario_id": "update_policy_stable",
+            "scenario_class": "low_congestion",
+            "time_horizon_blocks": 5,
+            # Utilization 1.00: every block full at the calibrated operating point.
+            "warmup_utilization": 1.0,
+            "utilization": [1.0],
+            "min_required_inclusion_prob": 0.8,
+            "bump_pct": 10.0,
+        },
+        {
+            "scenario_id": "update_policy_shock",
+            "scenario_class": "replacement",
+            "time_horizon_blocks": 4,
+            # A demand ramp from 1.4 to 2.6 times capacity: from about the 2.2b
+            # high-congestion level (1.5) to below the fee-spike peak (3.0).
+            "warmup_utilization": 1.4,
+            "utilization": [1.4, 1.8, 2.2, 2.6],
+            "min_required_inclusion_prob": 0.85,
+            "bump_pct": 12.5,
+        },
+    ],
+}
+
+_GAS_PRICE_Z = statistics.NormalDist()
+
+
+def _gas_price(quantile: float) -> float:
+    return math.exp(
+        GAS_PRICE_LOG_MEAN + GAS_PRICE_LOG_SD * _GAS_PRICE_Z.inv_cdf(quantile)
+    )
+
+
+def _block_counts(row: TraceRow) -> tuple[int, int]:
+    pending, included = int(row["pending_before"]), int(row["executed"])
+    if included < 1:
+        raise ValueError(f"twin block {row['block']} includes no transaction")
+    return pending, included
+
+
+def _clearing_price(row: TraceRow) -> float:
+    """The lowest gas price the block includes: the k-th highest of n prices."""
+
+    pending, included = _block_counts(row)
+    return _gas_price((pending - included + 1) / (pending + 1))
+
+
+def _inclusion_hazard(fee: float, row: TraceRow) -> float:
+    """The chance that a bid of fee is among the block's k highest of n prices."""
+
+    pending, included = _block_counts(row)
+    trials, successes = pending - 1, included - 1
+    if successes >= trials:
+        return 1.0
+    outbid = 1.0 - _GAS_PRICE_Z.cdf(
+        (math.log(fee) - GAS_PRICE_LOG_MEAN) / GAS_PRICE_LOG_SD
+    )
+    # P(Binomial(trials, outbid) <= successes), summed in log space.
+    log_p, log_q = math.log(outbid), math.log1p(-outbid)
+    terms = [
+        math.lgamma(trials + 1)
+        - math.lgamma(j + 1)
+        - math.lgamma(trials - j + 1)
+        + j * log_p
+        + (trials - j) * log_q
+        for j in range(successes + 1)
+    ]
+    top = max(terms)
+    return min(1.0, math.exp(top) * math.fsum(math.exp(t - top) for t in terms))
+
+
+def _fixture(
+    twin: CalibratedTwin,
+    spec: Mapping[str, object],
+    scenario: Mapping[str, object],
+    service_ratio: float,
+    spec_sha256: str,
+) -> dict[str, object]:
+    warmup = int(spec["warmup_blocks"])
+    horizon = int(scenario["time_horizon_blocks"])
+    profile = list(scenario["utilization"])
+    utilization = [float(scenario["warmup_utilization"])] * warmup + [
+        profile[min(index, len(profile) - 1)] for index in range(horizon)
+    ]
+    rows = trace_twin(
+        twin.architecture,
+        twin.theta,
+        horizon=warmup + horizon,
+        seed=twin.seed,
+        overrides={
+            block: BlockOverride(demand_scale=value * service_ratio)
+            for block, value in enumerate(utilization)
+        },
+    )
+    window = rows[warmup:]
+    counts = [_block_counts(row) for row in window]
+    pressure = [(pending - included) / pending for pending, included in counts]
+    # The evaluator discounts the curve by 1 - 0.5 x pressure in every block, so
+    # the curve is the twin's mean inclusion hazard over that mean discount.
+    discount = math.fsum(1.0 - 0.5 * value for value in pressure) / horizon
+    curve = []
+    for quantile in spec["fee_grid_quantiles"]:
+        fee = round(_gas_price(quantile), 4)
+        hazard = math.fsum(_inclusion_hazard(fee, row) for row in window) / horizon
+        curve.append(
+            {
+                "fee_gwei": fee,
+                "inclusion_probability": round(min(1.0, hazard / discount), 4),
+            }
+        )
+    observed = rows[warmup - 1 :]
+    return {
+        "scenario_id": scenario["scenario_id"],
+        "scenario_class": scenario["scenario_class"],
+        "time_horizon_blocks": horizon,
+        # The prevailing price before each block: the previous block's clearing.
+        "base_fee_gwei_trace": [
+            round(_clearing_price(row), 4) for row in rows[warmup - 1 : -1]
+        ],
+        "mempool_pressure_trace": [round(value, 4) for value in pressure],
+        "reference_inclusion_curve": curve,
+        "min_required_inclusion_prob": scenario["min_required_inclusion_prob"],
+        "fee_budget_cap_gwei": round(_gas_price(spec["fee_cap_quantile"]), 4),
+        # One retry per block after the first, the bumps the evaluator credits.
+        "replacement_config": {
+            "bump_pct": scenario["bump_pct"],
+            "max_retries": horizon - 1,
+            "retry_interval_ms": spec["retry_interval_ms"],
+        },
+        "provenance": {
+            "fixture_spec_sha256": spec_sha256,
+            "twin": {
+                "family": twin.family,
+                "modules": sorted(twin.modules),
+                "theta": dict(sorted(twin.theta.items())),
+                "horizon": twin.horizon,
+                "seed": twin.seed,
+            },
+            "twin_blocks": {
+                "first_block": int(observed[0]["block"]),
+                "pending_before": [int(row["pending_before"]) for row in observed],
+                "executed": [int(row["executed"]) for row in observed],
+            },
+            "derivation": {
+                "base_fee_gwei_trace": (
+                    "lowest gas price the previous twin block includes, the "
+                    "(n - k + 1) / (n + 1) gas-price quantile for n pending and "
+                    "k included transactions; a prevailing price, not an "
+                    "EIP-1559 base fee"
+                ),
+                "mempool_pressure_trace": "(n - k) / n of each scenario block",
+                "reference_inclusion_curve": (
+                    "mean chance over the scenario blocks that a bid is among the "
+                    "k highest of n gas prices, divided by the mean of 1 - 0.5 x "
+                    "pressure and capped at 1"
+                ),
+                "gas_prices": (
+                    "controlled lognormal model; Part 1 calibrates no fee KPI"
+                ),
+            },
+        },
+    }
+
+
+def write_fixtures(
+    twin: CalibratedTwin,
+    spec: Mapping[str, object],
+    files: Mapping[Path, Mapping[str, object]],
+) -> None:
+    """Write each file's scenario of spec as a what-if run of the calibrated twin.
+
+    Each run repeats the twin's seeded run for the warm-up and scenario blocks;
+    only the honest arrivals change, so a demand shock fills the pool while the
+    blocks keep the twin's calibrated capacity.
+    """
+
+    spec_sha256 = hashlib.sha256(
+        json.dumps(spec, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+    neutral = trace_twin(
+        twin.architecture, twin.theta, horizon=twin.horizon, seed=twin.seed
+    )
+    # Utilization 1 offers as many honest transactions as the twin includes.
+    service_ratio = math.fsum(row["executed"] for row in neutral) / math.fsum(
+        row["arrivals"] for row in neutral
+    )
+    for path, scenario in files.items():
+        fixture = _fixture(twin, spec, scenario, service_ratio, spec_sha256)
+        path.write_text(
+            json.dumps(fixture, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+
+
+def generate_fixtures(twin: CalibratedTwin, experiment_dir: Path) -> None:
+    """Write the 2.2b scenarios that the experiment's configuration names."""
+
+    config = json.loads((experiment_dir / "config.json").read_text(encoding="utf-8"))
+    specs = {
+        f"inclusion_scenario_{scenario['scenario_class']}.json": scenario
+        for scenario in FIXTURE_SPEC["scenarios"]
+    }
+    files = {}
+    for name in config["task"]["scenarios"]:
+        scenario = specs.get(Path(name).name)
+        if scenario is None:
+            raise ValueError(f"no fixture specification for {name}")
+        files[experiment_dir / name] = scenario
+    write_fixtures(twin, FIXTURE_SPEC, files)
+
+
 __all__ = [
     "InclusionTask",
     "InclusionResult",
     "InclusionScenario",
     "PARAMETER_LIMITS",
+    "UPDATE_POLICY_FIXTURE_SPEC",
     "evaluate_inclusion",
+    "generate_fixtures",
     "load_inclusion_scenarios",
+    "write_fixtures",
 ]

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
-from spec2twin.codex import CodexConfig
-from spec2twin.proposers import CodexProposer, ExpertProposer, RandomProposer
+from functools import partial
+
+from spec2twin.llm import LlmConfig, run_codex
+from spec2twin.proposers import ExpertProposer, LlmProposer, RandomProposer
 
 
 def test_expert_returns_one_configured_batch_per_iteration() -> None:
@@ -60,7 +62,7 @@ def test_random_samples_without_replacement_and_preserves_bounds() -> None:
     assert all(candidate["bounds"] == {"x": [0.0, 1.0]} for candidate in candidates)
 
 
-def test_codex_proposer_rejects_the_wrong_candidate_count(tmp_path) -> None:
+def test_llm_proposer_rejects_the_wrong_candidate_count(tmp_path) -> None:
     executable = tmp_path / "codex"
     executable.write_text(
         "#!/usr/bin/env python3\n"
@@ -71,10 +73,13 @@ def test_codex_proposer_rejects_the_wrong_candidate_count(tmp_path) -> None:
         encoding="utf-8",
     )
     executable.chmod(0o755)
-    proposer = CodexProposer(
-        CodexConfig("model", "low", None, 1.0),
+    proposer = LlmProposer(
+        partial(
+            run_codex,
+            config=LlmConfig("model", "low", 1.0),
+            executable=str(executable),
+        ),
         {"type": "object"},
-        executable=str(executable),
     )
 
     call = proposer.propose(
@@ -87,4 +92,4 @@ def test_codex_proposer_rejects_the_wrong_candidate_count(tmp_path) -> None:
 
     assert call.candidates == ()
     assert call.llm_call
-    assert call.error == "codex returned 1 candidates; expected 2"
+    assert call.error == "LLM returned 1 candidates; expected 2"

@@ -2,27 +2,130 @@
   "scenario_id": "attack_frontrunning_injection",
   "attack_class": "frontrunning_injection",
   "attack_channel": "block_candidate",
-  "adversary_budget": 420.0,
-  "concealment_level": 0.40,
+  "adversary_budget": 5.0,
+  "concealment_level": 0.01,
   "expected_disruption_profile": [
-    {"block": 0, "disruption": 0.0}, {"block": 1, "disruption": 0.18},
-    {"block": 2, "disruption": 0.34}, {"block": 3, "disruption": 0.52},
-    {"block": 4, "disruption": 0.61}, {"block": 5, "disruption": 0.58},
-    {"block": 6, "disruption": 0.49}, {"block": 7, "disruption": 0.37},
-    {"block": 8, "disruption": 0.22}, {"block": 9, "disruption": 0.09}
+    {
+      "block": 0,
+      "disruption": 0.0
+    },
+    {
+      "block": 1,
+      "disruption": 0.01
+    },
+    {
+      "block": 2,
+      "disruption": 0.0
+    },
+    {
+      "block": 3,
+      "disruption": 0.01
+    },
+    {
+      "block": 4,
+      "disruption": 0.0
+    },
+    {
+      "block": 5,
+      "disruption": 0.01
+    },
+    {
+      "block": 6,
+      "disruption": 0.0
+    },
+    {
+      "block": 7,
+      "disruption": 0.01
+    },
+    {
+      "block": 8,
+      "disruption": 0.0
+    },
+    {
+      "block": 9,
+      "disruption": 0.01
+    }
   ],
   "expected_detectability_profile": [
-    {"block": 0, "anomaly_score": 0.0}, {"block": 1, "anomaly_score": 0.31},
-    {"block": 2, "anomaly_score": 0.55}, {"block": 3, "anomaly_score": 0.74},
-    {"block": 4, "anomaly_score": 0.82}, {"block": 5, "anomaly_score": 0.78},
-    {"block": 6, "anomaly_score": 0.67}, {"block": 7, "anomaly_score": 0.52},
-    {"block": 8, "anomaly_score": 0.38}, {"block": 9, "anomaly_score": 0.21}
+    {
+      "block": 0,
+      "anomaly_score": 0.0
+    },
+    {
+      "block": 1,
+      "anomaly_score": 0.0
+    },
+    {
+      "block": 2,
+      "anomaly_score": 0.0
+    },
+    {
+      "block": 3,
+      "anomaly_score": 0.99
+    },
+    {
+      "block": 4,
+      "anomaly_score": 0.99
+    },
+    {
+      "block": 5,
+      "anomaly_score": 0.99
+    },
+    {
+      "block": 6,
+      "anomaly_score": 0.99
+    },
+    {
+      "block": 7,
+      "anomaly_score": 0.99
+    },
+    {
+      "block": 8,
+      "anomaly_score": 0.99
+    },
+    {
+      "block": 9,
+      "anomaly_score": 0.99
+    }
   ],
-  "mempool_baseline_snapshot_ref": "paper_experiments/config/part1/baseline_mempool_snapshot.json",
+  "mempool_baseline_snapshot_ref": "experiments/part1_calibration/results/calibrated_twin.json",
   "perturbation_fields": {
     "victim_tx_hash_pattern": "0xdeadbeef*",
     "bundle_insertion_priority_gwei": 200.0,
     "bundle_size_txs": 3,
     "insertion_window_blocks": 2
+  },
+  "provenance": {
+    "generator": "spec2twin.tasks.adversarial.generate_fixtures",
+    "twin_ticks": [
+      23,
+      32
+    ],
+    "seeds": 20000,
+    "overrides": {
+      "1": {
+        "priority_tx": 2,
+        "priority_private": true
+      },
+      "3": {
+        "priority_tx": 2,
+        "priority_private": true
+      },
+      "5": {
+        "priority_tx": 2,
+        "priority_private": true
+      },
+      "7": {
+        "priority_tx": 2,
+        "priority_private": true
+      },
+      "9": {
+        "priority_tx": 2,
+        "priority_private": true
+      }
+    },
+    "controlled_inputs": [
+      "perturbation_fields"
+    ]
   }
 }

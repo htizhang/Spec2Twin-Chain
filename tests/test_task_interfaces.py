@@ -142,3 +142,49 @@ def test_calibration_rejects_a_repeated_module() -> None:
 
     assert architecture is None
     assert "modules must not contain duplicates" in violations
+
+
+def test_candidate_schemas_avoid_keywords_that_strict_schema_providers_reject() -> None:
+    # Some LLM providers reject uniqueItems and prefixItems in strict output schemas;
+    # each task's parse() enforces those constraints instead.
+    experiment_ranges = {
+        name: NumericRange(definition.hard_limits.lower, definition.hard_limits.upper)
+        for name, definition in PARAMETERS.items()
+    }
+    tasks = (
+        CalibrationTask({"tps": 1.0}, experiment_ranges, horizon=2, seed=1),
+        CongestionTask(
+            load_congestion_scenarios(_scenarios("part2_1a_congestion")),
+            CONGESTION_LIMITS,
+        ),
+        AdversarialTask(
+            load_adversarial_scenarios(_scenarios("part2_1b_adversarial")),
+            ADVERSARIAL_LIMITS,
+        ),
+        MevTask(load_mev_scenarios(_scenarios("part2_2a_mev")), MEV_LIMITS),
+        InclusionTask(
+            load_inclusion_scenarios(_scenarios("part2_2b_inclusion")),
+            INCLUSION_LIMITS,
+        ),
+    )
+    for task in tasks:
+        text = json.dumps(task.candidate_schema)
+        assert "uniqueItems" not in text, type(task).__name__
+        assert "prefixItems" not in text, type(task).__name__
+
+
+def test_calibration_space_description_carries_evidence_and_notes() -> None:
+    experiment_ranges = {
+        name: NumericRange(definition.hard_limits.lower, definition.hard_limits.upper)
+        for name, definition in PARAMETERS.items()
+    }
+    task = CalibrationTask({"tps": 9.3}, experiment_ranges, horizon=33, seed=0)
+
+    description = task.space_description
+
+    assert description["evidence"] == {"horizon_blocks": 33, "kpis": {"tps": 9.3}}
+    assert set(description["parameter_notes"]) == set(PARAMETERS)
+    optional = {name for d in FAMILIES.values() for name in d.optional_modules}
+    assert set(description["module_notes"]) >= optional & set(
+        FAMILIES["evm_pow"].optional_modules
+    )
